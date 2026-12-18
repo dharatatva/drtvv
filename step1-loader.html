@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#F4EDDF" />
   <title>Dharatatva — Elements of Earth</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="stylesheet" href="css/step1.css?v=8" />
+  <link rel="stylesheet" href="css/step1.css?v=9" />
 </head>
 <body class="is-loading" data-active-cat="men" data-view="grid">
 
   <!-- ==================== 1. MAIN VIEWS STAGE ==================== -->
-  <!-- A. GRID VIEW: ANCHORED CURVED RIBBON -->
+  <!-- A. GRID VIEW: ANCHORED CURVED RIBBON (ELEVATED EYE-LEVEL OPTICAL FLOW) -->
   <div id="ribbonViewport" class="ribbon-viewport" aria-label="Continuous Ayurvedic Product Showcase">
     <div id="paperTintLayer" class="paper-tint-layer" aria-hidden="true"></div>
 
@@ -37,7 +37,7 @@
       <path id="ropePathCore" class="rope-path-core" d=""></path>
     </svg>
 
-    <!-- Oversized Background Category Name -->
+    <!-- Oversized Background Category Name (Elevated to natural eye-level!) -->
     <div id="bgCategoryStage" class="bg-category-stage" aria-hidden="true">
       <span id="bgWordA" class="bg-cat-word is-active">MEN</span>
       <span id="bgWordB" class="bg-cat-word"></span>
@@ -69,8 +69,9 @@
     </div>
   </div>
 
-  <!-- B. LIST VIEW: CONTINUOUS 30-PRODUCT STORY REEL (ZERO TEXT CROP · ZERO PAUSE GHOSTING) -->
+  <!-- B. LIST VIEW: CONTINUOUS 30-PRODUCT STORY REEL (PROGRESS BAR HIDDEN UNTIL PLAY · CIRCLES SHIFT DOWN ON PLAY!) -->
   <section id="listViewport" class="list-viewport" aria-label="Product List Showcase" hidden>
+    <!-- Top Story Progress Bar — strictly hidden when idle/paused, appears smoothly when video plays! -->
     <div id="listStoryBar" class="list-story-bar" aria-hidden="true">
       <div class="story-track">
         <span id="listStoryFill" class="story-fill"></span>
@@ -81,7 +82,6 @@
       <img id="listHeroImg" class="list-hero-img" src="" alt="" />
       <video id="listHeroVideo" class="list-hero-video" playsinline muted loop preload="metadata" hidden></video>
 
-      <!-- Editorial-safe Reel Layer: full-bleed bottle on slide 0, safe uncropped framing on detail/ritual slides! -->
       <div id="listReelLayer" class="list-reel-layer" aria-hidden="true">
         <img id="listReelImgA" class="reel-scene-img" src="" alt="" />
         <img id="listReelImgB" class="reel-scene-img" src="" alt="" />
@@ -92,6 +92,7 @@
       <div class="list-bottom-scrim" aria-hidden="true"></div>
     </div>
 
+    <!-- Elevated Stack: Name + Price (hides on play) -> Larger Tight 5 Circles (shift down on play, back up on pause!) -->
     <div class="list-bottom-stack">
       <div id="listProductCaption" class="editorial-product-caption list-caption" aria-live="polite">
         <button type="button" id="listCaptionTitleBtn" class="caption-title-btn">
@@ -224,14 +225,15 @@
     </aside>
   </div>
 
-  <!-- ==================== 5. FULLSCREEN PRODUCT DETAIL PAGE (10/10 POLISHED v8) ==================== -->
-  <!-- 1:1 Shared-Element Zoom Portal Ghost (lands pixel-exact on #pdpMediaBox & reverses cleanly on Back!) -->
+  <!-- ==================== 5. FULL-BLEED CINEMATIC PRODUCT DETAIL PAGE (v9) ==================== -->
+  <!-- Slow Smooth Card-to-Fullscreen Zoom Portal Ghost (720ms visible expansion!) -->
+  <div id="pdpZoomBackdrop" class="pdp-zoom-backdrop" aria-hidden="true"></div>
   <div id="pdpZoomGhost" class="pdp-zoom-ghost" aria-hidden="true">
     <img id="pdpZoomGhostImg" src="" alt="" />
   </div>
 
   <article id="pdpPage" class="pdp-page" aria-hidden="true" aria-label="Product Details">
-    <!-- Top Parchment Gradient Scrim so scrolled content NEVER clashes behind Back & Cart icons! -->
+    <!-- Top Parchment Gradient Scrim -->
     <div class="pdp-top-scrim" aria-hidden="true"></div>
 
     <!-- Minimal Top Chrome: ONLY Back (top-left) & Cart (top-right) -->
@@ -252,13 +254,9 @@
       </button>
     </div>
 
-    <!-- Pinned Background Stage: 2-Line Sliding Title + Centered Hero Image/Video -->
+    <!-- FULL-BLEED Pinned Hero Stage (Edge-to-Edge Product Image + Auto Video/Reel + Delayed 2-Line Title!) -->
     <div id="pdpPinnedStage" class="pdp-pinned-stage">
-      <div id="pdpHeroTitleWrap" class="pdp-hero-title-wrap">
-        <span id="pdpTitleLine1" class="pdp-title-line line-left">Neem &amp;</span>
-        <span id="pdpTitleLine2" class="pdp-title-line line-right">Vetiver</span>
-      </div>
-
+      <!-- Full-Screen Uncropped Product Media Stage -->
       <div id="pdpMediaBox" class="pdp-media-box" aria-label="Product preview">
         <img id="pdpHeroImg" class="pdp-hero-img" src="" alt="" />
         <video id="pdpHeroVideo" class="pdp-hero-video" playsinline muted loop preload="metadata" hidden></video>
@@ -272,21 +270,19 @@
         <span id="pdpMediaBadge" class="pdp-media-badge" aria-hidden="true"></span>
       </div>
 
-      <!-- Subtle scroll hint visible only at scrollTop = 0 -->
-      <div id="pdpScrollCue" class="pdp-scroll-cue" aria-hidden="true">
-        <span>Scroll for story</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
+      <!-- Delayed Two-Line Oversized Editorial Title floating over upper hero canvas -->
+      <div id="pdpHeroTitleWrap" class="pdp-hero-title-wrap">
+        <span id="pdpTitleLine1" class="pdp-title-line line-left">Neem &amp;</span>
+        <span id="pdpTitleLine2" class="pdp-title-line line-right">Vetiver</span>
       </div>
     </div>
 
-    <!-- Full-Screen Scrollable Layer (pointer-events: auto EVERYWHERE -> zero scroll dead-zone!) -->
+    <!-- Full-Screen Scrollable Layer: Faded Story Preview Rides Over Full-Bleed Image & Fills Word-by-Word! -->
     <div id="pdpScrollBody" class="pdp-scroll-body">
-      <!-- Clean 90dvh spacer: story starts cleanly BELOW the fold (zero overlap behind CTA!) & short tap toggles video! -->
+      <!-- 63dvh Hero Window -> Faded Story Teaser clearly peeks in above floating frosted dock! -->
       <div id="pdpHeroSpacer" class="pdp-hero-spacer"></div>
 
-      <!-- Rising Parchment Veil + Word-by-Word Scroll Illumination -->
+      <!-- Rising Content Sheet Overriding the Full-Screen Hero Image -->
       <div class="pdp-content-sheet">
         <div id="pdpSecDetails" class="pdp-section pdp-story-section">
           <span id="pdpCatKicker" class="pdp-kicker">MEN · FOREST BOTANICALS</span>
@@ -330,7 +326,10 @@
       </div>
     </div>
 
-    <!-- Brunello-Style Floating Bottom Dock (Sequenced Crossfade -> ZERO Double Text!) -->
+    <!-- Subtle Bottom Veil behind Frosted Dock so scrolled text transitions cleanly -->
+    <div class="pdp-bottom-veil" aria-hidden="true"></div>
+
+    <!-- DELAYED FROSTED-GLASS FLOATING DOCK: Shortcut Chips + Qty Pill LEFT + Compact "+ Cart" RIGHT! -->
     <div id="pdpFloatDock" class="pdp-float-dock">
       <div class="pdp-shortcut-heads" role="navigation" aria-label="Product sections">
         <button type="button" class="pdp-head-chip is-active" data-pdp-jump="pdpSecDetails">Details</button>
@@ -351,22 +350,31 @@
           </div>
         </div>
 
+        <!-- Bottom Action Row: LEFT = Quantity Pill (- 1 +) · CENTER (scroll compact) = Name/Price · RIGHT = Compact "+ Cart" -->
         <div class="pdp-card-bottom-row">
-          <button type="button" id="pdpAddCartBtn" class="pdp-add-pill-btn">Add to Bag</button>
-          <div class="pdp-compact-meta">
-            <strong id="pdpCompactName" class="pdp-compact-name">Neem &amp; Vetiver Face Wash</strong>
-            <span id="pdpCompactPrice" class="pdp-compact-price">₹349</span>
-          </div>
           <div class="pdp-card-qty" aria-label="Quantity">
             <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
             <span id="pdpQtyVal">1</span>
             <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
           </div>
+
+          <div class="pdp-compact-meta">
+            <strong id="pdpCompactName" class="pdp-compact-name">Neem &amp; Vetiver Face Wash</strong>
+            <span id="pdpCompactPrice" class="pdp-compact-price">₹349</span>
+          </div>
+
+          <button type="button" id="pdpAddCartBtn" class="pdp-add-pill-btn" aria-label="Add to Cart">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span id="pdpAddCartLabel">Cart</span>
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Bottom-Right Ambient Sound Button on PDP (aligned on exact horizontal axis of compact pill!) -->
+    <!-- Bottom-Right Ambient Sound Button on PDP (also enters smoothly with dock!) -->
     <button type="button" id="pdpSoundBtn" class="dock-sound-btn pdp-sound-btn" aria-label="Play ambient sound" aria-pressed="false">
       <span class="sound-eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
@@ -475,8 +483,8 @@
     </div>
   </div>
 
-  <script defer src="js/data.js?v=8"></script>
-  <script defer src="js/audio.js?v=8"></script>
-  <script defer src="js/step1.js?v=8"></script>
+  <script defer src="js/data.js?v=9"></script>
+  <script defer src="js/audio.js?v=9"></script>
+  <script defer src="js/step1.js?v=9"></script>
 </body>
 </html>
