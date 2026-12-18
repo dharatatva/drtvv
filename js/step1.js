@@ -1,11 +1,12 @@
 /**
- * Dharatatva — Step 1 v10 Controller
- * - PDP Bare Shortcut Heads (DETAILS • REVIEWS • FAQ) + Full-Height Photo Frosted Card (bare Qty + "+ CART")
- * - ALL CAPS Category Label matching "+ BAG" font size across Grid & List views
- * - Bulletproof PDP Scroll Over Hero/Video (pauses reel on vertical drag >6px, zero dead-zone!)
- * - Psychoactive Sequential Left-to-Right Word Scrub on PDP Story (video_1.mp4!)
- * - Global Bidirectional Write-In Scroll Reveal (replays cleanly on scroll down & back up! video_2.mp4)
- * - Full-Screen Top-Right Pop Cart Drawer (Right-to-Left + Menu Pop Open/Close! video_2.mp4)
+ * Dharatatva — Step 1 v11 Controller
+ * - List View & PDP Single-Play Media: plays ONCE cleanly then auto-stops & restores front image;
+ *   user can replay anytime via Play/Pause button!
+ * - 60fps Pure-GPU PDP Transitions (ZERO layout-property top/left/width/height animation!):
+ *   * From List View: seamless zero-jump GPU lift & crossfade (identical elevated 74% hero bottle!)
+ *   * From Grid View: pure GPU translate3d+scale card glide & clean 1-frame handoff (zero double-bottle!)
+ * - Solid ADD Pill + Circular Shopping Bag (Grid/List) & Circular Shopping Cart (PDP)
+ * - Larger PDP Frosted Card Title + Tighter Price/Qty Spacing
  */
 (function () {
   "use strict";
@@ -24,12 +25,12 @@
     idleResumeMs: 2600,
     listVideoDelayMs: 3500,
     listReelDurationMs: 9000,
-    pdpZoomMs: 720,
-    pdpPageFadeAtMs: 440,
-    pdpTitleDelayMs: 880,
-    pdpDockDelayMs: 1120,
+    pdpGridZoomMs: 520,           // Pure-GPU 60fps card-to-hero glide from Grid View
+    pdpListLiftMs: 320,           // Seamless zero-jump GPU lift from List View
+    pdpTitleDelayMs: 140,         // Staggered title glide AFTER landing
+    pdpDockDelayMs: 340,          // Staggered frosted dock flow-in AFTER landing
     pdpVideoDelayMs: 3600,
-    pdpReelDurationMs: 9500
+    pdpReelDurationMs: 9000
   };
 
   var LABELS = {
@@ -88,6 +89,7 @@
     cartOpen: false,
     cartClosing: false,
     pdpOpen: false,
+    pdpOriginView: "grid",
     pdpProduct: null,
     pdpVariantIdx: 0,
     pdpQty: 1,
@@ -159,19 +161,19 @@
 
   function loadCart() {
     try {
-      var raw = localStorage.getItem("dt_v10_cart");
+      var raw = localStorage.getItem("dt_v11_cart");
       var parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) { return []; }
   }
 
   function saveCart() {
-    try { localStorage.setItem("dt_v10_cart", JSON.stringify(state.cart)); } catch (e) {}
+    try { localStorage.setItem("dt_v11_cart", JSON.stringify(state.cart)); } catch (e) {}
     updateCartBadge();
   }
 
   function loadUserPhone() {
-    try { return localStorage.getItem("dt_v10_phone") || ""; } catch (e) { return ""; }
+    try { return localStorage.getItem("dt_v11_phone") || ""; } catch (e) { return ""; }
   }
 
   function showToast(msg) {
@@ -208,7 +210,7 @@
     return ((val % totalCount) + totalCount) % totalCount;
   }
 
-  /* ==================== GLOBAL BIDIRECTIONAL WRITE-IN SCROLL REVEAL (video_2.mp4!) ==================== */
+  /* ==================== GLOBAL BIDIRECTIONAL WRITE-IN SCROLL REVEAL ==================== */
   function prepareWriteLines(container) {
     if (!container) return;
     container.querySelectorAll(".dt-write-line").forEach(function (el) {
@@ -246,17 +248,12 @@
       return;
     }
 
-    // Reset all targets first so opening or scrolling back cleanly triggers the live write-in!
     targets.forEach(function (el) { el.classList.remove("is-written"); });
 
     var obs = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-written");
-        } else {
-          // Bidirectional reset: when scrolled out (up OR down), resets so re-entering writes again!
-          entry.target.classList.remove("is-written");
-        }
+        if (entry.isIntersecting) entry.target.classList.add("is-written");
+        else entry.target.classList.remove("is-written");
       });
     }, { root: scrollRoot, threshold: 0.06, rootMargin: "0px 0px -18px 0px" });
 
@@ -336,7 +333,7 @@
 
         cardEl.addEventListener("click", function () {
           if (wasDragged) return;
-          openProductPage(prod, cardEl.getBoundingClientRect());
+          openProductPage(prod, cardEl.getBoundingClientRect(), "grid");
         });
 
         dom.ribbonLayer.appendChild(cardEl);
@@ -535,7 +532,7 @@
     pauseUntil = performance.now() + TIMING.idleResumeMs;
   }
 
-  /* ==================== 4. LIST VIEW ==================== */
+  /* ==================== 4. LIST VIEW — SINGLE-PLAY MEDIA ENGINE (STOPS AFTER 1 PLAY!) ==================== */
   function stopListMediaCompletely() {
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
@@ -548,7 +545,7 @@
     dom.listReelImgA.classList.remove("is-visible");
     dom.listReelImgB.classList.remove("is-visible");
     if (dom.listHeroVideo) {
-      try { dom.listHeroVideo.pause(); } catch (e) {}
+      try { dom.listHeroVideo.pause(); dom.listHeroVideo.currentTime = 0; } catch (e) {}
       dom.listHeroVideo.hidden = true;
     }
     dom.listHeroImg.style.opacity = "1";
@@ -577,8 +574,16 @@
     if (state.view !== "list") return;
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
-    reelState.status = "playing";
 
+    // If previous single-play finished, start fresh from beginning!
+    if (reelState.status === "ended" || reelState.progress >= 0.99) {
+      reelState.progress = 0;
+      reelState.activeSceneIdx = -1;
+      dom.listStoryFill.style.transform = "scaleX(0)";
+      if (dom.listHeroVideo) { try { dom.listHeroVideo.currentTime = 0; } catch (e) {} }
+    }
+
+    reelState.status = "playing";
     dom.listViewport.classList.add("is-video-playing");
 
     if (reelState.mode === "video" && dom.listHeroVideo) {
@@ -591,14 +596,22 @@
     syncActiveCircleBadge();
   }
 
-  function pauseListMediaToFrontImage() {
+  function pauseListMediaToFrontImage(markEnded) {
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
-    reelState.status = "paused";
+    reelState.status = markEnded ? "ended" : "paused";
+    if (markEnded) {
+      reelState.progress = 0;
+      reelState.activeSceneIdx = -1;
+      dom.listStoryFill.style.transform = "scaleX(0)";
+    }
     dom.listViewport.classList.remove("is-video-playing");
 
     if (reelState.mode === "video" && dom.listHeroVideo) {
-      try { dom.listHeroVideo.pause(); } catch (e) {}
+      try {
+        dom.listHeroVideo.pause();
+        if (markEnded) dom.listHeroVideo.currentTime = 0;
+      } catch (e) {}
       dom.listHeroVideo.hidden = true;
     }
     dom.listReelLayer.classList.remove("is-active");
@@ -610,7 +623,7 @@
 
   function toggleCenterCircleMedia() {
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    if (reelState.status === "playing") pauseListMediaToFrontImage();
+    if (reelState.status === "playing") pauseListMediaToFrontImage(false);
     else startOrResumeListMedia();
   }
 
@@ -618,8 +631,8 @@
     var scenes = stObj.scenes;
     if (!scenes.length) return;
     var count = scenes.length;
-    var scaled = progress01 * count;
-    var sIdx = Math.min(count - 1, Math.floor(scaled));
+    var scaled = Math.min(count - 0.0001, Math.max(0, progress01 * count));
+    var sIdx = Math.floor(scaled);
     var localP = scaled - sIdx;
     var curSrc = scenes[sIdx];
     var editorial = isEditorialSlide(curSrc);
@@ -641,7 +654,7 @@
       var edPanY = (localP - 0.5) * -6;
       curEl.style.transform = "translate3d(0," + edPanY.toFixed(1) + "px,0) scale(" + edZoom.toFixed(4) + ")";
     } else {
-      var zoom = 1.02 + localP * 0.07;
+      var zoom = 1.02 + localP * 0.065;
       var panX = (sIdx % 2 === 0 ? 1 : -1) * (localP - 0.5) * 10;
       var panY = (localP - 0.5) * -8;
       curEl.style.transform = "translate3d(" + panX.toFixed(1) + "px," + panY.toFixed(1) + "px,0) scale(" + zoom.toFixed(4) + ")";
@@ -652,12 +665,18 @@
     if (state.view !== "list" || reelState.status !== "playing" || anyOverlayOpen()) return;
     if (reelState.mode === "video" && dom.listHeroVideo && dom.listHeroVideo.duration) {
       reelState.progress = Math.max(0, Math.min(1, dom.listHeroVideo.currentTime / dom.listHeroVideo.duration));
+      dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
+      if (dom.listHeroVideo.ended) pauseListMediaToFrontImage(true);
     } else {
       reelState.progress += (dt * 1000) / TIMING.listReelDurationMs;
-      if (reelState.progress >= 1) reelState.progress = 0;
+      if (reelState.progress >= 1) {
+        // SINGLE-PLAY COMPLETE: Stop cleanly, hide progress bar, restore bottle, caption & normal circles!
+        pauseListMediaToFrontImage(true);
+        return;
+      }
       updateReelScene(reelState, dom.listReelImgA, dom.listReelImgB, reelState.progress, false);
+      dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
     }
-    dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
   }
 
   function syncActiveCircleBadge() {
@@ -806,7 +825,7 @@
     dom.catPillBtn.setAttribute("aria-expanded", "false");
   }
 
-  /* ==================== 5. FULL-BLEED CINEMATIC PRODUCT DETAIL PAGE (v10) ==================== */
+  /* ==================== 5. 60FPS GPU PRODUCT DETAIL PAGE (SINGLE-PLAY + ZERO-LAG!) ==================== */
   function stopPdpMediaCompletely() {
     clearTimeout(pdpMedia.delayTimer);
     pdpMedia.delayTimer = null;
@@ -817,7 +836,7 @@
     dom.pdpReelImgA.classList.remove("is-visible");
     dom.pdpReelImgB.classList.remove("is-visible");
     if (dom.pdpHeroVideo) {
-      try { dom.pdpHeroVideo.pause(); } catch (e) {}
+      try { dom.pdpHeroVideo.pause(); dom.pdpHeroVideo.currentTime = 0; } catch (e) {}
       dom.pdpHeroVideo.hidden = true;
     }
     dom.pdpHeroImg.style.opacity = "1";
@@ -846,6 +865,13 @@
     if (!state.pdpOpen) return;
     clearTimeout(pdpMedia.delayTimer);
     pdpMedia.delayTimer = null;
+
+    if (pdpMedia.status === "ended" || pdpMedia.progress >= 0.99) {
+      pdpMedia.progress = 0;
+      pdpMedia.activeSceneIdx = -1;
+      if (dom.pdpHeroVideo) { try { dom.pdpHeroVideo.currentTime = 0; } catch (e) {} }
+    }
+
     pdpMedia.status = "playing";
 
     if (pdpMedia.mode === "video" && dom.pdpHeroVideo) {
@@ -859,14 +885,21 @@
     updatePdpMediaBadge();
   }
 
-  function pausePdpMediaToFrontImage() {
+  function pausePdpMediaToFrontImage(markEnded) {
     clearTimeout(pdpMedia.delayTimer);
     pdpMedia.delayTimer = null;
     if (pdpMedia.status === "idle") return;
-    pdpMedia.status = "paused";
+    pdpMedia.status = markEnded ? "ended" : "paused";
+    if (markEnded) {
+      pdpMedia.progress = 0;
+      pdpMedia.activeSceneIdx = -1;
+    }
 
     if (pdpMedia.mode === "video" && dom.pdpHeroVideo) {
-      try { dom.pdpHeroVideo.pause(); } catch (e) {}
+      try {
+        dom.pdpHeroVideo.pause();
+        if (markEnded) dom.pdpHeroVideo.currentTime = 0;
+      } catch (e) {}
       dom.pdpHeroVideo.hidden = true;
     }
     dom.pdpReelLayer.classList.remove("is-active");
@@ -879,7 +912,7 @@
   function togglePdpHeroMedia() {
     if (!state.pdpOpen) return;
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    if (pdpMedia.status === "playing") pausePdpMediaToFrontImage();
+    if (pdpMedia.status === "playing") pausePdpMediaToFrontImage(false);
     else startOrResumePdpMedia();
   }
 
@@ -891,6 +924,9 @@
     } else if (pdpMedia.status === "paused") {
       dom.pdpMediaBadge.textContent = "▶ Tap to resume";
       dom.pdpMediaBadge.classList.add("is-show");
+    } else if (pdpMedia.status === "ended") {
+      dom.pdpMediaBadge.textContent = "▶ Tap to replay";
+      dom.pdpMediaBadge.classList.add("is-show");
     } else {
       dom.pdpMediaBadge.classList.remove("is-show");
     }
@@ -900,7 +936,10 @@
     if (!state.pdpOpen || pdpMedia.status !== "playing" || state.cartOpen || state.cartClosing) return;
     if (pdpMedia.mode === "reel") {
       pdpMedia.progress += (dt * 1000) / TIMING.pdpReelDurationMs;
-      if (pdpMedia.progress >= 1) pdpMedia.progress = 0;
+      if (pdpMedia.progress >= 1) {
+        pausePdpMediaToFrontImage(true);
+        return;
+      }
       updateReelScene(pdpMedia, dom.pdpReelImgA, dom.pdpReelImgB, pdpMedia.progress, false);
     }
   }
@@ -917,7 +956,6 @@
     dom.pdpHeroImg.alt = prod.name;
     dom.pdpCatKicker.textContent = (catObj ? (catObj.label + " · " + catObj.subtitle) : prod.category).toUpperCase();
 
-    // Sequential Psychoactive scrub spans (video_1.mp4!)
     dom.pdpStoryReveal.innerHTML = "";
     pdpRevealWords = [];
     var words = (prod.story || "").trim().split(/\s+/);
@@ -937,7 +975,7 @@
       b.className = "pdp-gal-thumb" + (i === 0 ? " is-active" : "");
       b.innerHTML = '<img src="' + src + '" alt="" />';
       b.addEventListener("click", function () {
-        pausePdpMediaToFrontImage();
+        pausePdpMediaToFrontImage(false);
         dom.pdpHeroImg.src = src;
         dom.pdpGalleryStrip.querySelectorAll(".pdp-gal-thumb").forEach(function (el, k) {
           el.classList.toggle("is-active", k === i);
@@ -1033,7 +1071,7 @@
     dom.pdpCardMrp.textContent = fmtPrice(info.mrp * state.pdpQty);
     dom.pdpCardSize.textContent = info.size ? ("· " + info.size) : "";
     dom.pdpQtyVal.textContent = String(state.pdpQty);
-    dom.pdpAddCartLabel.textContent = "CART";
+    dom.pdpAddCartLabel.textContent = "ADD";
   }
 
   function setActivePdpChip(secId) {
@@ -1049,7 +1087,7 @@
 
     if (st > 10) {
       if (pdpMedia.delayTimer) { clearTimeout(pdpMedia.delayTimer); pdpMedia.delayTimer = null; }
-      if (pdpMedia.status === "playing") pausePdpMediaToFrontImage();
+      if (pdpMedia.status === "playing") pausePdpMediaToFrontImage(false);
     }
 
     var titleOp = Math.max(0, 1 - st / 150);
@@ -1059,13 +1097,12 @@
 
     var recess = Math.min(1, st / (vh * 0.72));
     var boxScale = 1 + recess * 0.04;
-    var boxOp = 1 - recess * 0.52;
+    var boxOp = 1 - recess * 0.56;
     dom.pdpMediaBox.style.transform = "scale(" + boxScale.toFixed(3) + ")";
     dom.pdpMediaBox.style.opacity = boxOp.toFixed(3);
 
     dom.pdpActionCard.classList.toggle("is-compact", st > 84);
 
-    // PSYCHOACTIVE SEQUENTIAL LEFT-TO-RIGHT WORD SCRUB (video_1.mp4!)
     if (pdpRevealWords.length && dom.pdpStoryReveal) {
       var sRect = dom.pdpStoryReveal.getBoundingClientRect();
       var p = Math.max(0, Math.min(1, (vh * 0.80 - sRect.top) / Math.max(120, sRect.height + vh * 0.14)));
@@ -1083,91 +1120,130 @@
     else setActivePdpChip("pdpSecDetails");
   }
 
-  function openProductPage(prod, sourceRect) {
+  /* 60fps PURE-GPU OPEN:
+     - From List View: seamless zero-jump GPU lift (bottle already matches exact 74% hero framing!)
+     - From Grid View: pure GPU translate3d+scale card glide (ZERO top/left/width/height reflow!) */
+  function openProductPage(prod, sourceRect, originView) {
     if (loaderActive || !prod || state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
     closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeCartDrawer(false, true); closeInfoSheet();
 
-    if (state.view === "list" && reelState.status === "playing") {
-      pauseListMediaToFrontImage();
+    if (state.view === "list") {
+      if (reelState.delayTimer) { clearTimeout(reelState.delayTimer); reelState.delayTimer = null; }
+      if (reelState.status === "playing") pauseListMediaToFrontImage(false);
     }
 
     populatePdpContent(prod);
     state.pdpOpen = true;
+    state.pdpOriginView = originView || state.view;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
 
-    var vpRect = (state.view === "grid" ? dom.ribbonViewport : dom.listViewport).getBoundingClientRect();
-    var targetLeft = Math.round(vpRect.left || 0);
-    var targetWidth = Math.round(vpRect.width || window.innerWidth);
-    var targetHeight = Math.round(vpRect.height || window.innerHeight);
+    if (state.pdpOriginView === "list") {
+      // SEAMLESS LIST -> PDP: Zero shrinking box, zero double-bottle, pure 60fps GPU lift!
+      state.pdpSourceRect = null;
+      dom.pdpZoomGhost.style.visibility = "hidden";
+      dom.pdpZoomGhost.style.opacity = "0";
+      dom.pdpZoomBackdrop.classList.remove("is-open");
 
-    var startRect = (sourceRect && sourceRect.width > 12) ? {
+      dom.pdpPage.classList.remove("is-closing-slide", "is-title-in", "is-dock-in", "is-open");
+      dom.pdpPage.classList.add("is-instant", "is-list-enter");
+      void dom.pdpPage.offsetWidth;
+      dom.pdpPage.classList.remove("is-instant");
+
+      requestAnimationFrame(function () {
+        document.body.classList.add("is-pdp-open");
+        dom.pdpPage.classList.remove("is-list-enter");
+        dom.pdpPage.classList.add("is-open");
+        dom.pdpPage.setAttribute("aria-hidden", "false");
+        updatePdpScrollEffects();
+      });
+
+      pdpAnimTimers.push(setTimeout(function () {
+        if (state.pdpOpen) dom.pdpPage.classList.add("is-title-in");
+      }, TIMING.pdpListLiftMs + TIMING.pdpTitleDelayMs));
+
+      pdpAnimTimers.push(setTimeout(function () {
+        if (state.pdpOpen) dom.pdpPage.classList.add("is-dock-in");
+        schedulePdpAutoVideo(prod);
+      }, TIMING.pdpListLiftMs + TIMING.pdpDockDelayMs));
+      return;
+    }
+
+    // PURE-GPU GRID CARD -> PDP HERO GLIDE (ZERO layout thrashing!)
+    var vpRect = dom.ribbonViewport.getBoundingClientRect();
+    var targetLeft = Math.round(vpRect.left || 0);
+    var targetW = Math.round(vpRect.width || window.innerWidth);
+    var targetH = Math.round((vpRect.height || window.innerHeight) * 0.74);
+
+    var sr = (sourceRect && sourceRect.width > 12) ? {
       top: Math.round(sourceRect.top),
       left: Math.round(sourceRect.left),
       width: Math.round(sourceRect.width),
       height: Math.round(sourceRect.height)
     } : {
-      top: Math.round(targetHeight * 0.30),
-      left: Math.round(targetLeft + targetWidth * 0.25),
+      top: Math.round(targetH * 0.32),
+      left: Math.round(targetLeft + targetW * 0.25),
       width: Math.round(metrics.cardW),
       height: Math.round(metrics.cardH)
     };
-    state.pdpSourceRect = startRect;
+    state.pdpSourceRect = sr;
 
-    dom.pdpPage.classList.remove("is-closing-slide", "is-title-in", "is-dock-in", "is-open");
+    var sx = sr.width / Math.max(1, targetW);
+    var sy = sr.height / Math.max(1, targetH);
+    var dx = sr.left - targetLeft;
+    var dy = sr.top;
+
+    dom.pdpPage.classList.remove("is-closing-slide", "is-list-enter", "is-title-in", "is-dock-in", "is-open");
     dom.pdpZoomBackdrop.classList.add("is-open");
 
     var ghost = dom.pdpZoomGhost;
     dom.pdpZoomGhostImg.src = prod.image;
     ghost.style.transition = "none";
-    ghost.style.top = startRect.top + "px";
-    ghost.style.left = startRect.left + "px";
-    ghost.style.width = startRect.width + "px";
-    ghost.style.height = startRect.height + "px";
-    ghost.style.borderRadius = "16px";
+    ghost.style.left = targetLeft + "px";
+    ghost.style.top = "0px";
+    ghost.style.width = targetW + "px";
+    ghost.style.height = targetH + "px";
+    ghost.style.borderRadius = "18px";
+    ghost.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
     ghost.style.opacity = "1";
     ghost.style.visibility = "visible";
     void ghost.offsetWidth;
 
     ghost.style.transition =
-      "top " + TIMING.pdpZoomMs + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
-      "left " + TIMING.pdpZoomMs + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
-      "width " + TIMING.pdpZoomMs + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
-      "height " + TIMING.pdpZoomMs + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
-      "border-radius " + Math.round(TIMING.pdpZoomMs * 0.85) + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
-      "opacity 0.24s ease";
+      "transform " + TIMING.pdpGridZoomMs + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
+      "border-radius " + Math.round(TIMING.pdpGridZoomMs * 0.85) + "ms cubic-bezier(0.22, 1, 0.36, 1)";
 
     requestAnimationFrame(function () {
-      ghost.style.top = "0px";
-      ghost.style.left = targetLeft + "px";
-      ghost.style.width = targetWidth + "px";
-      ghost.style.height = targetHeight + "px";
+      ghost.style.transform = "translate3d(0,0,0) scale(1,1)";
       ghost.style.borderRadius = "0px";
     });
 
+    // Clean 1-frame zero-flicker handoff right as ghost lands (NO overlapping mid-flight double bottle!)
     pdpAnimTimers.push(setTimeout(function () {
+      if (!state.pdpOpen) return;
       document.body.classList.add("is-pdp-open");
-      dom.pdpPage.classList.add("is-open");
+      dom.pdpPage.classList.add("is-instant", "is-open");
       dom.pdpPage.setAttribute("aria-hidden", "false");
       updatePdpScrollEffects();
-    }, TIMING.pdpPageFadeAtMs));
+      void dom.pdpPage.offsetWidth;
+      dom.pdpPage.classList.remove("is-instant");
 
-    pdpAnimTimers.push(setTimeout(function () {
       ghost.style.opacity = "0";
+      ghost.style.visibility = "hidden";
       dom.pdpZoomBackdrop.classList.remove("is-open");
-      pdpAnimTimers.push(setTimeout(function () { ghost.style.visibility = "hidden"; }, 260));
       schedulePdpAutoVideo(prod);
-    }, TIMING.pdpZoomMs));
+    }, TIMING.pdpGridZoomMs));
 
     pdpAnimTimers.push(setTimeout(function () {
       if (state.pdpOpen) dom.pdpPage.classList.add("is-title-in");
-    }, TIMING.pdpTitleDelayMs));
+    }, TIMING.pdpGridZoomMs + TIMING.pdpTitleDelayMs));
 
     pdpAnimTimers.push(setTimeout(function () {
       if (state.pdpOpen) dom.pdpPage.classList.add("is-dock-in");
-    }, TIMING.pdpDockDelayMs));
+    }, TIMING.pdpGridZoomMs + TIMING.pdpDockDelayMs));
   }
 
+  /* 60fps PURE-GPU CLOSE (Matches Origin View Cleanly!) */
   function closeProductPage() {
     if (!state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
@@ -1175,57 +1251,65 @@
     state.pdpOpen = false;
     dom.pdpZoomBackdrop.classList.remove("is-open");
 
-    var nearTop = dom.pdpScrollBody.scrollTop < 140;
+    var nearTop = dom.pdpScrollBody.scrollTop < 120;
     var orig = state.pdpSourceRect;
 
-    if (nearTop && orig && state.pdpProduct) {
-      var pageRect = dom.pdpPage.getBoundingClientRect();
+    if (state.pdpOriginView === "grid" && nearTop && orig && state.pdpProduct) {
+      var vpRect = dom.ribbonViewport.getBoundingClientRect();
+      var targetLeft = Math.round(vpRect.left || 0);
+      var targetW = Math.round(vpRect.width || window.innerWidth);
+      var targetH = Math.round((vpRect.height || window.innerHeight) * 0.74);
+
+      var sx = orig.width / Math.max(1, targetW);
+      var sy = orig.height / Math.max(1, targetH);
+      var dx = orig.left - targetLeft;
+      var dy = orig.top;
+
       var ghost = dom.pdpZoomGhost;
       dom.pdpZoomGhostImg.src = state.pdpProduct.image;
       ghost.style.transition = "none";
+      ghost.style.left = targetLeft + "px";
       ghost.style.top = "0px";
-      ghost.style.left = Math.round(pageRect.left) + "px";
-      ghost.style.width = Math.round(pageRect.width) + "px";
-      ghost.style.height = Math.round(pageRect.height) + "px";
+      ghost.style.width = targetW + "px";
+      ghost.style.height = targetH + "px";
       ghost.style.borderRadius = "0px";
+      ghost.style.transform = "translate3d(0,0,0) scale(1,1)";
       ghost.style.opacity = "1";
       ghost.style.visibility = "visible";
       void ghost.offsetWidth;
 
+      dom.pdpPage.classList.add("is-instant");
       dom.pdpPage.classList.remove("is-dock-in", "is-title-in", "is-open");
       dom.pdpPage.setAttribute("aria-hidden", "true");
       document.body.classList.remove("is-pdp-open");
+      void dom.pdpPage.offsetWidth;
+      dom.pdpPage.classList.remove("is-instant");
 
       ghost.style.transition =
-        "top 0.50s cubic-bezier(0.32, 0, 0.2, 1), " +
-        "left 0.50s cubic-bezier(0.32, 0, 0.2, 1), " +
-        "width 0.50s cubic-bezier(0.32, 0, 0.2, 1), " +
-        "height 0.50s cubic-bezier(0.32, 0, 0.2, 1), " +
-        "border-radius 0.44s cubic-bezier(0.32, 0, 0.2, 1), " +
-        "opacity 0.22s ease 0.28s";
+        "transform 0.42s cubic-bezier(0.32, 0, 0.2, 1), " +
+        "border-radius 0.36s cubic-bezier(0.32, 0, 0.2, 1), " +
+        "opacity 0.18s ease 0.24s";
 
       requestAnimationFrame(function () {
-        ghost.style.top = orig.top + "px";
-        ghost.style.left = orig.left + "px";
-        ghost.style.width = orig.width + "px";
-        ghost.style.height = orig.height + "px";
-        ghost.style.borderRadius = "16px";
+        ghost.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+        ghost.style.borderRadius = "18px";
         ghost.style.opacity = "0";
       });
 
-      pdpAnimTimers.push(setTimeout(function () { ghost.style.visibility = "hidden"; }, 520));
+      pdpAnimTimers.push(setTimeout(function () { ghost.style.visibility = "hidden"; }, 440));
     } else {
-      dom.pdpPage.classList.add("is-closing-slide");
+      // Silky 60fps reverse fade/glide back to List View (or scrolled PDP close)
       dom.pdpPage.classList.remove("is-dock-in", "is-title-in");
+      dom.pdpPage.classList.add(state.pdpOriginView === "list" && nearTop ? "is-list-enter" : "is-closing-slide");
       document.body.classList.remove("is-pdp-open");
       pdpAnimTimers.push(setTimeout(function () {
-        dom.pdpPage.classList.remove("is-open", "is-closing-slide");
+        dom.pdpPage.classList.remove("is-open", "is-list-enter", "is-closing-slide");
         dom.pdpPage.setAttribute("aria-hidden", "true");
       }, 300));
     }
   }
 
-  /* ==================== 6. CORNER-MORPH DRAWERS (MENU, USER, & FULL-SCREEN RIGHT-TO-LEFT CART!) ==================== */
+  /* ==================== 6. CORNER-MORPH DRAWERS ==================== */
   function closeAllPopups() {
     closeCatPopup();
     closeMenu(false, true);
@@ -1371,13 +1455,12 @@
     }, 500));
   }
 
-  /* FULL-SCREEN RIGHT-TO-LEFT POP CART DRAWER (Menu Pop Animation + video_2.mp4 Editorial Aesthetic!) */
   function openCartDrawer() {
     if (loaderActive || state.cartOpen) return;
     clearListTimers(cartCloseTimers);
     closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeInfoSheet();
 
-    if (state.pdpOpen && pdpMedia.status === "playing") pausePdpMediaToFrontImage();
+    if (state.pdpOpen && pdpMedia.status === "playing") pausePdpMediaToFrontImage(false);
 
     state.cartOpen = true;
     state.cartClosing = false;
@@ -1407,7 +1490,6 @@
       dom.cartDrawerPanel.style.height = fullH + "px";
     });
 
-    // Trigger bidirectional write-in reveal inside Cart drawer once popped open!
     setTimeout(function () {
       if (state.cartOpen) observeWriteReveals("cart", dom.cartScrollBody);
     }, 240);
@@ -1432,7 +1514,6 @@
       return;
     }
 
-    // Identical two-step elastic pop-back close into top-right Cart icon!
     state.cartClosing = true;
     dom.cartDrawerPanel.classList.add("is-closing");
     dom.cartScrim.classList.remove("is-open");
@@ -1683,7 +1764,15 @@
       renderRibbon(null);
     }, { passive: false });
 
-    // List View horizontal swipe + tap hero photo -> smooth 720ms zoom into PDP
+    // Single-play ended events for real MP4 videos
+    if (dom.listHeroVideo) {
+      dom.listHeroVideo.addEventListener("ended", function () { pauseListMediaToFrontImage(true); });
+    }
+    if (dom.pdpHeroVideo) {
+      dom.pdpHeroVideo.addEventListener("ended", function () { pausePdpMediaToFrontImage(true); });
+    }
+
+    // List View horizontal swipe + seamless tap hero photo -> PDP
     var lx = 0, ly = 0, lSwiped = false;
     dom.listHeroStage.addEventListener("touchstart", function (e) {
       if (!e.touches.length) return;
@@ -1704,10 +1793,7 @@
     dom.listHeroStage.addEventListener("click", function () {
       if (lSwiped || anyOverlayOpen()) return;
       var node = nodes[state.listIndex];
-      if (node && node.prod) {
-        var r = dom.listHeroStage.getBoundingClientRect();
-        openProductPage(node.prod, { top: r.top + r.height * 0.14, left: r.left + r.width * 0.14, width: r.width * 0.72, height: r.height * 0.56 });
-      }
+      if (node && node.prod) openProductPage(node.prod, null, "list");
     });
 
     dom.pdpScrollBody.addEventListener("scroll", function () {
@@ -1719,9 +1805,6 @@
       });
     }, { passive: true });
 
-    // Bulletproof Touch-Drag & Short-Tap Handler on PDP Hero Area:
-    // Dragging vertically immediately pauses video/reel so native scroll NEVER stalls!
-    // Short clean tap (<10px move) toggles video pause/resume!
     var tapX = 0, tapY = 0, tapAt = 0, heroDragged = false;
     dom.pdpHeroSpacer.addEventListener("touchstart", function (e) {
       if (!e.touches.length) return;
@@ -1736,7 +1819,7 @@
       if (dy > 6) {
         heroDragged = true;
         if (pdpMedia.delayTimer) { clearTimeout(pdpMedia.delayTimer); pdpMedia.delayTimer = null; }
-        if (pdpMedia.status === "playing") pausePdpMediaToFrontImage();
+        if (pdpMedia.status === "playing") pausePdpMediaToFrontImage(false);
       }
     }, { passive: true });
     dom.pdpHeroSpacer.addEventListener("touchend", function (e) {
@@ -1747,7 +1830,6 @@
       if (dist < 10 && dur < 320) togglePdpHeroMedia();
     }, { passive: true });
 
-    // Desktop click fallback on hero spacer
     dom.pdpHeroSpacer.addEventListener("click", function () {
       if (("ontouchstart" in window) || !state.pdpOpen || dom.pdpScrollBody.scrollTop > 20) return;
       togglePdpHeroMedia();
@@ -2016,7 +2098,7 @@
       var digits = (dom.accountPhoneInput.value || "").replace(/\D/g, "");
       if (digits.length !== 10) { showToast("Please enter a 10-digit mobile number"); return; }
       state.userPhone = digits;
-      try { localStorage.setItem("dt_v10_phone", digits); } catch (e) {}
+      try { localStorage.setItem("dt_v11_phone", digits); } catch (e) {}
       syncAccountUI();
       closeUserMenu(false, false);
       showToast("Signed in as +91 " + digits);
@@ -2028,7 +2110,7 @@
     // Grid & List Captions
     dom.gridCaptionTitleBtn.addEventListener("click", function () {
       var n = nodes[activeProdIdx];
-      if (n && n.prod) openProductPage(n.prod, n.el.getBoundingClientRect());
+      if (n && n.prod) openProductPage(n.prod, n.el.getBoundingClientRect(), "grid");
     });
     dom.gridQuickAddBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
@@ -2038,10 +2120,7 @@
 
     dom.listCaptionTitleBtn.addEventListener("click", function () {
       var node = nodes[state.listIndex];
-      if (node && node.prod) {
-        var r = dom.listHeroStage.getBoundingClientRect();
-        openProductPage(node.prod, { top: r.top + r.height * 0.14, left: r.left + r.width * 0.14, width: r.width * 0.72, height: r.height * 0.56 });
-      }
+      if (node && node.prod) openProductPage(node.prod, null, "list");
     });
     dom.listAddBagBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
@@ -2058,7 +2137,7 @@
         var targetId = chip.getAttribute("data-pdp-jump");
         var sec = $(targetId);
         if (!sec) return;
-        pausePdpMediaToFrontImage();
+        pausePdpMediaToFrontImage(false);
         setActivePdpChip(targetId);
         sec.scrollIntoView({ behavior: "smooth", block: "start" });
       });
@@ -2082,7 +2161,7 @@
     dom.catPillBtn.addEventListener("click", toggleCatPopup);
     dom.catPopupScrim.addEventListener("click", closeCatPopup);
 
-    // Full-Screen Top-Right Pop Cart Drawer
+    // Cart Drawer
     dom.cartScrim.addEventListener("click", function () { closeCartDrawer(true, false); });
     dom.cartCloseBtn.addEventListener("click", function () { closeCartDrawer(false, false); });
     dom.cartClearBtn.addEventListener("click", function () {

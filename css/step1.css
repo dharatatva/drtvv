@@ -1,13 +1,17 @@
 /* ==========================================================================
-   DHARATATVA — STEP 1 v10 CSS
-   1. PDP Bare Shortcut Heads (DETAILS • REVIEWS • FAQ) with solid black dots
-   2. PDP Frosted Card: Full-height photo (equal 8px top/bottom/left) + Name/Price
-      + Bare Qty (- 1 +) + Bare ALL-CAPS "+ CART" (compact frosted pill on scroll!)
-   3. Grid & List Bottom Category Label: ALL CAPS matching "+ BAG" font size
-   4. Tighter PDP 2-Line Title gap (Bhringraj / Elixir)
-   5. Zero Scroll Dead-Zone over PDP Hero/Video (GPU-promoted scroll layer + pan-y)
-   6. Psychoactive Sequential Word Scrub + Global Bidirectional Write-In Reveal
-   7. Full-Screen Top-Right Pop Cart Drawer (Right-to-Left + Menu Pop Open/Close!)
+   DHARATATVA — STEP 1 v11 CSS
+   1. List View:
+      - Single-play video/reel (auto-stops after 1 play; Play button replays).
+      - Elevated hero bottle framing (top: 0, height: 74%, soft bottom feather)
+        so ZERO bottle/shelf gets cut behind bottom caption, circles, or nav!
+      - Solid dark forest pill "ADD" + circular shopping-bag icon badge (Grid & List).
+   2. Product Detail Page (PDP):
+      - 60fps pure-GPU transitions ONLY (ZERO top/left/width/height animation!):
+        * From List View: seamless zero-jump lift & crossfade (identical elevated bottle!)
+        * From Grid View: pure GPU translate3d+scale card-to-hero glide & reverse!
+      - Elevated hero bottle framing matching List View identically (zero cut by story!).
+      - Frosted card: Larger editorial product name (17px), tighter gap between price
+        & bare qty, and Solid dark forest pill "ADD" + circular shopping-cart icon!
    ========================================================================== */
 
 :root {
@@ -92,7 +96,7 @@ button {
 .pdp-shortcut-heads button > *,
 .parchment-sheet button > *,
 .cat-popup button > *,
-.caption-add-btn > * {
+.solid-add-pill > * {
   pointer-events: none;
 }
 
@@ -103,19 +107,16 @@ body.is-pdp-open .site-header,
 body.is-pdp-open .bottom-dock {
   opacity: 0 !important;
   pointer-events: none !important;
-  transition: opacity 0.24s ease;
+  transition: opacity 0.20s ease;
 }
 
-/* ==================== GLOBAL BIDIRECTIONAL WRITE-IN SCROLL REVEAL (video_2.mp4!) ==================== */
+/* ==================== GLOBAL BIDIRECTIONAL WRITE-IN SCROLL REVEAL ==================== */
 .dt-write-block {
   opacity: 0.14;
   transform: translate3d(0, 12px, 0);
   transition: opacity 0.44s var(--ease-silk), transform 0.50s var(--ease-silk);
 }
-.dt-write-block.is-written {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
+.dt-write-block.is-written { opacity: 1; transform: translate3d(0, 0, 0); }
 
 .dt-write-line .wr-word {
   display: inline;
@@ -123,9 +124,55 @@ body.is-pdp-open .bottom-dock {
   transition: opacity 0.26s ease;
   transition-delay: 0ms;
 }
-.dt-write-line.is-written .wr-word {
-  opacity: 1;
-  transition-delay: var(--wr-d, 0ms);
+.dt-write-line.is-written .wr-word { opacity: 1; transition-delay: var(--wr-d, 0ms); }
+
+/* ==================== SHARED SOLID "ADD" PILL + CIRCULAR ICON (GRID, LIST, & PDP!) ==================== */
+.solid-add-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 30px;
+  padding: 3px 4px 3px 12px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #FAF6ED;
+  box-shadow: 0 8px 18px -6px rgba(26, 40, 28, 0.44), inset 0 1px 0 rgba(255, 252, 245, 0.16);
+  transition: transform 0.12s ease, background-color 0.14s ease;
+  flex-shrink: 0;
+}
+.solid-add-pill:active { transform: scale(0.92); background: var(--forest-deep); }
+
+.solid-pill-txt {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #FAF6ED;
+}
+
+.solid-pill-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FAF6ED;
+  color: var(--forest-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pdp-solid-cart-pill {
+  margin-left: auto;
+  height: 32px;
+  padding: 3px 4px 3px 13px;
+}
+.pdp-solid-cart-pill .solid-pill-circle {
+  width: 24px;
+  height: 24px;
 }
 
 /* ==================== 1. CONTINUOUS CURVED RIBBON STAGE (GRID VIEW) ==================== */
@@ -241,13 +288,13 @@ body.is-rising .edge-fade, body.is-chrome-ready .edge-fade { opacity: 1; }
 .edge-fade-bottom { bottom: 0; height: calc(176px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(244, 237, 223, 0.98) 0%, rgba(244, 237, 223, 0.80) 56%, rgba(244, 237, 223, 0) 100%); }
 
 /* ==================== 2. SHARED BORDERLESS EDITORIAL PRODUCT CAPTION ==================== */
-.editorial-product-caption { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; width: 100%; padding: 0 16px; }
+.editorial-product-caption { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; width: 100%; padding: 0 16px; }
 
 .grid-caption {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   z-index: 210;
   opacity: 0;
   transform: translateY(14px);
@@ -273,30 +320,12 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
   text-overflow: ellipsis;
 }
 
-.caption-price-row { display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-shadow: 0 1px 10px rgba(244, 237, 223, 0.96); }
+.caption-price-row { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-shadow: 0 1px 10px rgba(244, 237, 223, 0.96); }
 .caption-sale { font-family: var(--font-sans); font-size: 14.5px; font-weight: 800; color: var(--forest-deep); font-variant-numeric: tabular-nums; }
 .caption-mrp { font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--ink-muted); text-decoration: line-through; font-variant-numeric: tabular-nums; }
 .caption-dot { color: var(--brass); font-size: 12px; opacity: 0.8; }
 
-/* Shared bare "+ BAG" / "+ CART" ALL-CAPS action styling */
-.caption-add-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px 5px;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--forest);
-  border-bottom: 1.3px solid rgba(45, 64, 48, 0.44);
-  line-height: 1.1;
-  transition: transform 0.12s ease, opacity 0.14s ease;
-}
-.caption-add-btn:active { transform: scale(0.90); opacity: 0.7; }
-
-/* ==================== 3. LIST VIEW ==================== */
+/* ==================== 3. LIST VIEW (ELEVATED UNCUT HERO · SINGLE-PLAY REEL) ==================== */
 .list-viewport {
   position: fixed;
   top: 0;
@@ -307,6 +336,9 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
   width: 100%;
   max-width: var(--shell-max);
   background-color: var(--paper);
+  background-image: url("../assets/images/parchment-bg.webp");
+  background-size: cover;
+  background-position: center;
   overflow: hidden;
   z-index: 2;
 }
@@ -326,10 +358,36 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 .story-track { width: 100%; height: 2.5px; border-radius: 99px; background: rgba(36, 28, 20, 0.18); overflow: hidden; }
 .story-fill { display: block; width: 100%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brass) 0%, var(--forest) 100%); transform-origin: left center; transform: scaleX(0); }
 
-.list-hero-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; cursor: pointer; background: var(--paper); }
-.list-hero-img, .list-hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 32%; z-index: 1; transition: opacity 0.24s ease, transform 0.38s var(--ease-silk); }
-.list-hero-img.is-swapping { opacity: 0.32; transform: scale(1.03); }
-.list-hero-video { z-index: 3; object-position: center center; }
+.list-hero-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; cursor: pointer; background: transparent; }
+
+/* ELEVATED UNCUT BOTTLE FRAMING (top: 0, height: 74%, soft bottom feather -> entire bottle + base stays CLEAR above caption & nav!) */
+.list-hero-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 74%;
+  object-fit: cover;
+  object-position: center 44%;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  transition: opacity 0.24s ease, transform 0.38s var(--ease-silk);
+}
+.list-hero-img.is-swapping { opacity: 0.32; transform: scale(1.02); }
+
+.list-hero-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 76%;
+  object-fit: cover;
+  object-position: center center;
+  z-index: 3;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+}
 
 .list-reel-layer,
 .pdp-reel-layer {
@@ -342,52 +400,68 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
   background-image: url("../assets/images/parchment-bg.webp");
   background-size: cover;
   background-position: center;
-  transition: opacity 0.12s ease;
+  transition: opacity 0.14s ease;
   overflow: hidden;
 }
-.list-reel-layer.is-active, .pdp-reel-layer.is-active { opacity: 1; transition: opacity 0.34s ease; }
-.reel-scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; will-change: transform, opacity; transition: opacity 0.42s ease; }
+.list-reel-layer.is-active, .pdp-reel-layer.is-active { opacity: 1; transition: opacity 0.32s ease; }
+
+.reel-scene-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 74%;
+  object-fit: cover;
+  object-position: center 44%;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.40s ease;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+}
 .reel-scene-img.is-visible { opacity: 1; }
 
 .list-reel-layer .reel-scene-img.is-editorial-slide,
 .pdp-reel-layer .reel-scene-img.is-editorial-slide {
   width: 92%;
-  height: 70%;
-  top: 10%;
+  height: 66%;
+  top: 9%;
   left: 4%;
   right: auto;
   bottom: auto;
   object-fit: contain;
   border-radius: 18px;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
-.reel-sheen { position: absolute; inset: 0; background: linear-gradient(125deg, transparent 30%, rgba(255, 250, 232, 0.22) 50%, transparent 70%); opacity: 0; transform: translateX(-100%); }
+.reel-sheen { position: absolute; inset: 0; background: linear-gradient(125deg, transparent 30%, rgba(255, 250, 232, 0.20) 50%, transparent 70%); opacity: 0; transform: translateX(-100%); }
 .list-reel-layer.is-active .reel-sheen, .pdp-reel-layer.is-active .reel-sheen { opacity: 1; animation: dtReelSheen 4.4s ease-in-out infinite; }
 @keyframes dtReelSheen { 0% { transform: translateX(-100%); } 50% { transform: translateX(100%); } 100% { transform: translateX(100%); } }
 
-.list-top-scrim { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 40px); background: linear-gradient(180deg, rgba(244, 237, 223, 0.90) 0%, rgba(244, 237, 223, 0.42) 55%, rgba(244, 237, 223, 0) 100%); z-index: 12; pointer-events: none; }
+.list-top-scrim { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 34px); background: linear-gradient(180deg, rgba(244, 237, 223, 0.90) 0%, rgba(244, 237, 223, 0.42) 55%, rgba(244, 237, 223, 0) 100%); z-index: 12; pointer-events: none; }
 
 .list-bottom-scrim {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(300px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(0deg, rgba(244, 237, 223, 1) 0%, rgba(244, 237, 223, 0.96) 40%, rgba(244, 237, 223, 0.68) 66%, rgba(244, 237, 223, 0) 100%);
+  height: calc(250px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(0deg, rgba(244, 237, 223, 0.98) 0%, rgba(244, 237, 223, 0.86) 44%, rgba(244, 237, 223, 0) 100%);
   z-index: 12;
   pointer-events: none;
-  transition: height 0.42s var(--ease-silk);
+  transition: height 0.40s var(--ease-silk);
 }
-.list-viewport.is-video-playing .list-bottom-scrim { height: calc(196px + env(safe-area-inset-bottom, 0px)); }
+.list-viewport.is-video-playing .list-bottom-scrim { height: calc(170px + env(safe-area-inset-bottom, 0px)); }
 
-.list-bottom-stack { position: absolute; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 24; display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; }
+.list-bottom-stack { position: absolute; left: 0; right: 0; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 24; display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
 .list-bottom-stack > * { pointer-events: auto; }
 
 .list-caption { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition: opacity 0.34s var(--ease-silk), transform 0.38s var(--ease-silk); }
 .list-viewport.is-video-playing .list-caption { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.95); pointer-events: none !important; }
 
-.list-circles-track { width: 100%; height: 94px; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 6px; overflow: hidden; touch-action: pan-y; transform: translate3d(0, 0, 0); transition: transform 0.46s var(--ease-silk); }
-.list-viewport.is-video-playing .list-circles-track { transform: translate3d(0, 26px, 0); }
+.list-circles-track { width: 100%; height: 92px; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 6px; overflow: hidden; touch-action: pan-y; transform: translate3d(0, 0, 0); transition: transform 0.44s var(--ease-silk); }
+.list-viewport.is-video-playing .list-circles-track { transform: translate3d(0, 22px, 0); }
 
 .circle-thumb-item { position: relative; flex: 0 0 auto; width: clamp(50px, 14.0vw, 60px); height: clamp(50px, 14.0vw, 60px); border-radius: 50%; padding: 2px; opacity: 0.72; transition: width 0.28s var(--ease-silk), height 0.28s var(--ease-silk), opacity 0.22s ease, transform 0.16s ease; }
 .circle-thumb-item:active { transform: scale(0.92); }
@@ -402,13 +476,45 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 .circle-state-badge { position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--forest); color: #FAF6ED; border: 1.5px solid var(--paper); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(30, 44, 32, 0.36); pointer-events: none; }
 .circle-thumb-item.is-playing .circle-state-badge { background: var(--brass); }
 
-/* ==================== 4. FULL-BLEED CINEMATIC PRODUCT DETAIL PAGE (v10) ==================== */
-.pdp-zoom-backdrop { position: fixed; inset: 0; background: rgba(244, 237, 223, 0.88); z-index: 755; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.44s var(--ease-silk), visibility 0s linear 0.44s; }
-.pdp-zoom-backdrop.is-open { opacity: 1; visibility: visible; transition: opacity 0.44s var(--ease-silk), visibility 0s linear 0s; }
+/* ==================== 4. FULL-BLEED CINEMATIC PRODUCT DETAIL PAGE (60FPS GPU v11) ==================== */
+/* Soft parchment veil strictly during Grid->PDP GPU card glide */
+.pdp-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(244, 237, 223, 0.94);
+  z-index: 755;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.34s var(--ease-silk), visibility 0s linear 0.34s;
+}
+.pdp-zoom-backdrop.is-open { opacity: 1; visibility: visible; transition: opacity 0.34s var(--ease-silk), visibility 0s linear 0s; }
 
-.pdp-zoom-ghost { position: fixed; top: 0; left: 0; width: 120px; height: 160px; border-radius: 16px; overflow: hidden; z-index: 790; opacity: 0; visibility: hidden; pointer-events: none; background: var(--paper-deep); box-shadow: 0 28px 64px -14px rgba(30, 20, 8, 0.36); }
-.pdp-zoom-ghost img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+/* PURE-GPU Zoom Ghost: Fixed to exact PDP hero box (0..74%), animated ONLY via transform + opacity! */
+.pdp-zoom-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 74%;
+  overflow: hidden;
+  z-index: 790;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: top left;
+  will-change: transform, opacity;
+  background: var(--paper-deep);
+  box-shadow: 0 24px 56px -14px rgba(30, 20, 8, 0.32);
+}
+.pdp-zoom-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+}
 
+/* Main PDP Page — Smooth GPU Scale+Opacity transition for List View & instant crisp swap for Grid View */
 .pdp-page {
   position: fixed;
   top: 0;
@@ -420,15 +526,30 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
   max-width: var(--shell-max);
   z-index: 760;
   background-color: var(--paper);
+  background-image: url("../assets/images/parchment-bg.webp");
+  background-size: cover;
+  background-position: center;
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 0.34s var(--ease-silk), transform 0.30s var(--ease-silk), visibility 0s linear 0.34s;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform, opacity;
+  transition: opacity 0.30s var(--ease-silk), transform 0.36s var(--ease-silk), visibility 0s linear 0.30s;
 }
-.pdp-page.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.34s var(--ease-silk), transform 0.30s var(--ease-silk), visibility 0s linear 0s; }
-.pdp-page.is-closing-slide { opacity: 0; transform: translate3d(0, 28px, 0); }
+.pdp-page.is-instant { transition: none !important; }
+.pdp-page.is-list-enter { opacity: 0; transform: translate3d(0, 0, 0) scale(1.028); }
+.pdp-page.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: opacity 0.30s var(--ease-silk), transform 0.36s var(--ease-silk), visibility 0s linear 0s;
+}
+.pdp-page.is-closing-slide {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.99);
+}
 
 .pdp-top-scrim { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 34px); background: linear-gradient(180deg, rgba(244, 237, 223, 0.92) 0%, rgba(244, 237, 223, 0.56) 58%, rgba(244, 237, 223, 0) 100%); z-index: 45; pointer-events: none; }
 
@@ -447,28 +568,51 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 }
 .pdp-top-chrome > * { pointer-events: auto; }
 
-.pdp-back-btn { height: 36px; padding: 0 12px 0 8px; border-radius: 999px; background: rgba(250, 245, 234, 0.80); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.72); color: var(--ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 6px 16px -8px rgba(34, 24, 12, 0.22); transition: transform 0.14s ease; }
+.pdp-back-btn { height: 36px; padding: 0 12px 0 8px; border-radius: 999px; background: rgba(250, 245, 234, 0.92); border: 1px solid rgba(56, 42, 26, 0.14); color: var(--ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 6px 16px -8px rgba(34, 24, 12, 0.18); transition: transform 0.14s ease; }
 .pdp-back-btn:active { transform: scale(0.92); }
 
-.pdp-cart-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(250, 245, 234, 0.80); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.72); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px -8px rgba(34, 24, 12, 0.22); transition: transform 0.14s ease; }
+.pdp-cart-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(250, 245, 234, 0.92); border: 1px solid rgba(56, 42, 26, 0.14); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px -8px rgba(34, 24, 12, 0.18); transition: transform 0.14s ease; }
 .pdp-cart-btn:active { transform: scale(0.90); }
 body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
 
-/* FULL-BLEED Pinned Hero Stage — STRICT pointer-events: none on ALL descendants so touch ALWAYS hits scroller! */
+/* Pinned Hero Stage — STRICT pointer-events: none on ALL descendants! */
 .pdp-pinned-stage,
-.pdp-pinned-stage * {
-  pointer-events: none !important;
-}
+.pdp-pinned-stage * { pointer-events: none !important; }
 .pdp-pinned-stage { position: absolute; inset: 0; z-index: 10; overflow: hidden; }
 
-.pdp-media-box { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; overflow: hidden; background: var(--paper); will-change: transform, opacity; }
-.pdp-hero-img, .pdp-hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; z-index: 1; transition: opacity 0.24s ease; }
-.pdp-hero-video { z-index: 3; object-position: center center; }
+.pdp-media-box { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; will-change: transform, opacity; }
+
+/* IDENTICAL ELEVATED UNCUT BOTTLE FRAMING AS LIST VIEW (top: 0, height: 74%, center 44%, feathered base!) */
+.pdp-hero-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 74%;
+  object-fit: cover;
+  object-position: center 44%;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  transition: opacity 0.24s ease;
+}
+.pdp-hero-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 76%;
+  object-fit: cover;
+  object-position: center center;
+  z-index: 3;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+}
 
 .pdp-media-badge { position: absolute; right: 12px; top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 92px); z-index: 14; height: 24px; padding: 0 10px; border-radius: 999px; background: rgba(36, 28, 20, 0.68); color: #FAF6ED; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px; opacity: 0; transition: opacity 0.24s ease; }
 .pdp-media-badge.is-show { opacity: 1; }
 
-/* Tighter Delayed Two-Line Editorial Title (reduced gap between Line 1 & Line 2!) */
+/* Tighter Delayed Two-Line Editorial Title */
 .pdp-hero-title-wrap {
   position: absolute;
   top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 4px);
@@ -490,14 +634,14 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   text-shadow: 0 2px 16px rgba(244, 237, 223, 0.88);
   opacity: 0;
   will-change: transform, opacity;
-  transition: transform 0.78s var(--ease-silk), opacity 0.60s ease;
+  transition: transform 0.72s var(--ease-silk), opacity 0.54s ease;
 }
-.pdp-title-line.line-left { align-self: flex-start; color: var(--ink-soft); transform: translate3d(-62px, 0, 0); }
-.pdp-title-line.line-right { align-self: flex-end; color: var(--forest-deep); margin-top: -4px; transform: translate3d(62px, 0, 0); }
+.pdp-title-line.line-left { align-self: flex-start; color: var(--ink-soft); transform: translate3d(-56px, 0, 0); }
+.pdp-title-line.line-right { align-self: flex-end; color: var(--forest-deep); margin-top: -4px; transform: translate3d(56px, 0, 0); }
 .pdp-page.is-title-in .pdp-title-line { opacity: 1; transform: translate3d(0, 0, 0); }
-.pdp-page.is-title-in .pdp-title-line.line-right { transition-delay: 0.11s; }
+.pdp-page.is-title-in .pdp-title-line.line-right { transition-delay: 0.10s; }
 
-/* GPU-Promoted Full-Screen Scrollable Layer (ZERO dead-zone even during video/reel playback!) */
+/* GPU-Promoted Full-Screen Scrollable Layer (Zero Dead-Zone!) */
 .pdp-scroll-body {
   position: relative;
   z-index: 30;
@@ -513,9 +657,9 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   pointer-events: auto;
 }
 
-/* Non-empty hit-testable transparent surface so Android Chrome ALWAYS scrolls from ANY pixel on hero! */
+/* 57dvh Spacer -> Faded Story Teaser sits cleanly BENEATH the elevated bottle (ZERO overlap across bottle!) */
 .pdp-hero-spacer {
-  height: 62dvh;
+  height: 57dvh;
   background: rgba(255, 255, 255, 0.001);
   touch-action: pan-y;
   cursor: pointer;
@@ -523,20 +667,19 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 
 .pdp-content-sheet {
   position: relative;
-  min-height: 90dvh;
-  padding: 46px 18px 0 18px;
-  background: linear-gradient(180deg, rgba(244, 237, 223, 0) 0%, rgba(244, 237, 223, 0.66) 64px, rgba(244, 237, 223, 0.94) 140px, var(--paper) 220px);
+  min-height: 92dvh;
+  padding: 28px 18px 0 18px;
+  background: linear-gradient(180deg, rgba(244, 237, 223, 0) 0%, rgba(244, 237, 223, 0.72) 48px, rgba(244, 237, 223, 0.96) 115px, var(--paper) 180px);
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
 .pdp-section { scroll-margin-top: calc(var(--header-h) + 22px); display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px solid var(--rule); }
-.pdp-story-section { border-top: none; padding-top: 6px; }
+.pdp-story-section { border-top: none; padding-top: 4px; }
 
 .pdp-kicker { font-size: 10px; font-weight: 800; letter-spacing: 2.2px; color: var(--brass); text-transform: uppercase; text-shadow: 0 1px 10px rgba(244, 237, 223, 0.92); }
 
-/* Psychoactive Sequential Word-by-Word Scroll Scrub Story (video_1.mp4!) */
 .pdp-story-reveal {
   font-family: var(--font-serif);
   font-size: clamp(22px, 6vw, 27px);
@@ -581,7 +724,7 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 
 .pdp-bottom-veil { position: absolute; left: 0; right: 0; bottom: 0; height: calc(154px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(244, 237, 223, 0.98) 0%, rgba(244, 237, 223, 0.78) 54%, rgba(244, 237, 223, 0) 100%); z-index: 50; pointer-events: none; }
 
-/* ==================== PDP FLOATING DOCK: BARE HEADS WITH SOLID DOTS + FULL-HEIGHT PHOTO FROSTED CARD ==================== */
+/* ==================== PDP FLOATING DOCK: BARE HEADS + LARGER-TITLE FROSTED CARD + SOLID ADD PILL ==================== */
 .pdp-float-dock {
   position: absolute;
   left: 10px;
@@ -591,89 +734,59 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 7px;
   pointer-events: none;
   opacity: 0;
-  transform: translate3d(0, 30px, 0);
-  transition: opacity 0.62s var(--ease-silk), transform 0.68s var(--ease-silk);
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.52s var(--ease-silk), transform 0.58s var(--ease-silk);
 }
 .pdp-page.is-dock-in .pdp-float-dock { opacity: 1; transform: translate3d(0, 0, 0); }
 .pdp-page.is-dock-in .pdp-float-dock > * { pointer-events: auto; }
 
-/* BARE Shortcut Heads (NO PILLS!) with solid black centered dots */
-.pdp-shortcut-heads {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  padding-left: 6px;
-}
-.pdp-head-link {
-  padding: 2px 1px;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--ink);
-  opacity: 0.44;
-  text-shadow: 0 1px 10px rgba(244, 237, 223, 0.96);
-  transition: opacity 0.2s ease, transform 0.12s ease;
-}
-.pdp-head-link.is-active {
-  opacity: 1;
-  color: var(--forest-deep);
-}
+.pdp-shortcut-heads { display: inline-flex; align-items: center; gap: 11px; padding-left: 6px; }
+.pdp-head-link { padding: 2px 1px; font-family: var(--font-sans); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink); opacity: 0.44; text-shadow: 0 1px 10px rgba(244, 237, 223, 0.96); transition: opacity 0.2s ease, transform 0.12s ease; }
+.pdp-head-link.is-active { opacity: 1; color: var(--forest-deep); }
 .pdp-head-link:active { transform: scale(0.92); }
+.pdp-head-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: #14100C; display: inline-block; flex-shrink: 0; }
 
-.pdp-head-dot {
-  width: 4.5px;
-  height: 4.5px;
-  border-radius: 50%;
-  background: #14100C;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-/* Frosted-Glass Product Action Card: Full-Height Photo (equal 8px top/bottom/left) + Right Info & Bare Actions! */
+/* Warm Frosted Glass Card (no heavy live blur during animation -> 60fps silky!) */
 .pdp-action-card {
   width: 100%;
   border-radius: 20px;
-  background: rgba(250, 245, 234, 0.80);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(250, 245, 234, 0.90);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.84);
-  box-shadow: 0 18px 38px -12px rgba(34, 24, 12, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 18px 38px -12px rgba(34, 24, 12, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.95);
   padding: 8px;
   display: flex;
   flex-direction: row;
   align-items: stretch;
   gap: 11px;
   overflow: hidden;
-  transition: padding 0.30s var(--ease-silk), border-radius 0.30s var(--ease-silk), gap 0.28s var(--ease-silk);
+  transition: padding 0.28s var(--ease-silk), border-radius 0.28s var(--ease-silk), gap 0.26s var(--ease-silk);
 }
 
-/* Full-height photo with equal 8px top, bottom, left spacing! */
 .pdp-card-thumb {
-  width: 72px;
-  min-height: 82px;
+  width: 70px;
+  min-height: 80px;
   align-self: stretch;
   border-radius: 13px;
   object-fit: cover;
   border: 1px solid rgba(56, 42, 26, 0.14);
   flex-shrink: 0;
   background: var(--paper-deep);
-  transition: width 0.30s var(--ease-silk), min-height 0.30s var(--ease-silk), height 0.30s var(--ease-silk), border-radius 0.30s var(--ease-silk);
+  transition: width 0.28s var(--ease-silk), min-height 0.28s var(--ease-silk), height 0.28s var(--ease-silk), border-radius 0.28s var(--ease-silk);
 }
 
+/* Tighter vertical spacing so bigger product name fills space cleanly & reduces price->qty gap! */
 .pdp-card-right-col {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 2px 4px 2px 0;
-  gap: 6px;
+  justify-content: center;
+  padding: 1px 2px 1px 0;
+  gap: 4px;
 }
 
 .pdp-card-meta-top {
@@ -682,12 +795,13 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   flex-direction: column;
   gap: 2px;
 }
+/* Enlarged Product Name (17px) for prominent balance & minimal wasted gap above quantity row! */
 .pdp-card-name {
   display: block;
   font-family: var(--font-serif);
-  font-size: 14.5px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1.18;
+  line-height: 1.14;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
@@ -703,81 +817,31 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
-/* BARE Quantity Stepper (NO PILL, NO BORDER, NO BACKGROUND!) */
-.pdp-bare-qty {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-.pdp-bare-qty button {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.12s ease, background-color 0.14s ease;
-}
+.pdp-bare-qty { display: inline-flex; align-items: center; gap: 10px; }
+.pdp-bare-qty button { width: 24px; height: 24px; border-radius: 50%; font-size: 16px; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s ease, background-color 0.14s ease; }
 .pdp-bare-qty button:active { transform: scale(0.86); background: rgba(56, 42, 26, 0.08); }
-.pdp-bare-qty span {
-  min-width: 14px;
-  text-align: center;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
+.pdp-bare-qty span { min-width: 14px; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-.pdp-bare-cart-btn {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-/* COMPACT FROSTED PILL STATE ON SCROLL (Zero double text!) */
+/* Compact Frosted Pill on Scroll */
 .pdp-action-card.is-compact {
   border-radius: 999px;
-  padding: 5px 14px 5px 5px;
+  padding: 5px 5px 5px 6px;
   align-items: center;
   gap: 9px;
 }
-.pdp-action-card.is-compact .pdp-card-thumb {
-  width: 34px;
-  height: 34px;
-  min-height: 34px;
-  border-radius: 50%;
-  align-self: center;
-}
-.pdp-action-card.is-compact .pdp-card-right-col {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0;
-  gap: 10px;
-}
-.pdp-action-card.is-compact .pdp-card-meta-top {
-  flex: 1;
-  min-width: 0;
-  gap: 0;
-}
-.pdp-action-card.is-compact .pdp-card-name { font-size: 12.5px; }
+.pdp-action-card.is-compact .pdp-card-thumb { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; align-self: center; }
+.pdp-action-card.is-compact .pdp-card-right-col { flex-direction: row; align-items: center; justify-content: space-between; padding: 0; gap: 8px; }
+.pdp-action-card.is-compact .pdp-card-meta-top { flex: 1; min-width: 0; gap: 0; }
+.pdp-action-card.is-compact .pdp-card-name { font-size: 13px; }
 .pdp-action-card.is-compact .pdp-card-sale { font-size: 11.5px; }
 .pdp-action-card.is-compact .pdp-card-mrp,
 .pdp-action-card.is-compact .pdp-card-size,
-.pdp-action-card.is-compact .pdp-bare-qty {
-  display: none;
-}
-.pdp-action-card.is-compact .pdp-card-actions-row {
-  padding-top: 0;
-  flex-shrink: 0;
-}
+.pdp-action-card.is-compact .pdp-bare-qty { display: none; }
+.pdp-action-card.is-compact .pdp-card-actions-row { padding-top: 0; flex-shrink: 0; }
 
-/* Bottom-Right Sound Button on PDP */
 .pdp-sound-btn {
   position: absolute;
   right: 8px;
@@ -786,9 +850,9 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   height: 44px;
   z-index: 66;
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 22px, 0);
   pointer-events: none;
-  transition: opacity 0.56s var(--ease-silk), transform 0.62s var(--ease-silk), background-color 0.14s ease;
+  transition: opacity 0.48s var(--ease-silk), transform 0.54s var(--ease-silk), background-color 0.14s ease;
 }
 .pdp-page.is-dock-in .pdp-sound-btn { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
 
@@ -848,7 +912,7 @@ body.is-header-ready .header-wordmark { opacity: 1; transform: translateY(0); }
 .header-cart-btn { position: relative; }
 .cart-count-badge { position: absolute; top: 1px; right: 1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--forest); color: #FAF6ED; font-size: 9.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--paper); font-variant-numeric: tabular-nums; }
 
-/* ==================== 6. CORNER-MORPH DRAWERS (MENU, USER, AND FULL-SCREEN RIGHT-TO-LEFT CART!) ==================== */
+/* ==================== 6. CORNER-MORPH DRAWERS (MENU, USER, & FULL-SCREEN RIGHT-TO-LEFT CART) ==================== */
 .overlay-scrim { position: fixed; inset: 0; background: rgba(34, 24, 14, 0.34); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.28s ease, visibility 0s linear 0.28s; }
 .overlay-scrim.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.28s ease, visibility 0s linear 0s; }
 .menu-scrim { z-index: 590; }
@@ -866,7 +930,6 @@ body.is-header-ready .header-wordmark { opacity: 1; transform: translateY(0); }
   pointer-events: none;
 }
 
-/* Full-Screen Top-Right Anchor for Cart Drawer (equal 8px on all 4 sides, above PDP!) */
 .cart-drawer-anchor {
   position: fixed;
   top: calc(var(--edge-gap) + env(safe-area-inset-top, 0px));
@@ -900,9 +963,7 @@ body.is-header-ready .header-wordmark { opacity: 1; transform: translateY(0); }
 
 .corner-menu-panel:not(.is-open), .corner-menu-panel:not(.is-open) *,
 .user-menu-panel:not(.is-open), .user-menu-panel:not(.is-open) *,
-.cart-drawer-panel:not(.is-open), .cart-drawer-panel:not(.is-open) * {
-  pointer-events: none !important;
-}
+.cart-drawer-panel:not(.is-open), .cart-drawer-panel:not(.is-open) * { pointer-events: none !important; }
 .corner-menu-panel.is-open, .user-menu-panel.is-open, .cart-drawer-panel.is-open {
   border-radius: 22px;
   opacity: 1;
@@ -917,28 +978,11 @@ body.is-header-ready .header-wordmark { opacity: 1; transform: translateY(0); }
 .corner-menu-top { margin-left: -16px; }
 .user-menu-top { margin-right: -16px; }
 
-/* Full-Screen Cart Drawer Inner Layout */
-.cart-drawer-inner {
-  width: 100%;
-  height: 100%;
-  margin-left: auto;
-  display: flex;
-  flex-direction: column;
-  opacity: 0;
-  transition: opacity 0.24s ease;
-}
+.cart-drawer-inner { width: 100%; height: 100%; margin-left: auto; display: flex; flex-direction: column; opacity: 0; transition: opacity 0.24s ease; }
 .cart-drawer-panel.is-open .cart-drawer-inner { opacity: 1; transition-delay: 0.14s; }
 .cart-drawer-panel.is-closing .cart-drawer-inner { opacity: 0; transition-delay: 0s; transition-duration: 0.11s; }
 
-.cart-drawer-top {
-  flex: 0 0 auto;
-  height: 52px;
-  padding: 0 6px 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--rule);
-}
+.cart-drawer-top { flex: 0 0 auto; height: 52px; padding: 0 6px 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); }
 .cart-drawer-title-group { display: flex; align-items: baseline; gap: 10px; }
 .cart-header-meta { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; color: var(--ink-muted); }
 
@@ -951,24 +995,12 @@ body.is-header-ready .header-wordmark { opacity: 1; transform: translateY(0); }
   display: flex;
   flex-direction: column;
   gap: 18px;
-  /* Soft editorial bottom fade mask like video_2.mp4! */
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
 }
 
-.cart-promise-notes {
-  padding-top: 16px;
-  border-top: 1px dashed var(--rule-strong);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.cart-promise-line {
-  font-family: var(--font-serif);
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
+.cart-promise-notes { padding-top: 16px; border-top: 1px dashed var(--rule-strong); display: flex; flex-direction: column; gap: 8px; }
+.cart-promise-line { font-family: var(--font-serif); font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
 
 .morph-close-btn { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); opacity: 0; transform: rotate(-45deg) scale(0.8); transition: opacity 0.2s ease, transform 0.26s var(--ease-silk), background-color 0.14s ease; }
 .corner-menu-panel.is-open .morph-close-btn, .user-menu-panel.is-open .morph-close-btn, .cart-drawer-panel.is-open .morph-close-btn { opacity: 1; transform: rotate(0deg) scale(1); transition-delay: 0.12s; }
@@ -1052,7 +1084,6 @@ body.is-chrome-ready .bottom-dock { opacity: 1; transform: none; pointer-events:
 .dock-bare-btn.is-active { color: var(--forest-deep); opacity: 1; }
 .dock-bare-btn:active { transform: scale(0.86); }
 
-/* ALL CAPS Category Label matching "+ BAG" exact font-size, weight & letter-spacing! */
 .dock-bare-cat {
   height: 38px;
   padding: 0 12px;
@@ -1159,15 +1190,7 @@ body.is-chrome-ready .bottom-dock { opacity: 1; transform: none; pointer-events:
 .cart-row-qty button { width: 26px; height: 26px; border-radius: 50%; background: rgba(56, 42, 26, 0.07); font-weight: 700; font-size: 14px; }
 .cart-row-qty span { min-width: 14px; text-align: center; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
-.cart-sheet-footer {
-  flex: 0 0 auto;
-  padding: 12px 16px 16px 16px;
-  border-top: 1px solid var(--rule);
-  background: rgba(250, 246, 237, 0.98);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+.cart-sheet-footer { flex: 0 0 auto; padding: 12px 16px 16px 16px; border-top: 1px solid var(--rule); background: rgba(250, 246, 237, 0.98); display: flex; flex-direction: column; gap: 10px; }
 .cart-summary-lines { display: flex; flex-direction: column; gap: 4px; }
 .cart-subtotal-row { display: flex; align-items: baseline; justify-content: space-between; font-size: 14px; color: var(--ink-soft); }
 .cart-subtotal-row strong { font-family: var(--font-serif); font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; }
