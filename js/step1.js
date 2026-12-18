@@ -1,13 +1,12 @@
 /**
- * Dharatatva — Step 1 v5 Controller
- * 1. Exact Reveal Order (ZERO double-bounce!):
- *    Loader 000%->100% + shine -> Emblem glides to header -> Rope & cards rise slowly
- *    -> ONLY AFTER cards settle stably, Top Header icons & Bottom Dock softly appear!
- * 2. Anchored Rope & Card Curve:
- *    Passes through x=0 right inside the header logo center (fades invisibly into it)
- *    and exits clearly toward the bottom-left edge!
- * 3. Instant 1-Tap Menu with klmtwine.com Corner-Morph Expand & Elastic Pull-Back Close!
- * 4. Grid -> List View syncs directly to the currently focused product!
+ * Dharatatva — Step 1 v6 Controller
+ * - Full-bleed mobile viewport (zero side bars) + equal 8px edge gap everywhere
+ * - Pill-free & background-free Bottom Controls (bare Grid/List icons, bare Category + arrow, bare Sound)
+ * - Auto-play ambient sound on load + instant first-touch unlock
+ * - Top-Left Corner-Morph Menu + Top-Right Corner-Morph User Drawer (identical expand/pull-back!)
+ * - Full-Page Card-Morph Product Detail Drawer (equal 8px on all 4 sides, morphs from tapped card!)
+ * - Instagram-Story style List View: auto video/reel play after 1.3s pause, live top progress bar,
+ *   tap center round circle to pause/freeze bar & restore product front image, tap again to resume!
  */
 (function () {
   "use strict";
@@ -20,10 +19,12 @@
     logoGlideMs: 960,
     ribbonDelayAfterGlideMs: 280,
     ribbonRiseMs: 1450,
-    chromeRevealAfterRiseMs: 120, // Top & bottom chrome softly enter right after rope settles!
+    chromeRevealAfterRiseMs: 120,
     autoDrift: true,
     autoDriftItemsPerSec: 0.14,
-    idleResumeMs: 2600
+    idleResumeMs: 2600,
+    listVideoDelayMs: 1300,       // Pause on a List View photo -> auto-play video/reel after 1.3s
+    listReelDurationMs: 9000      // 9s smooth 3-scene cinematic botanical reel (when videoUrl is empty)
   };
 
   var LABELS = {
@@ -33,7 +34,6 @@
       menuFaq: "FAQ",
       menuSupport: "WhatsApp Support",
       menuReplay: "Replay Intro",
-      accountTitle: "Account",
       cartTitle: "Your Bag",
       subtotal: "Subtotal",
       clearBag: "Clear",
@@ -47,7 +47,6 @@
       menuFaq: "Sawaal-Jawaab",
       menuSupport: "WhatsApp Madad",
       menuReplay: "Intro Dobara Dekhein",
-      accountTitle: "Account",
       cartTitle: "Aapka Bag",
       subtotal: "Kul Rashi",
       clearBag: "Khaali Karein",
@@ -82,12 +81,30 @@
     listIndex: 0,
     menuOpen: false,
     menuClosing: false,
+    userOpen: false,
+    userClosing: false,
+    pdpOpen: false,
+    pdpClosing: false,
+    pdpProduct: null,
+    pdpVariantIdx: 0,
+    pdpQty: 1,
+    pdpOriginRect: null,
     catPopupOpen: false,
-    accountOpen: false,
     cartOpen: false,
     infoOpen: false,
     cart: loadCart(),
     userPhone: loadUserPhone()
+  };
+
+  // List View Instagram-story reel / video state
+  var reelState = {
+    status: "idle",         // "idle" (showing front photo) | "playing" | "paused"
+    mode: "reel",           // "video" (real MP4) | "reel" (cinematic multi-scene gallery)
+    progress: 0,            // 0 .. 1 (persists exact position when paused!)
+    delayTimer: null,
+    activeSceneIdx: -1,
+    usingSlotA: true,
+    scenes: []
   };
 
   var nodes = [];
@@ -107,11 +124,10 @@
   var activeProdIdx = -1;
   var activeCatId = "";
 
-  // Anchored curve metrics: top hits x=0 right at yLogo, bottom exits cleanly left!
   var metrics = {
     shellW: 390,
     vh: 844,
-    yLogo: 26,
+    yLogo: 24,
     cardW: 119,
     cardH: 159,
     ampX: 126,
@@ -121,6 +137,8 @@
 
   var timers = [];
   var menuCloseTimers = [];
+  var userCloseTimers = [];
+  var pdpCloseTimers = [];
   var counterRafId = null;
   var mainRafId = null;
   var lastTs = 0;
@@ -128,6 +146,8 @@
   var riseActive = false;
   var riseStartTs = 0;
   var menuOpenedAt = 0;
+  var userOpenedAt = 0;
+  var pdpOpenedAt = 0;
   var toastTimer = null;
   var resizeTimer = null;
 
@@ -148,19 +168,19 @@
 
   function loadCart() {
     try {
-      var raw = localStorage.getItem("dt_v5_cart");
+      var raw = localStorage.getItem("dt_v6_cart");
       var parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) { return []; }
   }
 
   function saveCart() {
-    try { localStorage.setItem("dt_v5_cart", JSON.stringify(state.cart)); } catch (e) {}
+    try { localStorage.setItem("dt_v6_cart", JSON.stringify(state.cart)); } catch (e) {}
     updateCartBadge();
   }
 
   function loadUserPhone() {
-    try { return localStorage.getItem("dt_v5_phone") || ""; } catch (e) { return ""; }
+    try { return localStorage.getItem("dt_v6_phone") || ""; } catch (e) { return ""; }
   }
 
   function showToast(msg) {
@@ -176,25 +196,16 @@
   function clearTimers() {
     timers.forEach(function (id) { clearTimeout(id); });
     timers = [];
-    if (counterRafId) {
-      cancelAnimationFrame(counterRafId);
-      counterRafId = null;
-    }
+    if (counterRafId) { cancelAnimationFrame(counterRafId); counterRafId = null; }
   }
-
-  function clearMenuTimers() {
-    menuCloseTimers.forEach(function (id) { clearTimeout(id); });
-    menuCloseTimers = [];
-  }
+  function clearListTimers(arr) { arr.forEach(function (id) { clearTimeout(id); }); arr.length = 0; }
 
   function gentleCounterEase(p) {
     var cubic = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     return p * 0.55 + cubic * 0.45;
   }
 
-  function easeOutQuint(p) {
-    return 1 - Math.pow(1 - p, 5);
-  }
+  function easeOutQuint(p) { return 1 - Math.pow(1 - p, 5); }
 
   function wrapDelta(raw, count) {
     var d = raw % count;
@@ -210,18 +221,15 @@
 
   function calcMetrics() {
     var rect = dom.ribbonViewport ? dom.ribbonViewport.getBoundingClientRect() : null;
-    var sw = Math.min(480, Math.max(320, (rect && rect.width) || window.innerWidth || 390));
+    var sw = Math.max(320, (rect && rect.width) || window.innerWidth || 390);
     var vh = (rect && rect.height) || window.innerHeight || 844;
-    var cw = Math.round(Math.min(130, Math.max(108, sw * 0.305)));
+    var cw = Math.round(Math.min(138, Math.max(108, sw * 0.305)));
     var ch = Math.round(cw * 1.333);
 
-    // Measure exact vertical center of header logo emblem so rope enters DEAD CENTER of logo!
-    var yLogo = 24;
+    var yLogo = 22;
     if (dom.headerLogoImg && rect) {
       var lRect = dom.headerLogoImg.getBoundingClientRect();
-      if (lRect.height > 0) {
-        yLogo = (lRect.top - rect.top) + lRect.height * 0.5;
-      }
+      if (lRect.height > 0) yLogo = (lRect.top - rect.top) + lRect.height * 0.5;
     }
 
     metrics.shellW = sw;
@@ -229,9 +237,9 @@
     metrics.yLogo = yLogo;
     metrics.cardW = cw;
     metrics.cardH = ch;
-    metrics.ampX = Math.min(144, sw * 0.325);
+    metrics.ampX = Math.min(156, sw * 0.325);
     metrics.stepY = Math.max(ch * 1.12, vh * 0.195);
-    metrics.omega = 2.28 * Math.PI; // Guarantees x(yLogo)=0 AND clean bottom-left exit!
+    metrics.omega = 2.28 * Math.PI;
 
     nodes.forEach(function (n) {
       n.el.style.width = cw + "px";
@@ -240,10 +248,13 @@
       n.el.style.marginTop = (-ch / 2) + "px";
     });
 
-    // Lock corner-menu-inner width to anchor's full width so morph never squashes text!
     if (dom.cornerMenuAnchor && dom.cornerMenuInner) {
-      var aw = dom.cornerMenuAnchor.getBoundingClientRect().width || Math.min(460, sw - 20);
+      var aw = dom.cornerMenuAnchor.getBoundingClientRect().width || (sw - 16);
       dom.cornerMenuInner.style.width = Math.round(aw) + "px";
+    }
+    if (dom.userMenuAnchor && dom.userMenuInner) {
+      var uw = dom.userMenuAnchor.getBoundingClientRect().width || (sw - 16);
+      dom.userMenuInner.style.width = Math.round(uw) + "px";
     }
   }
 
@@ -277,10 +288,10 @@
         img.loading = idx < 10 ? "eager" : "lazy";
         cardEl.appendChild(img);
 
+        // Tap ANY card -> opens Full-Page Product Detail Drawer morphing straight out of that card!
         cardEl.addEventListener("click", function () {
           if (wasDragged) return;
-          if (idx === activeProdIdx) addToCart(prod);
-          else jumpToIndex(idx);
+          openProductDrawer(prod, cardEl.getBoundingClientRect());
         });
 
         dom.ribbonLayer.appendChild(cardEl);
@@ -311,10 +322,8 @@
     var sinT = Math.sin(theta);
     var cosT = Math.cos(theta);
 
-    // At u=0 (exact logo center): sin(0)=0 -> x = 0!
-    // At u=1 (bottom edge): sin(2.28*pi) ≈ +0.77 -> x ≈ -0.77*ampX (clean BOTTOM-LEFT exit!)
     var x = -sinT * metrics.ampX;
-    var cosFront = -cosT; // +1 through center body, softer toward edges
+    var cosFront = -cosT;
     var depth01 = (cosFront + 1) * 0.5;
     var scale = 0.78 + 0.24 * depth01;
     var slope = -metrics.ampX * (metrics.omega / spanH) * cosT;
@@ -355,9 +364,7 @@
     var bestDist = 999;
 
     var stepDelta = wrapDelta(scrollPos - prevScrollPos, totalCount);
-    if (Math.abs(stepDelta) > 0.0005) {
-      scrollDir = stepDelta >= 0 ? 1 : -1;
-    }
+    if (Math.abs(stepDelta) > 0.0005) scrollDir = stepDelta >= 0 ? 1 : -1;
     prevScrollPos = scrollPos;
 
     var globalRiseP = (typeof riseElapsed === "number")
@@ -381,10 +388,7 @@
         continue;
       }
 
-      if (absD < bestDist) {
-        bestDist = absD;
-        bestIdx = i;
-      }
+      if (absD < bestDist) { bestDist = absD; bestIdx = i; }
 
       var absY = cy + d * metrics.stepY;
       var pt = curveAtY(absY);
@@ -395,13 +399,11 @@
       var cardScale = pt.scale;
       var cardOp = pt.opac;
 
-      // Softly dissolve card right before it enters the header logo at top (u < 0.14)
       if (pt.u < 0.14) {
         var topFade = Math.max(0, (pt.u - 0.01) / 0.13);
         cardOp *= topFade;
         cardScale *= (0.76 + 0.24 * topFade);
       }
-      // Softly fade near extreme bottom exit
       if (pt.u > 0.96) {
         cardOp *= Math.max(0, 1 - (pt.u - 0.96) / 0.22);
       }
@@ -412,7 +414,7 @@
         var ep = easeOutQuint(localP);
         var inv = 1 - ep;
         cardY += inv * (vh * 0.96);
-        cardX = cardX * (0.58 + 0.42 * ep) - inv * 24; // Rises gently from bottom-left!
+        cardX = cardX * (0.58 + 0.42 * ep) - inv * 24;
         cardRotZ += inv * (d >= 0 ? 12 : -10);
         cardScale *= (0.82 + 0.18 * ep);
         cardOp *= Math.min(1, localP * 2.2);
@@ -471,12 +473,13 @@
       nodes[i].el.classList.toggle("is-focus", i === idx);
     }
 
-    dom.pillName.textContent = node.prod.name;
-    dom.pillPrice.textContent = fmtPrice(node.prod.price);
+    dom.gridProdTitle.textContent = node.prod.name;
+    dom.gridProdPrice.textContent = fmtPrice(node.prod.price);
+    dom.gridProdMrp.textContent = fmtPrice(node.prod.mrp);
     if (!immediate) {
-      dom.activeProductPill.classList.remove("is-pop");
-      void dom.activeProductPill.offsetWidth;
-      dom.activeProductPill.classList.add("is-pop");
+      dom.gridProductCaption.classList.remove("is-pop");
+      void dom.gridProductCaption.offsetWidth;
+      dom.gridProductCaption.classList.add("is-pop");
     }
 
     if (node.catId !== activeCatId || immediate) {
@@ -496,7 +499,138 @@
     pauseUntil = performance.now() + TIMING.idleResumeMs;
   }
 
-  /* ==================== 4. VIEW SWITCHING (SYNCED TO ACTIVE PRODUCT!) ==================== */
+  /* ==================== 4. LIST VIEW — INSTAGRAM STORY / REEL PLAYBACK ENGINE ==================== */
+  function stopListMediaCompletely() {
+    clearTimeout(reelState.delayTimer);
+    reelState.delayTimer = null;
+    reelState.status = "idle";
+    reelState.progress = 0;
+    reelState.activeSceneIdx = -1;
+    dom.listStoryFill.style.transform = "scaleX(0)";
+    dom.listReelLayer.classList.remove("is-active");
+    dom.listReelImgA.classList.remove("is-visible");
+    dom.listReelImgB.classList.remove("is-visible");
+    if (dom.listHeroVideo) {
+      try { dom.listHeroVideo.pause(); } catch (e) {}
+      dom.listHeroVideo.hidden = true;
+    }
+    dom.listHeroImg.style.opacity = "1";
+    syncActiveCircleBadge();
+  }
+
+  function scheduleListVideoAutoPlay(prod) {
+    stopListMediaCompletely();
+    if (!prod || state.view !== "list") return;
+
+    reelState.scenes = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
+    reelState.mode = prod.videoUrl ? "video" : "reel";
+    if (prod.videoUrl && dom.listHeroVideo) {
+      dom.listHeroVideo.src = prod.videoUrl;
+      dom.listHeroVideo.currentTime = 0;
+    }
+
+    // Wait 1.3s while user pauses on product front image -> then auto-start video/reel!
+    reelState.delayTimer = setTimeout(function () {
+      if (state.view !== "list" || anyOverlayOpen()) return;
+      startOrResumeListMedia();
+    }, TIMING.listVideoDelayMs);
+  }
+
+  function startOrResumeListMedia() {
+    if (state.view !== "list") return;
+    clearTimeout(reelState.delayTimer);
+    reelState.delayTimer = null;
+    reelState.status = "playing";
+
+    if (reelState.mode === "video" && dom.listHeroVideo) {
+      dom.listHeroVideo.hidden = false;
+      dom.listHeroVideo.play().catch(function () {});
+    } else {
+      dom.listReelLayer.classList.add("is-active");
+      updateReelVisuals(reelState.progress, true);
+    }
+    syncActiveCircleBadge();
+  }
+
+  function pauseListMediaToFrontImage() {
+    clearTimeout(reelState.delayTimer);
+    reelState.delayTimer = null;
+    reelState.status = "paused";
+
+    // Freeze Instagram bar at exact current progress & immediately restore product's crisp front image!
+    if (reelState.mode === "video" && dom.listHeroVideo) {
+      try { dom.listHeroVideo.pause(); } catch (e) {}
+      dom.listHeroVideo.hidden = true;
+    }
+    dom.listReelLayer.classList.remove("is-active");
+    dom.listHeroImg.style.opacity = "1";
+    syncActiveCircleBadge();
+  }
+
+  function toggleCenterCircleMedia() {
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    if (reelState.status === "playing") {
+      pauseListMediaToFrontImage();
+    } else {
+      startOrResumeListMedia();
+    }
+  }
+
+  function updateReelVisuals(progress01, forceScene) {
+    var scenes = reelState.scenes;
+    if (!scenes.length) return;
+    var count = scenes.length;
+    var scaled = progress01 * count;
+    var sIdx = Math.min(count - 1, Math.floor(scaled));
+    var localP = scaled - sIdx; // 0 .. 1 within current scene
+
+    if (sIdx !== reelState.activeSceneIdx || forceScene) {
+      reelState.activeSceneIdx = sIdx;
+      var inEl = reelState.usingSlotA ? dom.listReelImgA : dom.listReelImgB;
+      var outEl = reelState.usingSlotA ? dom.listReelImgB : dom.listReelImgA;
+      inEl.src = scenes[sIdx];
+      inEl.classList.add("is-visible");
+      outEl.classList.remove("is-visible");
+      reelState.usingSlotA = !reelState.usingSlotA;
+    }
+
+    // Smooth Ken Burns cinematic motion on active scene
+    var curEl = reelState.usingSlotA ? dom.listReelImgB : dom.listReelImgA;
+    var zoom = 1.03 + localP * 0.085;
+    var panX = (sIdx % 2 === 0 ? 1 : -1) * (localP - 0.5) * 14;
+    var panY = (localP - 0.5) * -10;
+    curEl.style.transform = "translate3d(" + panX.toFixed(1) + "px," + panY.toFixed(1) + "px,0) scale(" + zoom.toFixed(4) + ")";
+  }
+
+  function tickListMedia(dt) {
+    if (state.view !== "list" || reelState.status !== "playing" || anyOverlayOpen()) return;
+
+    if (reelState.mode === "video" && dom.listHeroVideo && dom.listHeroVideo.duration) {
+      reelState.progress = Math.max(0, Math.min(1, dom.listHeroVideo.currentTime / dom.listHeroVideo.duration));
+    } else {
+      reelState.progress += (dt * 1000) / TIMING.listReelDurationMs;
+      if (reelState.progress >= 1) {
+        reelState.progress = 0;
+      }
+      updateReelVisuals(reelState.progress, false);
+    }
+
+    dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
+  }
+
+  function syncActiveCircleBadge() {
+    var activeBtn = dom.listCirclesTrack ? dom.listCirclesTrack.querySelector(".circle-thumb-item.is-active") : null;
+    if (!activeBtn) return;
+    var playing = reelState.status === "playing";
+    activeBtn.classList.toggle("is-playing", playing);
+    var badge = activeBtn.querySelector(".circle-state-badge");
+    if (badge) {
+      badge.innerHTML = playing
+        ? '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>'
+        : '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"></polygon></svg>';
+    }
+  }
+
   function switchView(nextView) {
     if (state.view === nextView) return;
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
@@ -511,6 +645,7 @@
     dom.btnViewList.setAttribute("aria-selected", String(nextView === "list"));
 
     if (nextView === "grid") {
+      stopListMediaCompletely();
       dom.listViewport.hidden = true;
       dom.ribbonViewport.hidden = false;
       dom.catPillLabel.textContent = catLabel(activeCatId || "men");
@@ -519,7 +654,6 @@
     } else {
       dom.ribbonViewport.hidden = true;
       dom.listViewport.hidden = false;
-      // Open directly on the EXACT product currently focused in Grid View!
       var focusNode = nodes[activeProdIdx];
       state.listCategory = (focusNode && focusNode.catId) || activeCatId || "all";
       var list = getListProducts();
@@ -548,12 +682,14 @@
       dom.listHeroImg.src = prod.image;
       dom.listHeroImg.alt = prod.name;
       dom.listHeroImg.classList.remove("is-swapping");
-    }, 65);
+    }, 60);
 
-    dom.listHeroCat.textContent = catLabel(prod.category).toUpperCase();
     dom.listHeroName.textContent = prod.name;
     dom.listHeroPrice.textContent = fmtPrice(prod.price);
-    dom.listHeroSize.textContent = "· " + (prod.sizeLabel || "");
+    dom.listHeroMrp.textContent = fmtPrice(prod.mrp);
+    dom.listProductCaption.classList.remove("is-pop");
+    void dom.listProductCaption.offsetWidth;
+    dom.listProductCaption.classList.add("is-pop");
     document.body.setAttribute("data-active-cat", prod.category);
 
     var track = dom.listCirclesTrack;
@@ -562,17 +698,29 @@
     offsets.forEach(function (off) {
       var idx = (state.listIndex + off + list.length) % list.length;
       var item = list[idx];
+      var isCenter = off === 0;
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "circle-thumb-item" + (off === 0 ? " is-active" : Math.abs(off) === 1 ? " is-near" : "");
-      btn.setAttribute("aria-label", item.name);
-      btn.innerHTML = '<span class="circle-thumb-inner"><img src="' + item.image + '" alt="" /></span>';
-      btn.addEventListener("click", function () {
-        state.listIndex = idx;
-        renderListView();
+      btn.className = "circle-thumb-item" + (isCenter ? " is-active" : Math.abs(off) === 1 ? " is-near" : "");
+      btn.setAttribute("aria-label", isCenter ? (item.name + " play or pause preview") : item.name);
+      btn.innerHTML =
+        '<span class="circle-thumb-inner"><img src="' + item.image + '" alt="" /></span>' +
+        (isCenter ? '<span class="circle-state-badge" aria-hidden="true"></span>' : '');
+
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (isCenter) {
+          // Clicking center active round circle toggles Play/Pause + restores crisp front image!
+          toggleCenterCircleMedia();
+        } else {
+          state.listIndex = idx;
+          renderListView();
+        }
       });
       track.appendChild(btn);
     });
+
+    scheduleListVideoAutoPlay(prod);
   }
 
   function renderCatPopup() {
@@ -632,37 +780,34 @@
     dom.catPillBtn.setAttribute("aria-expanded", "false");
   }
 
-  /* ==================== 5. KLMTWINE CORNER-MORPH MENU + SHEETS ==================== */
+  /* ==================== 5. CORNER-MORPH MENU (LEFT) & USER DRAWER (RIGHT) ==================== */
   function closeAllPopups() {
     closeCatPopup();
     closeMenu(false, true);
-    closeAccountSheet();
+    closeUserMenu(false, true);
+    closeProductDrawer(false, true);
     closeCartSheet();
     closeInfoSheet();
   }
 
   function openMenu() {
     if (loaderActive || state.menuOpen) return;
-    clearMenuTimers();
-    closeCatPopup();
-    closeAccountSheet();
-    closeCartSheet();
-    closeInfoSheet();
+    clearListTimers(menuCloseTimers);
+    closeCatPopup(); closeUserMenu(false, true); closeProductDrawer(false, true); closeCartSheet(); closeInfoSheet();
 
     state.menuOpen = true;
     state.menuClosing = false;
     menuOpenedAt = performance.now();
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
 
-    // Measure full natural width & height of inner content for exact unsquashed morph!
-    var fullW = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || Math.min(460, metrics.shellW - 20));
+    var fullW = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
     dom.cornerMenuInner.style.width = fullW + "px";
     var fullH = Math.ceil(dom.cornerMenuInner.scrollHeight) + 2;
 
     dom.cornerMenuPanel.classList.remove("is-closing");
-    dom.cornerMenuPanel.style.width = "40px";
-    dom.cornerMenuPanel.style.height = "40px";
-    void dom.cornerMenuPanel.offsetWidth; // Commit 40x40 circle start state
+    dom.cornerMenuPanel.style.width = "38px";
+    dom.cornerMenuPanel.style.height = "38px";
+    void dom.cornerMenuPanel.offsetWidth;
 
     document.body.classList.add("is-menu-open");
     dom.cornerMenuScrim.classList.add("is-open");
@@ -678,9 +823,9 @@
 
   function closeMenu(fromScrim, immediate) {
     if (!state.menuOpen && !state.menuClosing) return;
-    if (fromScrim === true && performance.now() - menuOpenedAt < 300) return;
+    if (fromScrim === true && performance.now() - menuOpenedAt < 280) return;
 
-    clearMenuTimers();
+    clearListTimers(menuCloseTimers);
     state.menuOpen = false;
     dom.menuToggleBtn.setAttribute("aria-expanded", "false");
 
@@ -689,50 +834,306 @@
       document.body.classList.remove("is-menu-open");
       dom.cornerMenuScrim.classList.remove("is-open");
       dom.cornerMenuPanel.classList.remove("is-open", "is-closing");
-      dom.cornerMenuPanel.style.width = "40px";
-      dom.cornerMenuPanel.style.height = "40px";
+      dom.cornerMenuPanel.style.width = "38px";
+      dom.cornerMenuPanel.style.height = "38px";
       dom.cornerMenuPanel.setAttribute("aria-hidden", "true");
       return;
     }
 
-    // Step 1: Fade links out cleanly (~120ms) while card holds shape (klmtwine.com feel!)
     state.menuClosing = true;
     dom.cornerMenuPanel.classList.add("is-closing");
     dom.cornerMenuScrim.classList.remove("is-open");
 
-    // Step 2: Elastic snap-pull straight back into top-left 40x40 circle!
     menuCloseTimers.push(setTimeout(function () {
       dom.cornerMenuPanel.classList.remove("is-open");
-      dom.cornerMenuPanel.style.width = "40px";
-      dom.cornerMenuPanel.style.height = "40px";
+      dom.cornerMenuPanel.style.width = "38px";
+      dom.cornerMenuPanel.style.height = "38px";
       dom.cornerMenuPanel.setAttribute("aria-hidden", "true");
       document.body.classList.remove("is-menu-open");
     }, 115));
 
-    // Step 3: Clean up closing flag once pull-back finishes
     menuCloseTimers.push(setTimeout(function () {
       dom.cornerMenuPanel.classList.remove("is-closing");
       state.menuClosing = false;
-    }, 520));
+    }, 500));
   }
 
-  function openAccountSheet() {
-    if (loaderActive) return;
-    closeAllPopups();
-    state.accountOpen = true;
+  function openUserMenu() {
+    if (loaderActive || state.userOpen) return;
+    clearListTimers(userCloseTimers);
+    closeCatPopup(); closeMenu(false, true); closeProductDrawer(false, true); closeCartSheet(); closeInfoSheet();
+
+    state.userOpen = true;
+    state.userClosing = false;
+    userOpenedAt = performance.now();
     syncAccountUI();
-    dom.accountScrim.classList.add("is-open");
-    dom.accountSheet.classList.add("is-open");
-    dom.accountSheet.setAttribute("aria-hidden", "false");
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+
+    var fullW = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
+    dom.userMenuInner.style.width = fullW + "px";
+    var fullH = Math.ceil(dom.userMenuInner.scrollHeight) + 2;
+
+    dom.userMenuPanel.classList.remove("is-closing");
+    dom.userMenuPanel.style.width = "38px";
+    dom.userMenuPanel.style.height = "38px";
+    void dom.userMenuPanel.offsetWidth;
+
+    document.body.classList.add("is-user-open");
+    dom.userMenuScrim.classList.add("is-open");
+    dom.userMenuPanel.classList.add("is-open");
+    dom.userMenuPanel.setAttribute("aria-hidden", "false");
+    dom.userToggleBtn.setAttribute("aria-expanded", "true");
+
+    requestAnimationFrame(function () {
+      dom.userMenuPanel.style.width = fullW + "px";
+      dom.userMenuPanel.style.height = fullH + "px";
+    });
   }
 
-  function closeAccountSheet() {
-    state.accountOpen = false;
-    dom.accountScrim.classList.remove("is-open");
-    dom.accountSheet.classList.remove("is-open");
-    dom.accountSheet.setAttribute("aria-hidden", "true");
+  function closeUserMenu(fromScrim, immediate) {
+    if (!state.userOpen && !state.userClosing) return;
+    if (fromScrim === true && performance.now() - userOpenedAt < 280) return;
+
+    clearListTimers(userCloseTimers);
+    state.userOpen = false;
+    dom.userToggleBtn.setAttribute("aria-expanded", "false");
+
+    if (immediate) {
+      state.userClosing = false;
+      document.body.classList.remove("is-user-open");
+      dom.userMenuScrim.classList.remove("is-open");
+      dom.userMenuPanel.classList.remove("is-open", "is-closing");
+      dom.userMenuPanel.style.width = "38px";
+      dom.userMenuPanel.style.height = "38px";
+      dom.userMenuPanel.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    state.userClosing = true;
+    dom.userMenuPanel.classList.add("is-closing");
+    dom.userMenuScrim.classList.remove("is-open");
+
+    userCloseTimers.push(setTimeout(function () {
+      dom.userMenuPanel.classList.remove("is-open");
+      dom.userMenuPanel.style.width = "38px";
+      dom.userMenuPanel.style.height = "38px";
+      dom.userMenuPanel.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-user-open");
+    }, 115));
+
+    userCloseTimers.push(setTimeout(function () {
+      dom.userMenuPanel.classList.remove("is-closing");
+      state.userClosing = false;
+    }, 500));
   }
 
+  /* ==================== 6. FULL-PAGE MORPH PRODUCT DETAIL DRAWER (EQUAL 8px ON ALL 4 SIDES!) ==================== */
+  function populateProductDrawer(prod) {
+    state.pdpProduct = prod;
+    state.pdpVariantIdx = 0;
+    state.pdpQty = 1;
+
+    var catObj = CATS.find(function (c) { return c.id === prod.category; });
+    dom.pdpCatKicker.textContent = (catObj ? (catObj.label + " · " + catObj.subtitle) : prod.category).toUpperCase();
+    dom.pdpTitle.textContent = prod.name;
+    dom.pdpRating.textContent = "★ " + (prod.rating || 4.9);
+    dom.pdpReviewCount.textContent = (prod.reviewCount || 18) + " reviews";
+    dom.pdpStory.textContent = prod.story || "";
+
+    // Gallery slides + dots
+    var imgs = (prod.gallery && prod.gallery.length) ? prod.gallery : [prod.image];
+    dom.pdpGalleryTrack.innerHTML = "";
+    dom.pdpGalleryDots.innerHTML = "";
+    imgs.forEach(function (src, i) {
+      var slide = document.createElement("div");
+      slide.className = "pdp-gallery-slide";
+      slide.innerHTML = '<img src="' + src + '" alt="' + prod.name + '" />';
+      dom.pdpGalleryTrack.appendChild(slide);
+
+      var dot = document.createElement("span");
+      dot.className = "pdp-gallery-dot" + (i === 0 ? " is-active" : "");
+      dom.pdpGalleryDots.appendChild(dot);
+    });
+    dom.pdpGalleryTrack.scrollLeft = 0;
+
+    // Variants
+    if (prod.variants && prod.variants.length) {
+      dom.pdpVariantsSection.hidden = false;
+      dom.pdpVariantsRow.innerHTML = "";
+      prod.variants.forEach(function (v, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pdp-var-btn" + (idx === 0 ? " is-active" : "");
+        b.textContent = v.label;
+        b.addEventListener("click", function () {
+          state.pdpVariantIdx = idx;
+          dom.pdpVariantsRow.querySelectorAll(".pdp-var-btn").forEach(function (el, k) {
+            el.classList.toggle("is-active", k === idx);
+          });
+          syncPdpPriceAndCta();
+        });
+        dom.pdpVariantsRow.appendChild(b);
+      });
+    } else {
+      dom.pdpVariantsSection.hidden = true;
+    }
+
+    // Herbs
+    dom.pdpHerbsRow.innerHTML = "";
+    (prod.herbs || []).forEach(function (h) {
+      var s = document.createElement("span");
+      s.className = "pdp-herb-tag";
+      s.textContent = h;
+      dom.pdpHerbsRow.appendChild(s);
+    });
+
+    // Meta grid
+    dom.pdpMetaGrid.innerHTML = "";
+    Object.keys(prod.meta || {}).forEach(function (k) {
+      var c = document.createElement("div");
+      c.className = "pdp-meta-cell";
+      c.innerHTML = "<small>" + k + "</small><strong>" + prod.meta[k] + "</strong>";
+      dom.pdpMetaGrid.appendChild(c);
+    });
+
+    // Reviews
+    dom.pdpReviewsList.innerHTML = "";
+    (prod.reviews || []).forEach(function (r) {
+      var rc = document.createElement("div");
+      rc.className = "pdp-review-card";
+      rc.innerHTML =
+        '<div class="pdp-review-head"><strong>' + r.author + ' · ' + r.city + '</strong><span>' + "★".repeat(r.rating || 5) + ' · ' + r.date + '</span></div>' +
+        '<p>' + r.text + '</p>';
+      dom.pdpReviewsList.appendChild(rc);
+    });
+
+    // FAQs
+    dom.pdpFaqsList.innerHTML = "";
+    (prod.faqs || []).forEach(function (f) {
+      var d = document.createElement("details");
+      d.className = "faq-item";
+      d.innerHTML = "<summary>" + f.q + "</summary><p>" + f.a + "</p>";
+      dom.pdpFaqsList.appendChild(d);
+    });
+
+    dom.pdpScrollBody.scrollTop = 0;
+    syncPdpPriceAndCta();
+  }
+
+  function getActivePdpPrice() {
+    var p = state.pdpProduct;
+    if (!p) return { price: 0, mrp: 0, size: "" };
+    if (p.variants && p.variants.length && p.variants[state.pdpVariantIdx]) {
+      var v = p.variants[state.pdpVariantIdx];
+      return { price: v.price, mrp: v.mrp, size: v.label };
+    }
+    return { price: p.price, mrp: p.mrp, size: p.sizeLabel || "" };
+  }
+
+  function syncPdpPriceAndCta() {
+    var info = getActivePdpPrice();
+    dom.pdpPrice.textContent = fmtPrice(info.price);
+    dom.pdpMrp.textContent = fmtPrice(info.mrp);
+    dom.pdpSizeText.textContent = info.size;
+    var pct = info.mrp > info.price ? Math.round(((info.mrp - info.price) / info.mrp) * 100) : 0;
+    dom.pdpSaveBadge.hidden = pct <= 0;
+    dom.pdpSaveBadge.textContent = "Save " + pct + "%";
+    dom.pdpQtyVal.textContent = String(state.pdpQty);
+    dom.pdpAddCartBtn.textContent = "Add to Bag · " + fmtPrice(info.price * state.pdpQty);
+  }
+
+  function openProductDrawer(prod, sourceRect) {
+    if (loaderActive || !prod) return;
+    clearListTimers(pdpCloseTimers);
+    closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeCartSheet(); closeInfoSheet();
+
+    // Pause list video cleanly while product drawer is open
+    if (state.view === "list" && reelState.status === "playing") {
+      pauseListMediaToFrontImage();
+    }
+
+    populateProductDrawer(prod);
+    state.pdpOpen = true;
+    state.pdpClosing = false;
+    pdpOpenedAt = performance.now();
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+
+    var anchorRect = dom.productDrawerAnchor.getBoundingClientRect();
+    var gap = 8; // Exact equal 8px margin on top, bottom, left, right!
+    var targetW = Math.round(anchorRect.width - gap * 2);
+    var targetH = Math.round(anchorRect.height - gap * 2);
+
+    // Start morph right from the tapped card's exact screen coordinates!
+    var startTop = Math.round(anchorRect.height * 0.35);
+    var startLeft = Math.round(anchorRect.width * 0.32);
+    var startW = Math.round(metrics.cardW);
+    var startH = Math.round(metrics.cardH);
+    if (sourceRect && sourceRect.width > 10) {
+      startTop = Math.round(sourceRect.top - anchorRect.top);
+      startLeft = Math.round(sourceRect.left - anchorRect.left);
+      startW = Math.round(sourceRect.width);
+      startH = Math.round(sourceRect.height);
+    }
+    state.pdpOriginRect = { top: startTop, left: startLeft, width: startW, height: startH };
+
+    var el = dom.productDrawer;
+    el.classList.remove("is-closing");
+    el.style.top = startTop + "px";
+    el.style.left = startLeft + "px";
+    el.style.width = startW + "px";
+    el.style.height = startH + "px";
+    void el.offsetWidth;
+
+    dom.productDrawerScrim.classList.add("is-open");
+    el.classList.add("is-open");
+    el.setAttribute("aria-hidden", "false");
+
+    requestAnimationFrame(function () {
+      el.style.top = gap + "px";
+      el.style.left = gap + "px";
+      el.style.width = targetW + "px";
+      el.style.height = targetH + "px";
+    });
+  }
+
+  function closeProductDrawer(fromScrim, immediate) {
+    if (!state.pdpOpen && !state.pdpClosing) return;
+    if (fromScrim === true && performance.now() - pdpOpenedAt < 280) return;
+
+    clearListTimers(pdpCloseTimers);
+    state.pdpOpen = false;
+    var el = dom.productDrawer;
+    var orig = state.pdpOriginRect || { top: 240, left: 120, width: 120, height: 160 };
+
+    if (immediate) {
+      state.pdpClosing = false;
+      dom.productDrawerScrim.classList.remove("is-open");
+      el.classList.remove("is-open", "is-closing");
+      el.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    // Identical two-step elastic pull-back close as top-left menu!
+    state.pdpClosing = true;
+    el.classList.add("is-closing");
+    dom.productDrawerScrim.classList.remove("is-open");
+
+    pdpCloseTimers.push(setTimeout(function () {
+      el.classList.remove("is-open");
+      el.style.top = orig.top + "px";
+      el.style.left = orig.left + "px";
+      el.style.width = orig.width + "px";
+      el.style.height = orig.height + "px";
+      el.setAttribute("aria-hidden", "true");
+    }, 115));
+
+    pdpCloseTimers.push(setTimeout(function () {
+      el.classList.remove("is-closing");
+      state.pdpClosing = false;
+    }, 510));
+  }
+
+  /* ==================== 7. ACCOUNT, CART & INFO SHEETS ==================== */
   function syncAccountUI() {
     if (state.userPhone) {
       dom.accountNameLabel.textContent = "+91 " + state.userPhone;
@@ -744,18 +1145,24 @@
     }
   }
 
-  function addToCart(prod) {
+  function addToCart(prod, customSize, customPrice, qtyToAdd) {
     if (!prod) return;
-    var existing = state.cart.find(function (c) { return c.id === prod.id; });
-    if (existing) existing.qty += 1;
+    var size = customSize || prod.sizeLabel || "";
+    var price = customPrice || prod.price;
+    var qty = qtyToAdd || 1;
+    var key = prod.id + "::" + size;
+
+    var existing = state.cart.find(function (c) { return c.key === key; });
+    if (existing) existing.qty += qty;
     else {
       state.cart.push({
+        key: key,
         id: prod.id,
         name: prod.name,
-        size: prod.sizeLabel || "",
-        price: prod.price,
+        size: size,
+        price: price,
         image: prod.image,
-        qty: 1
+        qty: qty
       });
     }
     saveCart();
@@ -767,6 +1174,10 @@
     var total = state.cart.reduce(function (s, c) { return s + (c.qty || 0); }, 0);
     dom.cartCountBadge.hidden = total <= 0;
     dom.cartCountBadge.textContent = String(total);
+    if (dom.pdpBagCount) {
+      dom.pdpBagCount.hidden = total <= 0;
+      dom.pdpBagCount.textContent = String(total);
+    }
   }
 
   function renderCartSheet() {
@@ -892,7 +1303,7 @@
     renderCatPopup();
   }
 
-  /* ==================== 6. TOUCH / WHEEL CONTROLS & ANIMATION LOOP ==================== */
+  /* ==================== 8. TOUCH / WHEEL CONTROLS & MAIN RAF LOOP ==================== */
   function attachControls() {
     var lastY = 0, lastT = 0, movedPx = 0;
 
@@ -931,7 +1342,7 @@
 
     dom.ribbonViewport.addEventListener("touchstart", function (e) {
       if (!e.touches.length) return;
-      if (e.target && e.target.closest && e.target.closest("#activeProductPill")) return;
+      if (e.target && e.target.closest && e.target.closest("#gridProductCaption")) return;
       onStart(e.touches[0].clientY);
     }, { passive: true });
     dom.ribbonViewport.addEventListener("touchmove", function (e) {
@@ -943,7 +1354,7 @@
     dom.ribbonViewport.addEventListener("touchcancel", onEnd, { passive: true });
 
     dom.ribbonViewport.addEventListener("mousedown", function (e) {
-      if (e.target && e.target.closest && e.target.closest("#activeProductPill")) return;
+      if (e.target && e.target.closest && e.target.closest("#gridProductCaption")) return;
       onStart(e.clientY);
     });
     window.addEventListener("mousemove", function (e) { if (dragging) onMove(e.clientY); });
@@ -960,27 +1371,48 @@
       renderRibbon(null);
     }, { passive: false });
 
-    // List view horizontal swipe
-    var lx = 0, ly = 0;
+    // List View horizontal swipe + tap hero photo to open full-page Product Detail Drawer
+    var lx = 0, ly = 0, lSwiped = false;
     dom.listHeroStage.addEventListener("touchstart", function (e) {
       if (!e.touches.length) return;
       lx = e.touches[0].clientX;
       ly = e.touches[0].clientY;
+      lSwiped = false;
     }, { passive: true });
     dom.listHeroStage.addEventListener("touchend", function (e) {
       if (!e.changedTouches.length) return;
       var dx = e.changedTouches[0].clientX - lx;
       var dy = e.changedTouches[0].clientY - ly;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        lSwiped = true;
         var list = getListProducts();
         state.listIndex = (state.listIndex + (dx < 0 ? 1 : -1) + list.length) % list.length;
         renderListView();
       }
     }, { passive: true });
+    dom.listHeroStage.addEventListener("click", function () {
+      if (lSwiped || anyOverlayOpen()) return;
+      var list = getListProducts();
+      var prod = list[state.listIndex];
+      if (prod) {
+        var r = dom.listHeroStage.getBoundingClientRect();
+        openProductDrawer(prod, { top: r.top + r.height * 0.25, left: r.left + r.width * 0.2, width: r.width * 0.6, height: r.height * 0.45 });
+      }
+    });
+
+    // PDP Gallery scroll dots sync
+    dom.pdpGalleryTrack.addEventListener("scroll", function () {
+      var w = dom.pdpGalleryTrack.clientWidth || 1;
+      var idx = Math.round(dom.pdpGalleryTrack.scrollLeft / w);
+      dom.pdpGalleryDots.querySelectorAll(".pdp-gallery-dot").forEach(function (d, k) {
+        d.classList.toggle("is-active", k === idx);
+      });
+    }, { passive: true });
   }
 
   function anyOverlayOpen() {
-    return state.menuOpen || state.menuClosing || state.catPopupOpen || state.accountOpen || state.cartOpen || state.infoOpen;
+    return state.menuOpen || state.menuClosing || state.userOpen || state.userClosing ||
+           state.pdpOpen || state.pdpClosing || state.catPopupOpen || state.cartOpen || state.infoOpen;
   }
 
   function startMainLoop() {
@@ -998,7 +1430,6 @@
           if (elapsed >= TIMING.ribbonRiseMs + 420) {
             riseActive = false;
             renderRibbon(null);
-            // ONLY NOW that rope & cards have stably settled: gently reveal top & bottom chrome!
             timers.push(setTimeout(function () {
               document.body.classList.remove("is-rising");
               document.body.classList.add("is-chrome-ready");
@@ -1025,6 +1456,8 @@
             renderRibbon(null);
           }
         }
+      } else if (state.view === "list") {
+        tickListMedia(dt);
       }
 
       mainRafId = requestAnimationFrame(tick);
@@ -1033,7 +1466,7 @@
     mainRafId = requestAnimationFrame(tick);
   }
 
-  /* ==================== 7. STRICT CHOREOGRAPHED LOADER (ZERO DOUBLE-BOUNCE!) ==================== */
+  /* ==================== 9. STRICT CHOREOGRAPHED LOADER ==================== */
   function finishLoaderImmediately() {
     clearTimers();
     loaderActive = false;
@@ -1065,7 +1498,6 @@
     activeProdIdx = -1;
     activeCatId = "";
 
-    // Strictly hide ALL chrome (top icons, bottom dock, active pill) until final settle!
     document.body.classList.add("is-loading");
     document.body.classList.remove("is-rising", "is-header-ready", "is-chrome-ready");
 
@@ -1109,11 +1541,9 @@
     }
 
     function launchPortalAndHeadStartGlide() {
-      // Note: body still does NOT have .is-chrome-ready, so top/bottom menus STAY HIDDEN!
       document.body.classList.remove("is-loading");
       dom.loaderOverlay.classList.add("is-revealing");
 
-      // Step 1: Emblem glides straight vertically up into centered header slot
       var fromRect = dom.emblemWrap.getBoundingClientRect();
       var toRect = dom.headerLogoImg.getBoundingClientRect();
       var dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
@@ -1127,14 +1557,12 @@
           "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(4) + ")";
       });
 
-      // Step 2: After 280ms head start, begin slow-motion rope & product cards rise
       timers.push(setTimeout(function () {
         document.body.classList.add("is-rising");
         riseActive = true;
         riseStartTs = performance.now();
       }, TIMING.ribbonDelayAfterGlideMs));
 
-      // Step 3: Emblem lands cleanly into header lockup & loader overlay disappears (chrome STILL waits for cards to settle!)
       timers.push(setTimeout(function () {
         document.body.classList.add("is-header-ready");
         dom.loaderOverlay.classList.add("is-done");
@@ -1149,20 +1577,26 @@
     }
   }
 
-  /* ==================== 8. INIT & CLEAN NATIVE CLICK BINDING ==================== */
+  /* ==================== 10. INIT & EVENT BINDING ==================== */
   function init() {
     [
       "ribbonViewport", "paperTintLayer", "ribbonRopeSvg", "ropePathGlow", "ropePathCore",
       "bgCategoryStage", "bgWordA", "bgWordB", "ribbonLayer",
-      "activeProductPill", "pillName", "pillPrice", "pillQuickAdd",
-      "listViewport", "listHeroStage", "listHeroImg", "listHeroCat", "listHeroName",
-      "listHeroPrice", "listHeroSize", "listAddBagBtn", "listCirclesTrack",
+      "gridProductCaption", "gridCaptionTitleBtn", "gridProdTitle", "gridProdPrice", "gridProdMrp", "gridQuickAddBtn",
+      "listViewport", "listStoryBar", "listStoryFill", "listHeroStage", "listHeroImg", "listHeroVideo",
+      "listReelLayer", "listReelImgA", "listReelImgB",
+      "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
       "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn",
+      "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userCloseBtn",
+      "accountNameLabel", "accountSubLabel", "accountPhoneInput", "accountLoginBtn", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
+      "productDrawerScrim", "productDrawerAnchor", "productDrawer", "pdpInner", "pdpCloseBtn", "pdpCatKicker", "pdpBagBtn", "pdpBagCount",
+      "pdpScrollBody", "pdpGalleryTrack", "pdpGalleryDots", "pdpTitle", "pdpRating", "pdpReviewCount", "pdpSizeText",
+      "pdpPrice", "pdpMrp", "pdpSaveBadge", "pdpVariantsSection", "pdpVariantsRow",
+      "pdpStory", "pdpHerbsRow", "pdpMetaGrid", "pdpReviewsList", "pdpFaqsList",
+      "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn",
       "catPopupScrim", "bottomDock", "btnViewGrid", "btnViewList", "catPopup", "catPillBtn", "catPillLabel", "soundToggleBtn",
-      "accountScrim", "accountSheet", "accountCloseBtn", "accountNameLabel", "accountSubLabel",
-      "accountPhoneInput", "accountLoginBtn", "accountTrackBtn", "accountFaqBtn",
       "cartScrim", "cartSheet", "cartCloseBtn", "cartItemsList", "cartFooter", "cartSubtotalVal", "cartClearBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
       "dtToast",
@@ -1176,20 +1610,30 @@
     updateCartBadge();
     applyTranslations();
 
+    // Auto-play ambient sound on load + instant first-touch unlock!
+    if (window.DT_AUDIO && typeof window.DT_AUDIO.enableAutoPlay === "function") {
+      window.DT_AUDIO.enableAutoPlay();
+    }
+
     dom.skipBtn.addEventListener("click", finishLoaderImmediately);
 
-    // Header buttons (guaranteed 1-tap instant response!)
+    // Top Header
     dom.menuToggleBtn.addEventListener("click", openMenu);
     dom.menuCloseBtn.addEventListener("click", function () { closeMenu(false, false); });
     dom.cornerMenuScrim.addEventListener("click", function () { closeMenu(true, false); });
+
+    dom.userToggleBtn.addEventListener("click", openUserMenu);
+    dom.userCloseBtn.addEventListener("click", function () { closeUserMenu(false, false); });
+    dom.userMenuScrim.addEventListener("click", function () { closeUserMenu(true, false); });
+
     dom.headerLockup.addEventListener("click", function () {
       closeAllPopups();
       if (state.view === "list") switchView("grid");
       else jumpToIndex(0);
     });
-    dom.userToggleBtn.addEventListener("click", openAccountSheet);
     dom.cartToggleBtn.addEventListener("click", openCartSheet);
 
+    // Menu actions
     document.querySelectorAll("[data-menu-action]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var act = btn.getAttribute("data-menu-action");
@@ -1210,6 +1654,66 @@
       });
     });
 
+    // User morph drawer actions
+    dom.accountLoginBtn.addEventListener("click", function () {
+      var digits = (dom.accountPhoneInput.value || "").replace(/\D/g, "");
+      if (digits.length !== 10) {
+        showToast("Please enter a 10-digit mobile number");
+        return;
+      }
+      state.userPhone = digits;
+      try { localStorage.setItem("dt_v6_phone", digits); } catch (e) {}
+      syncAccountUI();
+      closeUserMenu(false, false);
+      showToast("Signed in as +91 " + digits);
+    });
+    dom.accountTrackBtn.addEventListener("click", function () { openInfoSheet("track"); });
+    dom.accountBagBtn.addEventListener("click", openCartSheet);
+    dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
+
+    // Editorial Caption title tap -> open Product Detail Drawer | "+ Add to Bag" -> add directly!
+    dom.gridCaptionTitleBtn.addEventListener("click", function () {
+      var n = nodes[activeProdIdx];
+      if (n && n.prod) openProductDrawer(n.prod, n.el.getBoundingClientRect());
+    });
+    dom.gridQuickAddBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var n = nodes[activeProdIdx];
+      if (n && n.prod) addToCart(n.prod);
+    });
+
+    dom.listCaptionTitleBtn.addEventListener("click", function () {
+      var list = getListProducts();
+      var prod = list[state.listIndex];
+      if (prod) {
+        var r = dom.listHeroStage.getBoundingClientRect();
+        openProductDrawer(prod, { top: r.top + r.height * 0.25, left: r.left + r.width * 0.2, width: r.width * 0.6, height: r.height * 0.45 });
+      }
+    });
+    dom.listAddBagBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var list = getListProducts();
+      var prod = list[state.listIndex];
+      if (prod) addToCart(prod);
+    });
+
+    // Full-Page Product Detail Drawer actions
+    dom.pdpCloseBtn.addEventListener("click", function () { closeProductDrawer(false, false); });
+    dom.productDrawerScrim.addEventListener("click", function () { closeProductDrawer(true, false); });
+    dom.pdpBagBtn.addEventListener("click", openCartSheet);
+    dom.pdpQtyDec.addEventListener("click", function () {
+      if (state.pdpQty > 1) { state.pdpQty -= 1; syncPdpPriceAndCta(); }
+    });
+    dom.pdpQtyInc.addEventListener("click", function () {
+      if (state.pdpQty < 10) { state.pdpQty += 1; syncPdpPriceAndCta(); }
+    });
+    dom.pdpAddCartBtn.addEventListener("click", function () {
+      if (!state.pdpProduct) return;
+      var info = getActivePdpPrice();
+      addToCart(state.pdpProduct, info.size, info.price, state.pdpQty);
+    });
+
+    // Bottom Dock
     dom.btnViewGrid.addEventListener("click", function () { switchView("grid"); });
     dom.btnViewList.addEventListener("click", function () { switchView("list"); });
     dom.catPillBtn.addEventListener("click", toggleCatPopup);
@@ -1218,7 +1722,7 @@
     dom.soundToggleBtn.addEventListener("click", function () {
       if (!window.DT_AUDIO) return;
       var playing = window.DT_AUDIO.toggle();
-      showToast(playing ? "Ambient sound on" : "Sound paused");
+      showToast(playing ? "Ambient sound on" : "Sound muted");
     });
     window.addEventListener("dt-audio-state", function (ev) {
       var playing = !!(ev.detail && ev.detail.playing);
@@ -1226,34 +1730,7 @@
       dom.soundToggleBtn.setAttribute("aria-pressed", String(playing));
     });
 
-    dom.pillQuickAdd.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      var node = nodes[activeProdIdx];
-      if (node && node.prod) addToCart(node.prod);
-    });
-    dom.listAddBagBtn.addEventListener("click", function () {
-      var list = getListProducts();
-      var prod = list[state.listIndex];
-      if (prod) addToCart(prod);
-    });
-
-    dom.accountScrim.addEventListener("click", closeAccountSheet);
-    dom.accountCloseBtn.addEventListener("click", closeAccountSheet);
-    dom.accountLoginBtn.addEventListener("click", function () {
-      var digits = (dom.accountPhoneInput.value || "").replace(/\D/g, "");
-      if (digits.length !== 10) {
-        showToast("Please enter a 10-digit mobile number");
-        return;
-      }
-      state.userPhone = digits;
-      try { localStorage.setItem("dt_v5_phone", digits); } catch (e) {}
-      syncAccountUI();
-      closeAccountSheet();
-      showToast("Signed in as +91 " + digits);
-    });
-    dom.accountTrackBtn.addEventListener("click", function () { openInfoSheet("track"); });
-    dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
-
+    // Cart & Info Sheets
     dom.cartScrim.addEventListener("click", closeCartSheet);
     dom.cartCloseBtn.addEventListener("click", closeCartSheet);
     dom.cartClearBtn.addEventListener("click", function () {

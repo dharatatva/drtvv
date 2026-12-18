@@ -1,7 +1,9 @@
 /**
- * Dharatatva — Ambient Soundscape Engine (v4 · 100% Offline Web Audio)
- * Plays a warm, soothing Raag Bhupali meditative chime + tanpura drone + soft forest breeze.
- * Clearly audible on mobile speakers immediately on first tap — zero broken MP3 links!
+ * Dharatatva — Ambient Soundscape Engine (v6 · Auto-Play + Instant First-Tap Unlock)
+ * 100% offline Web Audio: warm Raag Bhupali meditative chimes + soft tanpura drone + breeze.
+ * - Attempts immediate playback on load (works on desktop / installed PWA).
+ * - On mobile Chrome where autoplay requires a user gesture, unlocks & plays automatically
+ *   on the VERY FIRST tap/touch/swipe anywhere on screen (unless user explicitly muted!).
  */
 (function () {
   "use strict";
@@ -9,17 +11,18 @@
   var ctx = null;
   var masterGain = null;
   var isPlaying = false;
+  var userMuted = false;
   var initialized = false;
+  var unlockBound = false;
   var melodyTimer = null;
   var breezeTimer = null;
   var noteIdx = 0;
 
-  // Soft Raag Bhupali pentatonic notes (D4, E4, F#4, A4, B4, D5) — calm Ayurvedic spa feel
   var SCALE = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
   var PATTERN = [0, 3, 2, 4, 3, 5, 4, 2, 1, 3, 0, 2];
 
   function playSoftChime(freq, dur) {
-    if (!ctx || !masterGain || !isPlaying) return;
+    if (!ctx || !masterGain || !isPlaying || ctx.state !== "running") return;
     try {
       var now = ctx.currentTime;
       var osc = ctx.createOscillator();
@@ -32,10 +35,10 @@
 
       overtone.type = "triangle";
       overtone.frequency.setValueAtTime(freq * 2, now);
-      ovGain.gain.setValueAtTime(0.12, now);
+      ovGain.gain.setValueAtTime(0.11, now);
 
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.16, now + 0.14);
+      env.gain.linearRampToValueAtTime(0.15, now + 0.14);
       env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
       osc.connect(env);
@@ -60,19 +63,17 @@
       masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
       masterGain.connect(ctx.destination);
 
-      // Warm low-pass filter for organic tanpura bed
       var lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
       lp.frequency.setValueAtTime(520, ctx.currentTime);
       lp.Q.setValueAtTime(0.65, ctx.currentTime);
       lp.connect(masterGain);
 
-      // Tanpura Sa (D3 146.83), Pa (A3 220), Upper Sa (D4 293.66), Low Sa (D2 73.42)
       var drones = [
-        { f: 146.83, type: "sine", g: 0.15 },
-        { f: 220.00, type: "triangle", g: 0.05 },
-        { f: 293.66, type: "sine", g: 0.05 },
-        { f: 73.42,  type: "sine", g: 0.11 }
+        { f: 146.83, type: "sine", g: 0.14 },
+        { f: 220.00, type: "triangle", g: 0.048 },
+        { f: 293.66, type: "sine", g: 0.048 },
+        { f: 73.42,  type: "sine", g: 0.10 }
       ];
       drones.forEach(function (spec, idx) {
         var osc = ctx.createOscillator();
@@ -84,7 +85,7 @@
         var lfo = ctx.createOscillator();
         var lfoG = ctx.createGain();
         lfo.frequency.setValueAtTime(0.10 + idx * 0.035, ctx.currentTime);
-        lfoG.gain.setValueAtTime(spec.g * 0.30, ctx.currentTime);
+        lfoG.gain.setValueAtTime(spec.g * 0.28, ctx.currentTime);
         lfo.connect(lfoG);
         lfoG.connect(g.gain);
         lfo.start();
@@ -94,7 +95,6 @@
         osc.start();
       });
 
-      // Gentle forest breeze noise bed
       var bufLen = ctx.sampleRate * 3;
       var buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
       var data = buf.getChannelData(0);
@@ -115,14 +115,14 @@
       nFilter.Q.setValueAtTime(0.9, ctx.currentTime);
 
       var nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.05, ctx.currentTime);
+      nGain.gain.setValueAtTime(0.045, ctx.currentTime);
       noise.connect(nFilter);
       nFilter.connect(nGain);
       nGain.connect(masterGain);
       noise.start();
 
       breezeTimer = setInterval(function () {
-        if (!ctx || !isPlaying) return;
+        if (!ctx || !isPlaying || ctx.state !== "running") return;
         var t = ctx.currentTime;
         nFilter.frequency.linearRampToValueAtTime(280 + Math.random() * 240, t + 2.6);
       }, 2800);
@@ -136,7 +136,6 @@
 
   function startMelody() {
     clearInterval(melodyTimer);
-    // Play a gentle welcoming chime immediately so user hears confirmation right away
     playSoftChime(SCALE[PATTERN[noteIdx % PATTERN.length]], 2.6);
     noteIdx += 1;
     melodyTimer = setInterval(function () {
@@ -144,7 +143,7 @@
       var freq = SCALE[PATTERN[noteIdx % PATTERN.length]];
       noteIdx += 1;
       playSoftChime(freq, 2.7);
-    }, 2150);
+    }, 2200);
   }
 
   function stopMelody() {
@@ -152,28 +151,58 @@
     melodyTimer = null;
   }
 
-  function play() {
-    if (!initSynth()) return false;
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(function () {});
-    }
+  function rampIn() {
     var now = ctx.currentTime;
     masterGain.gain.cancelScheduledValues(now);
     masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-    masterGain.gain.exponentialRampToValueAtTime(0.42, now + 0.55);
+    masterGain.gain.exponentialRampToValueAtTime(0.40, now + 0.55);
     isPlaying = true;
     startMelody();
     emit();
+  }
+
+  function play(isAuto) {
+    if (!isAuto) userMuted = false;
+    if (isAuto && userMuted) return false;
+    if (!initSynth()) return false;
+
+    if (ctx.state === "running") {
+      if (!isPlaying) rampIn();
+      return true;
+    }
+
+    try {
+      var res = ctx.resume();
+      if (res && typeof res.then === "function") {
+        res.then(function () {
+          if (!userMuted && ctx.state === "running") {
+            rampIn();
+            removeUnlockListeners();
+          }
+        }).catch(function () {});
+      }
+    } catch (e) {}
+
+    // If still suspended (mobile autoplay gate), arm first-gesture unlock!
+    if (ctx.state !== "running") {
+      bindUnlockListeners();
+      return false;
+    }
+    rampIn();
     return true;
   }
 
-  function pause() {
+  function pause(isManual) {
+    if (isManual) {
+      userMuted = true;
+      removeUnlockListeners();
+    }
     stopMelody();
     if (ctx && masterGain) {
       var now = ctx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
     }
     isPlaying = false;
     emit();
@@ -181,7 +210,45 @@
   }
 
   function toggle() {
-    return isPlaying ? pause() : play();
+    if (isPlaying) {
+      return pause(true);
+    }
+    userMuted = false;
+    removeUnlockListeners();
+    return play(false);
+  }
+
+  function onFirstGesture(e) {
+    if (userMuted || isPlaying) {
+      removeUnlockListeners();
+      return;
+    }
+    // Let the sound toggle button handle its own click without double-toggling
+    if (e && e.target && e.target.closest && e.target.closest("#soundToggleBtn")) {
+      return;
+    }
+    play(true);
+  }
+
+  function bindUnlockListeners() {
+    if (unlockBound) return;
+    unlockBound = true;
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(function (ev) {
+      document.addEventListener(ev, onFirstGesture, { passive: true, capture: true });
+    });
+  }
+
+  function removeUnlockListeners() {
+    if (!unlockBound) return;
+    unlockBound = false;
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(function (ev) {
+      document.removeEventListener(ev, onFirstGesture, { capture: true });
+    });
+  }
+
+  function enableAutoPlay() {
+    bindUnlockListeners();
+    play(true);
   }
 
   function emit() {
@@ -189,9 +256,10 @@
   }
 
   window.DT_AUDIO = {
-    play: play,
-    pause: pause,
+    play: function () { return play(false); },
+    pause: function () { return pause(true); },
     toggle: toggle,
+    enableAutoPlay: enableAutoPlay,
     isPlaying: function () { return isPlaying; }
   };
 })();
