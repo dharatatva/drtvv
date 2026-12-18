@@ -1,15 +1,11 @@
 /**
- * Dharatatva — Step 1 v7 Controller
- * - Grid View: Elevated borderless caption + "+ Bag" icon
- * - List View: Continuous 30-product chain (Men -> Women -> Kids -> Health -> Men),
- *   NO "All" option, 3.5s hold before auto-play, caption ABOVE 5 full-width circles
- *   that hides smoothly during playback & animates back when paused!
- * - Fullscreen Product Detail Page (PDP):
- *   1. Card-to-fullscreen smooth zoom transition (video_1.mp4)
- *   2. Left/right sliding 2-line title + centered hero image -> 3.5s auto video/reel
- *      with tap-to-pause/resume & scroll-triggered stop + word-by-word scroll illumination (video_2.mp4)
- *   3. Brunello-style floating bottom CTA card -> narrow pill on scroll + Details/Reviews/FAQ shortcut chips (video_3.mp4)
- *   4. Minimal PDP chrome: ONLY Back (top-left), Cart (top-right), Sound (bottom-right)
+ * Dharatatva — Step 1 v8 Controller (10/10 Polish Release)
+ * - 1:1 Shared-Element Zoom (open lands exact on #pdpMediaBox, Back reverses smoothly!)
+ * - Full-Screen Scrollable PDP (zero dead-zone) + Clean 92dvh Opening Frame (zero text behind CTA)
+ * - Short-Tap Hero Pause/Resume + PDP Reel starts directly on Scene 2 (zero double bottle label!)
+ * - Uncropped Editorial Slides on List & PDP Reels + Instant Clean Pause (zero ghosting!)
+ * - Top Parchment Scrim + Full Title Fade by 150px scroll + Sequenced Brunello Card -> Pill
+ * - Bulletproof Audio Event Binding BEFORE enableAutoPlay()!
  */
 (function () {
   "use strict";
@@ -26,9 +22,9 @@
     autoDrift: true,
     autoDriftItemsPerSec: 0.14,
     idleResumeMs: 2600,
-    listVideoDelayMs: 3500,       // Hold crisp front image 3.5s before auto-playing video/reel!
+    listVideoDelayMs: 3500,
     listReelDurationMs: 9000,
-    pdpVideoDelayMs: 3500,        // Hold PDP hero image 3.5s before auto-playing video/reel!
+    pdpVideoDelayMs: 3500,
     pdpReelDurationMs: 9500
   };
 
@@ -80,7 +76,7 @@
   var state = {
     lang: "en",
     view: "grid",
-    listIndex: 0,           // Continuous index across ALL 30 products (Men -> Women -> Kids -> Health -> Men!)
+    listIndex: 0,
     menuOpen: false,
     menuClosing: false,
     userOpen: false,
@@ -89,6 +85,7 @@
     pdpProduct: null,
     pdpVariantIdx: 0,
     pdpQty: 1,
+    pdpSourceRect: null,
     catPopupOpen: false,
     cartOpen: false,
     infoOpen: false,
@@ -96,7 +93,6 @@
     userPhone: loadUserPhone()
   };
 
-  // List View Instagram-story reel / video state
   var reelState = {
     status: "idle",
     mode: "reel",
@@ -107,9 +103,8 @@
     scenes: []
   };
 
-  // PDP Hero auto-video / reel state (video_2.mp4!)
   var pdpMedia = {
-    status: "idle",         // "idle" | "playing" | "paused"
+    status: "idle",
     mode: "reel",
     progress: 0,
     delayTimer: null,
@@ -118,7 +113,7 @@
     scenes: []
   };
 
-  var pdpRevealWords = [];  // Word spans for scroll illumination
+  var pdpRevealWords = [];
   var pdpScrollRaf = false;
 
   var nodes = [];
@@ -176,21 +171,25 @@
 
   function fmtPrice(val) { return "₹" + Number(val || 0).toLocaleString("en-IN"); }
 
+  function isEditorialSlide(src) {
+    return typeof src === "string" && (src.indexOf("detail-") !== -1 || src.indexOf("ritual-") !== -1);
+  }
+
   function loadCart() {
     try {
-      var raw = localStorage.getItem("dt_v7_cart");
+      var raw = localStorage.getItem("dt_v8_cart");
       var parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) { return []; }
   }
 
   function saveCart() {
-    try { localStorage.setItem("dt_v7_cart", JSON.stringify(state.cart)); } catch (e) {}
+    try { localStorage.setItem("dt_v8_cart", JSON.stringify(state.cart)); } catch (e) {}
     updateCartBadge();
   }
 
   function loadUserPhone() {
-    try { return localStorage.getItem("dt_v7_phone") || ""; } catch (e) { return ""; }
+    try { return localStorage.getItem("dt_v8_phone") || ""; } catch (e) { return ""; }
   }
 
   function showToast(msg) {
@@ -506,7 +505,7 @@
     pauseUntil = performance.now() + TIMING.idleResumeMs;
   }
 
-  /* ==================== 4. LIST VIEW — CONTINUOUS 30-PRODUCT STORY ENGINE ==================== */
+  /* ==================== 4. LIST VIEW — CONTINUOUS STORY REEL (ZERO CROP · ZERO GHOSTING) ==================== */
   function stopListMediaCompletely() {
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
@@ -530,14 +529,15 @@
     stopListMediaCompletely();
     if (!prod || state.view !== "list") return;
 
-    reelState.scenes = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
+    // Order scenes so after 3.5s on front bottle, reel smoothly enters Botanical Study -> Ritual -> Bottle Macro!
+    var gal = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
+    reelState.scenes = gal.length >= 2 ? gal.slice(1).concat([gal[0]]) : gal;
     reelState.mode = prod.videoUrl ? "video" : "reel";
     if (prod.videoUrl && dom.listHeroVideo) {
       dom.listHeroVideo.src = prod.videoUrl;
       dom.listHeroVideo.currentTime = 0;
     }
 
-    // Hold front image calmly for 3.5s before auto-starting video/reel!
     reelState.delayTimer = setTimeout(function () {
       if (state.view !== "list" || anyOverlayOpen()) return;
       startOrResumeListMedia();
@@ -550,7 +550,6 @@
     reelState.delayTimer = null;
     reelState.status = "playing";
 
-    // Smoothly hide Name + Price + Bag caption while video/reel plays!
     dom.listProductCaption.classList.add("is-hidden-for-video");
 
     if (reelState.mode === "video" && dom.listHeroVideo) {
@@ -568,12 +567,14 @@
     reelState.delayTimer = null;
     reelState.status = "paused";
 
-    // Immediately restore crisp front image & smoothly animate Name + Price + Bag back in!
+    // Crisp instant cut back to front image — zero text ghosting over the bottle!
     if (reelState.mode === "video" && dom.listHeroVideo) {
       try { dom.listHeroVideo.pause(); } catch (e) {}
       dom.listHeroVideo.hidden = true;
     }
     dom.listReelLayer.classList.remove("is-active");
+    dom.listReelImgA.classList.remove("is-visible");
+    dom.listReelImgB.classList.remove("is-visible");
     dom.listHeroImg.style.opacity = "1";
     dom.listProductCaption.classList.remove("is-hidden-for-video");
     syncActiveCircleBadge();
@@ -592,22 +593,32 @@
     var scaled = progress01 * count;
     var sIdx = Math.min(count - 1, Math.floor(scaled));
     var localP = scaled - sIdx;
+    var curSrc = scenes[sIdx];
+    var editorial = isEditorialSlide(curSrc);
 
     if (sIdx !== stObj.activeSceneIdx || forceScene) {
       stObj.activeSceneIdx = sIdx;
       var inEl = stObj.usingSlotA ? imgA : imgB;
       var outEl = stObj.usingSlotA ? imgB : imgA;
-      inEl.src = scenes[sIdx];
+      inEl.src = curSrc;
+      inEl.classList.toggle("is-editorial-slide", editorial);
       inEl.classList.add("is-visible");
       outEl.classList.remove("is-visible");
       stObj.usingSlotA = !stObj.usingSlotA;
     }
 
+    // Gentle motion: subtle scale for editorial slides so NO text ever crops!
     var curEl = stObj.usingSlotA ? imgB : imgA;
-    var zoom = 1.03 + localP * 0.085;
-    var panX = (sIdx % 2 === 0 ? 1 : -1) * (localP - 0.5) * 14;
-    var panY = (localP - 0.5) * -10;
-    curEl.style.transform = "translate3d(" + panX.toFixed(1) + "px," + panY.toFixed(1) + "px,0) scale(" + zoom.toFixed(4) + ")";
+    if (editorial) {
+      var edZoom = 1.00 + localP * 0.038;
+      var edPanY = (localP - 0.5) * -6;
+      curEl.style.transform = "translate3d(0," + edPanY.toFixed(1) + "px,0) scale(" + edZoom.toFixed(4) + ")";
+    } else {
+      var zoom = 1.02 + localP * 0.07;
+      var panX = (sIdx % 2 === 0 ? 1 : -1) * (localP - 0.5) * 10;
+      var panY = (localP - 0.5) * -8;
+      curEl.style.transform = "translate3d(" + panX.toFixed(1) + "px," + panY.toFixed(1) + "px,0) scale(" + zoom.toFixed(4) + ")";
+    }
   }
 
   function tickListMedia(dt) {
@@ -652,7 +663,6 @@
       stopListMediaCompletely();
       dom.listViewport.hidden = true;
       dom.ribbonViewport.hidden = false;
-      // Sync Grid View right back to whatever product user was browsing in List View!
       scrollPos = normalizePos(state.listIndex);
       prevScrollPos = scrollPos;
       renderRibbon(null);
@@ -661,7 +671,6 @@
     } else {
       dom.ribbonViewport.hidden = true;
       dom.listViewport.hidden = false;
-      // Start List View on the exact continuous product index currently focused in Grid View!
       state.listIndex = activeProdIdx >= 0 ? activeProdIdx : 0;
       renderListView();
     }
@@ -689,7 +698,6 @@
     void dom.listProductCaption.offsetWidth;
     dom.listProductCaption.classList.add("is-pop");
 
-    // Continuously update active category label & parchment mood as user crosses Men -> Women -> Kids -> Health!
     activeCatId = prod.category;
     document.body.setAttribute("data-active-cat", prod.category);
     dom.catPillLabel.textContent = catLabel(prod.category);
@@ -723,7 +731,6 @@
     scheduleListVideoAutoPlay(prod);
   }
 
-  /* Category Picker: STRICTLY Men · Women · Kids · Health ONLY (NO "All" in either view!) */
   function renderCatPopup() {
     var popup = dom.catPopup;
     if (!popup) return;
@@ -743,9 +750,8 @@
       btn.addEventListener("click", function () {
         closeCatPopup();
         if (!catMeta[c.id]) return;
-        if (state.view === "grid") {
-          jumpToIndex(catMeta[c.id].firstIdx);
-        } else {
+        if (state.view === "grid") jumpToIndex(catMeta[c.id].firstIdx);
+        else {
           state.listIndex = catMeta[c.id].firstIdx;
           renderListView();
         }
@@ -771,7 +777,7 @@
     dom.catPillBtn.setAttribute("aria-expanded", "false");
   }
 
-  /* ==================== 5. FULLSCREEN PRODUCT DETAIL PAGE (VIDEO_1 + VIDEO_2 + VIDEO_3!) ==================== */
+  /* ==================== 5. FULLSCREEN PRODUCT DETAIL PAGE (10/10 v8) ==================== */
   function stopPdpMediaCompletely() {
     clearTimeout(pdpMedia.delayTimer);
     pdpMedia.delayTimer = null;
@@ -793,7 +799,9 @@
     stopPdpMediaCompletely();
     if (!prod || !state.pdpOpen) return;
 
-    pdpMedia.scenes = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
+    // Start PDP reel directly on Scene 2 (Botanical Study -> Ritual -> Bottle) so front label NEVER doubles!
+    var gal = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
+    pdpMedia.scenes = gal.length >= 2 ? gal.slice(1).concat([gal[0]]) : gal;
     pdpMedia.mode = prod.videoUrl ? "video" : "reel";
     if (prod.videoUrl && dom.pdpHeroVideo) {
       dom.pdpHeroVideo.src = prod.videoUrl;
@@ -816,6 +824,7 @@
       dom.pdpHeroVideo.hidden = false;
       dom.pdpHeroVideo.play().catch(function () {});
     } else {
+      dom.pdpHeroImg.style.opacity = "0";
       dom.pdpReelLayer.classList.add("is-active");
       updateReelScene(pdpMedia, dom.pdpReelImgA, dom.pdpReelImgB, pdpMedia.progress, true);
     }
@@ -833,6 +842,8 @@
       dom.pdpHeroVideo.hidden = true;
     }
     dom.pdpReelLayer.classList.remove("is-active");
+    dom.pdpReelImgA.classList.remove("is-visible");
+    dom.pdpReelImgB.classList.remove("is-visible");
     dom.pdpHeroImg.style.opacity = "1";
     updatePdpMediaBadge();
   }
@@ -878,7 +889,6 @@
     dom.pdpHeroImg.alt = prod.name;
     dom.pdpCatKicker.textContent = (catObj ? (catObj.label + " · " + catObj.subtitle) : prod.category).toUpperCase();
 
-    // Word-by-word scroll illumination spans (video_2.mp4!)
     dom.pdpStoryReveal.innerHTML = "";
     pdpRevealWords = [];
     var words = (prod.story || "").trim().split(/\s+/);
@@ -890,7 +900,6 @@
       pdpRevealWords.push(sp);
     });
 
-    // Gallery strip
     var imgs = (prod.gallery && prod.gallery.length) ? prod.gallery : [prod.image];
     dom.pdpGalleryStrip.innerHTML = "";
     imgs.forEach(function (src, i) {
@@ -908,7 +917,6 @@
       dom.pdpGalleryStrip.appendChild(b);
     });
 
-    // Variants
     if (prod.variants && prod.variants.length) {
       dom.pdpVariantsBlock.hidden = false;
       dom.pdpVariantsRow.innerHTML = "";
@@ -930,7 +938,6 @@
       dom.pdpVariantsBlock.hidden = true;
     }
 
-    // Herbs
     dom.pdpHerbsRow.innerHTML = "";
     (prod.herbs || []).forEach(function (h) {
       var s = document.createElement("span");
@@ -939,7 +946,6 @@
       dom.pdpHerbsRow.appendChild(s);
     });
 
-    // Specs
     dom.pdpMetaGrid.innerHTML = "";
     Object.keys(prod.meta || {}).forEach(function (k) {
       var c = document.createElement("div");
@@ -948,7 +954,6 @@
       dom.pdpMetaGrid.appendChild(c);
     });
 
-    // Reviews
     dom.pdpRatingPill.textContent = "★ " + (prod.rating || 4.9) + " · " + (prod.reviewCount || 18) + " reviews";
     dom.pdpReviewsList.innerHTML = "";
     (prod.reviews || []).forEach(function (r) {
@@ -960,7 +965,6 @@
       dom.pdpReviewsList.appendChild(rc);
     });
 
-    // FAQs
     dom.pdpFaqsList.innerHTML = "";
     (prod.faqs || []).forEach(function (f) {
       var d = document.createElement("details");
@@ -969,14 +973,16 @@
       dom.pdpFaqsList.appendChild(d);
     });
 
-    // Reset scroll & floating Brunello card state
+    // Reset all scroll-driven states cleanly
     dom.pdpScrollBody.scrollTop = 0;
-    dom.pdpPinnedStage.style.transform = "scale(1)";
-    dom.pdpPinnedStage.style.opacity = "1";
+    dom.pdpHeroTitleWrap.style.transform = "translate3d(0,0,0)";
+    dom.pdpHeroTitleWrap.style.opacity = "1";
+    dom.pdpMediaBox.style.transform = "scale(1)";
+    dom.pdpMediaBox.style.opacity = "";
+    dom.pdpScrollCue.style.opacity = "";
     dom.pdpActionCard.classList.remove("is-compact");
     setActivePdpChip("pdpSecDetails");
     syncPdpCardValues();
-    updatePdpScrollEffects();
   }
 
   function getActivePdpPrice() {
@@ -1015,35 +1021,45 @@
     var st = dom.pdpScrollBody.scrollTop;
     var vh = dom.pdpPage.clientHeight || window.innerHeight || 800;
 
-    // 1. Immediately pause video & restore crisp front image when user scrolls!
-    if (st > 12) {
+    // 1. Immediately pause video & restore crisp front image on scroll
+    if (st > 14) {
       if (pdpMedia.delayTimer) { clearTimeout(pdpMedia.delayTimer); pdpMedia.delayTimer = null; }
       if (pdpMedia.status === "playing") pausePdpMediaToFrontImage();
     }
 
-    // 2. Softly pin & subtly recess the hero behind rising parchment copy
-    var recess = Math.min(1, st / (vh * 0.65));
-    var heroScale = 1 - recess * 0.08;
-    var heroOpac = 1 - recess * 0.52;
-    dom.pdpPinnedStage.style.transform = "scale(" + heroScale.toFixed(3) + ")";
-    dom.pdpPinnedStage.style.opacity = heroOpac.toFixed(3);
+    // 2. Fade pinned 2-line title completely to opacity: 0 by 150px scroll (ZERO ghosting behind details!)
+    var titleOp = Math.max(0, 1 - st / 150);
+    var titleY = Math.min(20, st * 0.14);
+    dom.pdpHeroTitleWrap.style.opacity = titleOp.toFixed(3);
+    dom.pdpHeroTitleWrap.style.transform = "translate3d(0," + (-titleY).toFixed(1) + "px,0)";
 
-    // 3. Brunello-style Card -> Narrow Pill morph on scroll (video_3.mp4!)
-    dom.pdpActionCard.classList.toggle("is-compact", st > 72);
+    // Hide subtle scroll cue immediately once user starts scrolling
+    dom.pdpScrollCue.style.opacity = Math.max(0, 0.78 * (1 - st / 55)).toFixed(3);
 
-    // 4. Word-by-word scroll illumination (video_2.mp4!)
+    // 3. Softly recess pinned hero bottle behind rising parchment story sheet
+    var recess = Math.min(1, st / (vh * 0.72));
+    var boxScale = 1 - recess * 0.08;
+    var boxOp = 1 - recess * 0.78;
+    dom.pdpMediaBox.style.transform = "scale(" + boxScale.toFixed(3) + ")";
+    if (dom.pdpPage.classList.contains("is-media-live")) {
+      dom.pdpMediaBox.style.opacity = boxOp.toFixed(3);
+    }
+
+    // 4. Sequenced Brunello Card -> Compact Pill on scroll (ZERO double text!)
+    dom.pdpActionCard.classList.toggle("is-compact", st > 84);
+
+    // 5. Word-by-word scroll illumination (video_2.mp4!)
     var lowY = vh * 0.88;
-    var highY = vh * 0.44;
+    var highY = vh * 0.42;
     var span = Math.max(40, lowY - highY);
     for (var i = 0; i < pdpRevealWords.length; i++) {
       var wEl = pdpRevealWords[i];
       var r = wEl.getBoundingClientRect();
       var ratio = Math.max(0, Math.min(1, (lowY - r.top) / span));
-      var op = 0.20 + ratio * 0.80;
-      wEl.style.opacity = op.toFixed(2);
+      wEl.style.opacity = (0.20 + ratio * 0.80).toFixed(2);
     }
 
-    // 5. Highlight active Shortcut Head chip (Details / Reviews / FAQ)
+    // 6. Active Shortcut Head chip
     var faqTop = dom.pdpSecFaq.getBoundingClientRect().top;
     var revTop = dom.pdpSecReviews.getBoundingClientRect().top;
     if (faqTop < vh * 0.55) setActivePdpChip("pdpSecFaq");
@@ -1051,7 +1067,7 @@
     else setActivePdpChip("pdpSecDetails");
   }
 
-  /* Smooth Card-to-Fullscreen Zoom Portal Transition (video_1.mp4!) */
+  /* True 1:1 Shared-Element Zoom Opening (lands pixel-exact on #pdpMediaBox -> ZERO double bottle!) */
   function openProductPage(prod, sourceRect) {
     if (loaderActive || !prod || state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
@@ -1065,83 +1081,130 @@
     state.pdpOpen = true;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
 
-    var pageRect = dom.pdpPage.getBoundingClientRect();
-    var targetLeft = pageRect.width > 0 ? pageRect.left : 0;
-    var targetWidth = pageRect.width > 0 ? pageRect.width : window.innerWidth;
-    var targetHeight = pageRect.height > 0 ? pageRect.height : window.innerHeight;
+    // Reveal PDP parchment shell (with #pdpMediaBox opacity: 0) so we can measure #pdpMediaBox exact target rect!
+    document.body.classList.add("is-pdp-open");
+    dom.pdpPage.classList.remove("is-closing-slide", "is-entered", "is-media-live");
+    dom.pdpPage.classList.add("is-open");
+    dom.pdpPage.setAttribute("aria-hidden", "false");
+    void dom.pdpPage.offsetWidth;
 
-    var startTop = Math.round(targetHeight * 0.34);
-    var startLeft = Math.round(targetLeft + targetWidth * 0.32);
-    var startW = Math.round(metrics.cardW);
-    var startH = Math.round(metrics.cardH);
-    if (sourceRect && sourceRect.width > 12) {
-      startTop = Math.round(sourceRect.top);
-      startLeft = Math.round(sourceRect.left);
-      startW = Math.round(sourceRect.width);
-      startH = Math.round(sourceRect.height);
-    }
+    var targetRect = dom.pdpMediaBox.getBoundingClientRect();
+    var startRect = (sourceRect && sourceRect.width > 12) ? {
+      top: Math.round(sourceRect.top),
+      left: Math.round(sourceRect.left),
+      width: Math.round(sourceRect.width),
+      height: Math.round(sourceRect.height)
+    } : {
+      top: Math.round(targetRect.top + 36),
+      left: Math.round(targetRect.left + targetRect.width * 0.15),
+      width: Math.round(targetRect.width * 0.7),
+      height: Math.round(targetRect.height * 0.7)
+    };
+    state.pdpSourceRect = startRect;
 
-    // 1. Place zoom ghost cleanly on exact clicked card
+    // Place ghost cleanly over clicked card
     var ghost = dom.pdpZoomGhost;
     dom.pdpZoomGhostImg.src = prod.image;
     ghost.style.transition = "none";
-    ghost.style.top = startTop + "px";
-    ghost.style.left = startLeft + "px";
-    ghost.style.width = startW + "px";
-    ghost.style.height = startH + "px";
+    ghost.style.top = startRect.top + "px";
+    ghost.style.left = startRect.left + "px";
+    ghost.style.width = startRect.width + "px";
+    ghost.style.height = startRect.height + "px";
     ghost.style.borderRadius = "16px";
     ghost.style.opacity = "1";
     ghost.style.visibility = "visible";
     void ghost.offsetWidth;
 
-    // 2. Smoothly zoom & expand ghost to fill entire screen (video_1.mp4!)
+    // Glide ghost 1:1 directly into #pdpMediaBox exact coordinates & 22px border-radius!
     ghost.style.transition =
-      "top 0.42s cubic-bezier(0.22, 1, 0.36, 1), " +
-      "left 0.42s cubic-bezier(0.22, 1, 0.36, 1), " +
-      "width 0.42s cubic-bezier(0.22, 1, 0.36, 1), " +
-      "height 0.42s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "top 0.40s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "left 0.40s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "width 0.40s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "height 0.40s cubic-bezier(0.22, 1, 0.36, 1), " +
       "border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1), " +
-      "opacity 0.26s ease";
+      "opacity 0.18s ease";
 
     requestAnimationFrame(function () {
-      ghost.style.top = "0px";
-      ghost.style.left = Math.round(targetLeft) + "px";
-      ghost.style.width = Math.round(targetWidth) + "px";
-      ghost.style.height = Math.round(targetHeight) + "px";
-      ghost.style.borderRadius = "0px";
+      ghost.style.top = Math.round(targetRect.top) + "px";
+      ghost.style.left = Math.round(targetRect.left) + "px";
+      ghost.style.width = Math.round(targetRect.width) + "px";
+      ghost.style.height = Math.round(targetRect.height) + "px";
+      ghost.style.borderRadius = "22px";
     });
 
-    // 3. Reveal Product Detail Page right as zoom lands & trigger video_2.mp4 title slide!
+    // Slide in 2-line editorial title cleanly while bottle settles
     pdpAnimTimers.push(setTimeout(function () {
-      document.body.classList.add("is-pdp-open");
-      dom.pdpPage.classList.add("is-open");
-      dom.pdpPage.setAttribute("aria-hidden", "false");
+      dom.pdpPage.classList.add("is-entered");
+    }, 100));
 
-      requestAnimationFrame(function () {
-        dom.pdpPage.classList.add("is-entered");
-      });
-    }, 220));
-
-    // 4. Dissolve ghost smoothly & arm 3.5s auto-video timer
+    // Exact 1:1 handoff when ghost lands -> instant zero-flicker swap to live #pdpMediaBox!
     pdpAnimTimers.push(setTimeout(function () {
+      dom.pdpPage.classList.add("is-media-live");
       ghost.style.opacity = "0";
-      pdpAnimTimers.push(setTimeout(function () {
-        ghost.style.visibility = "hidden";
-      }, 270));
+      ghost.style.visibility = "hidden";
+      updatePdpScrollEffects();
       schedulePdpAutoVideo(prod);
-    }, 380));
+    }, 410));
   }
 
+  /* Clean Reverse Shared-Element Close (ZERO lingering ghost title over Grid View!) */
   function closeProductPage() {
     if (!state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
     stopPdpMediaCompletely();
     state.pdpOpen = false;
-    dom.pdpPage.classList.remove("is-entered", "is-open");
-    dom.pdpPage.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("is-pdp-open");
-    dom.pdpZoomGhost.style.opacity = "0";
-    dom.pdpZoomGhost.style.visibility = "hidden";
+
+    var nearTop = dom.pdpScrollBody.scrollTop < 120;
+    var orig = state.pdpSourceRect;
+
+    if (nearTop && orig && state.pdpProduct) {
+      var curRect = dom.pdpMediaBox.getBoundingClientRect();
+      var ghost = dom.pdpZoomGhost;
+      dom.pdpZoomGhostImg.src = state.pdpProduct.image;
+      ghost.style.transition = "none";
+      ghost.style.top = Math.round(curRect.top) + "px";
+      ghost.style.left = Math.round(curRect.left) + "px";
+      ghost.style.width = Math.round(curRect.width) + "px";
+      ghost.style.height = Math.round(curRect.height) + "px";
+      ghost.style.borderRadius = "22px";
+      ghost.style.opacity = "1";
+      ghost.style.visibility = "visible";
+      void ghost.offsetWidth;
+
+      dom.pdpPage.classList.remove("is-media-live", "is-entered", "is-open");
+      dom.pdpPage.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-pdp-open");
+
+      ghost.style.transition =
+        "top 0.34s cubic-bezier(0.32, 0, 0.2, 1), " +
+        "left 0.34s cubic-bezier(0.32, 0, 0.2, 1), " +
+        "width 0.34s cubic-bezier(0.32, 0, 0.2, 1), " +
+        "height 0.34s cubic-bezier(0.32, 0, 0.2, 1), " +
+        "border-radius 0.30s cubic-bezier(0.32, 0, 0.2, 1), " +
+        "opacity 0.16s ease 0.18s";
+
+      requestAnimationFrame(function () {
+        ghost.style.top = orig.top + "px";
+        ghost.style.left = orig.left + "px";
+        ghost.style.width = orig.width + "px";
+        ghost.style.height = orig.height + "px";
+        ghost.style.borderRadius = "16px";
+        ghost.style.opacity = "0";
+      });
+
+      pdpAnimTimers.push(setTimeout(function () {
+        ghost.style.visibility = "hidden";
+      }, 360));
+    } else {
+      // Smooth clean slide-fade down when returning from scrolled content
+      dom.pdpPage.classList.add("is-closing-slide");
+      dom.pdpPage.classList.remove("is-entered");
+      document.body.classList.remove("is-pdp-open");
+      pdpAnimTimers.push(setTimeout(function () {
+        dom.pdpPage.classList.remove("is-open", "is-media-live", "is-closing-slide");
+        dom.pdpPage.setAttribute("aria-hidden", "true");
+      }, 260));
+    }
   }
 
   /* ==================== 6. CORNER-MORPH MENU (LEFT) & USER DRAWER (RIGHT) ==================== */
@@ -1458,6 +1521,14 @@
     renderCatPopup();
   }
 
+  function syncAudioButtons(playing) {
+    [dom.soundToggleBtn, dom.pdpSoundBtn].forEach(function (btn) {
+      if (!btn) return;
+      btn.classList.toggle("is-playing", !!playing);
+      btn.setAttribute("aria-pressed", String(!!playing));
+    });
+  }
+
   /* ==================== 8. TOUCH / WHEEL CONTROLS & MAIN RAF LOOP ==================== */
   function attachControls() {
     var lastY = 0, lastT = 0, movedPx = 0;
@@ -1526,7 +1597,7 @@
       renderRibbon(null);
     }, { passive: false });
 
-    // List View horizontal swipe across continuous 30 products + tap hero photo -> PDP zoom!
+    // List View horizontal swipe + tap hero photo -> PDP 1:1 shared-element zoom!
     var lx = 0, ly = 0, lSwiped = false;
     dom.listHeroStage.addEventListener("touchstart", function (e) {
       if (!e.touches.length) return;
@@ -1549,11 +1620,11 @@
       var node = nodes[state.listIndex];
       if (node && node.prod) {
         var r = dom.listHeroStage.getBoundingClientRect();
-        openProductPage(node.prod, { top: r.top + r.height * 0.22, left: r.left + r.width * 0.16, width: r.width * 0.68, height: r.height * 0.48 });
+        openProductPage(node.prod, { top: r.top + r.height * 0.22, left: r.left + r.width * 0.14, width: r.width * 0.72, height: r.height * 0.48 });
       }
     });
 
-    // PDP scroll listener (throttled with rAF for crisp 60fps word illumination + card-to-pill morph!)
+    // PDP scroll listener (60fps rAF throttled)
     dom.pdpScrollBody.addEventListener("scroll", function () {
       if (pdpScrollRaf) return;
       pdpScrollRaf = true;
@@ -1563,8 +1634,21 @@
       });
     }, { passive: true });
 
-    // PDP hero tap -> pause/resume auto video & restore crisp front image!
-    dom.pdpMediaBox.addEventListener("click", togglePdpHeroMedia);
+    // Short-tap detection on full-screen #pdpHeroSpacer -> keeps scrolling 100% smooth AND toggles video on clean tap!
+    var tapX = 0, tapY = 0, tapAt = 0;
+    dom.pdpHeroSpacer.addEventListener("pointerdown", function (e) {
+      tapX = e.clientX;
+      tapY = e.clientY;
+      tapAt = performance.now();
+    }, { passive: true });
+    dom.pdpHeroSpacer.addEventListener("pointerup", function (e) {
+      if (!state.pdpOpen || dom.pdpScrollBody.scrollTop > 20) return;
+      var dist = Math.hypot(e.clientX - tapX, e.clientY - tapY);
+      var dur = performance.now() - tapAt;
+      if (dist < 10 && dur < 320) {
+        togglePdpHeroMedia();
+      }
+    }, { passive: true });
   }
 
   function anyOverlayOpen() {
@@ -1643,7 +1727,7 @@
 
   function runSequence(isReplay) {
     clearTimers();
-    closeProductPage();
+    if (state.pdpOpen) closeProductPage();
     closeAllPopups();
     if (state.view !== "grid") switchView("grid");
 
@@ -1735,7 +1819,7 @@
     }
   }
 
-  /* ==================== 10. INIT & EVENT BINDING ==================== */
+  /* ==================== 10. INIT & EVENT BINDING (AUDIO LISTENER BOUND FIRST!) ==================== */
   function init() {
     [
       "ribbonViewport", "paperTintLayer", "ribbonRopeSvg", "ropePathGlow", "ropePathCore",
@@ -1751,7 +1835,7 @@
       "accountNameLabel", "accountSubLabel", "accountPhoneInput", "accountLoginBtn", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
       "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpBackBtn", "pdpCartBtn", "pdpBagCount",
       "pdpPinnedStage", "pdpHeroTitleWrap", "pdpTitleLine1", "pdpTitleLine2",
-      "pdpMediaBox", "pdpHeroImg", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB", "pdpMediaBadge",
+      "pdpMediaBox", "pdpHeroImg", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB", "pdpMediaBadge", "pdpScrollCue",
       "pdpScrollBody", "pdpHeroSpacer", "pdpSecDetails", "pdpCatKicker", "pdpStoryReveal",
       "pdpGalleryStrip", "pdpVariantsBlock", "pdpVariantsRow", "pdpHerbsRow", "pdpMetaGrid",
       "pdpSecReviews", "pdpRatingPill", "pdpReviewsList", "pdpSecFaq", "pdpFaqsList",
@@ -1765,6 +1849,19 @@
       "loaderCenter", "emblemWrap", "progressFill", "counterText"
     ].forEach(function (id) { dom[id] = $(id); });
 
+    // Bind audio UI state listener STRICTLY BEFORE enableAutoPlay()!
+    window.addEventListener("dt-audio-state", function (ev) {
+      syncAudioButtons(!!(ev.detail && ev.detail.playing));
+    });
+    function handleSoundToggle() {
+      if (!window.DT_AUDIO) return;
+      var playing = window.DT_AUDIO.toggle();
+      syncAudioButtons(playing);
+      showToast(playing ? "Ambient sound on" : "Sound muted");
+    }
+    dom.soundToggleBtn.addEventListener("click", handleSoundToggle);
+    dom.pdpSoundBtn.addEventListener("click", handleSoundToggle);
+
     buildRibbon();
     attachControls();
     renderCatPopup();
@@ -1773,6 +1870,7 @@
 
     if (window.DT_AUDIO && typeof window.DT_AUDIO.enableAutoPlay === "function") {
       window.DT_AUDIO.enableAutoPlay();
+      syncAudioButtons(window.DT_AUDIO.isPlaying());
     }
 
     dom.skipBtn.addEventListener("click", finishLoaderImmediately);
@@ -1816,7 +1914,7 @@
       var digits = (dom.accountPhoneInput.value || "").replace(/\D/g, "");
       if (digits.length !== 10) { showToast("Please enter a 10-digit mobile number"); return; }
       state.userPhone = digits;
-      try { localStorage.setItem("dt_v7_phone", digits); } catch (e) {}
+      try { localStorage.setItem("dt_v8_phone", digits); } catch (e) {}
       syncAccountUI();
       closeUserMenu(false, false);
       showToast("Signed in as +91 " + digits);
@@ -1825,7 +1923,7 @@
     dom.accountBagBtn.addEventListener("click", openCartSheet);
     dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
 
-    // Grid & List Editorial Captions
+    // Grid & List Captions
     dom.gridCaptionTitleBtn.addEventListener("click", function () {
       var n = nodes[activeProdIdx];
       if (n && n.prod) openProductPage(n.prod, n.el.getBoundingClientRect());
@@ -1840,7 +1938,7 @@
       var node = nodes[state.listIndex];
       if (node && node.prod) {
         var r = dom.listHeroStage.getBoundingClientRect();
-        openProductPage(node.prod, { top: r.top + r.height * 0.22, left: r.left + r.width * 0.16, width: r.width * 0.68, height: r.height * 0.48 });
+        openProductPage(node.prod, { top: r.top + r.height * 0.22, left: r.left + r.width * 0.14, width: r.width * 0.72, height: r.height * 0.48 });
       }
     });
     dom.listAddBagBtn.addEventListener("click", function (ev) {
@@ -1849,7 +1947,7 @@
       if (node && node.prod) addToCart(node.prod);
     });
 
-    // PDP Chrome & Floating Brunello Dock Actions
+    // PDP Chrome & Floating Brunello Dock
     dom.pdpBackBtn.addEventListener("click", closeProductPage);
     dom.pdpCartBtn.addEventListener("click", openCartSheet);
 
@@ -1874,23 +1972,6 @@
       if (!state.pdpProduct) return;
       var info = getActivePdpPrice();
       addToCart(state.pdpProduct, info.size, info.price, state.pdpQty);
-    });
-
-    // Sync BOTH global Sound button & PDP Sound button identically!
-    function handleSoundToggle() {
-      if (!window.DT_AUDIO) return;
-      var playing = window.DT_AUDIO.toggle();
-      showToast(playing ? "Ambient sound on" : "Sound muted");
-    }
-    dom.soundToggleBtn.addEventListener("click", handleSoundToggle);
-    dom.pdpSoundBtn.addEventListener("click", handleSoundToggle);
-    window.addEventListener("dt-audio-state", function (ev) {
-      var playing = !!(ev.detail && ev.detail.playing);
-      [dom.soundToggleBtn, dom.pdpSoundBtn].forEach(function (btn) {
-        if (!btn) return;
-        btn.classList.toggle("is-playing", playing);
-        btn.setAttribute("aria-pressed", String(playing));
-      });
     });
 
     // Bottom Dock

@@ -1,16 +1,12 @@
-# Dharatatva — Step 1 v7 (Grid Polish · Continuous Story List View · Fullscreen Editorial PDP)
+# Dharatatva — Step 1 v8 (10/10 Polish Release)
 
-## v7 Changes
-1. **Grid View Polish:** Product Name + Sale/Cut Price + `+ Bag` (icon + "Bag") elevated cleanly (`bottom: 88px`) for better breathing room above the bottom category label.
-2. **List View Upgrades:**
-   - `3.5s` hold before auto-playing video/reel so users can read & view the product bottle first.
-   - Removed `"All"` from category picker (`Men`, `Women`, `Kids`, `Health` only).
-   - Product Name + Price + `+ Bag` placed **above** the 5 round circles; smoothly animates & hides when video plays, and animates back when paused.
-   - 5 round circles sized & spaced full-width (`space-between`, `12px` edge padding) to eliminate side gaps.
-   - Continuous 30-product chain (`Men → Women → Kids → Health → Men`) with live category label updates + instant category jump from bottom picker.
-3. **Fullscreen Product Detail Page (PDP):**
-   - **Zoom Landing:** Clicking any product card zooms smoothly out of the card to full screen.
-   - **Hero & Auto-Play:** Two-line oversized title slides in from left & right (`titlePart1` / `titlePart2`), centered hero image holds `3.5s` then plays video/reel; tapping pauses & restores front image (tap again to resume).
-   - **Scroll Illumination:** Scrolling pauses video immediately, softly pins the front image behind rising content, and illuminates story copy word-by-word from faded to crisp dark ink.
-   - **Brunello-Style Floating Bottom Dock:** Expanded product action card at top smoothly narrows into a compact horizontal pill on scroll, with `Details`, `Reviews`, `FAQ` shortcut jump chips above it.
-   - **Minimal PDP Chrome:** Only `← Back` (top-left), `Cart` (top-right), and `Sound` (bottom-right).
+## All v7 Issues Fixed in v8
+1. **1:1 Shared-Element Zoom (Open & Close):** `#pdpZoomGhost` lands pixel-exact onto `#pdpMediaBox` (`22px` radius) and reverses cleanly back into the tapped card on `< Back` — zero full-screen overshoot and zero double-bottle flicker.
+2. **Zero Scroll Dead-Zone + Clean Opening Frame:** `.pdp-scroll-body` is scrollable anywhere on screen (`pointer-events: auto`), short tap on `#pdpHeroSpacer` toggles hero video pause/resume, and `.pdp-hero-spacer` (`92dvh`) keeps story copy cleanly below the fold so nothing collides behind the bottom CTA on open.
+3. **Zero-Glitch Brunello Card → Pill Morph:** Sequenced crossfade ensures expanded and compact titles never appear together during scroll transitions; bottom-right Sound icon aligns cleanly on the exact `44px` horizontal axis of the compact pill.
+4. **Top Parchment Scrim + Full Pinned Title Fade:** Dedicated `.pdp-top-scrim` protects `< Back` and Cart icons from scrolling copy, and the 2-line hero title fades smoothly to `opacity: 0` by `150px` scroll.
+5. **Uncropped Reel Slides + Zero Pause Ghosting + Crisp 5 Circles:**
+   - Editorial `detail-*` and `ritual-*` slides use safe uncropped framing (`.is-editorial-slide`) on parchment — zero cropped letters.
+   - PDP and List reels start directly on Scene 2 after the `3.5s` front-image hold (zero double-label blur) and cut crisply on pause (`0.12s`, zero ghosting).
+   - List View 5 round circles zoom `1.38x` onto each bottle/jar over a rich lower parchment scrim.
+6. **Bulletproof Mobile Chrome Audio Unlock:** `dt-audio-state` listener binds before `enableAutoPlay()`, and `AudioContext` initializes/resumes inside Chrome-trusted `touchend`/`pointerup`/`click` events with `onstatechange` UI sync.

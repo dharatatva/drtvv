@@ -1,9 +1,9 @@
 /**
- * Dharatatva — Ambient Soundscape Engine (v6 · Auto-Play + Instant First-Tap Unlock)
- * 100% offline Web Audio: warm Raag Bhupali meditative chimes + soft tanpura drone + breeze.
- * - Attempts immediate playback on load (works on desktop / installed PWA).
- * - On mobile Chrome where autoplay requires a user gesture, unlocks & plays automatically
- *   on the VERY FIRST tap/touch/swipe anywhere on screen (unless user explicitly muted!).
+ * Dharatatva — Ambient Soundscape Engine (v8 · Bulletproof Mobile Chrome Unlock)
+ * 100% offline Web Audio: warm Raag Bhupali meditative chimes + tanpura drone + forest breeze.
+ * - Creates & resumes AudioContext inside Chrome-trusted user activation events
+ *   (touchend, pointerup, click, keydown) so mobile Chrome NEVER stays stuck suspended.
+ * - Listens to ctx.onstatechange to guarantee UI equalizer bars always stay 100% in sync!
  */
 (function () {
   "use strict";
@@ -20,6 +20,10 @@
 
   var SCALE = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
   var PATTERN = [0, 3, 2, 4, 3, 5, 4, 2, 1, 3, 0, 2];
+
+  function emit() {
+    window.dispatchEvent(new CustomEvent("dt-audio-state", { detail: { playing: isPlaying } }));
+  }
 
   function playSoftChime(freq, dur) {
     if (!ctx || !masterGain || !isPlaying || ctx.state !== "running") return;
@@ -54,7 +58,7 @@
   }
 
   function initSynth() {
-    if (initialized) return true;
+    if (initialized && ctx) return true;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try {
@@ -62,6 +66,13 @@
       masterGain = ctx.createGain();
       masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
       masterGain.connect(ctx.destination);
+
+      ctx.onstatechange = function () {
+        if (!userMuted && ctx.state === "running" && !isPlaying) {
+          rampIn();
+          removeUnlockListeners();
+        }
+      };
 
       var lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
@@ -152,10 +163,11 @@
   }
 
   function rampIn() {
+    if (!ctx || !masterGain) return;
     var now = ctx.currentTime;
     masterGain.gain.cancelScheduledValues(now);
     masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-    masterGain.gain.exponentialRampToValueAtTime(0.40, now + 0.55);
+    masterGain.gain.exponentialRampToValueAtTime(0.42, now + 0.45);
     isPlaying = true;
     startMelody();
     emit();
@@ -168,6 +180,7 @@
 
     if (ctx.state === "running") {
       if (!isPlaying) rampIn();
+      removeUnlockListeners();
       return true;
     }
 
@@ -183,13 +196,14 @@
       }
     } catch (e) {}
 
-    // If still suspended (mobile autoplay gate), arm first-gesture unlock!
-    if (ctx.state !== "running") {
-      bindUnlockListeners();
-      return false;
+    if (ctx.state === "running") {
+      rampIn();
+      removeUnlockListeners();
+      return true;
     }
-    rampIn();
-    return true;
+
+    bindUnlockListeners();
+    return false;
   }
 
   function pause(isManual) {
@@ -202,7 +216,7 @@
       var now = ctx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
     }
     isPlaying = false;
     emit();
@@ -218,13 +232,12 @@
     return play(false);
   }
 
-  function onFirstGesture(e) {
+  function onFirstTrustedGesture(e) {
     if (userMuted || isPlaying) {
       removeUnlockListeners();
       return;
     }
-    // Let the sound toggle button handle its own click without double-toggling
-    if (e && e.target && e.target.closest && e.target.closest("#soundToggleBtn")) {
+    if (e && e.target && e.target.closest && (e.target.closest("#soundToggleBtn") || e.target.closest("#pdpSoundBtn"))) {
       return;
     }
     play(true);
@@ -233,26 +246,28 @@
   function bindUnlockListeners() {
     if (unlockBound) return;
     unlockBound = true;
-    ["pointerdown", "touchstart", "click", "keydown"].forEach(function (ev) {
-      document.addEventListener(ev, onFirstGesture, { passive: true, capture: true });
+    // Android Chrome strictly trusts touchend, pointerup, click & keydown for AudioContext unlock!
+    ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) {
+      document.addEventListener(ev, onFirstTrustedGesture, { passive: true, capture: true });
     });
   }
 
   function removeUnlockListeners() {
     if (!unlockBound) return;
     unlockBound = false;
-    ["pointerdown", "touchstart", "click", "keydown"].forEach(function (ev) {
-      document.removeEventListener(ev, onFirstGesture, { capture: true });
+    ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) {
+      document.removeEventListener(ev, onFirstTrustedGesture, { capture: true });
     });
   }
 
   function enableAutoPlay() {
+    // Arm trusted-gesture listeners first; do NOT prematurely lock AudioContext before gesture on mobile!
     bindUnlockListeners();
-    play(true);
-  }
-
-  function emit() {
-    window.dispatchEvent(new CustomEvent("dt-audio-state", { detail: { playing: isPlaying } }));
+    // Only try immediate autoplay on desktop / non-touch environments where autoplay isn't blocked
+    var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+    if (!isTouch) {
+      play(true);
+    }
   }
 
   window.DT_AUDIO = {
