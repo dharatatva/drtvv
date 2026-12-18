@@ -1,13 +1,16 @@
-# Dharatatva — Step 1 v6 (Full-Bleed · Pill-Free Chrome · Morph User & PDP · Story List View)
+# Dharatatva — Step 1 v7 (Grid Polish · Continuous Story List View · Fullscreen Editorial PDP)
 
-## v6 Upgrades & Fixes
-1. **Left/Right Dark Border Fix:** Removed `max-width: 480px` cap on mobile viewports (`<640px`) and set `body` background to parchment (`#F4EDDF`), eliminating the vertical side bars seen on wider-DPI phones.
-2. **Equal `8px` Spacing Everywhere:** Top Header, Bottom Dock, Top-Left Menu Drawer, Top-Right User Drawer, and Full-Page Product Detail Drawer all share exact `8px` edge clearance.
-3. **Pill-Free & Background-Free Bottom Controls:**
-   - Bottom-Left: Bare Grid & List icons (active crisp forest, inactive dull).
-   - Bottom-Center: Bare stylish serif Category Name + upward chevron arrow.
-   - Bottom-Right: Bare 4-bar animated ambient sound equalizer.
-4. **Borderless Stylish Product Caption (Grid & List):** Larger serif title + Sale Price + struck-through Cut MRP + clean `+ Add to Bag` action — zero pill, box, or border.
-5. **Auto-Play Audio + First-Touch Unlock:** Attempts playback on page open and unlocks instantly on the user's very first tap/swipe anywhere (respecting manual mute).
-6. **Corner-Morph User Drawer (Top-Right) & Full-Page Product Detail Drawer (Card-Morph):** Same plush expand & elastic pull-back close animation as the top-left Menu, with equal `8px` spacing on all sides.
-7. **Instagram-Story List View:** Edge-to-edge full-screen hero + thin top story progress bar + auto video/reel start after `1.3s` pause; tapping the active bottom round circle pauses/freezes the progress bar & immediately restores the product's front image (tap again to resume).
+## v7 Changes
+1. **Grid View Polish:** Product Name + Sale/Cut Price + `+ Bag` (icon + "Bag") elevated cleanly (`bottom: 88px`) for better breathing room above the bottom category label.
+2. **List View Upgrades:**
+   - `3.5s` hold before auto-playing video/reel so users can read & view the product bottle first.
+   - Removed `"All"` from category picker (`Men`, `Women`, `Kids`, `Health` only).
+   - Product Name + Price + `+ Bag` placed **above** the 5 round circles; smoothly animates & hides when video plays, and animates back when paused.
+   - 5 round circles sized & spaced full-width (`space-between`, `12px` edge padding) to eliminate side gaps.
+   - Continuous 30-product chain (`Men → Women → Kids → Health → Men`) with live category label updates + instant category jump from bottom picker.
+3. **Fullscreen Product Detail Page (PDP):**
+   - **Zoom Landing:** Clicking any product card zooms smoothly out of the card to full screen.
+   - **Hero & Auto-Play:** Two-line oversized title slides in from left & right (`titlePart1` / `titlePart2`), centered hero image holds `3.5s` then plays video/reel; tapping pauses & restores front image (tap again to resume).
+   - **Scroll Illumination:** Scrolling pauses video immediately, softly pins the front image behind rising content, and illuminates story copy word-by-word from faded to crisp dark ink.
+   - **Brunello-Style Floating Bottom Dock:** Expanded product action card at top smoothly narrows into a compact horizontal pill on scroll, with `Details`, `Reviews`, `FAQ` shortcut jump chips above it.
+   - **Minimal PDP Chrome:** Only `← Back` (top-left), `Cart` (top-right), and `Sound` (bottom-right).

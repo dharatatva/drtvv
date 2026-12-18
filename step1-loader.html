@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#F4EDDF" />
   <title>Dharatatva — Elements of Earth</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="stylesheet" href="css/step1.css?v=6" />
+  <link rel="stylesheet" href="css/step1.css?v=7" />
 </head>
 <body class="is-loading" data-active-cat="men" data-view="grid">
 
@@ -50,7 +50,7 @@
     <div class="edge-fade edge-fade-top" aria-hidden="true"></div>
     <div class="edge-fade edge-fade-bottom" aria-hidden="true"></div>
 
-    <!-- Stylish Borderless Editorial Product Caption (NO pill / NO box / NO border!) -->
+    <!-- Elevated Borderless Editorial Product Caption (Higher above bottom + Bag icon + "Bag") -->
     <div id="gridProductCaption" class="editorial-product-caption grid-caption" aria-live="polite">
       <button type="button" id="gridCaptionTitleBtn" class="caption-title-btn">
         <span id="gridProdTitle" class="caption-title">Neem &amp; Vetiver Face Wash</span>
@@ -59,12 +59,18 @@
         <span id="gridProdPrice" class="caption-sale">₹349</span>
         <span id="gridProdMrp" class="caption-mrp">₹420</span>
         <span class="caption-dot" aria-hidden="true">·</span>
-        <button type="button" id="gridQuickAddBtn" class="caption-add-btn">+ Add to Bag</button>
+        <button type="button" id="gridQuickAddBtn" class="caption-add-btn" aria-label="Add to Bag">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Bag</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- B. LIST VIEW: INSTAGRAM-STORY STYLE FULLSCREEN IMMERSIVE REEL + ROUND THUMBS -->
+  <!-- B. LIST VIEW: CONTINUOUS 30-PRODUCT STORY REEL (CAPTION ABOVE FULL-WIDTH CIRCLES!) -->
   <section id="listViewport" class="list-viewport" aria-label="Product List Showcase" hidden>
     <!-- Top Instagram-Style Story Progress Bar -->
     <div id="listStoryBar" class="list-story-bar" aria-hidden="true">
@@ -73,31 +79,23 @@
       </div>
     </div>
 
-    <!-- Full-Bleed Hero Media Stage (Front Image + Auto-Playing Video / Cinematic Reel) -->
+    <!-- Full-Bleed Hero Media Stage (Holds 3.5s -> Auto-Play Video / Reel) -->
     <div id="listHeroStage" class="list-hero-stage">
-      <!-- Crisp Product Front Image (shown before autoplay & immediately when paused!) -->
       <img id="listHeroImg" class="list-hero-img" src="" alt="" />
-
-      <!-- Real HTML5 Video Layer (activates automatically when prod.videoUrl is set) -->
       <video id="listHeroVideo" class="list-hero-video" playsinline muted loop preload="metadata" hidden></video>
 
-      <!-- Cinematic Multi-Scene Botanical Motion Reel (activates automatically when videoUrl is empty) -->
       <div id="listReelLayer" class="list-reel-layer" aria-hidden="true">
         <img id="listReelImgA" class="reel-scene-img" src="" alt="" />
         <img id="listReelImgB" class="reel-scene-img" src="" alt="" />
         <div class="reel-sheen"></div>
       </div>
 
-      <!-- Soft top & bottom parchment gradients for effortless legibility -->
       <div class="list-top-scrim" aria-hidden="true"></div>
       <div class="list-bottom-scrim" aria-hidden="true"></div>
     </div>
 
-    <!-- Floating Bottom Overlay: Round Thumbnails (Center Circle = Play/Pause) + Stylish Borderless Product Info -->
+    <!-- Floating Bottom Stack: CAPTION ABOVE CIRCLES (auto-hides on video play!) -> 5 Full-Width Round Circles -->
     <div class="list-bottom-stack">
-      <div id="listCirclesTrack" class="list-circles-track" aria-label="Browse products"></div>
-
-      <!-- Exact Same Stylish Borderless Editorial Typography as Grid View! -->
       <div id="listProductCaption" class="editorial-product-caption list-caption" aria-live="polite">
         <button type="button" id="listCaptionTitleBtn" class="caption-title-btn">
           <span id="listHeroName" class="caption-title">Neem &amp; Vetiver Face Wash</span>
@@ -106,9 +104,17 @@
           <span id="listHeroPrice" class="caption-sale">₹349</span>
           <span id="listHeroMrp" class="caption-mrp">₹420</span>
           <span class="caption-dot" aria-hidden="true">·</span>
-          <button type="button" id="listAddBagBtn" class="caption-add-btn">+ Add to Bag</button>
+          <button type="button" id="listAddBagBtn" class="caption-add-btn" aria-label="Add to Bag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Bag</span>
+          </button>
         </div>
       </div>
+
+      <div id="listCirclesTrack" class="list-circles-track" aria-label="Browse products"></div>
     </div>
   </section>
 
@@ -142,7 +148,7 @@
     </div>
   </header>
 
-  <!-- ==================== 3. TOP-LEFT CORNER-MORPH MENU DRAWER (EQUAL 8px TOP/LEFT/RIGHT) ==================== -->
+  <!-- ==================== 3. TOP-LEFT CORNER-MORPH MENU DRAWER ==================== -->
   <div id="cornerMenuScrim" class="overlay-scrim menu-scrim" aria-hidden="true"></div>
   <div id="cornerMenuAnchor" class="corner-menu-anchor">
     <nav id="cornerMenuPanel" class="corner-menu-panel" aria-label="Main Menu" aria-hidden="true">
@@ -177,7 +183,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. TOP-RIGHT CORNER-MORPH USER DRAWER (EXACT SAME STYLE AS MENU!) ==================== -->
+  <!-- ==================== 4. TOP-RIGHT CORNER-MORPH USER DRAWER ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor">
     <aside id="userMenuPanel" class="user-menu-panel" aria-label="Your Account" aria-hidden="true">
@@ -221,108 +227,161 @@
     </aside>
   </div>
 
-  <!-- ==================== 5. FULL-PAGE MORPH PRODUCT DETAIL DRAWER (EQUAL 8px ON ALL 4 SIDES!) ==================== -->
-  <div id="productDrawerScrim" class="overlay-scrim pdp-scrim" aria-hidden="true"></div>
-  <div id="productDrawerAnchor" class="pdp-anchor">
-    <article id="productDrawer" class="pdp-drawer" aria-hidden="true" aria-label="Product Details">
-      <div id="pdpInner" class="pdp-inner">
-        <!-- Sticky Drawer Header -->
-        <div class="pdp-top-bar">
-          <button type="button" id="pdpCloseBtn" class="morph-close-btn pdp-close-btn" aria-label="Close product details">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-          <span id="pdpCatKicker" class="pdp-cat-kicker">MEN · FOREST BOTANICALS</span>
-          <button type="button" id="pdpBagBtn" class="pdp-bag-shortcut" aria-label="Open bag">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
-              <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-            </svg>
-            <span id="pdpBagCount" class="pdp-bag-count" hidden>0</span>
-          </button>
+  <!-- ==================== 5. FULLSCREEN PRODUCT DETAIL PAGE (VIDEO_1 ZOOM + VIDEO_2 REVEAL + VIDEO_3 FLOATING CTA) ==================== -->
+  <!-- Card-to-Fullscreen Zoom Ghost Overlay (video_1.mp4 landing effect!) -->
+  <div id="pdpZoomGhost" class="pdp-zoom-ghost" aria-hidden="true">
+    <img id="pdpZoomGhostImg" src="" alt="" />
+  </div>
+
+  <article id="pdpPage" class="pdp-page" aria-hidden="true" aria-label="Product Details">
+    <!-- Minimal Top Chrome: ONLY Back (top-left) & Cart (top-right) -->
+    <div class="pdp-top-chrome">
+      <button type="button" id="pdpBackBtn" class="pdp-back-btn" aria-label="Back to catalog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Back</span>
+      </button>
+
+      <button type="button" id="pdpCartBtn" class="pdp-cart-btn" aria-label="Open bag">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+        </svg>
+        <span id="pdpBagCount" class="cart-count-badge" hidden>0</span>
+      </button>
+    </div>
+
+    <!-- Pinned Background Stage: Centered Product Image / Auto-Playing Video (stays pinned as content scrolls over it!) -->
+    <div id="pdpPinnedStage" class="pdp-pinned-stage">
+      <!-- Two-Line Oversized Editorial Title Sliding In from Left & Right (video_2.mp4!) -->
+      <div id="pdpHeroTitleWrap" class="pdp-hero-title-wrap">
+        <span id="pdpTitleLine1" class="pdp-title-line line-left">Neem &amp;</span>
+        <span id="pdpTitleLine2" class="pdp-title-line line-right">Vetiver</span>
+      </div>
+
+      <!-- Interactive Center Media Frame (Tap to Pause/Resume Video & Restore Front Image!) -->
+      <div id="pdpMediaBox" class="pdp-media-box" role="button" tabindex="0" aria-label="Tap to pause or play product preview">
+        <img id="pdpHeroImg" class="pdp-hero-img" src="" alt="" />
+        <video id="pdpHeroVideo" class="pdp-hero-video" playsinline muted loop preload="metadata" hidden></video>
+
+        <div id="pdpReelLayer" class="pdp-reel-layer" aria-hidden="true">
+          <img id="pdpReelImgA" class="reel-scene-img" src="" alt="" />
+          <img id="pdpReelImgB" class="reel-scene-img" src="" alt="" />
+          <div class="reel-sheen"></div>
         </div>
 
-        <!-- Scrollable Editorial Detail Body -->
-        <div id="pdpScrollBody" class="pdp-scroll-body">
-          <!-- Swipeable 3-Image Gallery -->
-          <div id="pdpGalleryWrap" class="pdp-gallery-wrap">
-            <div id="pdpGalleryTrack" class="pdp-gallery-track"></div>
-            <div id="pdpGalleryDots" class="pdp-gallery-dots"></div>
+        <!-- Tiny subtle status pill (Playing / Paused tap hint) -->
+        <span id="pdpMediaBadge" class="pdp-media-badge" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <!-- Scrollable Foreground Content Layer (Scrolls OVER pinned hero + word-by-word illumination!) -->
+    <div id="pdpScrollBody" class="pdp-scroll-body">
+      <!-- Transparent top hero window so pinned title + centered image/video shine cleanly! -->
+      <div id="pdpHeroSpacer" class="pdp-hero-spacer"></div>
+
+      <!-- Rising Parchment Veil + Word-by-Word Scroll Reveal Story (video_2.mp4!) -->
+      <div class="pdp-content-sheet">
+        <div id="pdpSecDetails" class="pdp-section pdp-story-section">
+          <span id="pdpCatKicker" class="pdp-kicker">MEN · FOREST BOTANICALS</span>
+          <p id="pdpStoryReveal" class="pdp-story-reveal"></p>
+
+          <!-- Swipeable Gallery Strip -->
+          <div class="pdp-sub-block">
+            <span class="pdp-sec-label">GALLERY</span>
+            <div id="pdpGalleryStrip" class="pdp-gallery-strip"></div>
           </div>
 
-          <!-- Editorial Title, Rating & Price -->
-          <div class="pdp-hero-block">
-            <h1 id="pdpTitle" class="pdp-title">Neem &amp; Vetiver Face Wash</h1>
-            <div class="pdp-rating-row">
-              <span id="pdpRating" class="pdp-rating">★ 4.9</span>
-              <span class="caption-dot" aria-hidden="true">·</span>
-              <span id="pdpReviewCount" class="pdp-review-cnt">18 reviews</span>
-              <span class="caption-dot" aria-hidden="true">·</span>
-              <span id="pdpSizeText" class="pdp-size-lbl">100 ml</span>
-            </div>
-            <div class="pdp-price-line">
-              <strong id="pdpPrice" class="pdp-sale">₹349</strong>
-              <span id="pdpMrp" class="pdp-mrp">₹420</span>
-              <span id="pdpSaveBadge" class="pdp-save-badge">Save 17%</span>
-            </div>
-          </div>
-
-          <!-- Size Variants (rendered if product has variants) -->
-          <div id="pdpVariantsSection" class="pdp-section" hidden>
+          <!-- Size Variants (if applicable) -->
+          <div id="pdpVariantsBlock" class="pdp-sub-block" hidden>
             <span class="pdp-sec-label">SELECT SIZE</span>
             <div id="pdpVariantsRow" class="pdp-variants-row"></div>
           </div>
 
-          <!-- Ayurvedic Story -->
-          <div class="pdp-section">
-            <span class="pdp-sec-label">THE FORMULATION</span>
-            <p id="pdpStory" class="pdp-story"></p>
-          </div>
-
           <!-- Key Botanicals -->
-          <div class="pdp-section">
+          <div class="pdp-sub-block">
             <span class="pdp-sec-label">KEY HERBS</span>
             <div id="pdpHerbsRow" class="pdp-herbs-row"></div>
           </div>
 
           <!-- Apothecary Specs -->
-          <div class="pdp-section">
-            <span class="pdp-sec-label">DETAILS</span>
+          <div class="pdp-sub-block">
+            <span class="pdp-sec-label">APOTHECARY SPECS</span>
             <div id="pdpMetaGrid" class="pdp-meta-grid"></div>
-          </div>
-
-          <!-- Reviews -->
-          <div id="pdpReviewsSection" class="pdp-section">
-            <span class="pdp-sec-label">CUSTOMER NOTES</span>
-            <div id="pdpReviewsList" class="pdp-reviews-list"></div>
-          </div>
-
-          <!-- FAQs -->
-          <div id="pdpFaqsSection" class="pdp-section">
-            <span class="pdp-sec-label">QUESTIONS</span>
-            <div id="pdpFaqsList" class="pdp-faqs-list"></div>
           </div>
         </div>
 
-        <!-- Sticky Bottom Add-to-Bag Footer inside Product Drawer -->
-        <div class="pdp-bottom-cta">
-          <div class="pdp-qty-stepper" aria-label="Quantity">
+        <!-- Customer Reviews Section -->
+        <div id="pdpSecReviews" class="pdp-section">
+          <div class="pdp-sec-head-row">
+            <span class="pdp-sec-label">REVIEWS</span>
+            <span id="pdpRatingPill" class="pdp-rating-pill">★ 4.9 · 18 reviews</span>
+          </div>
+          <div id="pdpReviewsList" class="pdp-reviews-list"></div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div id="pdpSecFaq" class="pdp-section">
+          <span class="pdp-sec-label">FAQ</span>
+          <div id="pdpFaqsList" class="pdp-faqs-list"></div>
+        </div>
+
+        <!-- Bottom clearance for floating Brunello CTA card -->
+        <div class="pdp-bottom-pad" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Brunello-Style Floating Bottom Dock: Shortcut Heads (Details · Reviews · FAQ) + Expanded Card -> Narrow Pill on Scroll! -->
+    <div id="pdpFloatDock" class="pdp-float-dock">
+      <!-- Shortcut Section Jump Chips -->
+      <div class="pdp-shortcut-heads" role="navigation" aria-label="Product sections">
+        <button type="button" class="pdp-head-chip is-active" data-pdp-jump="pdpSecDetails">Details</button>
+        <button type="button" class="pdp-head-chip" data-pdp-jump="pdpSecReviews">Reviews</button>
+        <button type="button" class="pdp-head-chip" data-pdp-jump="pdpSecFaq">FAQ</button>
+      </div>
+
+      <!-- Morphing Product Action Card (Expanded at top -> Narrow Pill on scroll! video_3.mp4) -->
+      <div id="pdpActionCard" class="pdp-action-card">
+        <!-- Expanded Top Info Row (fades & collapses smoothly when narrowed) -->
+        <div class="pdp-card-expanded-top">
+          <img id="pdpCardThumb" class="pdp-card-thumb" src="" alt="" />
+          <div class="pdp-card-info">
+            <strong id="pdpCardName" class="pdp-card-name">Neem &amp; Vetiver Face Wash</strong>
+            <div class="pdp-card-prices">
+              <span id="pdpCardSale" class="pdp-card-sale">₹349</span>
+              <span id="pdpCardMrp" class="pdp-card-mrp">₹420</span>
+              <span id="pdpCardSize" class="pdp-card-size">· 100 ml</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row (Always visible! Transforms cleanly into the compact horizontal pill on scroll!) -->
+        <div class="pdp-card-bottom-row">
+          <button type="button" id="pdpAddCartBtn" class="pdp-add-pill-btn">Add to Bag</button>
+          <div class="pdp-compact-meta">
+            <strong id="pdpCompactName" class="pdp-compact-name">Neem &amp; Vetiver Face Wash</strong>
+            <span id="pdpCompactPrice" class="pdp-compact-price">₹349</span>
+          </div>
+          <div class="pdp-card-qty" aria-label="Quantity">
             <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
             <span id="pdpQtyVal">1</span>
             <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
           </div>
-          <button type="button" id="pdpAddCartBtn" class="pdp-add-cta">Add to Bag · ₹349</button>
         </div>
       </div>
-    </article>
-  </div>
+    </div>
+
+    <!-- Bottom-Right Ambient Sound Button on PDP (synced with global audio!) -->
+    <button type="button" id="pdpSoundBtn" class="dock-sound-btn pdp-sound-btn" aria-label="Play ambient sound" aria-pressed="false">
+      <span class="sound-eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+  </article>
 
   <!-- ==================== 6. BACKGROUND-FREE & PILL-FREE BOTTOM DOCK ==================== -->
   <div id="catPopupScrim" class="overlay-scrim cat-popup-scrim" aria-hidden="true"></div>
   <div id="bottomDock" class="bottom-dock" data-mode="grid">
-    <!-- Left: Bare Grid <-> List Icons (NO pill, NO background — Active dark, Inactive dull!) -->
+    <!-- Left: Bare Grid <-> List Icons -->
     <div class="dock-left-slot">
       <div id="viewToggle" class="dock-bare-toggle" role="tablist" aria-label="View mode">
         <button type="button" id="btnViewGrid" class="dock-bare-btn is-active" data-view="grid" role="tab" aria-selected="true" aria-label="Grid view">
@@ -337,7 +396,7 @@
       </div>
     </div>
 
-    <!-- Center: Bare Editorial Category Name + Chevron Arrow (NO pill, NO background!) -->
+    <!-- Center: Bare Editorial Category Name + Chevron Arrow (Men / Women / Kids / Health ONLY!) -->
     <div class="dock-center-slot">
       <div id="catPopup" class="cat-popup" role="menu" aria-label="Select category"></div>
       <button type="button" id="catPillBtn" class="dock-bare-cat" aria-haspopup="menu" aria-expanded="false" aria-controls="catPopup">
@@ -425,8 +484,8 @@
     </div>
   </div>
 
-  <script defer src="js/data.js?v=6"></script>
-  <script defer src="js/audio.js?v=6"></script>
-  <script defer src="js/step1.js?v=6"></script>
+  <script defer src="js/data.js?v=7"></script>
+  <script defer src="js/audio.js?v=7"></script>
+  <script defer src="js/step1.js?v=7"></script>
 </body>
 </html>

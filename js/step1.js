@@ -1,12 +1,15 @@
 /**
- * Dharatatva — Step 1 v6 Controller
- * - Full-bleed mobile viewport (zero side bars) + equal 8px edge gap everywhere
- * - Pill-free & background-free Bottom Controls (bare Grid/List icons, bare Category + arrow, bare Sound)
- * - Auto-play ambient sound on load + instant first-touch unlock
- * - Top-Left Corner-Morph Menu + Top-Right Corner-Morph User Drawer (identical expand/pull-back!)
- * - Full-Page Card-Morph Product Detail Drawer (equal 8px on all 4 sides, morphs from tapped card!)
- * - Instagram-Story style List View: auto video/reel play after 1.3s pause, live top progress bar,
- *   tap center round circle to pause/freeze bar & restore product front image, tap again to resume!
+ * Dharatatva — Step 1 v7 Controller
+ * - Grid View: Elevated borderless caption + "+ Bag" icon
+ * - List View: Continuous 30-product chain (Men -> Women -> Kids -> Health -> Men),
+ *   NO "All" option, 3.5s hold before auto-play, caption ABOVE 5 full-width circles
+ *   that hides smoothly during playback & animates back when paused!
+ * - Fullscreen Product Detail Page (PDP):
+ *   1. Card-to-fullscreen smooth zoom transition (video_1.mp4)
+ *   2. Left/right sliding 2-line title + centered hero image -> 3.5s auto video/reel
+ *      with tap-to-pause/resume & scroll-triggered stop + word-by-word scroll illumination (video_2.mp4)
+ *   3. Brunello-style floating bottom CTA card -> narrow pill on scroll + Details/Reviews/FAQ shortcut chips (video_3.mp4)
+ *   4. Minimal PDP chrome: ONLY Back (top-left), Cart (top-right), Sound (bottom-right)
  */
 (function () {
   "use strict";
@@ -23,8 +26,10 @@
     autoDrift: true,
     autoDriftItemsPerSec: 0.14,
     idleResumeMs: 2600,
-    listVideoDelayMs: 1300,       // Pause on a List View photo -> auto-play video/reel after 1.3s
-    listReelDurationMs: 9000      // 9s smooth 3-scene cinematic botanical reel (when videoUrl is empty)
+    listVideoDelayMs: 3500,       // Hold crisp front image 3.5s before auto-playing video/reel!
+    listReelDurationMs: 9000,
+    pdpVideoDelayMs: 3500,        // Hold PDP hero image 3.5s before auto-playing video/reel!
+    pdpReelDurationMs: 9500
   };
 
   var LABELS = {
@@ -38,7 +43,6 @@
       subtotal: "Subtotal",
       clearBag: "Clear",
       checkout: "Checkout",
-      all: "All",
       categories: { men: "Men", women: "Women", kids: "Kids", health: "Health" }
     },
     hi: {
@@ -51,7 +55,6 @@
       subtotal: "Kul Rashi",
       clearBag: "Khaali Karein",
       checkout: "Order Karein",
-      all: "Sabhi",
       categories: { men: "Men", women: "Women", kids: "Kids", health: "Health" }
     }
   };
@@ -77,18 +80,15 @@
   var state = {
     lang: "en",
     view: "grid",
-    listCategory: "all",
-    listIndex: 0,
+    listIndex: 0,           // Continuous index across ALL 30 products (Men -> Women -> Kids -> Health -> Men!)
     menuOpen: false,
     menuClosing: false,
     userOpen: false,
     userClosing: false,
     pdpOpen: false,
-    pdpClosing: false,
     pdpProduct: null,
     pdpVariantIdx: 0,
     pdpQty: 1,
-    pdpOriginRect: null,
     catPopupOpen: false,
     cartOpen: false,
     infoOpen: false,
@@ -98,14 +98,28 @@
 
   // List View Instagram-story reel / video state
   var reelState = {
-    status: "idle",         // "idle" (showing front photo) | "playing" | "paused"
-    mode: "reel",           // "video" (real MP4) | "reel" (cinematic multi-scene gallery)
-    progress: 0,            // 0 .. 1 (persists exact position when paused!)
+    status: "idle",
+    mode: "reel",
+    progress: 0,
     delayTimer: null,
     activeSceneIdx: -1,
     usingSlotA: true,
     scenes: []
   };
+
+  // PDP Hero auto-video / reel state (video_2.mp4!)
+  var pdpMedia = {
+    status: "idle",         // "idle" | "playing" | "paused"
+    mode: "reel",
+    progress: 0,
+    delayTimer: null,
+    activeSceneIdx: -1,
+    usingSlotA: true,
+    scenes: []
+  };
+
+  var pdpRevealWords = [];  // Word spans for scroll illumination
+  var pdpScrollRaf = false;
 
   var nodes = [];
   var catMeta = {};
@@ -138,7 +152,7 @@
   var timers = [];
   var menuCloseTimers = [];
   var userCloseTimers = [];
-  var pdpCloseTimers = [];
+  var pdpAnimTimers = [];
   var counterRafId = null;
   var mainRafId = null;
   var lastTs = 0;
@@ -147,7 +161,6 @@
   var riseStartTs = 0;
   var menuOpenedAt = 0;
   var userOpenedAt = 0;
-  var pdpOpenedAt = 0;
   var toastTimer = null;
   var resizeTimer = null;
 
@@ -157,30 +170,27 @@
   }
 
   function catLabel(cid) {
-    if (cid === "all") return t("all");
     var d = LABELS[state.lang] || LABELS.en;
     return (d.categories && d.categories[cid]) || cid;
   }
 
-  function fmtPrice(val) {
-    return "₹" + Number(val || 0).toLocaleString("en-IN");
-  }
+  function fmtPrice(val) { return "₹" + Number(val || 0).toLocaleString("en-IN"); }
 
   function loadCart() {
     try {
-      var raw = localStorage.getItem("dt_v6_cart");
+      var raw = localStorage.getItem("dt_v7_cart");
       var parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) { return []; }
   }
 
   function saveCart() {
-    try { localStorage.setItem("dt_v6_cart", JSON.stringify(state.cart)); } catch (e) {}
+    try { localStorage.setItem("dt_v7_cart", JSON.stringify(state.cart)); } catch (e) {}
     updateCartBadge();
   }
 
   function loadUserPhone() {
-    try { return localStorage.getItem("dt_v6_phone") || ""; } catch (e) { return ""; }
+    try { return localStorage.getItem("dt_v7_phone") || ""; } catch (e) { return ""; }
   }
 
   function showToast(msg) {
@@ -188,9 +198,7 @@
     dom.dtToast.textContent = msg;
     dom.dtToast.classList.add("is-show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      dom.dtToast.classList.remove("is-show");
-    }, 2000);
+    toastTimer = setTimeout(function () { dom.dtToast.classList.remove("is-show"); }, 2000);
   }
 
   function clearTimers() {
@@ -258,7 +266,7 @@
     }
   }
 
-  /* ==================== 1. BUILD PURE 30-PRODUCT CONTINUOUS CURVED RIBBON ==================== */
+  /* ==================== 1. BUILD CONTINUOUS 30-PRODUCT RIBBON ==================== */
   function buildRibbon() {
     dom.ribbonLayer.innerHTML = "";
     nodes = [];
@@ -288,10 +296,9 @@
         img.loading = idx < 10 ? "eager" : "lazy";
         cardEl.appendChild(img);
 
-        // Tap ANY card -> opens Full-Page Product Detail Drawer morphing straight out of that card!
         cardEl.addEventListener("click", function () {
           if (wasDragged) return;
-          openProductDrawer(prod, cardEl.getBoundingClientRect());
+          openProductPage(prod, cardEl.getBoundingClientRect());
         });
 
         dom.ribbonLayer.appendChild(cardEl);
@@ -314,7 +321,7 @@
     calcMetrics();
   }
 
-  /* ==================== 2. ANCHORED CURVE MATH (TOP -> LOGO CENTER · BOTTOM -> LEFT!) ==================== */
+  /* ==================== 2. ANCHORED CURVE MATH ==================== */
   function curveAtY(absY) {
     var spanH = Math.max(200, metrics.vh - metrics.yLogo);
     var u = (absY - metrics.yLogo) / spanH;
@@ -499,7 +506,7 @@
     pauseUntil = performance.now() + TIMING.idleResumeMs;
   }
 
-  /* ==================== 4. LIST VIEW — INSTAGRAM STORY / REEL PLAYBACK ENGINE ==================== */
+  /* ==================== 4. LIST VIEW — CONTINUOUS 30-PRODUCT STORY ENGINE ==================== */
   function stopListMediaCompletely() {
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
@@ -510,6 +517,7 @@
     dom.listReelLayer.classList.remove("is-active");
     dom.listReelImgA.classList.remove("is-visible");
     dom.listReelImgB.classList.remove("is-visible");
+    dom.listProductCaption.classList.remove("is-hidden-for-video");
     if (dom.listHeroVideo) {
       try { dom.listHeroVideo.pause(); } catch (e) {}
       dom.listHeroVideo.hidden = true;
@@ -529,7 +537,7 @@
       dom.listHeroVideo.currentTime = 0;
     }
 
-    // Wait 1.3s while user pauses on product front image -> then auto-start video/reel!
+    // Hold front image calmly for 3.5s before auto-starting video/reel!
     reelState.delayTimer = setTimeout(function () {
       if (state.view !== "list" || anyOverlayOpen()) return;
       startOrResumeListMedia();
@@ -542,12 +550,15 @@
     reelState.delayTimer = null;
     reelState.status = "playing";
 
+    // Smoothly hide Name + Price + Bag caption while video/reel plays!
+    dom.listProductCaption.classList.add("is-hidden-for-video");
+
     if (reelState.mode === "video" && dom.listHeroVideo) {
       dom.listHeroVideo.hidden = false;
       dom.listHeroVideo.play().catch(function () {});
     } else {
       dom.listReelLayer.classList.add("is-active");
-      updateReelVisuals(reelState.progress, true);
+      updateReelScene(reelState, dom.listReelImgA, dom.listReelImgB, reelState.progress, true);
     }
     syncActiveCircleBadge();
   }
@@ -557,45 +568,42 @@
     reelState.delayTimer = null;
     reelState.status = "paused";
 
-    // Freeze Instagram bar at exact current progress & immediately restore product's crisp front image!
+    // Immediately restore crisp front image & smoothly animate Name + Price + Bag back in!
     if (reelState.mode === "video" && dom.listHeroVideo) {
       try { dom.listHeroVideo.pause(); } catch (e) {}
       dom.listHeroVideo.hidden = true;
     }
     dom.listReelLayer.classList.remove("is-active");
     dom.listHeroImg.style.opacity = "1";
+    dom.listProductCaption.classList.remove("is-hidden-for-video");
     syncActiveCircleBadge();
   }
 
   function toggleCenterCircleMedia() {
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    if (reelState.status === "playing") {
-      pauseListMediaToFrontImage();
-    } else {
-      startOrResumeListMedia();
-    }
+    if (reelState.status === "playing") pauseListMediaToFrontImage();
+    else startOrResumeListMedia();
   }
 
-  function updateReelVisuals(progress01, forceScene) {
-    var scenes = reelState.scenes;
+  function updateReelScene(stObj, imgA, imgB, progress01, forceScene) {
+    var scenes = stObj.scenes;
     if (!scenes.length) return;
     var count = scenes.length;
     var scaled = progress01 * count;
     var sIdx = Math.min(count - 1, Math.floor(scaled));
-    var localP = scaled - sIdx; // 0 .. 1 within current scene
+    var localP = scaled - sIdx;
 
-    if (sIdx !== reelState.activeSceneIdx || forceScene) {
-      reelState.activeSceneIdx = sIdx;
-      var inEl = reelState.usingSlotA ? dom.listReelImgA : dom.listReelImgB;
-      var outEl = reelState.usingSlotA ? dom.listReelImgB : dom.listReelImgA;
+    if (sIdx !== stObj.activeSceneIdx || forceScene) {
+      stObj.activeSceneIdx = sIdx;
+      var inEl = stObj.usingSlotA ? imgA : imgB;
+      var outEl = stObj.usingSlotA ? imgB : imgA;
       inEl.src = scenes[sIdx];
       inEl.classList.add("is-visible");
       outEl.classList.remove("is-visible");
-      reelState.usingSlotA = !reelState.usingSlotA;
+      stObj.usingSlotA = !stObj.usingSlotA;
     }
 
-    // Smooth Ken Burns cinematic motion on active scene
-    var curEl = reelState.usingSlotA ? dom.listReelImgB : dom.listReelImgA;
+    var curEl = stObj.usingSlotA ? imgB : imgA;
     var zoom = 1.03 + localP * 0.085;
     var panX = (sIdx % 2 === 0 ? 1 : -1) * (localP - 0.5) * 14;
     var panY = (localP - 0.5) * -10;
@@ -604,17 +612,13 @@
 
   function tickListMedia(dt) {
     if (state.view !== "list" || reelState.status !== "playing" || anyOverlayOpen()) return;
-
     if (reelState.mode === "video" && dom.listHeroVideo && dom.listHeroVideo.duration) {
       reelState.progress = Math.max(0, Math.min(1, dom.listHeroVideo.currentTime / dom.listHeroVideo.duration));
     } else {
       reelState.progress += (dt * 1000) / TIMING.listReelDurationMs;
-      if (reelState.progress >= 1) {
-        reelState.progress = 0;
-      }
-      updateReelVisuals(reelState.progress, false);
+      if (reelState.progress >= 1) reelState.progress = 0;
+      updateReelScene(reelState, dom.listReelImgA, dom.listReelImgB, reelState.progress, false);
     }
-
     dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
   }
 
@@ -648,35 +652,29 @@
       stopListMediaCompletely();
       dom.listViewport.hidden = true;
       dom.ribbonViewport.hidden = false;
+      // Sync Grid View right back to whatever product user was browsing in List View!
+      scrollPos = normalizePos(state.listIndex);
+      prevScrollPos = scrollPos;
+      renderRibbon(null);
       dom.catPillLabel.textContent = catLabel(activeCatId || "men");
       renderCatPopup();
-      renderRibbon(null);
     } else {
       dom.ribbonViewport.hidden = true;
       dom.listViewport.hidden = false;
-      var focusNode = nodes[activeProdIdx];
-      state.listCategory = (focusNode && focusNode.catId) || activeCatId || "all";
-      var list = getListProducts();
-      var matchIdx = focusNode ? list.findIndex(function (p) { return p.id === focusNode.prod.id; }) : 0;
-      state.listIndex = matchIdx >= 0 ? matchIdx : 0;
-      dom.catPillLabel.textContent = catLabel(state.listCategory);
-      renderCatPopup();
+      // Start List View on the exact continuous product index currently focused in Grid View!
+      state.listIndex = activeProdIdx >= 0 ? activeProdIdx : 0;
       renderListView();
     }
   }
 
-  function getListProducts() {
-    if (state.listCategory === "all") return PRODUCTS;
-    return PRODUCTS.filter(function (p) { return p.category === state.listCategory; });
-  }
-
   function renderListView() {
-    var list = getListProducts();
-    if (!list.length) return;
-    if (state.listIndex >= list.length) state.listIndex = 0;
-    if (state.listIndex < 0) state.listIndex = list.length - 1;
+    var total = nodes.length;
+    if (!total) return;
+    state.listIndex = ((state.listIndex % total) + total) % total;
 
-    var prod = list[state.listIndex];
+    var node = nodes[state.listIndex];
+    var prod = node.prod;
+
     dom.listHeroImg.classList.add("is-swapping");
     setTimeout(function () {
       dom.listHeroImg.src = prod.image;
@@ -690,14 +688,18 @@
     dom.listProductCaption.classList.remove("is-pop");
     void dom.listProductCaption.offsetWidth;
     dom.listProductCaption.classList.add("is-pop");
+
+    // Continuously update active category label & parchment mood as user crosses Men -> Women -> Kids -> Health!
+    activeCatId = prod.category;
     document.body.setAttribute("data-active-cat", prod.category);
+    dom.catPillLabel.textContent = catLabel(prod.category);
+    renderCatPopup();
 
     var track = dom.listCirclesTrack;
     track.innerHTML = "";
-    var offsets = list.length >= 5 ? [-2, -1, 0, 1, 2] : list.map(function (_, i) { return i - state.listIndex; });
-    offsets.forEach(function (off) {
-      var idx = (state.listIndex + off + list.length) % list.length;
-      var item = list[idx];
+    [-2, -1, 0, 1, 2].forEach(function (off) {
+      var idx = (state.listIndex + off + total) % total;
+      var item = nodes[idx].prod;
       var isCenter = off === 0;
       var btn = document.createElement("button");
       btn.type = "button";
@@ -709,10 +711,8 @@
 
       btn.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        if (isCenter) {
-          // Clicking center active round circle toggles Play/Pause + restores crisp front image!
-          toggleCenterCircleMedia();
-        } else {
+        if (isCenter) toggleCenterCircleMedia();
+        else {
           state.listIndex = idx;
           renderListView();
         }
@@ -723,39 +723,30 @@
     scheduleListVideoAutoPlay(prod);
   }
 
+  /* Category Picker: STRICTLY Men · Women · Kids · Health ONLY (NO "All" in either view!) */
   function renderCatPopup() {
     var popup = dom.catPopup;
     if (!popup) return;
     popup.innerHTML = "";
 
-    var entries = [];
-    if (state.view === "list") {
-      entries.push({ id: "all", label: catLabel("all"), sub: "Complete Collection", thumb: PRODUCTS[0].image });
-    }
+    var currentSelected = activeCatId || "men";
+
     CATS.forEach(function (c) {
-      entries.push({ id: c.id, label: catLabel(c.id), sub: c.subtitle, thumb: c.thumb });
-    });
-
-    var currentSelected = state.view === "grid" ? (activeCatId || "men") : state.listCategory;
-
-    entries.forEach(function (entry) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "cat-popup-opt" + (currentSelected === entry.id ? " is-active" : "");
+      btn.className = "cat-popup-opt" + (currentSelected === c.id ? " is-active" : "");
       btn.setAttribute("role", "menuitemradio");
-      btn.setAttribute("aria-checked", String(currentSelected === entry.id));
+      btn.setAttribute("aria-checked", String(currentSelected === c.id));
       btn.innerHTML =
-        '<span class="cat-popup-thumb"><img src="' + entry.thumb + '" alt="" /></span>' +
-        '<span class="cat-popup-meta"><strong>' + entry.label + '</strong><small>' + entry.sub + '</small></span>';
+        '<span class="cat-popup-thumb"><img src="' + c.thumb + '" alt="" /></span>' +
+        '<span class="cat-popup-meta"><strong>' + catLabel(c.id) + '</strong><small>' + c.subtitle + '</small></span>';
       btn.addEventListener("click", function () {
         closeCatPopup();
+        if (!catMeta[c.id]) return;
         if (state.view === "grid") {
-          if (catMeta[entry.id]) jumpToIndex(catMeta[entry.id].firstIdx);
+          jumpToIndex(catMeta[c.id].firstIdx);
         } else {
-          state.listCategory = entry.id;
-          state.listIndex = 0;
-          dom.catPillLabel.textContent = catLabel(entry.id);
-          renderCatPopup();
+          state.listIndex = catMeta[c.id].firstIdx;
           renderListView();
         }
       });
@@ -780,12 +771,384 @@
     dom.catPillBtn.setAttribute("aria-expanded", "false");
   }
 
-  /* ==================== 5. CORNER-MORPH MENU (LEFT) & USER DRAWER (RIGHT) ==================== */
+  /* ==================== 5. FULLSCREEN PRODUCT DETAIL PAGE (VIDEO_1 + VIDEO_2 + VIDEO_3!) ==================== */
+  function stopPdpMediaCompletely() {
+    clearTimeout(pdpMedia.delayTimer);
+    pdpMedia.delayTimer = null;
+    pdpMedia.status = "idle";
+    pdpMedia.progress = 0;
+    pdpMedia.activeSceneIdx = -1;
+    dom.pdpReelLayer.classList.remove("is-active");
+    dom.pdpReelImgA.classList.remove("is-visible");
+    dom.pdpReelImgB.classList.remove("is-visible");
+    if (dom.pdpHeroVideo) {
+      try { dom.pdpHeroVideo.pause(); } catch (e) {}
+      dom.pdpHeroVideo.hidden = true;
+    }
+    dom.pdpHeroImg.style.opacity = "1";
+    updatePdpMediaBadge();
+  }
+
+  function schedulePdpAutoVideo(prod) {
+    stopPdpMediaCompletely();
+    if (!prod || !state.pdpOpen) return;
+
+    pdpMedia.scenes = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
+    pdpMedia.mode = prod.videoUrl ? "video" : "reel";
+    if (prod.videoUrl && dom.pdpHeroVideo) {
+      dom.pdpHeroVideo.src = prod.videoUrl;
+      dom.pdpHeroVideo.currentTime = 0;
+    }
+
+    pdpMedia.delayTimer = setTimeout(function () {
+      if (!state.pdpOpen || dom.pdpScrollBody.scrollTop > 12) return;
+      startOrResumePdpMedia();
+    }, TIMING.pdpVideoDelayMs);
+  }
+
+  function startOrResumePdpMedia() {
+    if (!state.pdpOpen) return;
+    clearTimeout(pdpMedia.delayTimer);
+    pdpMedia.delayTimer = null;
+    pdpMedia.status = "playing";
+
+    if (pdpMedia.mode === "video" && dom.pdpHeroVideo) {
+      dom.pdpHeroVideo.hidden = false;
+      dom.pdpHeroVideo.play().catch(function () {});
+    } else {
+      dom.pdpReelLayer.classList.add("is-active");
+      updateReelScene(pdpMedia, dom.pdpReelImgA, dom.pdpReelImgB, pdpMedia.progress, true);
+    }
+    updatePdpMediaBadge();
+  }
+
+  function pausePdpMediaToFrontImage() {
+    clearTimeout(pdpMedia.delayTimer);
+    pdpMedia.delayTimer = null;
+    if (pdpMedia.status === "idle") return;
+    pdpMedia.status = "paused";
+
+    if (pdpMedia.mode === "video" && dom.pdpHeroVideo) {
+      try { dom.pdpHeroVideo.pause(); } catch (e) {}
+      dom.pdpHeroVideo.hidden = true;
+    }
+    dom.pdpReelLayer.classList.remove("is-active");
+    dom.pdpHeroImg.style.opacity = "1";
+    updatePdpMediaBadge();
+  }
+
+  function togglePdpHeroMedia() {
+    if (!state.pdpOpen) return;
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    if (pdpMedia.status === "playing") pausePdpMediaToFrontImage();
+    else startOrResumePdpMedia();
+  }
+
+  function updatePdpMediaBadge() {
+    if (!dom.pdpMediaBadge) return;
+    if (pdpMedia.status === "playing") {
+      dom.pdpMediaBadge.textContent = "❚❚ Tap to pause";
+      dom.pdpMediaBadge.classList.add("is-show");
+    } else if (pdpMedia.status === "paused") {
+      dom.pdpMediaBadge.textContent = "▶ Tap to resume";
+      dom.pdpMediaBadge.classList.add("is-show");
+    } else {
+      dom.pdpMediaBadge.classList.remove("is-show");
+    }
+  }
+
+  function tickPdpMedia(dt) {
+    if (!state.pdpOpen || pdpMedia.status !== "playing" || state.cartOpen) return;
+    if (pdpMedia.mode === "reel") {
+      pdpMedia.progress += (dt * 1000) / TIMING.pdpReelDurationMs;
+      if (pdpMedia.progress >= 1) pdpMedia.progress = 0;
+      updateReelScene(pdpMedia, dom.pdpReelImgA, dom.pdpReelImgB, pdpMedia.progress, false);
+    }
+  }
+
+  function populatePdpContent(prod) {
+    state.pdpProduct = prod;
+    state.pdpVariantIdx = 0;
+    state.pdpQty = 1;
+
+    var catObj = CATS.find(function (c) { return c.id === prod.category; });
+    dom.pdpTitleLine1.textContent = prod.titlePart1 || prod.name.split(" ")[0];
+    dom.pdpTitleLine2.textContent = prod.titlePart2 || prod.name.split(" ").slice(1).join(" ");
+    dom.pdpHeroImg.src = prod.image;
+    dom.pdpHeroImg.alt = prod.name;
+    dom.pdpCatKicker.textContent = (catObj ? (catObj.label + " · " + catObj.subtitle) : prod.category).toUpperCase();
+
+    // Word-by-word scroll illumination spans (video_2.mp4!)
+    dom.pdpStoryReveal.innerHTML = "";
+    pdpRevealWords = [];
+    var words = (prod.story || "").trim().split(/\s+/);
+    words.forEach(function (w, idx) {
+      var sp = document.createElement("span");
+      sp.className = "reveal-word";
+      sp.textContent = w + (idx < words.length - 1 ? " " : "");
+      dom.pdpStoryReveal.appendChild(sp);
+      pdpRevealWords.push(sp);
+    });
+
+    // Gallery strip
+    var imgs = (prod.gallery && prod.gallery.length) ? prod.gallery : [prod.image];
+    dom.pdpGalleryStrip.innerHTML = "";
+    imgs.forEach(function (src, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pdp-gal-thumb" + (i === 0 ? " is-active" : "");
+      b.innerHTML = '<img src="' + src + '" alt="" />';
+      b.addEventListener("click", function () {
+        pausePdpMediaToFrontImage();
+        dom.pdpHeroImg.src = src;
+        dom.pdpGalleryStrip.querySelectorAll(".pdp-gal-thumb").forEach(function (el, k) {
+          el.classList.toggle("is-active", k === i);
+        });
+      });
+      dom.pdpGalleryStrip.appendChild(b);
+    });
+
+    // Variants
+    if (prod.variants && prod.variants.length) {
+      dom.pdpVariantsBlock.hidden = false;
+      dom.pdpVariantsRow.innerHTML = "";
+      prod.variants.forEach(function (v, idx) {
+        var vb = document.createElement("button");
+        vb.type = "button";
+        vb.className = "pdp-var-btn" + (idx === 0 ? " is-active" : "");
+        vb.textContent = v.label;
+        vb.addEventListener("click", function () {
+          state.pdpVariantIdx = idx;
+          dom.pdpVariantsRow.querySelectorAll(".pdp-var-btn").forEach(function (el, k) {
+            el.classList.toggle("is-active", k === idx);
+          });
+          syncPdpCardValues();
+        });
+        dom.pdpVariantsRow.appendChild(vb);
+      });
+    } else {
+      dom.pdpVariantsBlock.hidden = true;
+    }
+
+    // Herbs
+    dom.pdpHerbsRow.innerHTML = "";
+    (prod.herbs || []).forEach(function (h) {
+      var s = document.createElement("span");
+      s.className = "pdp-herb-tag";
+      s.textContent = h;
+      dom.pdpHerbsRow.appendChild(s);
+    });
+
+    // Specs
+    dom.pdpMetaGrid.innerHTML = "";
+    Object.keys(prod.meta || {}).forEach(function (k) {
+      var c = document.createElement("div");
+      c.className = "pdp-meta-cell";
+      c.innerHTML = "<small>" + k + "</small><strong>" + prod.meta[k] + "</strong>";
+      dom.pdpMetaGrid.appendChild(c);
+    });
+
+    // Reviews
+    dom.pdpRatingPill.textContent = "★ " + (prod.rating || 4.9) + " · " + (prod.reviewCount || 18) + " reviews";
+    dom.pdpReviewsList.innerHTML = "";
+    (prod.reviews || []).forEach(function (r) {
+      var rc = document.createElement("div");
+      rc.className = "pdp-review-card";
+      rc.innerHTML =
+        '<div class="pdp-review-head"><strong>' + r.author + ' · ' + r.city + '</strong><span>' + "★".repeat(r.rating || 5) + ' · ' + r.date + '</span></div>' +
+        '<p>' + r.text + '</p>';
+      dom.pdpReviewsList.appendChild(rc);
+    });
+
+    // FAQs
+    dom.pdpFaqsList.innerHTML = "";
+    (prod.faqs || []).forEach(function (f) {
+      var d = document.createElement("details");
+      d.className = "faq-item";
+      d.innerHTML = "<summary>" + f.q + "</summary><p>" + f.a + "</p>";
+      dom.pdpFaqsList.appendChild(d);
+    });
+
+    // Reset scroll & floating Brunello card state
+    dom.pdpScrollBody.scrollTop = 0;
+    dom.pdpPinnedStage.style.transform = "scale(1)";
+    dom.pdpPinnedStage.style.opacity = "1";
+    dom.pdpActionCard.classList.remove("is-compact");
+    setActivePdpChip("pdpSecDetails");
+    syncPdpCardValues();
+    updatePdpScrollEffects();
+  }
+
+  function getActivePdpPrice() {
+    var p = state.pdpProduct;
+    if (!p) return { price: 0, mrp: 0, size: "" };
+    if (p.variants && p.variants.length && p.variants[state.pdpVariantIdx]) {
+      var v = p.variants[state.pdpVariantIdx];
+      return { price: v.price, mrp: v.mrp, size: v.label };
+    }
+    return { price: p.price, mrp: p.mrp, size: p.sizeLabel || "" };
+  }
+
+  function syncPdpCardValues() {
+    var p = state.pdpProduct;
+    if (!p) return;
+    var info = getActivePdpPrice();
+    dom.pdpCardThumb.src = p.image;
+    dom.pdpCardName.textContent = p.name;
+    dom.pdpCardSale.textContent = fmtPrice(info.price);
+    dom.pdpCardMrp.textContent = fmtPrice(info.mrp);
+    dom.pdpCardSize.textContent = info.size ? ("· " + info.size) : "";
+    dom.pdpCompactName.textContent = p.name;
+    dom.pdpCompactPrice.textContent = fmtPrice(info.price * state.pdpQty);
+    dom.pdpQtyVal.textContent = String(state.pdpQty);
+    dom.pdpAddCartBtn.textContent = state.pdpQty > 1 ? ("Add (" + state.pdpQty + ")") : "Add to Bag";
+  }
+
+  function setActivePdpChip(secId) {
+    document.querySelectorAll("[data-pdp-jump]").forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-pdp-jump") === secId);
+    });
+  }
+
+  function updatePdpScrollEffects() {
+    if (!state.pdpOpen) return;
+    var st = dom.pdpScrollBody.scrollTop;
+    var vh = dom.pdpPage.clientHeight || window.innerHeight || 800;
+
+    // 1. Immediately pause video & restore crisp front image when user scrolls!
+    if (st > 12) {
+      if (pdpMedia.delayTimer) { clearTimeout(pdpMedia.delayTimer); pdpMedia.delayTimer = null; }
+      if (pdpMedia.status === "playing") pausePdpMediaToFrontImage();
+    }
+
+    // 2. Softly pin & subtly recess the hero behind rising parchment copy
+    var recess = Math.min(1, st / (vh * 0.65));
+    var heroScale = 1 - recess * 0.08;
+    var heroOpac = 1 - recess * 0.52;
+    dom.pdpPinnedStage.style.transform = "scale(" + heroScale.toFixed(3) + ")";
+    dom.pdpPinnedStage.style.opacity = heroOpac.toFixed(3);
+
+    // 3. Brunello-style Card -> Narrow Pill morph on scroll (video_3.mp4!)
+    dom.pdpActionCard.classList.toggle("is-compact", st > 72);
+
+    // 4. Word-by-word scroll illumination (video_2.mp4!)
+    var lowY = vh * 0.88;
+    var highY = vh * 0.44;
+    var span = Math.max(40, lowY - highY);
+    for (var i = 0; i < pdpRevealWords.length; i++) {
+      var wEl = pdpRevealWords[i];
+      var r = wEl.getBoundingClientRect();
+      var ratio = Math.max(0, Math.min(1, (lowY - r.top) / span));
+      var op = 0.20 + ratio * 0.80;
+      wEl.style.opacity = op.toFixed(2);
+    }
+
+    // 5. Highlight active Shortcut Head chip (Details / Reviews / FAQ)
+    var faqTop = dom.pdpSecFaq.getBoundingClientRect().top;
+    var revTop = dom.pdpSecReviews.getBoundingClientRect().top;
+    if (faqTop < vh * 0.55) setActivePdpChip("pdpSecFaq");
+    else if (revTop < vh * 0.55) setActivePdpChip("pdpSecReviews");
+    else setActivePdpChip("pdpSecDetails");
+  }
+
+  /* Smooth Card-to-Fullscreen Zoom Portal Transition (video_1.mp4!) */
+  function openProductPage(prod, sourceRect) {
+    if (loaderActive || !prod || state.pdpOpen) return;
+    clearListTimers(pdpAnimTimers);
+    closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeCartSheet(); closeInfoSheet();
+
+    if (state.view === "list" && reelState.status === "playing") {
+      pauseListMediaToFrontImage();
+    }
+
+    populatePdpContent(prod);
+    state.pdpOpen = true;
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+
+    var pageRect = dom.pdpPage.getBoundingClientRect();
+    var targetLeft = pageRect.width > 0 ? pageRect.left : 0;
+    var targetWidth = pageRect.width > 0 ? pageRect.width : window.innerWidth;
+    var targetHeight = pageRect.height > 0 ? pageRect.height : window.innerHeight;
+
+    var startTop = Math.round(targetHeight * 0.34);
+    var startLeft = Math.round(targetLeft + targetWidth * 0.32);
+    var startW = Math.round(metrics.cardW);
+    var startH = Math.round(metrics.cardH);
+    if (sourceRect && sourceRect.width > 12) {
+      startTop = Math.round(sourceRect.top);
+      startLeft = Math.round(sourceRect.left);
+      startW = Math.round(sourceRect.width);
+      startH = Math.round(sourceRect.height);
+    }
+
+    // 1. Place zoom ghost cleanly on exact clicked card
+    var ghost = dom.pdpZoomGhost;
+    dom.pdpZoomGhostImg.src = prod.image;
+    ghost.style.transition = "none";
+    ghost.style.top = startTop + "px";
+    ghost.style.left = startLeft + "px";
+    ghost.style.width = startW + "px";
+    ghost.style.height = startH + "px";
+    ghost.style.borderRadius = "16px";
+    ghost.style.opacity = "1";
+    ghost.style.visibility = "visible";
+    void ghost.offsetWidth;
+
+    // 2. Smoothly zoom & expand ghost to fill entire screen (video_1.mp4!)
+    ghost.style.transition =
+      "top 0.42s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "left 0.42s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "width 0.42s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "height 0.42s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1), " +
+      "opacity 0.26s ease";
+
+    requestAnimationFrame(function () {
+      ghost.style.top = "0px";
+      ghost.style.left = Math.round(targetLeft) + "px";
+      ghost.style.width = Math.round(targetWidth) + "px";
+      ghost.style.height = Math.round(targetHeight) + "px";
+      ghost.style.borderRadius = "0px";
+    });
+
+    // 3. Reveal Product Detail Page right as zoom lands & trigger video_2.mp4 title slide!
+    pdpAnimTimers.push(setTimeout(function () {
+      document.body.classList.add("is-pdp-open");
+      dom.pdpPage.classList.add("is-open");
+      dom.pdpPage.setAttribute("aria-hidden", "false");
+
+      requestAnimationFrame(function () {
+        dom.pdpPage.classList.add("is-entered");
+      });
+    }, 220));
+
+    // 4. Dissolve ghost smoothly & arm 3.5s auto-video timer
+    pdpAnimTimers.push(setTimeout(function () {
+      ghost.style.opacity = "0";
+      pdpAnimTimers.push(setTimeout(function () {
+        ghost.style.visibility = "hidden";
+      }, 270));
+      schedulePdpAutoVideo(prod);
+    }, 380));
+  }
+
+  function closeProductPage() {
+    if (!state.pdpOpen) return;
+    clearListTimers(pdpAnimTimers);
+    stopPdpMediaCompletely();
+    state.pdpOpen = false;
+    dom.pdpPage.classList.remove("is-entered", "is-open");
+    dom.pdpPage.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("is-pdp-open");
+    dom.pdpZoomGhost.style.opacity = "0";
+    dom.pdpZoomGhost.style.visibility = "hidden";
+  }
+
+  /* ==================== 6. CORNER-MORPH MENU (LEFT) & USER DRAWER (RIGHT) ==================== */
   function closeAllPopups() {
     closeCatPopup();
     closeMenu(false, true);
     closeUserMenu(false, true);
-    closeProductDrawer(false, true);
     closeCartSheet();
     closeInfoSheet();
   }
@@ -793,7 +1156,7 @@
   function openMenu() {
     if (loaderActive || state.menuOpen) return;
     clearListTimers(menuCloseTimers);
-    closeCatPopup(); closeUserMenu(false, true); closeProductDrawer(false, true); closeCartSheet(); closeInfoSheet();
+    closeCatPopup(); closeUserMenu(false, true); closeCartSheet(); closeInfoSheet();
 
     state.menuOpen = true;
     state.menuClosing = false;
@@ -861,7 +1224,7 @@
   function openUserMenu() {
     if (loaderActive || state.userOpen) return;
     clearListTimers(userCloseTimers);
-    closeCatPopup(); closeMenu(false, true); closeProductDrawer(false, true); closeCartSheet(); closeInfoSheet();
+    closeCatPopup(); closeMenu(false, true); closeCartSheet(); closeInfoSheet();
 
     state.userOpen = true;
     state.userClosing = false;
@@ -925,212 +1288,6 @@
       dom.userMenuPanel.classList.remove("is-closing");
       state.userClosing = false;
     }, 500));
-  }
-
-  /* ==================== 6. FULL-PAGE MORPH PRODUCT DETAIL DRAWER (EQUAL 8px ON ALL 4 SIDES!) ==================== */
-  function populateProductDrawer(prod) {
-    state.pdpProduct = prod;
-    state.pdpVariantIdx = 0;
-    state.pdpQty = 1;
-
-    var catObj = CATS.find(function (c) { return c.id === prod.category; });
-    dom.pdpCatKicker.textContent = (catObj ? (catObj.label + " · " + catObj.subtitle) : prod.category).toUpperCase();
-    dom.pdpTitle.textContent = prod.name;
-    dom.pdpRating.textContent = "★ " + (prod.rating || 4.9);
-    dom.pdpReviewCount.textContent = (prod.reviewCount || 18) + " reviews";
-    dom.pdpStory.textContent = prod.story || "";
-
-    // Gallery slides + dots
-    var imgs = (prod.gallery && prod.gallery.length) ? prod.gallery : [prod.image];
-    dom.pdpGalleryTrack.innerHTML = "";
-    dom.pdpGalleryDots.innerHTML = "";
-    imgs.forEach(function (src, i) {
-      var slide = document.createElement("div");
-      slide.className = "pdp-gallery-slide";
-      slide.innerHTML = '<img src="' + src + '" alt="' + prod.name + '" />';
-      dom.pdpGalleryTrack.appendChild(slide);
-
-      var dot = document.createElement("span");
-      dot.className = "pdp-gallery-dot" + (i === 0 ? " is-active" : "");
-      dom.pdpGalleryDots.appendChild(dot);
-    });
-    dom.pdpGalleryTrack.scrollLeft = 0;
-
-    // Variants
-    if (prod.variants && prod.variants.length) {
-      dom.pdpVariantsSection.hidden = false;
-      dom.pdpVariantsRow.innerHTML = "";
-      prod.variants.forEach(function (v, idx) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "pdp-var-btn" + (idx === 0 ? " is-active" : "");
-        b.textContent = v.label;
-        b.addEventListener("click", function () {
-          state.pdpVariantIdx = idx;
-          dom.pdpVariantsRow.querySelectorAll(".pdp-var-btn").forEach(function (el, k) {
-            el.classList.toggle("is-active", k === idx);
-          });
-          syncPdpPriceAndCta();
-        });
-        dom.pdpVariantsRow.appendChild(b);
-      });
-    } else {
-      dom.pdpVariantsSection.hidden = true;
-    }
-
-    // Herbs
-    dom.pdpHerbsRow.innerHTML = "";
-    (prod.herbs || []).forEach(function (h) {
-      var s = document.createElement("span");
-      s.className = "pdp-herb-tag";
-      s.textContent = h;
-      dom.pdpHerbsRow.appendChild(s);
-    });
-
-    // Meta grid
-    dom.pdpMetaGrid.innerHTML = "";
-    Object.keys(prod.meta || {}).forEach(function (k) {
-      var c = document.createElement("div");
-      c.className = "pdp-meta-cell";
-      c.innerHTML = "<small>" + k + "</small><strong>" + prod.meta[k] + "</strong>";
-      dom.pdpMetaGrid.appendChild(c);
-    });
-
-    // Reviews
-    dom.pdpReviewsList.innerHTML = "";
-    (prod.reviews || []).forEach(function (r) {
-      var rc = document.createElement("div");
-      rc.className = "pdp-review-card";
-      rc.innerHTML =
-        '<div class="pdp-review-head"><strong>' + r.author + ' · ' + r.city + '</strong><span>' + "★".repeat(r.rating || 5) + ' · ' + r.date + '</span></div>' +
-        '<p>' + r.text + '</p>';
-      dom.pdpReviewsList.appendChild(rc);
-    });
-
-    // FAQs
-    dom.pdpFaqsList.innerHTML = "";
-    (prod.faqs || []).forEach(function (f) {
-      var d = document.createElement("details");
-      d.className = "faq-item";
-      d.innerHTML = "<summary>" + f.q + "</summary><p>" + f.a + "</p>";
-      dom.pdpFaqsList.appendChild(d);
-    });
-
-    dom.pdpScrollBody.scrollTop = 0;
-    syncPdpPriceAndCta();
-  }
-
-  function getActivePdpPrice() {
-    var p = state.pdpProduct;
-    if (!p) return { price: 0, mrp: 0, size: "" };
-    if (p.variants && p.variants.length && p.variants[state.pdpVariantIdx]) {
-      var v = p.variants[state.pdpVariantIdx];
-      return { price: v.price, mrp: v.mrp, size: v.label };
-    }
-    return { price: p.price, mrp: p.mrp, size: p.sizeLabel || "" };
-  }
-
-  function syncPdpPriceAndCta() {
-    var info = getActivePdpPrice();
-    dom.pdpPrice.textContent = fmtPrice(info.price);
-    dom.pdpMrp.textContent = fmtPrice(info.mrp);
-    dom.pdpSizeText.textContent = info.size;
-    var pct = info.mrp > info.price ? Math.round(((info.mrp - info.price) / info.mrp) * 100) : 0;
-    dom.pdpSaveBadge.hidden = pct <= 0;
-    dom.pdpSaveBadge.textContent = "Save " + pct + "%";
-    dom.pdpQtyVal.textContent = String(state.pdpQty);
-    dom.pdpAddCartBtn.textContent = "Add to Bag · " + fmtPrice(info.price * state.pdpQty);
-  }
-
-  function openProductDrawer(prod, sourceRect) {
-    if (loaderActive || !prod) return;
-    clearListTimers(pdpCloseTimers);
-    closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeCartSheet(); closeInfoSheet();
-
-    // Pause list video cleanly while product drawer is open
-    if (state.view === "list" && reelState.status === "playing") {
-      pauseListMediaToFrontImage();
-    }
-
-    populateProductDrawer(prod);
-    state.pdpOpen = true;
-    state.pdpClosing = false;
-    pdpOpenedAt = performance.now();
-    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
-
-    var anchorRect = dom.productDrawerAnchor.getBoundingClientRect();
-    var gap = 8; // Exact equal 8px margin on top, bottom, left, right!
-    var targetW = Math.round(anchorRect.width - gap * 2);
-    var targetH = Math.round(anchorRect.height - gap * 2);
-
-    // Start morph right from the tapped card's exact screen coordinates!
-    var startTop = Math.round(anchorRect.height * 0.35);
-    var startLeft = Math.round(anchorRect.width * 0.32);
-    var startW = Math.round(metrics.cardW);
-    var startH = Math.round(metrics.cardH);
-    if (sourceRect && sourceRect.width > 10) {
-      startTop = Math.round(sourceRect.top - anchorRect.top);
-      startLeft = Math.round(sourceRect.left - anchorRect.left);
-      startW = Math.round(sourceRect.width);
-      startH = Math.round(sourceRect.height);
-    }
-    state.pdpOriginRect = { top: startTop, left: startLeft, width: startW, height: startH };
-
-    var el = dom.productDrawer;
-    el.classList.remove("is-closing");
-    el.style.top = startTop + "px";
-    el.style.left = startLeft + "px";
-    el.style.width = startW + "px";
-    el.style.height = startH + "px";
-    void el.offsetWidth;
-
-    dom.productDrawerScrim.classList.add("is-open");
-    el.classList.add("is-open");
-    el.setAttribute("aria-hidden", "false");
-
-    requestAnimationFrame(function () {
-      el.style.top = gap + "px";
-      el.style.left = gap + "px";
-      el.style.width = targetW + "px";
-      el.style.height = targetH + "px";
-    });
-  }
-
-  function closeProductDrawer(fromScrim, immediate) {
-    if (!state.pdpOpen && !state.pdpClosing) return;
-    if (fromScrim === true && performance.now() - pdpOpenedAt < 280) return;
-
-    clearListTimers(pdpCloseTimers);
-    state.pdpOpen = false;
-    var el = dom.productDrawer;
-    var orig = state.pdpOriginRect || { top: 240, left: 120, width: 120, height: 160 };
-
-    if (immediate) {
-      state.pdpClosing = false;
-      dom.productDrawerScrim.classList.remove("is-open");
-      el.classList.remove("is-open", "is-closing");
-      el.setAttribute("aria-hidden", "true");
-      return;
-    }
-
-    // Identical two-step elastic pull-back close as top-left menu!
-    state.pdpClosing = true;
-    el.classList.add("is-closing");
-    dom.productDrawerScrim.classList.remove("is-open");
-
-    pdpCloseTimers.push(setTimeout(function () {
-      el.classList.remove("is-open");
-      el.style.top = orig.top + "px";
-      el.style.left = orig.left + "px";
-      el.style.width = orig.width + "px";
-      el.style.height = orig.height + "px";
-      el.setAttribute("aria-hidden", "true");
-    }, 115));
-
-    pdpCloseTimers.push(setTimeout(function () {
-      el.classList.remove("is-closing");
-      state.pdpClosing = false;
-    }, 510));
   }
 
   /* ==================== 7. ACCOUNT, CART & INFO SHEETS ==================== */
@@ -1297,9 +1454,7 @@
     document.querySelectorAll(".lang-opt").forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-lang") === state.lang);
     });
-    dom.catPillLabel.textContent = state.view === "grid"
-      ? catLabel(activeCatId || "men")
-      : catLabel(state.listCategory);
+    dom.catPillLabel.textContent = catLabel(activeCatId || "men");
     renderCatPopup();
   }
 
@@ -1371,7 +1526,7 @@
       renderRibbon(null);
     }, { passive: false });
 
-    // List View horizontal swipe + tap hero photo to open full-page Product Detail Drawer
+    // List View horizontal swipe across continuous 30 products + tap hero photo -> PDP zoom!
     var lx = 0, ly = 0, lSwiped = false;
     dom.listHeroStage.addEventListener("touchstart", function (e) {
       if (!e.touches.length) return;
@@ -1385,34 +1540,36 @@
       var dy = e.changedTouches[0].clientY - ly;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         lSwiped = true;
-        var list = getListProducts();
-        state.listIndex = (state.listIndex + (dx < 0 ? 1 : -1) + list.length) % list.length;
+        state.listIndex = (state.listIndex + (dx < 0 ? 1 : -1) + nodes.length) % nodes.length;
         renderListView();
       }
     }, { passive: true });
     dom.listHeroStage.addEventListener("click", function () {
       if (lSwiped || anyOverlayOpen()) return;
-      var list = getListProducts();
-      var prod = list[state.listIndex];
-      if (prod) {
+      var node = nodes[state.listIndex];
+      if (node && node.prod) {
         var r = dom.listHeroStage.getBoundingClientRect();
-        openProductDrawer(prod, { top: r.top + r.height * 0.25, left: r.left + r.width * 0.2, width: r.width * 0.6, height: r.height * 0.45 });
+        openProductPage(node.prod, { top: r.top + r.height * 0.22, left: r.left + r.width * 0.16, width: r.width * 0.68, height: r.height * 0.48 });
       }
     });
 
-    // PDP Gallery scroll dots sync
-    dom.pdpGalleryTrack.addEventListener("scroll", function () {
-      var w = dom.pdpGalleryTrack.clientWidth || 1;
-      var idx = Math.round(dom.pdpGalleryTrack.scrollLeft / w);
-      dom.pdpGalleryDots.querySelectorAll(".pdp-gallery-dot").forEach(function (d, k) {
-        d.classList.toggle("is-active", k === idx);
+    // PDP scroll listener (throttled with rAF for crisp 60fps word illumination + card-to-pill morph!)
+    dom.pdpScrollBody.addEventListener("scroll", function () {
+      if (pdpScrollRaf) return;
+      pdpScrollRaf = true;
+      requestAnimationFrame(function () {
+        pdpScrollRaf = false;
+        updatePdpScrollEffects();
       });
     }, { passive: true });
+
+    // PDP hero tap -> pause/resume auto video & restore crisp front image!
+    dom.pdpMediaBox.addEventListener("click", togglePdpHeroMedia);
   }
 
   function anyOverlayOpen() {
     return state.menuOpen || state.menuClosing || state.userOpen || state.userClosing ||
-           state.pdpOpen || state.pdpClosing || state.catPopupOpen || state.cartOpen || state.infoOpen;
+           state.pdpOpen || state.catPopupOpen || state.cartOpen || state.infoOpen;
   }
 
   function startMainLoop() {
@@ -1423,7 +1580,9 @@
       var dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
-      if (state.view === "grid") {
+      if (state.pdpOpen) {
+        tickPdpMedia(dt);
+      } else if (state.view === "grid") {
         if (riseActive) {
           var elapsed = now - riseStartTs;
           renderRibbon(elapsed);
@@ -1484,6 +1643,7 @@
 
   function runSequence(isReplay) {
     clearTimers();
+    closeProductPage();
     closeAllPopups();
     if (state.view !== "grid") switchView("grid");
 
@@ -1550,11 +1710,9 @@
       var dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
       var sc = toRect.width / Math.max(1, fromRect.width);
 
-      dom.emblemWrap.style.transition =
-        "transform " + TIMING.logoGlideMs + "ms cubic-bezier(0.45, 0, 0.20, 1)";
+      dom.emblemWrap.style.transition = "transform " + TIMING.logoGlideMs + "ms cubic-bezier(0.45, 0, 0.20, 1)";
       requestAnimationFrame(function () {
-        dom.emblemWrap.style.transform =
-          "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(4) + ")";
+        dom.emblemWrap.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(4) + ")";
       });
 
       timers.push(setTimeout(function () {
@@ -1591,11 +1749,14 @@
       "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn",
       "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userCloseBtn",
       "accountNameLabel", "accountSubLabel", "accountPhoneInput", "accountLoginBtn", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
-      "productDrawerScrim", "productDrawerAnchor", "productDrawer", "pdpInner", "pdpCloseBtn", "pdpCatKicker", "pdpBagBtn", "pdpBagCount",
-      "pdpScrollBody", "pdpGalleryTrack", "pdpGalleryDots", "pdpTitle", "pdpRating", "pdpReviewCount", "pdpSizeText",
-      "pdpPrice", "pdpMrp", "pdpSaveBadge", "pdpVariantsSection", "pdpVariantsRow",
-      "pdpStory", "pdpHerbsRow", "pdpMetaGrid", "pdpReviewsList", "pdpFaqsList",
-      "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn",
+      "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpBackBtn", "pdpCartBtn", "pdpBagCount",
+      "pdpPinnedStage", "pdpHeroTitleWrap", "pdpTitleLine1", "pdpTitleLine2",
+      "pdpMediaBox", "pdpHeroImg", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB", "pdpMediaBadge",
+      "pdpScrollBody", "pdpHeroSpacer", "pdpSecDetails", "pdpCatKicker", "pdpStoryReveal",
+      "pdpGalleryStrip", "pdpVariantsBlock", "pdpVariantsRow", "pdpHerbsRow", "pdpMetaGrid",
+      "pdpSecReviews", "pdpRatingPill", "pdpReviewsList", "pdpSecFaq", "pdpFaqsList",
+      "pdpFloatDock", "pdpActionCard", "pdpCardThumb", "pdpCardName", "pdpCardSale", "pdpCardMrp", "pdpCardSize",
+      "pdpAddCartBtn", "pdpCompactName", "pdpCompactPrice", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpSoundBtn",
       "catPopupScrim", "bottomDock", "btnViewGrid", "btnViewList", "catPopup", "catPillBtn", "catPillLabel", "soundToggleBtn",
       "cartScrim", "cartSheet", "cartCloseBtn", "cartItemsList", "cartFooter", "cartSubtotalVal", "cartClearBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
@@ -1610,7 +1771,6 @@
     updateCartBadge();
     applyTranslations();
 
-    // Auto-play ambient sound on load + instant first-touch unlock!
     if (window.DT_AUDIO && typeof window.DT_AUDIO.enableAutoPlay === "function") {
       window.DT_AUDIO.enableAutoPlay();
     }
@@ -1633,7 +1793,7 @@
     });
     dom.cartToggleBtn.addEventListener("click", openCartSheet);
 
-    // Menu actions
+    // Menu & User actions
     document.querySelectorAll("[data-menu-action]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var act = btn.getAttribute("data-menu-action");
@@ -1641,9 +1801,7 @@
         else if (act === "support") {
           closeMenu(false, false);
           window.open("https://wa.me/919800000000?text=" + encodeURIComponent("Namaste! Mujhe Dharatatva products ke baare mein jaankari chahiye."), "_blank", "noopener");
-        } else if (act === "replay") {
-          runSequence(true);
-        }
+        } else if (act === "replay") runSequence(true);
       });
     });
 
@@ -1654,15 +1812,11 @@
       });
     });
 
-    // User morph drawer actions
     dom.accountLoginBtn.addEventListener("click", function () {
       var digits = (dom.accountPhoneInput.value || "").replace(/\D/g, "");
-      if (digits.length !== 10) {
-        showToast("Please enter a 10-digit mobile number");
-        return;
-      }
+      if (digits.length !== 10) { showToast("Please enter a 10-digit mobile number"); return; }
       state.userPhone = digits;
-      try { localStorage.setItem("dt_v6_phone", digits); } catch (e) {}
+      try { localStorage.setItem("dt_v7_phone", digits); } catch (e) {}
       syncAccountUI();
       closeUserMenu(false, false);
       showToast("Signed in as +91 " + digits);
@@ -1671,10 +1825,10 @@
     dom.accountBagBtn.addEventListener("click", openCartSheet);
     dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
 
-    // Editorial Caption title tap -> open Product Detail Drawer | "+ Add to Bag" -> add directly!
+    // Grid & List Editorial Captions
     dom.gridCaptionTitleBtn.addEventListener("click", function () {
       var n = nodes[activeProdIdx];
-      if (n && n.prod) openProductDrawer(n.prod, n.el.getBoundingClientRect());
+      if (n && n.prod) openProductPage(n.prod, n.el.getBoundingClientRect());
     });
     dom.gridQuickAddBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
@@ -1683,29 +1837,38 @@
     });
 
     dom.listCaptionTitleBtn.addEventListener("click", function () {
-      var list = getListProducts();
-      var prod = list[state.listIndex];
-      if (prod) {
+      var node = nodes[state.listIndex];
+      if (node && node.prod) {
         var r = dom.listHeroStage.getBoundingClientRect();
-        openProductDrawer(prod, { top: r.top + r.height * 0.25, left: r.left + r.width * 0.2, width: r.width * 0.6, height: r.height * 0.45 });
+        openProductPage(node.prod, { top: r.top + r.height * 0.22, left: r.left + r.width * 0.16, width: r.width * 0.68, height: r.height * 0.48 });
       }
     });
     dom.listAddBagBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      var list = getListProducts();
-      var prod = list[state.listIndex];
-      if (prod) addToCart(prod);
+      var node = nodes[state.listIndex];
+      if (node && node.prod) addToCart(node.prod);
     });
 
-    // Full-Page Product Detail Drawer actions
-    dom.pdpCloseBtn.addEventListener("click", function () { closeProductDrawer(false, false); });
-    dom.productDrawerScrim.addEventListener("click", function () { closeProductDrawer(true, false); });
-    dom.pdpBagBtn.addEventListener("click", openCartSheet);
+    // PDP Chrome & Floating Brunello Dock Actions
+    dom.pdpBackBtn.addEventListener("click", closeProductPage);
+    dom.pdpCartBtn.addEventListener("click", openCartSheet);
+
+    document.querySelectorAll("[data-pdp-jump]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var targetId = chip.getAttribute("data-pdp-jump");
+        var sec = $(targetId);
+        if (!sec) return;
+        pausePdpMediaToFrontImage();
+        setActivePdpChip(targetId);
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
     dom.pdpQtyDec.addEventListener("click", function () {
-      if (state.pdpQty > 1) { state.pdpQty -= 1; syncPdpPriceAndCta(); }
+      if (state.pdpQty > 1) { state.pdpQty -= 1; syncPdpCardValues(); }
     });
     dom.pdpQtyInc.addEventListener("click", function () {
-      if (state.pdpQty < 10) { state.pdpQty += 1; syncPdpPriceAndCta(); }
+      if (state.pdpQty < 10) { state.pdpQty += 1; syncPdpCardValues(); }
     });
     dom.pdpAddCartBtn.addEventListener("click", function () {
       if (!state.pdpProduct) return;
@@ -1713,22 +1876,28 @@
       addToCart(state.pdpProduct, info.size, info.price, state.pdpQty);
     });
 
+    // Sync BOTH global Sound button & PDP Sound button identically!
+    function handleSoundToggle() {
+      if (!window.DT_AUDIO) return;
+      var playing = window.DT_AUDIO.toggle();
+      showToast(playing ? "Ambient sound on" : "Sound muted");
+    }
+    dom.soundToggleBtn.addEventListener("click", handleSoundToggle);
+    dom.pdpSoundBtn.addEventListener("click", handleSoundToggle);
+    window.addEventListener("dt-audio-state", function (ev) {
+      var playing = !!(ev.detail && ev.detail.playing);
+      [dom.soundToggleBtn, dom.pdpSoundBtn].forEach(function (btn) {
+        if (!btn) return;
+        btn.classList.toggle("is-playing", playing);
+        btn.setAttribute("aria-pressed", String(playing));
+      });
+    });
+
     // Bottom Dock
     dom.btnViewGrid.addEventListener("click", function () { switchView("grid"); });
     dom.btnViewList.addEventListener("click", function () { switchView("list"); });
     dom.catPillBtn.addEventListener("click", toggleCatPopup);
     dom.catPopupScrim.addEventListener("click", closeCatPopup);
-
-    dom.soundToggleBtn.addEventListener("click", function () {
-      if (!window.DT_AUDIO) return;
-      var playing = window.DT_AUDIO.toggle();
-      showToast(playing ? "Ambient sound on" : "Sound muted");
-    });
-    window.addEventListener("dt-audio-state", function (ev) {
-      var playing = !!(ev.detail && ev.detail.playing);
-      dom.soundToggleBtn.classList.toggle("is-playing", playing);
-      dom.soundToggleBtn.setAttribute("aria-pressed", String(playing));
-    });
 
     // Cart & Info Sheets
     dom.cartScrim.addEventListener("click", closeCartSheet);
@@ -1754,7 +1923,11 @@
       }, 120);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeAllPopups();
+      if (e.key === "Escape") {
+        if (state.cartOpen || state.infoOpen) closeAllPopups();
+        else if (state.pdpOpen) closeProductPage();
+        else closeAllPopups();
+      }
     });
 
     runSequence(false);
