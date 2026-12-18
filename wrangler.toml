@@ -1,0 +1,23 @@
+# Dharatatva — Cloudflare Pages + Functions + D1 + R2 Configuration
+# Step 1: Cloudflare Dashboard mein D1 database "dharatatva-db" banayein aur uska database_id neeche paste karein.
+# Step 2: R2 bucket "dharatatva-media" banayein.
+# Step 3: Cloudflare Pages -> Settings -> Environment Variables mein secrets add karein:
+#   - ADMIN_PASSWORD          (Aapka strong admin password)
+#   - SESSION_SECRET          (Koi bhi 32+ char random string)
+#   - RAZORPAY_KEY_ID         (Optional: Live/Test Razorpay Key ID)
+#   - RAZORPAY_KEY_SECRET     (Optional: Razorpay Key Secret)
+#   - RAZORPAY_WEBHOOK_SECRET (Optional: Razorpay Webhook Secret)
+#   - GOOGLE_SHEET_WEBHOOK_URL (Optional: Apps Script URL auto backup ke liye)
+
+name = "dharatatva-store"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dharatatva-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "dharatatva-media"
