@@ -1,23 +1,15 @@
-# Dharatatva — Step 1 (Fresh Modular Foundation)
+# Dharatatva — Step 1 v4 (Curved Flow + Full Header + Bottom Dock + Ambient Sound)
 
-Clean Step 1 build testing ONLY:
-1. Preymaker-inspired minimal parchment loader (`LOADING...`, center leaf emblem, `DHARATATVA`, *Elements of Earth*, brass hairline bar, `000% -> 100%`).
-2. `100%` hold + soft diagonal brass sheen + radial zoom portal opening.
-3. Smooth 1:1 center-to-header emblem glide straight into `#headerLogoImg`.
-4. Garcy-inspired bottom-to-top fanned entry wave settling into **4 category-wise curved galleries** (`MEN`, `WOMEN`, `KIDS`, `HEALTH`) with mathematically guaranteed **zero overlap** (~13.8px+ minimum gap across `360px–480px` phones and all drag offsets).
-5. Smooth horizontal swipe/drag on every category row + calm `Replay` button.
-
-## Files Included
-- `step1-loader.html` — Open at `https://dharatatva.github.io/drtv/step1-loader.html` (ya direct `/drtv/` par kholne ke liye is file ko `index.html` rename kar dein).
-- `css/step1.css` — All Step 1 styles.
-- `js/data.js` — All 30 real Dharatatva products (`men`, `women`, `kids`, `health`).
-- `js/step1.js` — Timing knobs (`STEP1_TIMING` top par), loader + wave + curved drag engine.
-- `assets/` — `logo.svg` + saari `39` product/detail/ritual/parchment `.webp` images (Steps 2–5 mein dobara upload nahi karni padengi).
-
-## Speed Tweak Kaise Karein
-`js/step1.js` ke top par `STEP1_TIMING` object mein values change karein:
-- `counterMs`: `1850` (000% -> 100%)
-- `fullHoldShineMs`: `440` (100% pause & shine)
-- `logoGlideMs`: `1050` (center -> header glide)
-- `waveRiseMs`: `1120` (bottom-to-top rise wave)
-- `autoDrift`: `true` / `false` (`autoDriftCardsPerSec: 0.085` ≈ 12s per card)
+## v4 Features Included
+1. **Generous Breathing Gap Between Products:** `stepY` card height ke saath anchored hai (`+17px–21px` guaranteed clearance), zero corner overlap.
+2. **Zero Oval Category Plaques:** Saare 30 products (`Men → Women → Kids → Health`) bina beech ke oval labels ke seamlessly ek hi curved path par chalte hain.
+3. **Subtle Antique-Brass Thread Behind Cards:** `#ribbonRopeSvg` strictly `z-index: 3` par hai (saari cards `z-index: 10` ke **peeche**), aur rise ke saath smoothly fade-in hota hai.
+4. **Oversized Background Category Word (Zero Count):** `MEN`, `WOMEN`, `KIDS`, `HEALTH` cards ke peeche (`z-index: 4`) direction-aware transition aur ambient tint ke saath smoothly change hota hai.
+5. **Fixed 3-Column Header:**
+   - Top-Left: `4-dot` Menu button → Corner Menu Drawer (Story, Track Order, FAQ, WhatsApp, Replay Intro, EN/HI)
+   - Top-Center: Dead-center Leaf Emblem + `DHARATATVA` lockup (loader emblem ka exact landing target)
+   - Top-Right: **User Account** button (Account sheet) + **Cart/Bag** button (live count badge + Bag sheet)
+6. **Bottom Floating Dock (Android-Safe, Zero `backdrop-filter`):**
+   - Bottom-Left: **Grid (default selected)** ↔ **List View** sliding forest-green toggle
+   - Bottom-Center: Dynamic **Category Pill** (`Men ⌃`, `Women ⌃`, `Kids ⌃`, `Health ⌃`) + upward parchment category picker
+   - Bottom-Right: **4-Bar Animated Sound Toggle** connected to built-in offline Web Audio Raag Bhupali meditative chime + tanpura drone + soft breeze (`js/audio.js`).
