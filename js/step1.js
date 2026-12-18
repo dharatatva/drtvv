@@ -1,5 +1,5 @@
 /**
- * Dharatatva — Step 1 v11 Controller
+ * Dharatatva — Step 1 v12 Controller (Unified Grid & List 60fps GPU Zoom)
  * - List View & PDP Single-Play Media: plays ONCE cleanly then auto-stops & restores front image;
  *   user can replay anytime via Play/Pause button!
  * - 60fps Pure-GPU PDP Transitions (ZERO layout-property top/left/width/height animation!):
@@ -1120,9 +1120,9 @@
     else setActivePdpChip("pdpSecDetails");
   }
 
-  /* 60fps PURE-GPU OPEN:
-     - From List View: seamless zero-jump GPU lift (bottle already matches exact 74% hero framing!)
-     - From Grid View: pure GPU translate3d+scale card glide (ZERO top/left/width/height reflow!) */
+  /* 60fps PURE-GPU OPEN (UNIFIED FOR BOTH GRID VIEW & LIST VIEW!)
+     - Pure GPU translate3d + scale card-to-hero glide (ZERO top/left/width/height reflow!)
+     - Clean 1-frame zero-flicker handoff + staggered 2-line title & frosted dock entrance! */
   function openProductPage(prod, sourceRect, originView) {
     if (loaderActive || !prod || state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
@@ -1138,54 +1138,42 @@
     state.pdpOriginView = originView || state.view;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
 
-    if (state.pdpOriginView === "list") {
-      // SEAMLESS LIST -> PDP: Zero shrinking box, zero double-bottle, pure 60fps GPU lift!
-      state.pdpSourceRect = null;
-      dom.pdpZoomGhost.style.visibility = "hidden";
-      dom.pdpZoomGhost.style.opacity = "0";
-      dom.pdpZoomBackdrop.classList.remove("is-open");
-
-      dom.pdpPage.classList.remove("is-closing-slide", "is-title-in", "is-dock-in", "is-open");
-      dom.pdpPage.classList.add("is-instant", "is-list-enter");
-      void dom.pdpPage.offsetWidth;
-      dom.pdpPage.classList.remove("is-instant");
-
-      requestAnimationFrame(function () {
-        document.body.classList.add("is-pdp-open");
-        dom.pdpPage.classList.remove("is-list-enter");
-        dom.pdpPage.classList.add("is-open");
-        dom.pdpPage.setAttribute("aria-hidden", "false");
-        updatePdpScrollEffects();
-      });
-
-      pdpAnimTimers.push(setTimeout(function () {
-        if (state.pdpOpen) dom.pdpPage.classList.add("is-title-in");
-      }, TIMING.pdpListLiftMs + TIMING.pdpTitleDelayMs));
-
-      pdpAnimTimers.push(setTimeout(function () {
-        if (state.pdpOpen) dom.pdpPage.classList.add("is-dock-in");
-        schedulePdpAutoVideo(prod);
-      }, TIMING.pdpListLiftMs + TIMING.pdpDockDelayMs));
-      return;
-    }
-
-    // PURE-GPU GRID CARD -> PDP HERO GLIDE (ZERO layout thrashing!)
-    var vpRect = dom.ribbonViewport.getBoundingClientRect();
+    // Measure exact active shell viewport (listViewport when in List View, ribbonViewport when in Grid View)
+    var vpEl = (state.pdpOriginView === "list" && dom.listViewport && !dom.listViewport.hidden)
+      ? dom.listViewport
+      : dom.ribbonViewport;
+    var vpRect = vpEl.getBoundingClientRect();
     var targetLeft = Math.round(vpRect.left || 0);
     var targetW = Math.round(vpRect.width || window.innerWidth);
-    var targetH = Math.round((vpRect.height || window.innerHeight) * 0.74);
+    var vpH = Math.round(vpRect.height || window.innerHeight);
+    var targetH = Math.round(vpH * 0.74);
 
-    var sr = (sourceRect && sourceRect.width > 12) ? {
-      top: Math.round(sourceRect.top),
-      left: Math.round(sourceRect.left),
-      width: Math.round(sourceRect.width),
-      height: Math.round(sourceRect.height)
-    } : {
-      top: Math.round(targetH * 0.32),
-      left: Math.round(targetLeft + targetW * 0.25),
-      width: Math.round(metrics.cardW),
-      height: Math.round(metrics.cardH)
-    };
+    var sr;
+    if (sourceRect && sourceRect.width > 12) {
+      sr = {
+        top: Math.round(sourceRect.top),
+        left: Math.round(sourceRect.left),
+        width: Math.round(sourceRect.width),
+        height: Math.round(sourceRect.height)
+      };
+    } else if (state.pdpOriginView === "list") {
+      // Centered 3:4 portrait card lift from List View -> identical smooth zoom curve as Grid View!
+      var lw = Math.round(Math.min(220, targetW * 0.56));
+      var lh = Math.round(lw * 1.333);
+      sr = {
+        top: Math.round((vpRect.top || 0) + vpH * 0.14),
+        left: Math.round(targetLeft + (targetW - lw) * 0.5),
+        width: lw,
+        height: lh
+      };
+    } else {
+      sr = {
+        top: Math.round(targetH * 0.32),
+        left: Math.round(targetLeft + targetW * 0.25),
+        width: Math.round(metrics.cardW),
+        height: Math.round(metrics.cardH)
+      };
+    }
     state.pdpSourceRect = sr;
 
     var sx = sr.width / Math.max(1, targetW);
@@ -1243,7 +1231,7 @@
     }, TIMING.pdpGridZoomMs + TIMING.pdpDockDelayMs));
   }
 
-  /* 60fps PURE-GPU CLOSE (Matches Origin View Cleanly!) */
+  /* 60fps PURE-GPU CLOSE (UNIFIED REVERSE ZOOM FOR BOTH GRID VIEW & LIST VIEW!) */
   function closeProductPage() {
     if (!state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
@@ -1254,8 +1242,11 @@
     var nearTop = dom.pdpScrollBody.scrollTop < 120;
     var orig = state.pdpSourceRect;
 
-    if (state.pdpOriginView === "grid" && nearTop && orig && state.pdpProduct) {
-      var vpRect = dom.ribbonViewport.getBoundingClientRect();
+    if (nearTop && orig && state.pdpProduct) {
+      var vpEl = (state.pdpOriginView === "list" && dom.listViewport && !dom.listViewport.hidden)
+        ? dom.listViewport
+        : dom.ribbonViewport;
+      var vpRect = vpEl.getBoundingClientRect();
       var targetLeft = Math.round(vpRect.left || 0);
       var targetW = Math.round(vpRect.width || window.innerWidth);
       var targetH = Math.round((vpRect.height || window.innerHeight) * 0.74);
@@ -1298,9 +1289,8 @@
 
       pdpAnimTimers.push(setTimeout(function () { ghost.style.visibility = "hidden"; }, 440));
     } else {
-      // Silky 60fps reverse fade/glide back to List View (or scrolled PDP close)
       dom.pdpPage.classList.remove("is-dock-in", "is-title-in");
-      dom.pdpPage.classList.add(state.pdpOriginView === "list" && nearTop ? "is-list-enter" : "is-closing-slide");
+      dom.pdpPage.classList.add("is-closing-slide");
       document.body.classList.remove("is-pdp-open");
       pdpAnimTimers.push(setTimeout(function () {
         dom.pdpPage.classList.remove("is-open", "is-list-enter", "is-closing-slide");
