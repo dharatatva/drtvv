@@ -1,13 +1,11 @@
 /**
- * Dharatatva — Step 1 v9 Controller
- * - List View: Hidden progress bar until play; on play -> progress bar appears,
- *   caption hides & larger tight 5 circles shift smoothly down; on pause -> all restore!
- * - Grid View: Raised eye-level focal plane (cy = 44% vh) + fixed List->Grid watermark sync!
- * - Fullscreen PDP:
- *   1. Clearly visible 720ms smooth card-to-fullscreen zoom expansion
- *   2. Full-bleed edge-to-edge hero image with story teaser visible above frosted dock
- *   3. Delayed smooth entrance for 2-line oversized title (880ms) & frosted dock (1120ms)
- *   4. Frosted-glass bottom card with Qty pill LEFT + compact "+ Cart" pill RIGHT!
+ * Dharatatva — Step 1 v10 Controller
+ * - PDP Bare Shortcut Heads (DETAILS • REVIEWS • FAQ) + Full-Height Photo Frosted Card (bare Qty + "+ CART")
+ * - ALL CAPS Category Label matching "+ BAG" font size across Grid & List views
+ * - Bulletproof PDP Scroll Over Hero/Video (pauses reel on vertical drag >6px, zero dead-zone!)
+ * - Psychoactive Sequential Left-to-Right Word Scrub on PDP Story (video_1.mp4!)
+ * - Global Bidirectional Write-In Scroll Reveal (replays cleanly on scroll down & back up! video_2.mp4)
+ * - Full-Screen Top-Right Pop Cart Drawer (Right-to-Left + Menu Pop Open/Close! video_2.mp4)
  */
 (function () {
   "use strict";
@@ -26,11 +24,11 @@
     idleResumeMs: 2600,
     listVideoDelayMs: 3500,
     listReelDurationMs: 9000,
-    pdpZoomMs: 720,               // Smooth clearly visible card-to-fullscreen zoom!
-    pdpPageFadeAtMs: 440,         // Seamless handoff to full-bleed PDP canvas
-    pdpTitleDelayMs: 880,         // Delayed big 2-line title glide-in after landing
-    pdpDockDelayMs: 1120,         // Delayed smooth flow-in for frosted bottom dock
-    pdpVideoDelayMs: 3600,        // Hold full-bleed hero image ~3.6s after landing before reel plays
+    pdpZoomMs: 720,
+    pdpPageFadeAtMs: 440,
+    pdpTitleDelayMs: 880,
+    pdpDockDelayMs: 1120,
+    pdpVideoDelayMs: 3600,
     pdpReelDurationMs: 9500
   };
 
@@ -41,11 +39,11 @@
       menuFaq: "FAQ",
       menuSupport: "WhatsApp Support",
       menuReplay: "Replay Intro",
-      cartTitle: "Your Bag",
+      cartTitle: "Your Cart",
       subtotal: "Subtotal",
       clearBag: "Clear",
       checkout: "Checkout",
-      categories: { men: "Men", women: "Women", kids: "Kids", health: "Health" }
+      categories: { men: "MEN", women: "WOMEN", kids: "KIDS", health: "HEALTH" }
     },
     hi: {
       menuStory: "Hamari Kahani",
@@ -53,11 +51,11 @@
       menuFaq: "Sawaal-Jawaab",
       menuSupport: "WhatsApp Madad",
       menuReplay: "Intro Dobara Dekhein",
-      cartTitle: "Aapka Bag",
+      cartTitle: "Aapka Cart",
       subtotal: "Kul Rashi",
       clearBag: "Khaali Karein",
       checkout: "Order Karein",
-      categories: { men: "Men", women: "Women", kids: "Kids", health: "Health" }
+      categories: { men: "MEN", women: "WOMEN", kids: "KIDS", health: "HEALTH" }
     }
   };
 
@@ -87,40 +85,25 @@
     menuClosing: false,
     userOpen: false,
     userClosing: false,
+    cartOpen: false,
+    cartClosing: false,
     pdpOpen: false,
     pdpProduct: null,
     pdpVariantIdx: 0,
     pdpQty: 1,
     pdpSourceRect: null,
     catPopupOpen: false,
-    cartOpen: false,
     infoOpen: false,
     cart: loadCart(),
     userPhone: loadUserPhone()
   };
 
-  var reelState = {
-    status: "idle",
-    mode: "reel",
-    progress: 0,
-    delayTimer: null,
-    activeSceneIdx: -1,
-    usingSlotA: true,
-    scenes: []
-  };
-
-  var pdpMedia = {
-    status: "idle",
-    mode: "reel",
-    progress: 0,
-    delayTimer: null,
-    activeSceneIdx: -1,
-    usingSlotA: true,
-    scenes: []
-  };
+  var reelState = { status: "idle", mode: "reel", progress: 0, delayTimer: null, activeSceneIdx: -1, usingSlotA: true, scenes: [] };
+  var pdpMedia = { status: "idle", mode: "reel", progress: 0, delayTimer: null, activeSceneIdx: -1, usingSlotA: true, scenes: [] };
 
   var pdpRevealWords = [];
   var pdpScrollRaf = false;
+  var writeObservers = {};
 
   var nodes = [];
   var catMeta = {};
@@ -139,20 +122,12 @@
   var activeProdIdx = -1;
   var activeCatId = "";
 
-  var metrics = {
-    shellW: 390,
-    vh: 844,
-    yLogo: 24,
-    cardW: 119,
-    cardH: 159,
-    ampX: 126,
-    stepY: 176,
-    omega: 2.28 * Math.PI
-  };
+  var metrics = { shellW: 390, vh: 844, yLogo: 24, cardW: 119, cardH: 159, ampX: 126, stepY: 176, omega: 2.28 * Math.PI };
 
   var timers = [];
   var menuCloseTimers = [];
   var userCloseTimers = [];
+  var cartCloseTimers = [];
   var pdpAnimTimers = [];
   var counterRafId = null;
   var mainRafId = null;
@@ -162,6 +137,7 @@
   var riseStartTs = 0;
   var menuOpenedAt = 0;
   var userOpenedAt = 0;
+  var cartOpenedAt = 0;
   var toastTimer = null;
   var resizeTimer = null;
 
@@ -172,7 +148,7 @@
 
   function catLabel(cid) {
     var d = LABELS[state.lang] || LABELS.en;
-    return (d.categories && d.categories[cid]) || cid;
+    return ((d.categories && d.categories[cid]) || cid || "MEN").toUpperCase();
   }
 
   function fmtPrice(val) { return "₹" + Number(val || 0).toLocaleString("en-IN"); }
@@ -183,19 +159,19 @@
 
   function loadCart() {
     try {
-      var raw = localStorage.getItem("dt_v9_cart");
+      var raw = localStorage.getItem("dt_v10_cart");
       var parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) { return []; }
   }
 
   function saveCart() {
-    try { localStorage.setItem("dt_v9_cart", JSON.stringify(state.cart)); } catch (e) {}
+    try { localStorage.setItem("dt_v10_cart", JSON.stringify(state.cart)); } catch (e) {}
     updateCartBadge();
   }
 
   function loadUserPhone() {
-    try { return localStorage.getItem("dt_v9_phone") || ""; } catch (e) { return ""; }
+    try { return localStorage.getItem("dt_v10_phone") || ""; } catch (e) { return ""; }
   }
 
   function showToast(msg) {
@@ -230,6 +206,62 @@
   function normalizePos(val) {
     if (!totalCount) return 0;
     return ((val % totalCount) + totalCount) % totalCount;
+  }
+
+  /* ==================== GLOBAL BIDIRECTIONAL WRITE-IN SCROLL REVEAL (video_2.mp4!) ==================== */
+  function prepareWriteLines(container) {
+    if (!container) return;
+    container.querySelectorAll(".dt-write-line").forEach(function (el) {
+      if (el.getAttribute("data-wr-ready") === "1") return;
+      var txt = (el.textContent || "").trim();
+      if (!txt) return;
+      el.setAttribute("data-wr-ready", "1");
+      el.textContent = "";
+      var words = txt.split(/\s+/);
+      var step = Math.min(24, Math.max(10, Math.floor(480 / Math.max(1, words.length))));
+      words.forEach(function (w, idx) {
+        var sp = document.createElement("span");
+        sp.className = "wr-word";
+        sp.style.setProperty("--wr-d", (idx * step) + "ms");
+        sp.textContent = w + (idx < words.length - 1 ? " " : "");
+        el.appendChild(sp);
+      });
+    });
+  }
+
+  function observeWriteReveals(key, scrollRoot) {
+    if (!scrollRoot) return;
+    prepareWriteLines(scrollRoot);
+
+    if (writeObservers[key]) {
+      writeObservers[key].disconnect();
+      writeObservers[key] = null;
+    }
+
+    var targets = scrollRoot.querySelectorAll(".dt-write-block, .dt-write-line");
+    if (!targets.length) return;
+
+    if (typeof IntersectionObserver !== "function") {
+      targets.forEach(function (el) { el.classList.add("is-written"); });
+      return;
+    }
+
+    // Reset all targets first so opening or scrolling back cleanly triggers the live write-in!
+    targets.forEach(function (el) { el.classList.remove("is-written"); });
+
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-written");
+        } else {
+          // Bidirectional reset: when scrolled out (up OR down), resets so re-entering writes again!
+          entry.target.classList.remove("is-written");
+        }
+      });
+    }, { root: scrollRoot, threshold: 0.06, rootMargin: "0px 0px -18px 0px" });
+
+    targets.forEach(function (el) { obs.observe(el); });
+    writeObservers[key] = obs;
   }
 
   function calcMetrics() {
@@ -269,6 +301,13 @@
       var uw = dom.userMenuAnchor.getBoundingClientRect().width || (sw - 16);
       dom.userMenuInner.style.width = Math.round(uw) + "px";
     }
+    if (dom.cartDrawerAnchor && dom.cartDrawerInner) {
+      var cRect = dom.cartDrawerAnchor.getBoundingClientRect();
+      if (cRect.width > 10) {
+        dom.cartDrawerInner.style.width = Math.round(cRect.width) + "px";
+        dom.cartDrawerInner.style.height = Math.round(cRect.height) + "px";
+      }
+    }
   }
 
   /* ==================== 1. BUILD CONTINUOUS 30-PRODUCT RIBBON ==================== */
@@ -281,13 +320,7 @@
       var items = PRODUCTS.filter(function (p) { return p.category === cat.id; });
       if (!items.length) return;
 
-      catMeta[cat.id] = {
-        id: cat.id,
-        label: cat.label,
-        subtitle: cat.subtitle,
-        thumb: cat.thumb,
-        firstIdx: nodes.length
-      };
+      catMeta[cat.id] = { id: cat.id, label: cat.label, subtitle: cat.subtitle, thumb: cat.thumb, firstIdx: nodes.length };
 
       items.forEach(function (prod) {
         var idx = nodes.length;
@@ -307,16 +340,7 @@
         });
 
         dom.ribbonLayer.appendChild(cardEl);
-        nodes.push({
-          idx: idx,
-          catId: cat.id,
-          catLabel: cat.label,
-          prod: prod,
-          el: cardEl,
-          lastVis: "",
-          lastOpac: "",
-          lastZ: ""
-        });
+        nodes.push({ idx: idx, catId: cat.id, catLabel: cat.label, prod: prod, el: cardEl, lastVis: "", lastOpac: "", lastZ: "" });
       });
     });
 
@@ -326,7 +350,7 @@
     calcMetrics();
   }
 
-  /* ==================== 2. ANCHORED CURVE MATH (ELEVATED EYE-LEVEL OPTICAL CENTER cy = 44%) ==================== */
+  /* ==================== 2. ANCHORED CURVE MATH ==================== */
   function curveAtY(absY) {
     var spanH = Math.max(200, metrics.vh - metrics.yLogo);
     var u = (absY - metrics.yLogo) / spanH;
@@ -371,7 +395,7 @@
 
   function renderRibbon(riseElapsed) {
     var vh = metrics.vh;
-    var cy = vh * 0.44; // Raised to natural eye-level optical center (matches .bg-cat-word top: 44%)!
+    var cy = vh * 0.44;
     var bestIdx = -1;
     var bestDist = 999;
 
@@ -511,7 +535,7 @@
     pauseUntil = performance.now() + TIMING.idleResumeMs;
   }
 
-  /* ==================== 4. LIST VIEW — HIDDEN-UNTIL-PLAY BAR & SHIFT-DOWN CIRCLES ==================== */
+  /* ==================== 4. LIST VIEW ==================== */
   function stopListMediaCompletely() {
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
@@ -555,7 +579,6 @@
     reelState.delayTimer = null;
     reelState.status = "playing";
 
-    // Activates top progress bar, hides caption, & smoothly shifts 5 round circles DOWN!
     dom.listViewport.classList.add("is-video-playing");
 
     if (reelState.mode === "video" && dom.listHeroVideo) {
@@ -572,8 +595,6 @@
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
     reelState.status = "paused";
-
-    // Hides progress bar, shifts circles back UP, restores caption & crisp front image cleanly!
     dom.listViewport.classList.remove("is-video-playing");
 
     if (reelState.mode === "video" && dom.listHeroVideo) {
@@ -671,9 +692,8 @@
       dom.ribbonViewport.hidden = false;
       scrollPos = normalizePos(state.listIndex);
       prevScrollPos = scrollPos;
-      activeProdIdx = -1; // Force fresh sync of Grid View card & background watermark!
+      activeProdIdx = -1;
       renderRibbon(null);
-      // Explicitly sync background category watermark to active category (fixes List->Grid stale word bug!)
       swapBackgroundCategory(catLabel(activeCatId || "men"), true);
       dom.catPillLabel.textContent = catLabel(activeCatId || "men");
       renderCatPopup();
@@ -786,7 +806,7 @@
     dom.catPillBtn.setAttribute("aria-expanded", "false");
   }
 
-  /* ==================== 5. FULL-BLEED CINEMATIC PRODUCT DETAIL PAGE (v9) ==================== */
+  /* ==================== 5. FULL-BLEED CINEMATIC PRODUCT DETAIL PAGE (v10) ==================== */
   function stopPdpMediaCompletely() {
     clearTimeout(pdpMedia.delayTimer);
     pdpMedia.delayTimer = null;
@@ -817,7 +837,7 @@
     }
 
     pdpMedia.delayTimer = setTimeout(function () {
-      if (!state.pdpOpen || dom.pdpScrollBody.scrollTop > 14) return;
+      if (!state.pdpOpen || dom.pdpScrollBody.scrollTop > 14 || state.cartOpen) return;
       startOrResumePdpMedia();
     }, TIMING.pdpVideoDelayMs);
   }
@@ -877,7 +897,7 @@
   }
 
   function tickPdpMedia(dt) {
-    if (!state.pdpOpen || pdpMedia.status !== "playing" || state.cartOpen) return;
+    if (!state.pdpOpen || pdpMedia.status !== "playing" || state.cartOpen || state.cartClosing) return;
     if (pdpMedia.mode === "reel") {
       pdpMedia.progress += (dt * 1000) / TIMING.pdpReelDurationMs;
       if (pdpMedia.progress >= 1) pdpMedia.progress = 0;
@@ -897,6 +917,7 @@
     dom.pdpHeroImg.alt = prod.name;
     dom.pdpCatKicker.textContent = (catObj ? (catObj.label + " · " + catObj.subtitle) : prod.category).toUpperCase();
 
+    // Sequential Psychoactive scrub spans (video_1.mp4!)
     dom.pdpStoryReveal.innerHTML = "";
     pdpRevealWords = [];
     var words = (prod.story || "").trim().split(/\s+/);
@@ -957,7 +978,7 @@
     dom.pdpMetaGrid.innerHTML = "";
     Object.keys(prod.meta || {}).forEach(function (k) {
       var c = document.createElement("div");
-      c.className = "pdp-meta-cell";
+      c.className = "pdp-meta-cell dt-write-block";
       c.innerHTML = "<small>" + k + "</small><strong>" + prod.meta[k] + "</strong>";
       dom.pdpMetaGrid.appendChild(c);
     });
@@ -966,17 +987,17 @@
     dom.pdpReviewsList.innerHTML = "";
     (prod.reviews || []).forEach(function (r) {
       var rc = document.createElement("div");
-      rc.className = "pdp-review-card";
+      rc.className = "pdp-review-card dt-write-block";
       rc.innerHTML =
         '<div class="pdp-review-head"><strong>' + r.author + ' · ' + r.city + '</strong><span>' + "★".repeat(r.rating || 5) + ' · ' + r.date + '</span></div>' +
-        '<p>' + r.text + '</p>';
+        '<p class="dt-write-line">' + r.text + '</p>';
       dom.pdpReviewsList.appendChild(rc);
     });
 
     dom.pdpFaqsList.innerHTML = "";
     (prod.faqs || []).forEach(function (f) {
       var d = document.createElement("details");
-      d.className = "faq-item";
+      d.className = "faq-item dt-write-block";
       d.innerHTML = "<summary>" + f.q + "</summary><p>" + f.a + "</p>";
       dom.pdpFaqsList.appendChild(d);
     });
@@ -989,6 +1010,7 @@
     dom.pdpActionCard.classList.remove("is-compact");
     setActivePdpChip("pdpSecDetails");
     syncPdpCardValues();
+    observeWriteReveals("pdp", dom.pdpScrollBody);
   }
 
   function getActivePdpPrice() {
@@ -1007,13 +1029,11 @@
     var info = getActivePdpPrice();
     dom.pdpCardThumb.src = p.image;
     dom.pdpCardName.textContent = p.name;
-    dom.pdpCardSale.textContent = fmtPrice(info.price);
-    dom.pdpCardMrp.textContent = fmtPrice(info.mrp);
+    dom.pdpCardSale.textContent = fmtPrice(info.price * state.pdpQty);
+    dom.pdpCardMrp.textContent = fmtPrice(info.mrp * state.pdpQty);
     dom.pdpCardSize.textContent = info.size ? ("· " + info.size) : "";
-    dom.pdpCompactName.textContent = p.name;
-    dom.pdpCompactPrice.textContent = fmtPrice(info.price * state.pdpQty);
     dom.pdpQtyVal.textContent = String(state.pdpQty);
-    dom.pdpAddCartLabel.textContent = "Cart";
+    dom.pdpAddCartLabel.textContent = "CART";
   }
 
   function setActivePdpChip(secId) {
@@ -1027,40 +1047,35 @@
     var st = dom.pdpScrollBody.scrollTop;
     var vh = dom.pdpPage.clientHeight || window.innerHeight || 800;
 
-    // 1. Immediately pause video & restore crisp front image on scroll
-    if (st > 14) {
+    if (st > 10) {
       if (pdpMedia.delayTimer) { clearTimeout(pdpMedia.delayTimer); pdpMedia.delayTimer = null; }
       if (pdpMedia.status === "playing") pausePdpMediaToFrontImage();
     }
 
-    // 2. Fade pinned 2-line title cleanly to opacity: 0 by 150px scroll
     var titleOp = Math.max(0, 1 - st / 150);
     var titleY = Math.min(22, st * 0.15);
     dom.pdpHeroTitleWrap.style.opacity = titleOp.toFixed(3);
     dom.pdpHeroTitleWrap.style.transform = "translate3d(0," + (-titleY).toFixed(1) + "px,0)";
 
-    // 3. Softly recess full-bleed hero behind rising story content
     var recess = Math.min(1, st / (vh * 0.72));
     var boxScale = 1 + recess * 0.04;
     var boxOp = 1 - recess * 0.52;
     dom.pdpMediaBox.style.transform = "scale(" + boxScale.toFixed(3) + ")";
     dom.pdpMediaBox.style.opacity = boxOp.toFixed(3);
 
-    // 4. Sequenced Frosted Card -> Narrow Pill on scroll (ZERO double text!)
     dom.pdpActionCard.classList.toggle("is-compact", st > 84);
 
-    // 5. Word-by-word scroll illumination (starts gently faded ~0.22 at bottom preview, fills crisp to 1.0 as scrolled!)
-    var lowY = vh * 0.78;
-    var highY = vh * 0.36;
-    var span = Math.max(40, lowY - highY);
-    for (var i = 0; i < pdpRevealWords.length; i++) {
-      var wEl = pdpRevealWords[i];
-      var r = wEl.getBoundingClientRect();
-      var ratio = Math.max(0, Math.min(1, (lowY - r.top) / span));
-      wEl.style.opacity = (0.22 + ratio * 0.78).toFixed(2);
+    // PSYCHOACTIVE SEQUENTIAL LEFT-TO-RIGHT WORD SCRUB (video_1.mp4!)
+    if (pdpRevealWords.length && dom.pdpStoryReveal) {
+      var sRect = dom.pdpStoryReveal.getBoundingClientRect();
+      var p = Math.max(0, Math.min(1, (vh * 0.80 - sRect.top) / Math.max(120, sRect.height + vh * 0.14)));
+      var totalW = pdpRevealWords.length;
+      for (var i = 0; i < totalW; i++) {
+        var wp = Math.max(0, Math.min(1, (p * (totalW + 2.4) - i) / 2.4));
+        pdpRevealWords[i].style.opacity = (0.20 + wp * 0.80).toFixed(2);
+      }
     }
 
-    // 6. Active Shortcut Head chip
     var faqTop = dom.pdpSecFaq.getBoundingClientRect().top;
     var revTop = dom.pdpSecReviews.getBoundingClientRect().top;
     if (faqTop < vh * 0.55) setActivePdpChip("pdpSecFaq");
@@ -1068,11 +1083,10 @@
     else setActivePdpChip("pdpSecDetails");
   }
 
-  /* Slow, Clearly Visible 720ms Card-to-Fullscreen Zoom + Delayed Title & Frosted Dock! */
   function openProductPage(prod, sourceRect) {
     if (loaderActive || !prod || state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
-    closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeCartSheet(); closeInfoSheet();
+    closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeCartDrawer(false, true); closeInfoSheet();
 
     if (state.view === "list" && reelState.status === "playing") {
       pauseListMediaToFrontImage();
@@ -1082,7 +1096,6 @@
     state.pdpOpen = true;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
 
-    // Measure exact full-screen target frame of #pdpPage
     var vpRect = (state.view === "grid" ? dom.ribbonViewport : dom.listViewport).getBoundingClientRect();
     var targetLeft = Math.round(vpRect.left || 0);
     var targetWidth = Math.round(vpRect.width || window.innerWidth);
@@ -1101,7 +1114,6 @@
     };
     state.pdpSourceRect = startRect;
 
-    // 1. Keep #pdpPage hidden while card visibly lifts & zooms smoothly to full screen!
     dom.pdpPage.classList.remove("is-closing-slide", "is-title-in", "is-dock-in", "is-open");
     dom.pdpZoomBackdrop.classList.add("is-open");
 
@@ -1117,7 +1129,6 @@
     ghost.style.visibility = "visible";
     void ghost.offsetWidth;
 
-    // 2. Silky 720ms visible expansion to full-screen edge-to-edge!
     ghost.style.transition =
       "top " + TIMING.pdpZoomMs + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
       "left " + TIMING.pdpZoomMs + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
@@ -1134,7 +1145,6 @@
       ghost.style.borderRadius = "0px";
     });
 
-    // 3. Once card fills screen (~440ms), fade in live full-bleed PDP seamlessly behind ghost!
     pdpAnimTimers.push(setTimeout(function () {
       document.body.classList.add("is-pdp-open");
       dom.pdpPage.classList.add("is-open");
@@ -1142,28 +1152,22 @@
       updatePdpScrollEffects();
     }, TIMING.pdpPageFadeAtMs));
 
-    // 4. Clean zero-flicker handoff right as zoom lands (720ms)
     pdpAnimTimers.push(setTimeout(function () {
       ghost.style.opacity = "0";
       dom.pdpZoomBackdrop.classList.remove("is-open");
-      pdpAnimTimers.push(setTimeout(function () {
-        ghost.style.visibility = "hidden";
-      }, 260));
+      pdpAnimTimers.push(setTimeout(function () { ghost.style.visibility = "hidden"; }, 260));
       schedulePdpAutoVideo(prod);
     }, TIMING.pdpZoomMs));
 
-    // 5. DELAYED Oversized 2-Line Title Entrance (880ms)
     pdpAnimTimers.push(setTimeout(function () {
       if (state.pdpOpen) dom.pdpPage.classList.add("is-title-in");
     }, TIMING.pdpTitleDelayMs));
 
-    // 6. DELAYED Frosted-Glass Bottom Dock & Sound Flow-In (1120ms)
     pdpAnimTimers.push(setTimeout(function () {
       if (state.pdpOpen) dom.pdpPage.classList.add("is-dock-in");
     }, TIMING.pdpDockDelayMs));
   }
 
-  /* Smooth Reverse Zoom Close (when near top) or Crisp Slide-Down (when scrolled) */
   function closeProductPage() {
     if (!state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
@@ -1209,9 +1213,7 @@
         ghost.style.opacity = "0";
       });
 
-      pdpAnimTimers.push(setTimeout(function () {
-        ghost.style.visibility = "hidden";
-      }, 520));
+      pdpAnimTimers.push(setTimeout(function () { ghost.style.visibility = "hidden"; }, 520));
     } else {
       dom.pdpPage.classList.add("is-closing-slide");
       dom.pdpPage.classList.remove("is-dock-in", "is-title-in");
@@ -1223,19 +1225,19 @@
     }
   }
 
-  /* ==================== 6. CORNER-MORPH MENU (LEFT) & USER DRAWER (RIGHT) ==================== */
+  /* ==================== 6. CORNER-MORPH DRAWERS (MENU, USER, & FULL-SCREEN RIGHT-TO-LEFT CART!) ==================== */
   function closeAllPopups() {
     closeCatPopup();
     closeMenu(false, true);
     closeUserMenu(false, true);
-    closeCartSheet();
+    closeCartDrawer(false, true);
     closeInfoSheet();
   }
 
   function openMenu() {
     if (loaderActive || state.menuOpen) return;
     clearListTimers(menuCloseTimers);
-    closeCatPopup(); closeUserMenu(false, true); closeCartSheet(); closeInfoSheet();
+    closeCatPopup(); closeUserMenu(false, true); closeCartDrawer(false, true); closeInfoSheet();
 
     state.menuOpen = true;
     state.menuClosing = false;
@@ -1303,7 +1305,7 @@
   function openUserMenu() {
     if (loaderActive || state.userOpen) return;
     clearListTimers(userCloseTimers);
-    closeCatPopup(); closeMenu(false, true); closeCartSheet(); closeInfoSheet();
+    closeCatPopup(); closeMenu(false, true); closeCartDrawer(false, true); closeInfoSheet();
 
     state.userOpen = true;
     state.userClosing = false;
@@ -1369,7 +1371,87 @@
     }, 500));
   }
 
-  /* ==================== 7. ACCOUNT, CART & INFO SHEETS ==================== */
+  /* FULL-SCREEN RIGHT-TO-LEFT POP CART DRAWER (Menu Pop Animation + video_2.mp4 Editorial Aesthetic!) */
+  function openCartDrawer() {
+    if (loaderActive || state.cartOpen) return;
+    clearListTimers(cartCloseTimers);
+    closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeInfoSheet();
+
+    if (state.pdpOpen && pdpMedia.status === "playing") pausePdpMediaToFrontImage();
+
+    state.cartOpen = true;
+    state.cartClosing = false;
+    cartOpenedAt = performance.now();
+    renderCartDrawer();
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+
+    var aRect = dom.cartDrawerAnchor.getBoundingClientRect();
+    var fullW = Math.round(aRect.width || (metrics.shellW - 16));
+    var fullH = Math.round(aRect.height || (metrics.vh - 16));
+    dom.cartDrawerInner.style.width = fullW + "px";
+    dom.cartDrawerInner.style.height = fullH + "px";
+
+    dom.cartDrawerPanel.classList.remove("is-closing");
+    dom.cartDrawerPanel.style.width = "38px";
+    dom.cartDrawerPanel.style.height = "38px";
+    void dom.cartDrawerPanel.offsetWidth;
+
+    document.body.classList.add("is-cart-open");
+    dom.cartScrim.classList.add("is-open");
+    dom.cartDrawerPanel.classList.add("is-open");
+    dom.cartDrawerPanel.setAttribute("aria-hidden", "false");
+    dom.cartToggleBtn.setAttribute("aria-expanded", "true");
+
+    requestAnimationFrame(function () {
+      dom.cartDrawerPanel.style.width = fullW + "px";
+      dom.cartDrawerPanel.style.height = fullH + "px";
+    });
+
+    // Trigger bidirectional write-in reveal inside Cart drawer once popped open!
+    setTimeout(function () {
+      if (state.cartOpen) observeWriteReveals("cart", dom.cartScrollBody);
+    }, 240);
+  }
+
+  function closeCartDrawer(fromScrim, immediate) {
+    if (!state.cartOpen && !state.cartClosing) return;
+    if (fromScrim === true && performance.now() - cartOpenedAt < 280) return;
+
+    clearListTimers(cartCloseTimers);
+    state.cartOpen = false;
+    dom.cartToggleBtn.setAttribute("aria-expanded", "false");
+
+    if (immediate) {
+      state.cartClosing = false;
+      document.body.classList.remove("is-cart-open");
+      dom.cartScrim.classList.remove("is-open");
+      dom.cartDrawerPanel.classList.remove("is-open", "is-closing");
+      dom.cartDrawerPanel.style.width = "38px";
+      dom.cartDrawerPanel.style.height = "38px";
+      dom.cartDrawerPanel.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    // Identical two-step elastic pop-back close into top-right Cart icon!
+    state.cartClosing = true;
+    dom.cartDrawerPanel.classList.add("is-closing");
+    dom.cartScrim.classList.remove("is-open");
+
+    cartCloseTimers.push(setTimeout(function () {
+      dom.cartDrawerPanel.classList.remove("is-open");
+      dom.cartDrawerPanel.style.width = "38px";
+      dom.cartDrawerPanel.style.height = "38px";
+      dom.cartDrawerPanel.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-cart-open");
+    }, 115));
+
+    cartCloseTimers.push(setTimeout(function () {
+      dom.cartDrawerPanel.classList.remove("is-closing");
+      state.cartClosing = false;
+    }, 510));
+  }
+
+  /* ==================== 7. ACCOUNT, CART CONTENT & INFO SHEETS ==================== */
   function syncAccountUI() {
     if (state.userPhone) {
       dom.accountNameLabel.textContent = "+91 " + state.userPhone;
@@ -1391,15 +1473,7 @@
     var existing = state.cart.find(function (c) { return c.key === key; });
     if (existing) existing.qty += qty;
     else {
-      state.cart.push({
-        key: key,
-        id: prod.id,
-        name: prod.name,
-        size: size,
-        price: price,
-        image: prod.image,
-        qty: qty
-      });
+      state.cart.push({ key: key, id: prod.id, name: prod.name, size: size, price: price, image: prod.image, qty: qty });
     }
     saveCart();
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
@@ -1414,21 +1488,27 @@
       dom.pdpBagCount.hidden = total <= 0;
       dom.pdpBagCount.textContent = String(total);
     }
+    if (dom.cartHeaderMeta) {
+      dom.cartHeaderMeta.textContent = total + (total === 1 ? " ITEM" : " ITEMS");
+    }
   }
 
-  function renderCartSheet() {
+  function renderCartDrawer() {
     var wrap = dom.cartItemsList;
     wrap.innerHTML = "";
+    updateCartBadge();
+
     if (!state.cart.length) {
-      wrap.innerHTML = '<div class="cart-empty-msg">Abhi aapke bag mein koi product nahi hai.</div>';
+      wrap.innerHTML = '<div class="cart-empty-msg dt-write-line">Abhi aapke cart mein koi product nahi hai.</div>';
       dom.cartFooter.hidden = true;
+      dom.cartPromiseNotes.querySelectorAll(".cart-promise-line").forEach(function (el) { el.classList.add("dt-write-line"); });
       return;
     }
     var sub = 0;
     state.cart.forEach(function (item, idx) {
       sub += item.price * item.qty;
       var row = document.createElement("div");
-      row.className = "cart-row";
+      row.className = "cart-row dt-write-block";
       row.innerHTML =
         '<img src="' + item.image + '" alt="" />' +
         '<div class="cart-row-info"><strong>' + item.name + '</strong><small>' + item.size + ' · ' + fmtPrice(item.price) + '</small></div>' +
@@ -1445,7 +1525,8 @@
         state.cart[i].qty -= 1;
         if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
         saveCart();
-        renderCartSheet();
+        renderCartDrawer();
+        observeWriteReveals("cart", dom.cartScrollBody);
       });
     });
     wrap.querySelectorAll("[data-inc]").forEach(function (b) {
@@ -1453,28 +1534,13 @@
         var i = Number(b.getAttribute("data-inc"));
         state.cart[i].qty += 1;
         saveCart();
-        renderCartSheet();
+        renderCartDrawer();
+        observeWriteReveals("cart", dom.cartScrollBody);
       });
     });
     dom.cartSubtotalVal.textContent = fmtPrice(sub);
     dom.cartFooter.hidden = false;
-  }
-
-  function openCartSheet() {
-    if (loaderActive) return;
-    closeAllPopups();
-    state.cartOpen = true;
-    renderCartSheet();
-    dom.cartScrim.classList.add("is-open");
-    dom.cartSheet.classList.add("is-open");
-    dom.cartSheet.setAttribute("aria-hidden", "false");
-  }
-
-  function closeCartSheet() {
-    state.cartOpen = false;
-    dom.cartScrim.classList.remove("is-open");
-    dom.cartSheet.classList.remove("is-open");
-    dom.cartSheet.setAttribute("aria-hidden", "true");
+    dom.cartPromiseNotes.querySelectorAll(".cart-promise-line").forEach(function (el) { el.classList.add("dt-write-line"); });
   }
 
   function openInfoSheet(type) {
@@ -1484,21 +1550,21 @@
     body.innerHTML = "";
     if (type === "story") {
       dom.infoSheetTitle.textContent = t("menuStory");
-      var h = "<h4>Rooted in Earth, Crafted Slowly</h4>";
-      STORY_PARAGRAPHS.forEach(function (p) { h += "<p>" + p + "</p>"; });
+      var h = '<h4 class="dt-write-block">Rooted in Earth, Crafted Slowly</h4>';
+      STORY_PARAGRAPHS.forEach(function (p) { h += '<p class="dt-write-line">' + p + "</p>"; });
       body.innerHTML = h;
     } else if (type === "faq") {
       dom.infoSheetTitle.textContent = t("menuFaq");
       GLOBAL_FAQS.forEach(function (f) {
         var d = document.createElement("details");
-        d.className = "faq-item";
+        d.className = "faq-item dt-write-block";
         d.innerHTML = "<summary>" + f.q + "</summary><p>" + f.a + "</p>";
         body.appendChild(d);
       });
     } else if (type === "track") {
       dom.infoSheetTitle.textContent = t("menuTrack");
       body.innerHTML =
-        "<p>Apna Order ID ya registered 10-digit mobile number daalein (demo preview):</p>" +
+        '<p class="dt-write-line">Apna Order ID ya registered 10-digit mobile number daalein (demo preview):</p>' +
         '<input type="text" id="trackInput" class="sheet-input" placeholder="e.g. DT-1042 or 9876543210" />' +
         '<button type="button" id="trackCheckBtn" class="sheet-btn-primary">Check Status</button>' +
         '<div id="trackOut" class="track-result" hidden></div>';
@@ -1514,9 +1580,13 @@
         });
       }, 20);
     }
+    body.scrollTop = 0;
     dom.infoScrim.classList.add("is-open");
     dom.infoSheet.classList.add("is-open");
     dom.infoSheet.setAttribute("aria-hidden", "false");
+    setTimeout(function () {
+      if (state.infoOpen) observeWriteReveals("info", body);
+    }, 180);
   }
 
   function closeInfoSheet() {
@@ -1613,7 +1683,7 @@
       renderRibbon(null);
     }, { passive: false });
 
-    // List View horizontal swipe + tap hero photo -> smooth 720ms zoom into PDP!
+    // List View horizontal swipe + tap hero photo -> smooth 720ms zoom into PDP
     var lx = 0, ly = 0, lSwiped = false;
     dom.listHeroStage.addEventListener("touchstart", function (e) {
       if (!e.touches.length) return;
@@ -1649,24 +1719,44 @@
       });
     }, { passive: true });
 
-    // Short-tap detection on #pdpHeroSpacer -> keeps scrolling 100% smooth AND toggles video on tap!
-    var tapX = 0, tapY = 0, tapAt = 0;
-    dom.pdpHeroSpacer.addEventListener("pointerdown", function (e) {
-      tapX = e.clientX;
-      tapY = e.clientY;
+    // Bulletproof Touch-Drag & Short-Tap Handler on PDP Hero Area:
+    // Dragging vertically immediately pauses video/reel so native scroll NEVER stalls!
+    // Short clean tap (<10px move) toggles video pause/resume!
+    var tapX = 0, tapY = 0, tapAt = 0, heroDragged = false;
+    dom.pdpHeroSpacer.addEventListener("touchstart", function (e) {
+      if (!e.touches.length) return;
+      tapX = e.touches[0].clientX;
+      tapY = e.touches[0].clientY;
       tapAt = performance.now();
+      heroDragged = false;
     }, { passive: true });
-    dom.pdpHeroSpacer.addEventListener("pointerup", function (e) {
-      if (!state.pdpOpen || dom.pdpScrollBody.scrollTop > 20) return;
-      var dist = Math.hypot(e.clientX - tapX, e.clientY - tapY);
+    dom.pdpHeroSpacer.addEventListener("touchmove", function (e) {
+      if (!e.touches.length) return;
+      var dy = Math.abs(e.touches[0].clientY - tapY);
+      if (dy > 6) {
+        heroDragged = true;
+        if (pdpMedia.delayTimer) { clearTimeout(pdpMedia.delayTimer); pdpMedia.delayTimer = null; }
+        if (pdpMedia.status === "playing") pausePdpMediaToFrontImage();
+      }
+    }, { passive: true });
+    dom.pdpHeroSpacer.addEventListener("touchend", function (e) {
+      if (!state.pdpOpen || heroDragged || dom.pdpScrollBody.scrollTop > 20) return;
+      if (!e.changedTouches.length) return;
+      var dist = Math.hypot(e.changedTouches[0].clientX - tapX, e.changedTouches[0].clientY - tapY);
       var dur = performance.now() - tapAt;
       if (dist < 10 && dur < 320) togglePdpHeroMedia();
     }, { passive: true });
+
+    // Desktop click fallback on hero spacer
+    dom.pdpHeroSpacer.addEventListener("click", function () {
+      if (("ontouchstart" in window) || !state.pdpOpen || dom.pdpScrollBody.scrollTop > 20) return;
+      togglePdpHeroMedia();
+    });
   }
 
   function anyOverlayOpen() {
     return state.menuOpen || state.menuClosing || state.userOpen || state.userClosing ||
-           state.pdpOpen || state.catPopupOpen || state.cartOpen || state.infoOpen;
+           state.cartOpen || state.cartClosing || state.pdpOpen || state.catPopupOpen || state.infoOpen;
   }
 
   function startMainLoop() {
@@ -1853,9 +1943,10 @@
       "pdpGalleryStrip", "pdpVariantsBlock", "pdpVariantsRow", "pdpHerbsRow", "pdpMetaGrid",
       "pdpSecReviews", "pdpRatingPill", "pdpReviewsList", "pdpSecFaq", "pdpFaqsList",
       "pdpFloatDock", "pdpActionCard", "pdpCardThumb", "pdpCardName", "pdpCardSale", "pdpCardMrp", "pdpCardSize",
-      "pdpAddCartBtn", "pdpAddCartLabel", "pdpCompactName", "pdpCompactPrice", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpSoundBtn",
+      "pdpAddCartBtn", "pdpAddCartLabel", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpSoundBtn",
       "catPopupScrim", "bottomDock", "btnViewGrid", "btnViewList", "catPopup", "catPillBtn", "catPillLabel", "soundToggleBtn",
-      "cartScrim", "cartSheet", "cartCloseBtn", "cartItemsList", "cartFooter", "cartSubtotalVal", "cartClearBtn", "cartCheckoutBtn",
+      "cartScrim", "cartDrawerAnchor", "cartDrawerPanel", "cartDrawerInner", "cartHeaderMeta", "cartCloseBtn",
+      "cartScrollBody", "cartItemsList", "cartPromiseNotes", "cartFooter", "cartSubtotalVal", "cartClearBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
       "dtToast",
       "loaderOverlay", "loaderWash", "loaderPortalOuter", "loaderPortalInner", "skipBtn",
@@ -1901,7 +1992,7 @@
       if (state.view === "list") switchView("grid");
       else jumpToIndex(0);
     });
-    dom.cartToggleBtn.addEventListener("click", openCartSheet);
+    dom.cartToggleBtn.addEventListener("click", openCartDrawer);
 
     document.querySelectorAll("[data-menu-action]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1925,13 +2016,13 @@
       var digits = (dom.accountPhoneInput.value || "").replace(/\D/g, "");
       if (digits.length !== 10) { showToast("Please enter a 10-digit mobile number"); return; }
       state.userPhone = digits;
-      try { localStorage.setItem("dt_v9_phone", digits); } catch (e) {}
+      try { localStorage.setItem("dt_v10_phone", digits); } catch (e) {}
       syncAccountUI();
       closeUserMenu(false, false);
       showToast("Signed in as +91 " + digits);
     });
     dom.accountTrackBtn.addEventListener("click", function () { openInfoSheet("track"); });
-    dom.accountBagBtn.addEventListener("click", openCartSheet);
+    dom.accountBagBtn.addEventListener("click", openCartDrawer);
     dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
 
     // Grid & List Captions
@@ -1960,7 +2051,7 @@
 
     // PDP Chrome & Frosted Floating Dock
     dom.pdpBackBtn.addEventListener("click", closeProductPage);
-    dom.pdpCartBtn.addEventListener("click", openCartSheet);
+    dom.pdpCartBtn.addEventListener("click", openCartDrawer);
 
     document.querySelectorAll("[data-pdp-jump]").forEach(function (chip) {
       chip.addEventListener("click", function () {
@@ -1991,16 +2082,17 @@
     dom.catPillBtn.addEventListener("click", toggleCatPopup);
     dom.catPopupScrim.addEventListener("click", closeCatPopup);
 
-    // Cart & Info Sheets
-    dom.cartScrim.addEventListener("click", closeCartSheet);
-    dom.cartCloseBtn.addEventListener("click", closeCartSheet);
+    // Full-Screen Top-Right Pop Cart Drawer
+    dom.cartScrim.addEventListener("click", function () { closeCartDrawer(true, false); });
+    dom.cartCloseBtn.addEventListener("click", function () { closeCartDrawer(false, false); });
     dom.cartClearBtn.addEventListener("click", function () {
       state.cart = [];
       saveCart();
-      renderCartSheet();
+      renderCartDrawer();
+      observeWriteReveals("cart", dom.cartScrollBody);
     });
     dom.cartCheckoutBtn.addEventListener("click", function () {
-      closeCartSheet();
+      closeCartDrawer(false, false);
       showToast("Checkout flow next step mein connect hoga");
     });
 
@@ -2016,9 +2108,9 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        if (state.cartOpen || state.infoOpen) closeAllPopups();
+        if (state.cartOpen) closeCartDrawer(false, false);
+        else if (state.infoOpen || state.menuOpen || state.userOpen || state.catPopupOpen) closeAllPopups();
         else if (state.pdpOpen) closeProductPage();
-        else closeAllPopups();
       }
     });
 
