@@ -1,11 +1,13 @@
 /**
- * Dharatatva — Step 1 v4 Controller
- * 1. Polished Preloader (000%->100% + sheen + double portal + 300ms head-start emblem glide)
- * 2. Continuous Curved Product Ribbon (30 products, ZERO oval dividers, +17-21px guaranteed gap!)
- * 3. Subtle Antique-Brass Thread STRICTLY BEHIND all product cards (z-index: 3)
- * 4. Oversized Background Category Watermark (MEN / WOMEN / KIDS / HEALTH, zero count)
- * 5. Fixed Header (Top-Left Menu Drawer | Center Lockup | Top-Right User & Cart Sheets)
- * 6. Bottom Floating Dock (Grid/List Switch | Dynamic Category Pill & Picker | Ambient Sound)
+ * Dharatatva — Step 1 v5 Controller
+ * 1. Exact Reveal Order (ZERO double-bounce!):
+ *    Loader 000%->100% + shine -> Emblem glides to header -> Rope & cards rise slowly
+ *    -> ONLY AFTER cards settle stably, Top Header icons & Bottom Dock softly appear!
+ * 2. Anchored Rope & Card Curve:
+ *    Passes through x=0 right inside the header logo center (fades invisibly into it)
+ *    and exits clearly toward the bottom-left edge!
+ * 3. Instant 1-Tap Menu with klmtwine.com Corner-Morph Expand & Elastic Pull-Back Close!
+ * 4. Grid -> List View syncs directly to the currently focused product!
  */
 (function () {
   "use strict";
@@ -16,10 +18,11 @@
     fullHoldShineMs: 420,
     textFadeMs: 220,
     logoGlideMs: 960,
-    ribbonDelayAfterGlideMs: 300,
-    ribbonRiseMs: 1350,
+    ribbonDelayAfterGlideMs: 280,
+    ribbonRiseMs: 1450,
+    chromeRevealAfterRiseMs: 120, // Top & bottom chrome softly enter right after rope settles!
     autoDrift: true,
-    autoDriftItemsPerSec: 0.14, // Ultra-calm pace (~7.1 sec per product)
+    autoDriftItemsPerSec: 0.14,
     idleResumeMs: 2600
   };
 
@@ -30,7 +33,6 @@
       menuFaq: "FAQ",
       menuSupport: "WhatsApp Support",
       menuReplay: "Replay Intro",
-      menuLang: "Language",
       accountTitle: "Account",
       cartTitle: "Your Bag",
       subtotal: "Subtotal",
@@ -45,7 +47,6 @@
       menuFaq: "Sawaal-Jawaab",
       menuSupport: "WhatsApp Madad",
       menuReplay: "Intro Dobara Dekhein",
-      menuLang: "Bhasha",
       accountTitle: "Account",
       cartTitle: "Aapka Bag",
       subtotal: "Kul Rashi",
@@ -76,10 +77,11 @@
 
   var state = {
     lang: "en",
-    view: "grid",          // "grid" (curved ribbon) | "list"
+    view: "grid",
     listCategory: "all",
     listIndex: 0,
     menuOpen: false,
+    menuClosing: false,
     catPopupOpen: false,
     accountOpen: false,
     cartOpen: false,
@@ -88,7 +90,6 @@
     userPhone: loadUserPhone()
   };
 
-  // Ribbon data (PURE 30 product nodes — ZERO oval dividers!)
   var nodes = [];
   var catMeta = {};
   var totalCount = 0;
@@ -106,9 +107,20 @@
   var activeProdIdx = -1;
   var activeCatId = "";
 
-  var metrics = { shellW: 390, vh: 844, cardW: 119, cardH: 159, ampX: 128, stepY: 176, angleStep: 1.10 };
+  // Anchored curve metrics: top hits x=0 right at yLogo, bottom exits cleanly left!
+  var metrics = {
+    shellW: 390,
+    vh: 844,
+    yLogo: 26,
+    cardW: 119,
+    cardH: 159,
+    ampX: 126,
+    stepY: 176,
+    omega: 2.28 * Math.PI
+  };
 
   var timers = [];
+  var menuCloseTimers = [];
   var counterRafId = null;
   var mainRafId = null;
   var lastTs = 0;
@@ -136,19 +148,19 @@
 
   function loadCart() {
     try {
-      var raw = localStorage.getItem("dt_v4_cart");
+      var raw = localStorage.getItem("dt_v5_cart");
       var parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) { return []; }
   }
 
   function saveCart() {
-    try { localStorage.setItem("dt_v4_cart", JSON.stringify(state.cart)); } catch (e) {}
+    try { localStorage.setItem("dt_v5_cart", JSON.stringify(state.cart)); } catch (e) {}
     updateCartBadge();
   }
 
   function loadUserPhone() {
-    try { return localStorage.getItem("dt_v4_phone") || ""; } catch (e) { return ""; }
+    try { return localStorage.getItem("dt_v5_phone") || ""; } catch (e) { return ""; }
   }
 
   function showToast(msg) {
@@ -168,6 +180,11 @@
       cancelAnimationFrame(counterRafId);
       counterRafId = null;
     }
+  }
+
+  function clearMenuTimers() {
+    menuCloseTimers.forEach(function (id) { clearTimeout(id); });
+    menuCloseTimers = [];
   }
 
   function gentleCounterEase(p) {
@@ -198,14 +215,23 @@
     var cw = Math.round(Math.min(130, Math.max(108, sw * 0.305)));
     var ch = Math.round(cw * 1.333);
 
+    // Measure exact vertical center of header logo emblem so rope enters DEAD CENTER of logo!
+    var yLogo = 24;
+    if (dom.headerLogoImg && rect) {
+      var lRect = dom.headerLogoImg.getBoundingClientRect();
+      if (lRect.height > 0) {
+        yLogo = (lRect.top - rect.top) + lRect.height * 0.5;
+      }
+    }
+
     metrics.shellW = sw;
     metrics.vh = vh;
+    metrics.yLogo = yLogo;
     metrics.cardW = cw;
     metrics.cardH = ch;
-    metrics.ampX = Math.min(148, sw * 0.325);
-    // Anchored directly to cardH so adjacent cards ALWAYS keep +17px to +21px clear separation!
-    metrics.stepY = Math.max(ch * 1.11, vh * 0.195);
-    metrics.angleStep = 1.10;
+    metrics.ampX = Math.min(144, sw * 0.325);
+    metrics.stepY = Math.max(ch * 1.12, vh * 0.195);
+    metrics.omega = 2.28 * Math.PI; // Guarantees x(yLogo)=0 AND clean bottom-left exit!
 
     nodes.forEach(function (n) {
       n.el.style.width = cw + "px";
@@ -213,6 +239,12 @@
       n.el.style.marginLeft = (-cw / 2) + "px";
       n.el.style.marginTop = (-ch / 2) + "px";
     });
+
+    // Lock corner-menu-inner width to anchor's full width so morph never squashes text!
+    if (dom.cornerMenuAnchor && dom.cornerMenuInner) {
+      var aw = dom.cornerMenuAnchor.getBoundingClientRect().width || Math.min(460, sw - 20);
+      dom.cornerMenuInner.style.width = Math.round(aw) + "px";
+    }
   }
 
   /* ==================== 1. BUILD PURE 30-PRODUCT CONTINUOUS CURVED RIBBON ==================== */
@@ -247,11 +279,8 @@
 
         cardEl.addEventListener("click", function () {
           if (wasDragged) return;
-          if (idx === activeProdIdx) {
-            addToCart(prod);
-          } else {
-            jumpToIndex(idx);
-          }
+          if (idx === activeProdIdx) addToCart(prod);
+          else jumpToIndex(idx);
         });
 
         dom.ribbonLayer.appendChild(cardEl);
@@ -274,45 +303,54 @@
     calcMetrics();
   }
 
-  /* ==================== 2. HELICAL CURVE + BEHIND-THE-CARDS BRASS THREAD ==================== */
-  function helixCoords(d) {
-    var theta = d * metrics.angleStep;
+  /* ==================== 2. ANCHORED CURVE MATH (TOP -> LOGO CENTER · BOTTOM -> LEFT!) ==================== */
+  function curveAtY(absY) {
+    var spanH = Math.max(200, metrics.vh - metrics.yLogo);
+    var u = (absY - metrics.yLogo) / spanH;
+    var theta = u * metrics.omega;
     var sinT = Math.sin(theta);
     var cosT = Math.cos(theta);
-    var x = sinT * metrics.ampX;
-    var y = d * metrics.stepY;
-    var depth01 = (cosT + 1) * 0.5;
-    var scale = 0.74 + 0.28 * depth01;
-    var slope = (metrics.ampX * metrics.angleStep * cosT) / metrics.stepY;
+
+    // At u=0 (exact logo center): sin(0)=0 -> x = 0!
+    // At u=1 (bottom edge): sin(2.28*pi) ≈ +0.77 -> x ≈ -0.77*ampX (clean BOTTOM-LEFT exit!)
+    var x = -sinT * metrics.ampX;
+    var cosFront = -cosT; // +1 through center body, softer toward edges
+    var depth01 = (cosFront + 1) * 0.5;
+    var scale = 0.78 + 0.24 * depth01;
+    var slope = -metrics.ampX * (metrics.omega / spanH) * cosT;
     var rotZ = Math.max(-10, Math.min(10, -Math.atan(slope) * 57.2958 * 0.22));
-    var rotY = -sinT * 26;
-    var opac = 0.42 + 0.58 * depth01;
-    var zIdx = Math.round(50 + cosT * 100);
-    return { x: x, y: y, scale: scale, rotY: rotY, rotZ: rotZ, opac: opac, zIdx: zIdx };
+    var rotY = (x / Math.max(1, metrics.ampX)) * -24;
+    var opac = 0.48 + 0.52 * depth01;
+    var zIdx = Math.round(60 + cosFront * 90);
+    return { x: x, yOffset: absY - metrics.vh * 0.5, u: u, scale: scale, rotY: rotY, rotZ: rotZ, opac: opac, zIdx: zIdx };
   }
 
   function renderRopeSvg(riseFactor) {
     if (!dom.ropePathCore || !dom.ropePathGlow) return;
     var cx = metrics.shellW * 0.5;
-    var cy = metrics.vh * 0.5;
+    var yStart = metrics.yLogo;
+    var yEnd = metrics.vh + 40;
+    var steps = 54;
     var pts = [];
+    var riseShift = (1 - riseFactor) * (metrics.vh * 0.90);
 
-    for (var rel = -3.8; rel <= 3.81; rel += 0.16) {
-      var h = helixCoords(rel);
-      var riseOff = (1 - riseFactor) * (metrics.vh * 0.90);
-      var px = cx + h.x * (0.72 + 0.28 * riseFactor);
-      var py = cy + h.y + riseOff;
+    for (var s = 0; s <= steps; s++) {
+      var absY = yStart + (s / steps) * (yEnd - yStart);
+      var pt = curveAtY(absY);
+      var px = cx + pt.x * (0.76 + 0.24 * riseFactor);
+      var py = absY + riseShift;
       pts.push(px.toFixed(1) + "," + py.toFixed(1));
     }
 
     var dStr = "M " + pts.join(" L ");
     dom.ropePathGlow.setAttribute("d", dStr);
     dom.ropePathCore.setAttribute("d", dStr);
-    dom.ropePathCore.style.strokeDashoffset = (scrollPos * metrics.stepY * 0.5).toFixed(1);
+    dom.ropePathCore.style.strokeDashoffset = (scrollPos * metrics.stepY * 0.52).toFixed(1);
   }
 
   function renderRibbon(riseElapsed) {
     var vh = metrics.vh;
+    var cy = vh * 0.5;
     var bestIdx = -1;
     var bestDist = 999;
 
@@ -348,32 +386,40 @@
         bestIdx = i;
       }
 
-      var h = helixCoords(d);
-      var cardX = h.x;
-      var cardY = h.y;
-      var cardRotY = h.rotY;
-      var cardRotZ = h.rotZ;
-      var cardScale = h.scale;
-      var cardOp = h.opac;
+      var absY = cy + d * metrics.stepY;
+      var pt = curveAtY(absY);
+      var cardX = pt.x;
+      var cardY = pt.yOffset;
+      var cardRotY = pt.rotY;
+      var cardRotZ = pt.rotZ;
+      var cardScale = pt.scale;
+      var cardOp = pt.opac;
 
-      if (absD > 2.55) {
-        cardOp *= Math.max(0, 1 - (absD - 2.55) / 1.0);
+      // Softly dissolve card right before it enters the header logo at top (u < 0.14)
+      if (pt.u < 0.14) {
+        var topFade = Math.max(0, (pt.u - 0.01) / 0.13);
+        cardOp *= topFade;
+        cardScale *= (0.76 + 0.24 * topFade);
+      }
+      // Softly fade near extreme bottom exit
+      if (pt.u > 0.96) {
+        cardOp *= Math.max(0, 1 - (pt.u - 0.96) / 0.22);
       }
 
       if (typeof riseElapsed === "number") {
-        var stagger = Math.max(0, (d + 2.6) * 62);
+        var stagger = Math.max(0, (d + 2.6) * 65);
         var localP = Math.max(0, Math.min(1, (riseElapsed - stagger) / TIMING.ribbonRiseMs));
         var ep = easeOutQuint(localP);
         var inv = 1 - ep;
         cardY += inv * (vh * 0.96);
-        cardX = cardX * (0.55 + 0.45 * ep) + Math.sin(inv * Math.PI) * (d >= 0 ? 16 : -16);
-        cardRotZ += inv * (d >= 0 ? 14 : -12);
-        cardScale *= (0.80 + 0.20 * ep);
+        cardX = cardX * (0.58 + 0.42 * ep) - inv * 24; // Rises gently from bottom-left!
+        cardRotZ += inv * (d >= 0 ? 12 : -10);
+        cardScale *= (0.82 + 0.18 * ep);
         cardOp *= Math.min(1, localP * 2.2);
       }
 
       var opStr = cardOp.toFixed(2);
-      var zStr = String(h.zIdx);
+      var zStr = String(pt.zIdx);
       if (n.lastVis !== "visible") { n.el.style.visibility = "visible"; n.lastVis = "visible"; }
       if (n.lastOpac !== opStr) { n.el.style.opacity = opStr; n.lastOpac = opStr; }
       if (n.lastZ !== zStr) { n.el.style.zIndex = zStr; n.lastZ = zStr; }
@@ -390,7 +436,7 @@
     }
   }
 
-  /* ==================== 3. ATOMIC ZERO-LAG SYNC (BG WORD + DOCK PILL + PRODUCT PILL) ==================== */
+  /* ==================== 3. ATOMIC ZERO-LAG SYNC ==================== */
   function swapBackgroundCategory(labelText, immediate) {
     var curEl = activeWordSlot === "A" ? dom.bgWordA : dom.bgWordB;
     var nextEl = activeWordSlot === "A" ? dom.bgWordB : dom.bgWordA;
@@ -450,7 +496,7 @@
     pauseUntil = performance.now() + TIMING.idleResumeMs;
   }
 
-  /* ==================== 4. VIEW SWITCHING (GRID <-> LIST) & BOTTOM CATEGORY PILL ==================== */
+  /* ==================== 4. VIEW SWITCHING (SYNCED TO ACTIVE PRODUCT!) ==================== */
   function switchView(nextView) {
     if (state.view === nextView) return;
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
@@ -473,9 +519,12 @@
     } else {
       dom.ribbonViewport.hidden = true;
       dom.listViewport.hidden = false;
-      // Sync list view initially to active category's product
-      state.listCategory = activeCatId || "all";
-      state.listIndex = 0;
+      // Open directly on the EXACT product currently focused in Grid View!
+      var focusNode = nodes[activeProdIdx];
+      state.listCategory = (focusNode && focusNode.catId) || activeCatId || "all";
+      var list = getListProducts();
+      var matchIdx = focusNode ? list.findIndex(function (p) { return p.id === focusNode.prod.id; }) : 0;
+      state.listIndex = matchIdx >= 0 ? matchIdx : 0;
       dom.catPillLabel.textContent = catLabel(state.listCategory);
       renderCatPopup();
       renderListView();
@@ -499,7 +548,7 @@
       dom.listHeroImg.src = prod.image;
       dom.listHeroImg.alt = prod.name;
       dom.listHeroImg.classList.remove("is-swapping");
-    }, 70);
+    }, 65);
 
     dom.listHeroCat.textContent = catLabel(prod.category).toUpperCase();
     dom.listHeroName.textContent = prod.name;
@@ -583,10 +632,10 @@
     dom.catPillBtn.setAttribute("aria-expanded", "false");
   }
 
-  /* ==================== 5. MENU, ACCOUNT, CART & INFO SHEETS ==================== */
+  /* ==================== 5. KLMTWINE CORNER-MORPH MENU + SHEETS ==================== */
   function closeAllPopups() {
     closeCatPopup();
-    closeMenu(false);
+    closeMenu(false, true);
     closeAccountSheet();
     closeCartSheet();
     closeInfoSheet();
@@ -594,23 +643,77 @@
 
   function openMenu() {
     if (loaderActive || state.menuOpen) return;
-    closeAllPopups();
+    clearMenuTimers();
+    closeCatPopup();
+    closeAccountSheet();
+    closeCartSheet();
+    closeInfoSheet();
+
     state.menuOpen = true;
+    state.menuClosing = false;
     menuOpenedAt = performance.now();
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+
+    // Measure full natural width & height of inner content for exact unsquashed morph!
+    var fullW = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || Math.min(460, metrics.shellW - 20));
+    dom.cornerMenuInner.style.width = fullW + "px";
+    var fullH = Math.ceil(dom.cornerMenuInner.scrollHeight) + 2;
+
+    dom.cornerMenuPanel.classList.remove("is-closing");
+    dom.cornerMenuPanel.style.width = "40px";
+    dom.cornerMenuPanel.style.height = "40px";
+    void dom.cornerMenuPanel.offsetWidth; // Commit 40x40 circle start state
+
+    document.body.classList.add("is-menu-open");
     dom.cornerMenuScrim.classList.add("is-open");
     dom.cornerMenuPanel.classList.add("is-open");
     dom.cornerMenuPanel.setAttribute("aria-hidden", "false");
     dom.menuToggleBtn.setAttribute("aria-expanded", "true");
+
+    requestAnimationFrame(function () {
+      dom.cornerMenuPanel.style.width = fullW + "px";
+      dom.cornerMenuPanel.style.height = fullH + "px";
+    });
   }
 
-  function closeMenu(fromScrim) {
-    if (fromScrim === true && performance.now() - menuOpenedAt < 320) return;
+  function closeMenu(fromScrim, immediate) {
+    if (!state.menuOpen && !state.menuClosing) return;
+    if (fromScrim === true && performance.now() - menuOpenedAt < 300) return;
+
+    clearMenuTimers();
     state.menuOpen = false;
-    dom.cornerMenuScrim.classList.remove("is-open");
-    dom.cornerMenuPanel.classList.remove("is-open");
-    dom.cornerMenuPanel.setAttribute("aria-hidden", "true");
     dom.menuToggleBtn.setAttribute("aria-expanded", "false");
+
+    if (immediate) {
+      state.menuClosing = false;
+      document.body.classList.remove("is-menu-open");
+      dom.cornerMenuScrim.classList.remove("is-open");
+      dom.cornerMenuPanel.classList.remove("is-open", "is-closing");
+      dom.cornerMenuPanel.style.width = "40px";
+      dom.cornerMenuPanel.style.height = "40px";
+      dom.cornerMenuPanel.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    // Step 1: Fade links out cleanly (~120ms) while card holds shape (klmtwine.com feel!)
+    state.menuClosing = true;
+    dom.cornerMenuPanel.classList.add("is-closing");
+    dom.cornerMenuScrim.classList.remove("is-open");
+
+    // Step 2: Elastic snap-pull straight back into top-left 40x40 circle!
+    menuCloseTimers.push(setTimeout(function () {
+      dom.cornerMenuPanel.classList.remove("is-open");
+      dom.cornerMenuPanel.style.width = "40px";
+      dom.cornerMenuPanel.style.height = "40px";
+      dom.cornerMenuPanel.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-menu-open");
+    }, 115));
+
+    // Step 3: Clean up closing flag once pull-back finishes
+    menuCloseTimers.push(setTimeout(function () {
+      dom.cornerMenuPanel.classList.remove("is-closing");
+      state.menuClosing = false;
+    }, 520));
   }
 
   function openAccountSheet() {
@@ -794,7 +897,7 @@
     var lastY = 0, lastT = 0, movedPx = 0;
 
     function onStart(y) {
-      if (loaderActive || state.view !== "grid" || anyOverlayOpen()) return;
+      if (loaderActive || riseActive || state.view !== "grid" || anyOverlayOpen()) return;
       lastY = y;
       lastT = performance.now();
       movedPx = 0;
@@ -847,7 +950,7 @@
     window.addEventListener("mouseup", onEnd);
 
     dom.ribbonViewport.addEventListener("wheel", function (e) {
-      if (loaderActive || state.view !== "grid" || anyOverlayOpen()) return;
+      if (loaderActive || riseActive || state.view !== "grid" || anyOverlayOpen()) return;
       e.preventDefault();
       targetPos = null;
       var dNodes = (e.deltaY || 0) / (metrics.stepY * 2.1);
@@ -877,7 +980,7 @@
   }
 
   function anyOverlayOpen() {
-    return state.menuOpen || state.catPopupOpen || state.accountOpen || state.cartOpen || state.infoOpen;
+    return state.menuOpen || state.menuClosing || state.catPopupOpen || state.accountOpen || state.cartOpen || state.infoOpen;
   }
 
   function startMainLoop() {
@@ -892,9 +995,15 @@
         if (riseActive) {
           var elapsed = now - riseStartTs;
           renderRibbon(elapsed);
-          if (elapsed >= TIMING.ribbonRiseMs + 480) {
+          if (elapsed >= TIMING.ribbonRiseMs + 420) {
             riseActive = false;
             renderRibbon(null);
+            // ONLY NOW that rope & cards have stably settled: gently reveal top & bottom chrome!
+            timers.push(setTimeout(function () {
+              document.body.classList.remove("is-rising");
+              document.body.classList.add("is-chrome-ready");
+              pauseUntil = performance.now() + 900;
+            }, TIMING.chromeRevealAfterRiseMs));
           }
         } else if (!loaderActive && !dragging && !anyOverlayOpen()) {
           if (targetPos !== null) {
@@ -924,13 +1033,13 @@
     mainRafId = requestAnimationFrame(tick);
   }
 
-  /* ==================== 7. POLISHED LOADER SEQUENCE ==================== */
+  /* ==================== 7. STRICT CHOREOGRAPHED LOADER (ZERO DOUBLE-BOUNCE!) ==================== */
   function finishLoaderImmediately() {
     clearTimers();
     loaderActive = false;
     riseActive = false;
     document.body.classList.remove("is-loading", "is-rising");
-    document.body.classList.add("is-header-ready", "is-landed");
+    document.body.classList.add("is-header-ready", "is-chrome-ready");
     dom.loaderOverlay.classList.add("is-done");
     dom.loaderOverlay.style.display = "none";
     dom.emblemWrap.style.transition = "";
@@ -956,8 +1065,9 @@
     activeProdIdx = -1;
     activeCatId = "";
 
+    // Strictly hide ALL chrome (top icons, bottom dock, active pill) until final settle!
     document.body.classList.add("is-loading");
-    document.body.classList.remove("is-rising", "is-header-ready", "is-landed");
+    document.body.classList.remove("is-rising", "is-header-ready", "is-chrome-ready");
 
     renderRibbon(0);
     startMainLoop();
@@ -999,10 +1109,11 @@
     }
 
     function launchPortalAndHeadStartGlide() {
+      // Note: body still does NOT have .is-chrome-ready, so top/bottom menus STAY HIDDEN!
       document.body.classList.remove("is-loading");
       dom.loaderOverlay.classList.add("is-revealing");
 
-      // Emblem glides straight vertically up into centered header slot
+      // Step 1: Emblem glides straight vertically up into centered header slot
       var fromRect = dom.emblemWrap.getBoundingClientRect();
       var toRect = dom.headerLogoImg.getBoundingClientRect();
       var dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
@@ -1016,16 +1127,16 @@
           "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(4) + ")";
       });
 
-      // 300ms head-start before ribbon, behind-cards thread & background word rise smoothly
+      // Step 2: After 280ms head start, begin slow-motion rope & product cards rise
       timers.push(setTimeout(function () {
         document.body.classList.add("is-rising");
         riseActive = true;
         riseStartTs = performance.now();
       }, TIMING.ribbonDelayAfterGlideMs));
 
+      // Step 3: Emblem lands cleanly into header lockup & loader overlay disappears (chrome STILL waits for cards to settle!)
       timers.push(setTimeout(function () {
-        document.body.classList.remove("is-rising");
-        document.body.classList.add("is-header-ready", "is-landed");
+        document.body.classList.add("is-header-ready");
         dom.loaderOverlay.classList.add("is-done");
         loaderActive = false;
 
@@ -1033,7 +1144,7 @@
           dom.loaderOverlay.style.display = "none";
           dom.emblemWrap.style.transition = "";
           dom.emblemWrap.style.transform = "";
-        }, 280));
+        }, 260));
       }, TIMING.logoGlideMs - 25));
     }
   }
@@ -1048,7 +1159,7 @@
       "listHeroPrice", "listHeroSize", "listAddBagBtn", "listCirclesTrack",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
-      "cornerMenuScrim", "cornerMenuPanel", "menuCloseBtn",
+      "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn",
       "catPopupScrim", "bottomDock", "btnViewGrid", "btnViewList", "catPopup", "catPillBtn", "catPillLabel", "soundToggleBtn",
       "accountScrim", "accountSheet", "accountCloseBtn", "accountNameLabel", "accountSubLabel",
       "accountPhoneInput", "accountLoginBtn", "accountTrackBtn", "accountFaqBtn",
@@ -1065,13 +1176,12 @@
     updateCartBadge();
     applyTranslations();
 
-    // Loader skip
     dom.skipBtn.addEventListener("click", finishLoaderImmediately);
 
-    // Header buttons (pure native click — 100% reliable on Android Chrome!)
+    // Header buttons (guaranteed 1-tap instant response!)
     dom.menuToggleBtn.addEventListener("click", openMenu);
-    dom.menuCloseBtn.addEventListener("click", function () { closeMenu(false); });
-    dom.cornerMenuScrim.addEventListener("click", function () { closeMenu(true); });
+    dom.menuCloseBtn.addEventListener("click", function () { closeMenu(false, false); });
+    dom.cornerMenuScrim.addEventListener("click", function () { closeMenu(true, false); });
     dom.headerLockup.addEventListener("click", function () {
       closeAllPopups();
       if (state.view === "list") switchView("grid");
@@ -1080,13 +1190,12 @@
     dom.userToggleBtn.addEventListener("click", openAccountSheet);
     dom.cartToggleBtn.addEventListener("click", openCartSheet);
 
-    // Menu items
     document.querySelectorAll("[data-menu-action]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var act = btn.getAttribute("data-menu-action");
         if (act === "story" || act === "track" || act === "faq") openInfoSheet(act);
         else if (act === "support") {
-          closeMenu(false);
+          closeMenu(false, false);
           window.open("https://wa.me/919800000000?text=" + encodeURIComponent("Namaste! Mujhe Dharatatva products ke baare mein jaankari chahiye."), "_blank", "noopener");
         } else if (act === "replay") {
           runSequence(true);
@@ -1094,7 +1203,6 @@
       });
     });
 
-    // Language switch
     document.querySelectorAll(".lang-opt").forEach(function (btn) {
       btn.addEventListener("click", function () {
         state.lang = btn.getAttribute("data-lang");
@@ -1102,7 +1210,6 @@
       });
     });
 
-    // Bottom Dock: Grid <-> List | Category Pill | Ambient Sound
     dom.btnViewGrid.addEventListener("click", function () { switchView("grid"); });
     dom.btnViewList.addEventListener("click", function () { switchView("list"); });
     dom.catPillBtn.addEventListener("click", toggleCatPopup);
@@ -1119,7 +1226,6 @@
       dom.soundToggleBtn.setAttribute("aria-pressed", String(playing));
     });
 
-    // Quick add buttons (Grid active pill + List View button)
     dom.pillQuickAdd.addEventListener("click", function (ev) {
       ev.stopPropagation();
       var node = nodes[activeProdIdx];
@@ -1131,7 +1237,6 @@
       if (prod) addToCart(prod);
     });
 
-    // Account sheet events
     dom.accountScrim.addEventListener("click", closeAccountSheet);
     dom.accountCloseBtn.addEventListener("click", closeAccountSheet);
     dom.accountLoginBtn.addEventListener("click", function () {
@@ -1141,7 +1246,7 @@
         return;
       }
       state.userPhone = digits;
-      try { localStorage.setItem("dt_v4_phone", digits); } catch (e) {}
+      try { localStorage.setItem("dt_v5_phone", digits); } catch (e) {}
       syncAccountUI();
       closeAccountSheet();
       showToast("Signed in as +91 " + digits);
@@ -1149,7 +1254,6 @@
     dom.accountTrackBtn.addEventListener("click", function () { openInfoSheet("track"); });
     dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
 
-    // Cart sheet events
     dom.cartScrim.addEventListener("click", closeCartSheet);
     dom.cartCloseBtn.addEventListener("click", closeCartSheet);
     dom.cartClearBtn.addEventListener("click", function () {
@@ -1162,11 +1266,9 @@
       showToast("Checkout flow next step mein connect hoga");
     });
 
-    // Info sheet events
     dom.infoScrim.addEventListener("click", closeInfoSheet);
     dom.infoCloseBtn.addEventListener("click", closeInfoSheet);
 
-    // Resize & Escape key
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {

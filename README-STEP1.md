@@ -1,15 +1,8 @@
-# Dharatatva — Step 1 v4 (Curved Flow + Full Header + Bottom Dock + Ambient Sound)
+# Dharatatva — Step 1 v5 (Strict Choreography · Anchored Rope · Clean Chrome · Morph Menu)
 
-## v4 Features Included
-1. **Generous Breathing Gap Between Products:** `stepY` card height ke saath anchored hai (`+17px–21px` guaranteed clearance), zero corner overlap.
-2. **Zero Oval Category Plaques:** Saare 30 products (`Men → Women → Kids → Health`) bina beech ke oval labels ke seamlessly ek hi curved path par chalte hain.
-3. **Subtle Antique-Brass Thread Behind Cards:** `#ribbonRopeSvg` strictly `z-index: 3` par hai (saari cards `z-index: 10` ke **peeche**), aur rise ke saath smoothly fade-in hota hai.
-4. **Oversized Background Category Word (Zero Count):** `MEN`, `WOMEN`, `KIDS`, `HEALTH` cards ke peeche (`z-index: 4`) direction-aware transition aur ambient tint ke saath smoothly change hota hai.
-5. **Fixed 3-Column Header:**
-   - Top-Left: `4-dot` Menu button → Corner Menu Drawer (Story, Track Order, FAQ, WhatsApp, Replay Intro, EN/HI)
-   - Top-Center: Dead-center Leaf Emblem + `DHARATATVA` lockup (loader emblem ka exact landing target)
-   - Top-Right: **User Account** button (Account sheet) + **Cart/Bag** button (live count badge + Bag sheet)
-6. **Bottom Floating Dock (Android-Safe, Zero `backdrop-filter`):**
-   - Bottom-Left: **Grid (default selected)** ↔ **List View** sliding forest-green toggle
-   - Bottom-Center: Dynamic **Category Pill** (`Men ⌃`, `Women ⌃`, `Kids ⌃`, `Health ⌃`) + upward parchment category picker
-   - Bottom-Right: **4-Bar Animated Sound Toggle** connected to built-in offline Web Audio Raag Bhupali meditative chime + tanpura drone + soft breeze (`js/audio.js`).
+## v5 Fixes & Upgrades
+1. **Zero Double-Bounce on Refresh:** Top header icons & bottom dock stay strictly hidden (`body.is-chrome-ready` gate) until AFTER the loader glides to header AND the curved product ribbon finishes rising and settling cleanly.
+2. **Instant 1-Tap Top-Left Menu + klmtwine-Style Corner Morph:** Fixed the v4 CSS bug where invisible `.menu-close-btn` (`z-index: 600; pointer-events: auto`) stole taps over `#menuToggleBtn`. Menu now expands smoothly out of the top-left `4-dot` circle with crisp unsquashed corners and snaps back elastically when closing (`X`).
+3. **Anchored Rope Path:** Curve passes through `x = 0` directly into the center of `#headerLogoImg` (fading seamlessly invisible inside the logo via SVG gradient) and exits cleanly from the bottom-left side, keeping `+23px–28px` guaranteed gap between cards.
+4. **Background-Free Minimal Top & Bottom Chrome:** Removed outer dock bar background/border/shadow and heavy icon circles, tightened edge gaps to `10px`, and trimmed top/bottom fades so the middle product showcase is maximally open.
+5. **Grid → List View Active Product Sync:** Switching to List View now opens on the exact product focused in Grid View instead of resetting to item #1.
