@@ -1,6 +1,6 @@
 /**
- * Dharatatva — Product Catalog Data (30 Products · Admin-Ready Schema)
- * Admin panel connect karte waqt is array ko Firestore/API response se replace kar sakte hain.
+ * Dharatatva — Instant Offline Fallback Catalog (30 Products · Live-Synced via /api/catalog)
+ * On Cloudflare Pages, /api/catalog automatically overlays live D1 prices, stock, R2 media & reels.
  */
 window.DT_CATEGORIES = [
   {
@@ -68,18 +68,18 @@ window.DT_PRODUCTS = [
     "reviewCount": 18,
     "reviews": [
       {
-        "author": "Ananya M.",
+        "author": "Siddharth V.",
         "city": "Indore",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
+        "text": "Subah dhoop aur dhool ke baad chehra bilkul fresh ho jaata hai aur dry feel bhi nahi aata."
       },
       {
-        "author": "Rohan K.",
+        "author": "Pratik J.",
         "city": "Pune",
         "rating": 5,
         "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "text": "Khus aur neem ki natural earthy khushboo bahut sukoon deti hai, koi chemical foam nahi."
       }
     ],
     "faqs": [
@@ -96,14 +96,17 @@ window.DT_PRODUCTS = [
       {
         "label": "100 ml",
         "price": 349,
-        "mrp": 420
+        "mrp": 420,
+        "stockQty": 45
       },
       {
         "label": "200 ml",
         "price": 599,
-        "mrp": 720
+        "mrp": 720,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "men-02",
@@ -139,18 +142,18 @@ window.DT_PRODUCTS = [
     "reviewCount": 25,
     "reviews": [
       {
-        "author": "Meera S.",
+        "author": "Manish T.",
         "city": "Jaipur",
         "rating": 5,
         "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
+        "text": "Raat ko halka massage karne par neend bhi achhi aati hai aur scalp ki dryness 2 hafte mein gayab ho gayi."
       },
       {
-        "author": "Vikram D.",
+        "author": "Kunal S.",
         "city": "Bhopal",
-        "rating": 4,
+        "rating": 5,
         "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Bilkul chipchipa nahi hai, subah aasani se dhul jaata hai aur hair fall kaafi control hua."
       }
     ],
     "faqs": [
@@ -167,14 +170,17 @@ window.DT_PRODUCTS = [
       {
         "label": "100 ml",
         "price": 499,
-        "mrp": 599
+        "mrp": 599,
+        "stockQty": 45
       },
       {
         "label": "200 ml",
         "price": 849,
-        "mrp": 999
+        "mrp": 999,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "men-03",
@@ -210,11 +216,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 32,
     "reviews": [
       {
-        "author": "Kavita R.",
+        "author": "Deepak R.",
         "city": "Ahmedabad",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "text": "Ek hi bottle se poora shower simple ho gaya. Reetha aur vetiver ka feel bahut clean hai."
       }
     ],
     "faqs": [
@@ -227,7 +233,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "men-04",
@@ -263,18 +270,18 @@ window.DT_PRODUCTS = [
     "reviewCount": 39,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
+        "author": "Harsh P.",
+        "city": "Nagpur",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
+        "date": "Dec 2026",
+        "text": "Kokum butter hone ke bawajood chehre par bilkul matte finish deta hai, sardi mein best hai."
       },
       {
-        "author": "Rohan K.",
-        "city": "Pune",
-        "rating": 5,
-        "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "author": "Arjun M.",
+        "city": "Delhi",
+        "rating": 4,
+        "date": "Nov 2026",
+        "text": "Thoda sa hi kaafi hota hai, chandan ki halki fragrance bahut natural lagti hai."
       }
     ],
     "faqs": [
@@ -291,14 +298,17 @@ window.DT_PRODUCTS = [
       {
         "label": "100 g",
         "price": 449,
-        "mrp": 540
+        "mrp": 540,
+        "stockQty": 45
       },
       {
         "label": "200 g",
         "price": 799,
-        "mrp": 960
+        "mrp": 960,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "men-05",
@@ -334,18 +344,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 46,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Varun K.",
+        "city": "Surat",
         "rating": 5,
         "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
-      },
-      {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
-        "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Beard ki roughness aur itching dono 10 din mein theek ho gayi, sirf 4–5 boondein lagti hain."
       }
     ],
     "faqs": [
@@ -358,7 +361,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "men-06",
@@ -394,11 +398,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 53,
     "reviews": [
       {
-        "author": "Kavita R.",
-        "city": "Ahmedabad",
+        "author": "Nikhil G.",
+        "city": "Indore",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "text": "Hafte mein do baar use karne se T-zone ka oil aur blackheads kaafi saaf ho gaye."
       }
     ],
     "faqs": [
@@ -411,7 +415,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "men-07",
@@ -447,18 +452,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 60,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
-        "rating": 5,
-        "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
-      },
-      {
-        "author": "Rohan K.",
-        "city": "Pune",
+        "author": "Rajesh B.",
+        "city": "Ujjain",
         "rating": 5,
         "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "text": "Chemical cream wali tez badboo bilkul nahi hai aur skin par jalan bhi nahi hui."
       }
     ],
     "faqs": [
@@ -471,7 +469,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "men-08",
@@ -507,18 +506,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 67,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Abhishek N.",
+        "city": "Mumbai",
         "rating": 5,
         "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
-      },
-      {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
-        "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Field work ke baad raat ko lagata hoon, subah skin bahut calm aur hydrated lagti hai."
       }
     ],
     "faqs": [
@@ -531,7 +523,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "women-01",
@@ -567,11 +560,18 @@ window.DT_PRODUCTS = [
     "reviewCount": 74,
     "reviews": [
       {
-        "author": "Kavita R.",
-        "city": "Ahmedabad",
+        "author": "Ananya M.",
+        "city": "Indore",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "text": "Kesar aur manjistha ki wajah se face wash ke baad natural glow dikhta hai bina tightness ke."
+      },
+      {
+        "author": "Shruti P.",
+        "city": "Bengaluru",
+        "rating": 5,
+        "date": "Dec 2026",
+        "text": "Sensitive skin par bilkul gentle hai, koi artificial perfume nahi hai."
       }
     ],
     "faqs": [
@@ -588,14 +588,17 @@ window.DT_PRODUCTS = [
       {
         "label": "100 ml",
         "price": 449,
-        "mrp": 540
+        "mrp": 540,
+        "stockQty": 45
       },
       {
         "label": "200 ml",
         "price": 789,
-        "mrp": 940
+        "mrp": 940,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "women-02",
@@ -631,18 +634,18 @@ window.DT_PRODUCTS = [
     "reviewCount": 81,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
+        "author": "Neha A.",
+        "city": "Jaipur",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
+        "date": "Dec 2026",
+        "text": "Asli gulab ki bhini khushboo hai aur dry elbows par turant absorb ho jaata hai."
       },
       {
-        "author": "Rohan K.",
-        "city": "Pune",
+        "author": "Pooja K.",
+        "city": "Lucknow",
         "rating": 5,
-        "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "date": "Nov 2026",
+        "text": "Winter ke liye ab tak ka sabse pure body cream mila, chipchipahat bilkul nahi."
       }
     ],
     "faqs": [
@@ -659,14 +662,17 @@ window.DT_PRODUCTS = [
       {
         "label": "150 g",
         "price": 529,
-        "mrp": 640
+        "mrp": 640,
+        "stockQty": 45
       },
       {
         "label": "300 g",
         "price": 899,
-        "mrp": 1100
+        "mrp": 1100,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "women-03",
@@ -702,18 +708,18 @@ window.DT_PRODUCTS = [
     "reviewCount": 24,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Ritika D.",
+        "city": "Pune",
         "rating": 5,
         "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
+        "text": "Gudhal aur bhringraj ka combination kamaal hai, baalon mein natural shine wapas aa gayi."
       },
       {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
+        "author": "Meera S.",
+        "city": "Udaipur",
+        "rating": 5,
         "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Teesra bottle order kiya hai, scalp itching aur hair fall dono mein farq dikha."
       }
     ],
     "faqs": [
@@ -730,14 +736,17 @@ window.DT_PRODUCTS = [
       {
         "label": "100 ml",
         "price": 549,
-        "mrp": 660
+        "mrp": 660,
+        "stockQty": 45
       },
       {
         "label": "200 ml",
         "price": 949,
-        "mrp": 1150
+        "mrp": 1150,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "women-04",
@@ -777,7 +786,7 @@ window.DT_PRODUCTS = [
         "city": "Ahmedabad",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "text": "Haldi ubtan wala feel roz ke nahaane mein mil jaata hai aur kapdon par daag bhi nahi lagta."
       }
     ],
     "faqs": [
@@ -790,7 +799,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "women-05",
@@ -826,18 +836,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 38,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
+        "author": "Divya C.",
+        "city": "Bhopal",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
-      },
-      {
-        "author": "Rohan K.",
-        "city": "Pune",
-        "rating": 5,
-        "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "date": "Dec 2026",
+        "text": "Bina chemical smell ke gentle hair removal ho jaata hai aur skin dark nahi padti."
       }
     ],
     "faqs": [
@@ -850,7 +853,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "women-06",
@@ -886,18 +890,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 45,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Sonal T.",
+        "city": "Indore",
         "rating": 5,
-        "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
-      },
-      {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
         "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Sulphate-free hone ke baad bhi scalp achhe se clean karta hai aur baal soft rehte hain."
       }
     ],
     "faqs": [
@@ -910,7 +907,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "women-07",
@@ -946,11 +944,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 52,
     "reviews": [
       {
-        "author": "Kavita R.",
-        "city": "Ahmedabad",
+        "author": "Priya V.",
+        "city": "Chandigarh",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "date": "Dec 2026",
+        "text": "Sunday ko 10 minute lagati hoon, tanning aur dullness turant kam lagti hai."
       }
     ],
     "faqs": [
@@ -963,7 +961,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "women-08",
@@ -999,18 +998,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 59,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
+        "author": "Rashi J.",
+        "city": "Mumbai",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
-      },
-      {
-        "author": "Rohan K.",
-        "city": "Pune",
-        "rating": 5,
-        "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "text": "Sirf do boond frizz control kar deti hain aur mogra ki khushboo bahut soothing hai."
       }
     ],
     "faqs": [
@@ -1023,7 +1015,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "kids-01",
@@ -1059,18 +1052,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 66,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Swati M.",
+        "city": "Indore",
         "rating": 5,
         "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
-      },
-      {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
-        "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Mere 4 saal ke bete ki dry skin par bilkul gentle raha, aankhon mein bhi jalan nahi hoti."
       }
     ],
     "faqs": [
@@ -1083,7 +1069,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "kids-02",
@@ -1119,11 +1106,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 73,
     "reviews": [
       {
-        "author": "Kavita R.",
-        "city": "Ahmedabad",
+        "author": "Pallavi G.",
+        "city": "Pune",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "text": "Mineral oil free pure badam tel milna mushkil tha, maalish ke baad baby ki skin soft rehti hai."
       }
     ],
     "faqs": [
@@ -1140,14 +1127,17 @@ window.DT_PRODUCTS = [
       {
         "label": "100 ml",
         "price": 389,
-        "mrp": 460
+        "mrp": 460,
+        "stockQty": 45
       },
       {
         "label": "200 ml",
         "price": 699,
-        "mrp": 840
+        "mrp": 840,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "kids-03",
@@ -1183,18 +1173,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 80,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
+        "author": "Nidhi S.",
+        "city": "Jaipur",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
-      },
-      {
-        "author": "Rohan K.",
-        "city": "Pune",
-        "rating": 5,
-        "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "date": "Dec 2026",
+        "text": "Sardi mein gaalon ki rukhapan do din mein theek ho gaya, fragrance-free hai isliye safe lagta hai."
       }
     ],
     "faqs": [
@@ -1207,7 +1190,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "kids-04",
@@ -1243,18 +1227,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 23,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Ritu B.",
+        "city": "Delhi",
         "rating": 5,
-        "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
-      },
-      {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
         "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Tear-free hai aur baal ulajhte nahi, nahaane ka time ab rona-dhona nahi hota."
       }
     ],
     "faqs": [
@@ -1267,7 +1244,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "kids-05",
@@ -1303,11 +1281,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 30,
     "reviews": [
       {
-        "author": "Kavita R.",
-        "city": "Ahmedabad",
+        "author": "Komal P.",
+        "city": "Surat",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "date": "Oct 2026",
+        "text": "School se aane ke baad beti khud use karti hai, gulab jal ka feel bahut mild hai."
       }
     ],
     "faqs": [
@@ -1320,7 +1298,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "kids-06",
@@ -1356,18 +1335,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 37,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
+        "author": "Aarti K.",
+        "city": "Bhopal",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
-      },
-      {
-        "author": "Rohan K.",
-        "city": "Pune",
-        "rating": 5,
-        "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "date": "Dec 2026",
+        "text": "Dadi-nani ke ubtan jaisa shuddh hai, kache doodh mein mila kar nahlane se skin glow karti hai."
       }
     ],
     "faqs": [
@@ -1380,7 +1352,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "kids-07",
@@ -1416,18 +1389,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 44,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Sneha R.",
+        "city": "Indore",
         "rating": 5,
-        "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
-      },
-      {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
         "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Machhar ke kaatne ya dry lips par turant aaram deta hai, hamesha bag mein rakhti hoon."
       }
     ],
     "faqs": [
@@ -1440,7 +1406,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "health-01",
@@ -1478,11 +1445,18 @@ window.DT_PRODUCTS = [
     "reviewCount": 51,
     "reviews": [
       {
-        "author": "Kavita R.",
-        "city": "Ahmedabad",
+        "author": "Suresh P.",
+        "city": "Indore",
+        "rating": 5,
+        "date": "Dec 2026",
+        "text": "Fine powder ki tarah gale mein chipakta nahi — dark granules paani ke saath aasani se liye jaate hain."
+      },
+      {
+        "author": "Alka J.",
+        "city": "Jabalpur",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "text": "3 hafte se regular le rahi hoon, pet ka bharipan aur subah ki susti kaafi kam hui hai."
       }
     ],
     "faqs": [
@@ -1499,19 +1473,23 @@ window.DT_PRODUCTS = [
       {
         "label": "100 g",
         "price": 399,
-        "mrp": 480
+        "mrp": 480,
+        "stockQty": 45
       },
       {
         "label": "200 g",
         "price": 699,
-        "mrp": 849
+        "mrp": 849,
+        "stockQty": 45
       },
       {
         "label": "400 g",
         "price": 1249,
-        "mrp": 1549
+        "mrp": 1549,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "health-02",
@@ -1549,18 +1527,18 @@ window.DT_PRODUCTS = [
     "reviewCount": 58,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
+        "author": "Rameshwar S.",
+        "city": "Gwalior",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
+        "date": "Dec 2026",
+        "text": "Raat ke khane ke baad gas aur acidity mein bahut aaram mila, aadat lagne wali koi cheez nahi."
       },
       {
-        "author": "Rohan K.",
+        "author": "Sunita D.",
         "city": "Pune",
         "rating": 5,
-        "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "date": "Nov 2026",
+        "text": "Saunf aur ajwain ka natural taste hai, poore parivar ke liye ghar mein ek jar rakha hai."
       }
     ],
     "faqs": [
@@ -1577,14 +1555,17 @@ window.DT_PRODUCTS = [
       {
         "label": "150 g",
         "price": 499,
-        "mrp": 599
+        "mrp": 599,
+        "stockQty": 45
       },
       {
         "label": "300 g",
         "price": 899,
-        "mrp": 1099
+        "mrp": 1099,
+        "stockQty": 45
       }
-    ]
+    ],
+    "stockQty": 45
   },
   {
     "id": "health-03",
@@ -1620,18 +1601,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 65,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Mahesh K.",
+        "city": "Kota",
         "rating": 5,
-        "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
-      },
-      {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
         "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Coarse granules hone se amla ki taazi mehak bani rehti hai, digestion bilkul smooth hai."
       }
     ],
     "faqs": [
@@ -1644,7 +1618,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "health-04",
@@ -1680,11 +1655,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 72,
     "reviews": [
       {
-        "author": "Kavita R.",
-        "city": "Ahmedabad",
+        "author": "Gaurav T.",
+        "city": "Bengaluru",
         "rating": 5,
-        "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "date": "Dec 2026",
+        "text": "Garam doodh mein elaichi ke saath taste achha lagta hai aur thakan kaafi kam hui hai."
       }
     ],
     "faqs": [
@@ -1697,7 +1672,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "health-05",
@@ -1733,18 +1709,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 79,
     "reviews": [
       {
-        "author": "Ananya M.",
-        "city": "Indore",
+        "author": "Meenakshi V.",
+        "city": "Delhi",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Texture aur natural fragrance dono bahut calm aur authentic lagte hain. Ek hafte mein hi difference mehsoos hua."
-      },
-      {
-        "author": "Rohan K.",
-        "city": "Pune",
-        "rating": 5,
-        "date": "Oct 2026",
-        "text": "No synthetic smell, clean packaging aur bilkul gentle feel. Daily routine ab kaafi simple ho gaya hai."
+        "text": "Mausam badalte waqt subah gungune paani mein 3 boond lene se gale ki kharash nahi hoti."
       }
     ],
     "faqs": [
@@ -1757,7 +1726,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "health-06",
@@ -1793,18 +1763,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 22,
     "reviews": [
       {
-        "author": "Meera S.",
-        "city": "Jaipur",
+        "author": "Anil M.",
+        "city": "Indore",
         "rating": 5,
         "date": "Dec 2026",
-        "text": "Family ke sabhi logon ke liye ek trustworthy herbal option mila. Packaging aur finish premium hai."
-      },
-      {
-        "author": "Vikram D.",
-        "city": "Bhopal",
-        "rating": 4,
-        "date": "Nov 2026",
-        "text": "Pure natural feel hai, thoda sa lagao toh kaafi chalta hai. Definitely dobara order karunga."
+        "text": "Pairon ke talwon aur sar par halka lagane se dimaag shaant hota hai aur gehri neend aati hai."
       }
     ],
     "faqs": [
@@ -1817,7 +1780,8 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   },
   {
     "id": "health-07",
@@ -1853,11 +1817,11 @@ window.DT_PRODUCTS = [
     "reviewCount": 29,
     "reviews": [
       {
-        "author": "Kavita R.",
-        "city": "Ahmedabad",
+        "author": "Vandana R.",
+        "city": "Nagpur",
         "rating": 5,
         "date": "Nov 2026",
-        "text": "Pehle skeptical thi, par result bahut soft aur genuine mila. Zero irritation on sensitive skin."
+        "text": "Heavy lunch ya shaadi ke khane ke baad aadha chammach lene se turant halka feel hota hai."
       }
     ],
     "faqs": [
@@ -1870,6 +1834,7 @@ window.DT_PRODUCTS = [
         "a": "Yes, every small batch uses pure botanicals, cold-pressed oils, and natural mineral earths with zero synthetic preservatives."
       }
     ],
-    "variants": []
+    "variants": [],
+    "stockQty": 45
   }
 ];

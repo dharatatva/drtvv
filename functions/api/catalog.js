@@ -1,11 +1,19 @@
 import { jsonResponse, parseJsonSafe } from "../_lib/auth.js";
 
+const PUBLIC_SETTING_KEYS = new Set([
+  "brand_name",
+  "whatsapp_phone",
+  "cod_fee",
+  "free_shipping_min",
+  "shipping_fee",
+]);
+
 export async function onRequestGet({ env }) {
   if (!env.DB) {
     return jsonResponse({ ok: false, error: "D1 binding DB is missing." }, 500);
   }
 
-  const [catRes, prodRes, varRes] = await Promise.all([
+  const [catRes, prodRes, varRes, setRes, cpRes] = await Promise.all([
     env.DB.prepare(
       "SELECT id, label, sort_index, subtitle, thumb FROM categories WHERE is_active = 1 ORDER BY sort_index ASC"
     ).all(),
@@ -14,6 +22,10 @@ export async function onRequestGet({ env }) {
     ).all(),
     env.DB.prepare(
       "SELECT product_id, label, price, mrp, stock_qty FROM product_variants ORDER BY sort_order ASC, id ASC"
+    ).all(),
+    env.DB.prepare("SELECT key, value FROM settings").all(),
+    env.DB.prepare(
+      "SELECT code, type, value, min_order, max_discount, expires_at FROM coupons WHERE is_active = 1"
     ).all(),
   ]);
 
@@ -61,9 +73,25 @@ export async function onRequestGet({ env }) {
     variants: variantsByProduct[p.id] || [],
   }));
 
+  const settings = {};
+  for (const row of setRes.results || []) {
+    if (PUBLIC_SETTING_KEYS.has(row.key)) settings[row.key] = row.value;
+  }
+
+  const now = new Date();
+  const coupons = (cpRes.results || [])
+    .filter((c) => !c.expires_at || new Date(c.expires_at) > now)
+    .map((c) => ({
+      code: c.code,
+      type: c.type,
+      value: c.value,
+      minOrder: c.min_order,
+      maxDiscount: c.max_discount,
+    }));
+
   return jsonResponse(
-    { ok: true, categories, products },
+    { ok: true, categories, products, settings, coupons },
     200,
-    { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }
+    { "Cache-Control": "public, max-age=30, s-maxage=120, stale-while-revalidate=300" }
   );
 }

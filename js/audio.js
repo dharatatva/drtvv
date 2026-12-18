@@ -1,9 +1,9 @@
 /**
- * Dharatatva — Ambient Soundscape Engine (v8 · Bulletproof Mobile Chrome Unlock)
+ * Dharatatva — Ambient Soundscape Engine (v13 · Battery-Safe Visibility Pause + Mobile Chrome Unlock)
  * 100% offline Web Audio: warm Raag Bhupali meditative chimes + tanpura drone + forest breeze.
- * - Creates & resumes AudioContext inside Chrome-trusted user activation events
- *   (touchend, pointerup, click, keydown) so mobile Chrome NEVER stays stuck suspended.
- * - Listens to ctx.onstatechange to guarantee UI equalizer bars always stay 100% in sync!
+ * - Creates & resumes AudioContext inside Chrome-trusted user activation events.
+ * - Automatically suspends audio when tab goes hidden / phone locks (zero background battery drain)
+ *   and cleanly resumes when user returns (unless manually muted).
  */
 (function () {
   "use strict";
@@ -11,6 +11,7 @@
   var ctx = null;
   var masterGain = null;
   var isPlaying = false;
+  var wasPlayingBeforeHide = false;
   var userMuted = false;
   var initialized = false;
   var unlockBound = false;
@@ -26,7 +27,7 @@
   }
 
   function playSoftChime(freq, dur) {
-    if (!ctx || !masterGain || !isPlaying || ctx.state !== "running") return;
+    if (!ctx || !masterGain || !isPlaying || document.hidden || ctx.state !== "running") return;
     try {
       var now = ctx.currentTime;
       var osc = ctx.createOscillator();
@@ -68,7 +69,7 @@
       masterGain.connect(ctx.destination);
 
       ctx.onstatechange = function () {
-        if (!userMuted && ctx.state === "running" && !isPlaying) {
+        if (!userMuted && !document.hidden && ctx.state === "running" && !isPlaying) {
           rampIn();
           removeUnlockListeners();
         }
@@ -133,7 +134,7 @@
       noise.start();
 
       breezeTimer = setInterval(function () {
-        if (!ctx || !isPlaying || ctx.state !== "running") return;
+        if (!ctx || !isPlaying || document.hidden || ctx.state !== "running") return;
         var t = ctx.currentTime;
         nFilter.frequency.linearRampToValueAtTime(280 + Math.random() * 240, t + 2.6);
       }, 2800);
@@ -150,7 +151,7 @@
     playSoftChime(SCALE[PATTERN[noteIdx % PATTERN.length]], 2.6);
     noteIdx += 1;
     melodyTimer = setInterval(function () {
-      if (!isPlaying) return;
+      if (!isPlaying || document.hidden) return;
       var freq = SCALE[PATTERN[noteIdx % PATTERN.length]];
       noteIdx += 1;
       playSoftChime(freq, 2.7);
@@ -163,7 +164,7 @@
   }
 
   function rampIn() {
-    if (!ctx || !masterGain) return;
+    if (!ctx || !masterGain || document.hidden) return;
     var now = ctx.currentTime;
     masterGain.gain.cancelScheduledValues(now);
     masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
@@ -176,6 +177,7 @@
   function play(isAuto) {
     if (!isAuto) userMuted = false;
     if (isAuto && userMuted) return false;
+    if (document.hidden) return false;
     if (!initSynth()) return false;
 
     if (ctx.state === "running") {
@@ -188,7 +190,7 @@
       var res = ctx.resume();
       if (res && typeof res.then === "function") {
         res.then(function () {
-          if (!userMuted && ctx.state === "running") {
+          if (!userMuted && !document.hidden && ctx.state === "running") {
             rampIn();
             removeUnlockListeners();
           }
@@ -209,6 +211,7 @@
   function pause(isManual) {
     if (isManual) {
       userMuted = true;
+      wasPlayingBeforeHide = false;
       removeUnlockListeners();
     }
     stopMelody();
@@ -216,7 +219,7 @@
       var now = ctx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
     }
     isPlaying = false;
     emit();
@@ -224,9 +227,7 @@
   }
 
   function toggle() {
-    if (isPlaying) {
-      return pause(true);
-    }
+    if (isPlaying) return pause(true);
     userMuted = false;
     removeUnlockListeners();
     return play(false);
@@ -246,7 +247,6 @@
   function bindUnlockListeners() {
     if (unlockBound) return;
     unlockBound = true;
-    // Android Chrome strictly trusts touchend, pointerup, click & keydown for AudioContext unlock!
     ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) {
       document.addEventListener(ev, onFirstTrustedGesture, { passive: true, capture: true });
     });
@@ -260,12 +260,26 @@
     });
   }
 
+  // Zero-battery-drain visibility lifecycle: suspend on tab hide / phone lock!
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      if (isPlaying) {
+        wasPlayingBeforeHide = true;
+        pause(false);
+        if (ctx && ctx.state === "running" && typeof ctx.suspend === "function") {
+          try { ctx.suspend(); } catch (e) {}
+        }
+      }
+    } else if (wasPlayingBeforeHide && !userMuted) {
+      wasPlayingBeforeHide = false;
+      play(true);
+    }
+  });
+
   function enableAutoPlay() {
-    // Arm trusted-gesture listeners first; do NOT prematurely lock AudioContext before gesture on mobile!
     bindUnlockListeners();
-    // Only try immediate autoplay on desktop / non-touch environments where autoplay isn't blocked
     var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
-    if (!isTouch) {
+    if (!isTouch && !document.hidden) {
       play(true);
     }
   }
