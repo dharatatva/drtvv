@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dharatatva" />
 
-  <link rel="stylesheet" href="css/step1.css?v=16" />
+  <link rel="stylesheet" href="css/step1.css?v=17" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -355,14 +355,18 @@
         <!-- Slide Line/Dot Indicators -->
         <div id="pdpSlideDots" class="pdp-slide-dots" role="tablist" aria-label="Product images"></div>
 
-        <!-- Side Play / Pause Toggle Button inside Media Frame -->
+        <!-- Side Play / Pause Toggle Button with Continuous Circular Progress Ring -->
         <button type="button" id="pdpPlayToggleBtn" class="pdp-play-btn" aria-label="Play product video" aria-pressed="false">
-          <svg id="pdpPlayIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg class="pdp-play-ring" viewBox="0 0 42 42" aria-hidden="true">
+            <circle class="pdp-ring-track" cx="21" cy="21" r="18.5"></circle>
+            <circle id="pdpPlayRingProg" class="pdp-ring-prog" cx="21" cy="21" r="18.5"></circle>
+          </svg>
+          <svg id="pdpPlayIcon" class="pdp-play-glyph" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <polygon points="7,4 20,12 7,20"></polygon>
           </svg>
-          <svg id="pdpPauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
-            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          <svg id="pdpPauseIcon" class="pdp-pause-glyph" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="5.5" y="4" width="4.5" height="16" rx="1.2"></rect>
+            <rect x="14" y="4" width="4.5" height="16" rx="1.2"></rect>
           </svg>
         </button>
       </div>
@@ -397,8 +401,8 @@
             <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
           </div>
 
-          <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn" aria-label="Add to Basket">
-            <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBasketBtn">ADD TO BASKET</span>
+          <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn" aria-label="Add to Bag">
+            <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
             <span class="solid-pill-circle" aria-hidden="true">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
@@ -729,6 +733,6 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=14"></script>
-  <script defer src="js/step1.js?v=16"></script>
+  <script defer src="js/step1.js?v=17"></script>
 </body>
 </html>
