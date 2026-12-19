@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dharatatva" />
 
-  <link rel="stylesheet" href="css/step1.css?v=13" />
+  <link rel="stylesheet" href="css/step1.css?v=14" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -172,12 +172,6 @@
       <button type="button" id="menuToggleBtn" class="header-icon-btn header-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="cornerMenuPanel">
         <span class="dot-grid-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </button>
-      <button type="button" id="searchToggleBtn" class="header-icon-btn header-search-btn" aria-label="Search products" aria-expanded="false" aria-controls="searchDrawerPanel">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-        </svg>
-      </button>
     </div>
 
     <button type="button" id="headerLockup" class="header-lockup" aria-label="Dharatatva Home">
@@ -247,37 +241,6 @@
         </div>
       </div>
     </nav>
-  </div>
-
-  <!-- ==================== 3B. TOP-LEFT CORNER-MORPH SEARCH & QUICK FILTER DRAWER ==================== -->
-  <div id="searchScrim" class="overlay-scrim menu-scrim" aria-hidden="true"></div>
-  <div id="searchDrawerAnchor" class="search-drawer-anchor">
-    <aside id="searchDrawerPanel" class="search-drawer-panel" role="dialog" aria-modal="true" aria-label="Search Products" aria-hidden="true">
-      <div id="searchDrawerInner" class="search-drawer-inner">
-        <div class="search-drawer-top">
-          <button type="button" id="searchCloseBtn" class="morph-close-btn" aria-label="Close search">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-          <span class="corner-menu-kicker" data-i18n="searchKicker">SEARCH APOTHECARY</span>
-        </div>
-
-        <div class="search-controls-box">
-          <input type="search" id="searchInput" class="sheet-input search-input-ctrl" placeholder="Search neem, hair oil, churna, glow..." autocomplete="off" />
-          <div id="searchFilterChips" class="search-chip-row" role="group" aria-label="Filter by category">
-            <button type="button" class="search-chip is-active" data-scat="all" data-i18n="catAll">ALL</button>
-            <button type="button" class="search-chip" data-scat="men">MEN</button>
-            <button type="button" class="search-chip" data-scat="women">WOMEN</button>
-            <button type="button" class="search-chip" data-scat="kids">KIDS</button>
-            <button type="button" class="search-chip" data-scat="health">HEALTH</button>
-          </div>
-        </div>
-
-        <div id="searchResultsList" class="search-results-list"></div>
-      </div>
-    </aside>
   </div>
 
   <!-- ==================== 4. TOP-RIGHT CORNER-MORPH USER DRAWER ==================== -->
@@ -457,20 +420,19 @@
 
     <div class="pdp-bottom-veil" aria-hidden="true"></div>
 
-    <!-- DELAYED FROSTED-GLASS FLOATING DOCK -->
+    <!-- DELAYED FROSTED-GLASS FLOATING DOCK (Blur Glass + Clickable In-Card Section Tabs + Shrinking Compact Pill) -->
     <div id="pdpFloatDock" class="pdp-float-dock">
-      <div class="pdp-shortcut-heads" role="navigation" aria-label="Product sections">
-        <button type="button" class="pdp-head-link is-active" data-pdp-jump="pdpSecDetails" data-i18n="navDetails">DETAILS</button>
-        <span class="pdp-head-dot" aria-hidden="true"></span>
-        <button type="button" class="pdp-head-link" data-pdp-jump="pdpSecReviews" data-i18n="navReviews">REVIEWS</button>
-        <span class="pdp-head-dot" aria-hidden="true"></span>
-        <button type="button" class="pdp-head-link" data-pdp-jump="pdpSecFaq" data-i18n="navFaq">FAQ</button>
-      </div>
-
       <div id="pdpActionCard" class="pdp-action-card">
         <img id="pdpCardThumb" class="pdp-card-thumb" src="" alt="" />
 
         <div class="pdp-card-right-col">
+          <!-- Clickable Section Pills INSIDE Card right above Product Name -->
+          <div class="pdp-card-tabs" role="tablist" aria-label="Product sections">
+            <button type="button" class="pdp-tab-chip is-active" data-pdp-jump="pdpSecDetails" role="tab" aria-selected="true" data-i18n="navDetails">DETAILS</button>
+            <button type="button" class="pdp-tab-chip" data-pdp-jump="pdpSecReviews" role="tab" aria-selected="false" data-i18n="navReviews">REVIEWS</button>
+            <button type="button" class="pdp-tab-chip" data-pdp-jump="pdpSecFaq" role="tab" aria-selected="false" data-i18n="navFaq">FAQ</button>
+          </div>
+
           <div class="pdp-card-meta-top">
             <strong id="pdpCardName" class="pdp-card-name">Neem &amp; Vetiver Face Wash</strong>
             <div class="pdp-card-prices">
@@ -718,8 +680,8 @@
     </div>
   </div>
 
-  <script defer src="js/data.js?v=13"></script>
-  <script defer src="js/audio.js?v=13"></script>
-  <script defer src="js/step1.js?v=13"></script>
+  <script defer src="js/data.js?v=14"></script>
+  <script defer src="js/audio.js?v=14"></script>
+  <script defer src="js/step1.js?v=14"></script>
 </body>
 </html>
