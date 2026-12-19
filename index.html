@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dharatatva" />
 
-  <link rel="stylesheet" href="css/step1.css?v=14" />
+  <link rel="stylesheet" href="css/step1.css?v=16" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -294,16 +294,20 @@
     </aside>
   </div>
 
-  <!-- ==================== 5. FULL-BLEED CINEMATIC PRODUCT DETAIL PAGE (v13) ==================== -->
+  <!-- ==================== 5. ZERO-SCROLL FLOATING GLASS-CARD PRODUCT DETAIL PAGE (v16) ==================== -->
   <div id="pdpZoomBackdrop" class="pdp-zoom-backdrop" aria-hidden="true"></div>
   <div id="pdpZoomGhost" class="pdp-zoom-ghost" aria-hidden="true">
     <img id="pdpZoomGhostImg" src="" alt="" />
   </div>
 
   <article id="pdpPage" class="pdp-page" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Product Details">
-    <div class="pdp-top-scrim" aria-hidden="true"></div>
+    <!-- Subtle Blurred Product Ambient Backdrop (makes frosted glass & white pill pop!) -->
+    <div class="pdp-ambient-wrap" aria-hidden="true">
+      <img id="pdpAmbientImg" class="pdp-ambient-img" src="" alt="" />
+      <div class="pdp-ambient-wash"></div>
+    </div>
 
-    <!-- Minimal Top Chrome: Back (left) + Share & Cart (right) -->
+    <!-- Borderless Top Chrome: ONLY Back (left) + Share & Cart (right) — exact Grid/List spacing -->
     <div class="pdp-top-chrome">
       <button type="button" id="pdpBackBtn" class="pdp-back-btn" aria-label="Back to catalog">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -332,10 +336,11 @@
       </div>
     </div>
 
-    <!-- ELEVATED Pinned Hero Stage -->
-    <div id="pdpPinnedStage" class="pdp-pinned-stage">
-      <div id="pdpMediaBox" class="pdp-media-box" aria-label="Product preview">
-        <img id="pdpHeroImg" class="pdp-hero-img" src="" alt="" />
+    <!-- ZERO-SCROLL SINGLE-SCREEN GLASS SHELL (100dvh locked on every phone) -->
+    <div id="pdpStageShell" class="pdp-stage-shell">
+      <!-- 1. TOP ~72% MEDIA FRAME (4 Rounded Corners · Swipeable Image Slider · In-Frame Video/Reel · Side Play/Pause) -->
+      <div id="pdpMediaFrame" class="pdp-media-frame">
+        <div id="pdpSliderTrack" class="pdp-slider-track" aria-label="Product photos"></div>
         <video id="pdpHeroVideo" class="pdp-hero-video" playsinline muted preload="metadata" hidden></video>
 
         <div id="pdpReelLayer" class="pdp-reel-layer" aria-hidden="true">
@@ -344,132 +349,173 @@
           <div class="reel-sheen"></div>
         </div>
 
-        <span id="pdpMediaBadge" class="pdp-media-badge" aria-hidden="true"></span>
+        <div class="pdp-media-top-veil" aria-hidden="true"></div>
+        <div class="pdp-media-bottom-veil" aria-hidden="true"></div>
+
+        <!-- Slide Line/Dot Indicators -->
+        <div id="pdpSlideDots" class="pdp-slide-dots" role="tablist" aria-label="Product images"></div>
+
+        <!-- Side Play / Pause Toggle Button inside Media Frame -->
+        <button type="button" id="pdpPlayToggleBtn" class="pdp-play-btn" aria-label="Play product video" aria-pressed="false">
+          <svg id="pdpPlayIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="7,4 20,12 7,20"></polygon>
+          </svg>
+          <svg id="pdpPauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
       </div>
 
-      <div id="pdpHeroTitleWrap" class="pdp-hero-title-wrap">
-        <span id="pdpTitleLine1" class="pdp-title-line line-left">Neem &amp;</span>
-        <span id="pdpTitleLine2" class="pdp-title-line line-right">Vetiver</span>
+      <!-- 2. BOTTOM ~26% FROSTED INFO & ACTION CARD (Visible in Clean Photo State) -->
+      <div id="pdpInfoDock" class="pdp-info-dock">
+        <!-- Row 1: Product Name (left) + Clickable Rating & Review Count (right) -->
+        <div class="pdp-dock-row1">
+          <h2 id="pdpInfoName" class="pdp-info-name">Neem &amp; Vetiver Face Wash</h2>
+          <button type="button" id="pdpReviewTriggerBtn" class="pdp-review-chip" aria-label="View customer reviews">
+            <span class="pdp-star-icon" aria-hidden="true">★</span>
+            <span id="pdpRatingNum">4.9</span>
+            <span id="pdpReviewCountTxt" class="pdp-rev-cnt">(18)</span>
+          </button>
+        </div>
+
+        <!-- Row 2: Price + Cut MRP + % OFF Discount (left) + Compact Size/Variant Pills (right) -->
+        <div class="pdp-dock-row2">
+          <div class="pdp-price-cluster">
+            <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
+            <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
+            <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
+          </div>
+          <div id="pdpVariantsRow" class="pdp-variants-row"></div>
+        </div>
+
+        <!-- Row 3: Quantity (left) + Add to Basket Button (right) -->
+        <div class="pdp-dock-row3">
+          <div class="pdp-qty-stepper" aria-label="Quantity">
+            <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
+            <span id="pdpQtyVal">1</span>
+            <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+          </div>
+
+          <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn" aria-label="Add to Basket">
+            <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBasketBtn">ADD TO BASKET</span>
+            <span class="solid-pill-circle" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+                <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Row 4: 4 Tabs (Details · Ingredients · Reviews · FAQ) with space for bottom-right Sound EQ -->
+        <div class="pdp-tabs-bar" role="tablist" aria-label="Product information tabs">
+          <button type="button" class="pdp-tab-btn" data-pdp-tab="details" role="tab" aria-selected="false" data-i18n="navDetails">Details</button>
+          <button type="button" class="pdp-tab-btn" data-pdp-tab="ingredients" role="tab" aria-selected="false" data-i18n="navIngredients">Ingredients</button>
+          <button type="button" class="pdp-tab-btn" data-pdp-tab="reviews" role="tab" aria-selected="false" data-i18n="navReviews">Reviews</button>
+          <button type="button" class="pdp-tab-btn" data-pdp-tab="faq" role="tab" aria-selected="false" data-i18n="navFaq">FAQ</button>
+        </div>
       </div>
-    </div>
 
-    <!-- GPU-Promoted Full-Screen Scrollable Layer -->
-    <div id="pdpScrollBody" class="pdp-scroll-body">
-      <div id="pdpHeroSpacer" class="pdp-hero-spacer"></div>
-
-      <div class="pdp-content-sheet">
-        <div id="pdpSecDetails" class="pdp-section pdp-story-section">
-          <div class="pdp-kicker-row dt-write-block">
-            <span id="pdpCatKicker" class="pdp-kicker">MEN · FOREST BOTANICALS</span>
-            <span id="pdpStockTag" class="pdp-stock-tag">IN STOCK</span>
-          </div>
-          <p id="pdpStoryReveal" class="pdp-story-reveal"></p>
-
-          <!-- Trust Badges Row -->
-          <div class="pdp-trust-strip dt-write-block" aria-label="Purity guarantees">
-            <span data-i18n="trustNatural">100% Natural</span>
-            <span data-i18n="trustPreservative">Zero Preservatives</span>
-            <span data-i18n="trustBatch">Small-Batch India</span>
-          </div>
-
-          <div class="pdp-sub-block dt-write-block">
-            <span class="pdp-sec-label" data-i18n="secGallery">GALLERY</span>
-            <div id="pdpGalleryStrip" class="pdp-gallery-strip"></div>
-          </div>
-
-          <div id="pdpVariantsBlock" class="pdp-sub-block dt-write-block" hidden>
-            <span class="pdp-sec-label" data-i18n="secSelectSize">SELECT SIZE</span>
-            <div id="pdpVariantsRow" class="pdp-variants-row"></div>
-          </div>
-
-          <div class="pdp-sub-block dt-write-block">
-            <span class="pdp-sec-label" data-i18n="secKeyHerbs">KEY HERBS</span>
-            <div id="pdpHerbsRow" class="pdp-herbs-row"></div>
-          </div>
-
-          <div class="pdp-sub-block dt-write-block">
-            <span class="pdp-sec-label" data-i18n="secSpecs">APOTHECARY SPECS</span>
-            <div id="pdpMetaGrid" class="pdp-meta-grid"></div>
-          </div>
-        </div>
-
-        <div id="pdpSecReviews" class="pdp-section">
-          <div class="pdp-sec-head-row dt-write-block">
-            <span class="pdp-sec-label" data-i18n="secReviews">REVIEWS</span>
-            <span id="pdpRatingPill" class="pdp-rating-pill">★ 4.9 · 18 reviews</span>
-          </div>
-          <div id="pdpReviewsList" class="pdp-reviews-list"></div>
-        </div>
-
-        <div id="pdpSecFaq" class="pdp-section">
-          <span class="pdp-sec-label dt-write-block" data-i18n="secFaq">FAQ</span>
-          <div id="pdpFaqsList" class="pdp-faqs-list"></div>
-        </div>
-
-        <!-- Complete Your Ritual: Related / Combo Suggestions -->
-        <div id="pdpRelatedBlock" class="pdp-section dt-write-block">
-          <div class="pdp-sec-head-row">
-            <span class="pdp-sec-label" data-i18n="secRelated">COMPLETE YOUR RITUAL</span>
-            <span class="pdp-rating-pill" data-i18n="comboHint">Pairs well with</span>
-          </div>
-          <div id="pdpRelatedStrip" class="pdp-related-strip"></div>
-        </div>
-
-        <div class="pdp-bottom-pad" aria-hidden="true"></div>
-      </div>
-    </div>
-
-    <div class="pdp-bottom-veil" aria-hidden="true"></div>
-
-    <!-- DELAYED FROSTED-GLASS FLOATING DOCK (Blur Glass + Clickable In-Card Section Tabs + Shrinking Compact Pill) -->
-    <div id="pdpFloatDock" class="pdp-float-dock">
-      <div id="pdpActionCard" class="pdp-action-card">
-        <img id="pdpCardThumb" class="pdp-card-thumb" src="" alt="" />
-
-        <div class="pdp-card-right-col">
-          <!-- Clickable Section Pills INSIDE Card right above Product Name -->
-          <div class="pdp-card-tabs" role="tablist" aria-label="Product sections">
-            <button type="button" class="pdp-tab-chip is-active" data-pdp-jump="pdpSecDetails" role="tab" aria-selected="true" data-i18n="navDetails">DETAILS</button>
-            <button type="button" class="pdp-tab-chip" data-pdp-jump="pdpSecReviews" role="tab" aria-selected="false" data-i18n="navReviews">REVIEWS</button>
-            <button type="button" class="pdp-tab-chip" data-pdp-jump="pdpSecFaq" role="tab" aria-selected="false" data-i18n="navFaq">FAQ</button>
-          </div>
-
-          <div class="pdp-card-meta-top">
-            <strong id="pdpCardName" class="pdp-card-name">Neem &amp; Vetiver Face Wash</strong>
-            <div class="pdp-card-prices">
-              <span id="pdpCardSale" class="pdp-card-sale">₹349</span>
-              <span id="pdpCardMrp" class="pdp-card-mrp">₹420</span>
-              <span id="pdpCardSize" class="pdp-card-size">· 100 ml</span>
+      <!-- 3. FROSTED OVERLAY SHEET (Slides UP over Media + Info when any Tab is tapped or user swipes up!) -->
+      <section id="pdpTabOverlay" class="pdp-tab-overlay" aria-hidden="true" aria-label="Product information panel">
+        <div id="pdpOverlayHeader" class="pdp-overlay-header">
+          <div class="pdp-overlay-handle" aria-hidden="true"></div>
+          <div class="pdp-overlay-tabs-row">
+            <div class="pdp-overlay-tabs" role="tablist" aria-label="Switch product tab">
+              <button type="button" class="pdp-ov-tab" data-pdp-tab="details" role="tab" aria-selected="false" data-i18n="navDetails">Details</button>
+              <button type="button" class="pdp-ov-tab" data-pdp-tab="ingredients" role="tab" aria-selected="false" data-i18n="navIngredients">Ingredients</button>
+              <button type="button" class="pdp-ov-tab" data-pdp-tab="reviews" role="tab" aria-selected="false" data-i18n="navReviews">Reviews</button>
+              <button type="button" class="pdp-ov-tab" data-pdp-tab="faq" role="tab" aria-selected="false" data-i18n="navFaq">FAQ</button>
             </div>
-          </div>
-
-          <div class="pdp-card-actions-row">
-            <div class="pdp-bare-qty" aria-label="Quantity">
-              <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
-              <span id="pdpQtyVal">1</span>
-              <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
-            </div>
-
-            <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-solid-cart-pill" aria-label="Add to Cart">
-              <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBtn">ADD</span>
-              <span class="solid-pill-circle" aria-hidden="true">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="9" cy="20" r="1.4" fill="currentColor" stroke="none"></circle>
-                  <circle cx="18" cy="20" r="1.4" fill="currentColor" stroke="none"></circle>
-                  <path d="M2.5 4h2.8l2.2 10.6a1.4 1.4 0 0 0 1.4 1.1h9.2a1.4 1.4 0 0 0 1.4-1.1L21 7.5H6.2"></path>
-                </svg>
-              </span>
+            <button type="button" id="pdpOverlayCloseBtn" class="pdp-ov-close" aria-label="Back to photo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
             </button>
           </div>
         </div>
+
+        <div id="pdpOverlayScroll" class="pdp-overlay-scroll">
+          <!-- TAB 1: DETAILS -->
+          <div id="pdpPanelDetails" class="pdp-tab-panel" data-panel="details" hidden>
+            <div class="pdp-kicker-row">
+              <span id="pdpCatKicker" class="pdp-kicker">MEN · FOREST BOTANICALS</span>
+              <span id="pdpStockTag" class="pdp-stock-tag">IN STOCK</span>
+            </div>
+            <p id="pdpStoryText" class="pdp-story-text"></p>
+            <div class="pdp-trust-strip" aria-label="Purity guarantees">
+              <span data-i18n="trustNatural">100% Natural</span>
+              <span data-i18n="trustPreservative">Zero Preservatives</span>
+              <span data-i18n="trustBatch">Small-Batch India</span>
+            </div>
+            <div class="pdp-sub-block">
+              <span class="pdp-sec-label" data-i18n="secSpecs">APOTHECARY SPECS</span>
+              <div id="pdpMetaGrid" class="pdp-meta-grid"></div>
+            </div>
+            <div id="pdpRelatedBlock" class="pdp-sub-block">
+              <div class="pdp-sec-head-row">
+                <span class="pdp-sec-label" data-i18n="secRelated">COMPLETE YOUR RITUAL</span>
+                <span class="pdp-rating-pill" data-i18n="comboHint">Pairs well with</span>
+              </div>
+              <div id="pdpRelatedStrip" class="pdp-related-strip"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: INGREDIENTS -->
+          <div id="pdpPanelIngredients" class="pdp-tab-panel" data-panel="ingredients" hidden>
+            <span class="pdp-sec-label" data-i18n="secKeyHerbs">KEY HERBS &amp; BOTANICALS</span>
+            <div id="pdpHerbsRow" class="pdp-herbs-row"></div>
+            <div class="pdp-ing-note-card">
+              <strong data-i18n="ingPromiseHead">Zero Synthetic Fillers</strong>
+              <p data-i18n="ingPromiseBody">Prepared in small seasonal batches using whole roots, cold-pressed oils, and natural botanicals — free from parabens, sulphates, mineral oils, and artificial fragrance.</p>
+            </div>
+          </div>
+
+          <!-- TAB 3: REVIEWS -->
+          <div id="pdpPanelReviews" class="pdp-tab-panel" data-panel="reviews" hidden>
+            <div class="pdp-sec-head-row">
+              <span class="pdp-sec-label" data-i18n="secReviews">CUSTOMER REVIEWS</span>
+              <span id="pdpRatingPill" class="pdp-rating-pill">★ 4.9 · 18 reviews</span>
+            </div>
+            <div id="pdpReviewsList" class="pdp-reviews-list"></div>
+          </div>
+
+          <!-- TAB 4: FAQ -->
+          <div id="pdpPanelFaq" class="pdp-tab-panel" data-panel="faq" hidden>
+            <span class="pdp-sec-label" data-i18n="secFaq">FREQUENTLY ASKED QUESTIONS</span>
+            <div id="pdpFaqsList" class="pdp-faqs-list"></div>
+          </div>
+
+          <p id="pdpSwipeHint" class="pdp-swipe-hint">Swipe up for next tab · Swipe down for photo</p>
+        </div>
+      </section>
+
+      <!-- 4. COMPACT WHITE FROSTED PILL (Morphs into bottom-left when any Tab Overlay is open!) -->
+      <div id="pdpWhitePill" class="pdp-white-pill" aria-hidden="true">
+        <button type="button" id="pdpPillRestoreBtn" class="pdp-pill-main" aria-label="Back to product photo">
+          <img id="pdpPillThumb" class="pdp-pill-thumb" src="" alt="" />
+          <span class="pdp-pill-meta">
+            <strong id="pdpPillName" class="pdp-pill-name">Neem &amp; Vetiver</strong>
+            <span id="pdpPillPrice" class="pdp-pill-price">₹349</span>
+          </span>
+        </button>
+        <button type="button" id="pdpPillAddBtn" class="pdp-pill-add-icon" aria-label="Add to Cart">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.4" fill="currentColor" stroke="none"></circle>
+            <circle cx="18" cy="20" r="1.4" fill="currentColor" stroke="none"></circle>
+            <path d="M2.5 4h2.8l2.2 10.6a1.4 1.4 0 0 0 1.4 1.1h9.2a1.4 1.4 0 0 0 1.4-1.1L21 7.5H6.2"></path>
+          </svg>
+        </button>
       </div>
     </div>
 
+    <!-- Bottom-Right Ambient Sound EQ Button (Always anchored cleanly at bottom-right) -->
     <button type="button" id="pdpSoundBtn" class="dock-sound-btn pdp-sound-btn" aria-label="Play ambient sound" aria-pressed="false">
       <span class="sound-eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
   </article>
-
   <!-- ==================== 6. BACKGROUND-FREE & PILL-FREE BOTTOM DOCK ==================== -->
   <div id="catPopupScrim" class="overlay-scrim cat-popup-scrim" aria-hidden="true"></div>
   <div id="bottomDock" class="bottom-dock" data-mode="grid">
@@ -683,6 +729,6 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=14"></script>
-  <script defer src="js/step1.js?v=15"></script>
+  <script defer src="js/step1.js?v=16"></script>
 </body>
 </html>
