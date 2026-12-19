@@ -1409,10 +1409,8 @@
     var info = getActivePdpPrice();
     var shareUrl = buildProductShareUrl(p);
     var shareCaption =
-      p.name + " · " + fmtPrice(info.price || p.price) + "
-" +
-      "Pure Ayurvedic Apothecary · Dharatatva
-" +
+      p.name + " · " + fmtPrice(info.price || p.price) + "\n" +
+      "Pure Ayurvedic Apothecary · Dharatatva\n" +
       shareUrl;
 
     if (navigator.share) {
