@@ -94,7 +94,9 @@ button {
 .user-menu-panel button > *,
 .cart-drawer-panel button > *,
 .pdp-top-chrome button > *,
-.pdp-card-tabs button > *,
+.pdp-tabs-bar button > *,
+.pdp-overlay-tabs button > *,
+.pdp-white-pill button > *,
 .parchment-sheet button > *,
 .cat-popup button > *,
 .solid-add-pill > * {
@@ -479,12 +481,12 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 .circle-state-badge { position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--forest); color: #FAF6ED; border: 1.5px solid var(--paper); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(30, 44, 32, 0.36); pointer-events: none; }
 .circle-thumb-item.is-playing .circle-state-badge { background: var(--brass); }
 
-/* ==================== 4. FULL-BLEED CINEMATIC PRODUCT DETAIL PAGE (60FPS GPU v11) ==================== */
-/* Soft parchment veil strictly during Grid->PDP GPU card glide */
+/* ==================== 4. ZERO-SCROLL FLOATING GLASS-CARD PRODUCT DETAIL PAGE (v16) ==================== */
+/* Soft parchment veil strictly during Card->PDP GPU glide */
 .pdp-zoom-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(244, 237, 223, 0.94);
+  background: rgba(244, 237, 223, 0.92);
   z-index: 755;
   opacity: 0;
   visibility: hidden;
@@ -493,13 +495,13 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 }
 .pdp-zoom-backdrop.is-open { opacity: 1; visibility: visible; transition: opacity 0.34s var(--ease-silk), visibility 0s linear 0s; }
 
-/* PURE-GPU Zoom Ghost: Fixed to exact PDP hero box (0..74%), animated ONLY via transform + opacity! */
+/* PURE-GPU Zoom Ghost: animated ONLY via transform + opacity + border-radius */
 .pdp-zoom-ghost {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 74%;
+  height: 70%;
   overflow: hidden;
   z-index: 790;
   opacity: 0;
@@ -514,10 +516,10 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 44%;
+  object-position: center 46%;
 }
 
-/* Main PDP Page — Smooth GPU Scale+Opacity transition for List View & instant crisp swap for Grid View */
+/* Main PDP Page — STRICTLY ZERO OUTER SCROLL (100dvh locked across all iPhones & Androids!) */
 .pdp-page {
   position: fixed;
   top: 0;
@@ -526,36 +528,56 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
   right: 0;
   margin: 0 auto;
   width: 100%;
+  height: 100dvh;
   max-width: var(--shell-max);
   z-index: 760;
   background-color: var(--paper);
-  background-image: url("../assets/images/parchment-bg.webp");
-  background-size: cover;
-  background-position: center;
   overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translate3d(0, 0, 0) scale(1);
   will-change: transform, opacity;
-  transition: opacity 0.30s var(--ease-silk), transform 0.36s var(--ease-silk), visibility 0s linear 0.30s;
+  transition: opacity 0.30s var(--ease-silk), transform 0.34s var(--ease-silk), visibility 0s linear 0.30s;
 }
 .pdp-page.is-instant { transition: none !important; }
-.pdp-page.is-list-enter { opacity: 0; transform: translate3d(0, 0, 0) scale(1.028); }
 .pdp-page.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: translate3d(0, 0, 0) scale(1);
-  transition: opacity 0.30s var(--ease-silk), transform 0.36s var(--ease-silk), visibility 0s linear 0s;
+  transition: opacity 0.30s var(--ease-silk), transform 0.34s var(--ease-silk), visibility 0s linear 0s;
 }
 .pdp-page.is-closing-slide {
   opacity: 0;
   transform: translate3d(0, 24px, 0) scale(0.99);
 }
 
-.pdp-top-scrim { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 34px); background: linear-gradient(180deg, rgba(244, 237, 223, 0.92) 0%, rgba(244, 237, 223, 0.56) 58%, rgba(244, 237, 223, 0) 100%); z-index: 45; pointer-events: none; }
+/* Soft Warm Ambient Blurred Product Backdrop (makes translucent glass card & white pill glow!) */
+.pdp-ambient-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pdp-ambient-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.18);
+  filter: blur(36px) saturate(1.22);
+  opacity: 0.34;
+}
+.pdp-ambient-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(244, 237, 223, 0.56) 0%, rgba(244, 237, 223, 0.72) 60%, rgba(236, 226, 206, 0.88) 100%);
+}
 
+/* Borderless Top Chrome: ONLY Back (left) + Share & Cart (right) — matches Grid/List header spacing */
 .pdp-top-chrome {
   position: absolute;
   top: 0;
@@ -571,265 +593,230 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 }
 .pdp-top-chrome > * { pointer-events: auto; }
 
-.pdp-back-btn { height: 38px; padding: 0 8px 0 4px; border-radius: 999px; background: transparent; border: none; box-shadow: none; color: var(--ink); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; transition: transform 0.14s ease, background-color 0.14s ease; }
+.pdp-back-btn { height: 38px; padding: 0 8px 0 4px; border-radius: 999px; background: transparent; border: none; box-shadow: none; color: var(--ink); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; text-shadow: 0 1px 10px rgba(244, 237, 223, 0.90); transition: transform 0.14s ease, background-color 0.14s ease; }
 .pdp-back-btn:active { transform: scale(0.90); background: rgba(56, 42, 26, 0.08); }
 
 .pdp-cart-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; background: transparent; border: none; box-shadow: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; transition: transform 0.14s ease, background-color 0.14s ease; }
 .pdp-cart-btn:active { transform: scale(0.88); background: rgba(56, 42, 26, 0.08); }
 body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
 
-/* Pinned Hero Stage — STRICT pointer-events: none on ALL descendants! */
-.pdp-pinned-stage,
-.pdp-pinned-stage * { pointer-events: none !important; }
-.pdp-pinned-stage { position: absolute; inset: 0; z-index: 10; overflow: hidden; }
-
-.pdp-media-box { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; will-change: transform, opacity; }
-
-/* IDENTICAL ELEVATED UNCUT BOTTLE FRAMING AS LIST VIEW (top: 0, height: 74%, center 44%, feathered base!) */
-.pdp-hero-img {
-  position: absolute;
-  top: 0;
-  left: 0;
+/* Single-Screen Vertical Flex Shell (Zero Scroll · Fits every phone height cleanly) */
+.pdp-stage-shell {
+  position: relative;
+  z-index: 10;
   width: 100%;
-  height: 74%;
-  object-fit: cover;
-  object-position: center 44%;
-  z-index: 1;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
-  transition: opacity 0.24s ease;
+  height: 100%;
+  padding: calc(var(--edge-gap) + env(safe-area-inset-top, 0px)) var(--edge-gap) calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px)) var(--edge-gap);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
+
+/* 1. TOP ~74% 4-CORNER ROUNDED MEDIA FRAME (Behind blank top Back/Share/Cart header!) */
+.pdp-media-frame {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--paper-deep);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: 0 22px 48px -18px rgba(32, 22, 10, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  touch-action: none;
+  transition: transform 0.40s var(--ease-silk), filter 0.36s ease;
+}
+.pdp-page.is-tab-open .pdp-media-frame {
+  transform: scale(0.985);
+}
+
+/* Horizontal Swipeable Card Slider */
+.pdp-slider-track {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  will-change: transform;
+  transition: transform 0.40s var(--ease-silk), opacity 0.26s ease;
+}
+.pdp-slider-track.is-dragging { transition: none !important; }
+.pdp-media-frame.is-playing-media .pdp-slider-track { opacity: 0; }
+
+.pdp-slide-item {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  background: var(--paper-deep);
+}
+.pdp-slide-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+.pdp-slide-item.is-editorial-slide {
+  background-color: var(--paper);
+  background-image: url("../assets/images/parchment-bg.webp");
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 14px 36px 14px;
+}
+.pdp-slide-item.is-editorial-slide img {
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+/* In-Frame Video & Reel Layers (clipped strictly inside 4 rounded corners!) */
 .pdp-hero-video {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 76%;
+  height: 100%;
   object-fit: cover;
   object-position: center center;
   z-index: 3;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+}
+.pdp-media-frame .pdp-reel-layer .reel-scene-img {
+  height: 100%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.pdp-media-frame .pdp-reel-layer .reel-scene-img.is-editorial-slide {
+  width: 92%;
+  height: 78%;
+  top: 12%;
+  left: 4%;
 }
 
-.pdp-media-badge { position: absolute; right: 12px; top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 92px); z-index: 14; height: 24px; padding: 0 10px; border-radius: 999px; background: rgba(36, 28, 20, 0.68); color: #FAF6ED; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px; opacity: 0; transition: opacity 0.24s ease; }
-.pdp-media-badge.is-show { opacity: 1; }
-
-/* Tighter Delayed Two-Line Editorial Title */
-.pdp-hero-title-wrap {
+.pdp-media-top-veil {
   position: absolute;
-  top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 4px);
+  top: 0;
   left: 0;
   right: 0;
-  z-index: 15;
-  padding: 0 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  will-change: transform, opacity;
-}
-.pdp-title-line {
-  font-family: var(--font-serif);
-  font-size: clamp(34px, 10vw, 46px);
-  font-weight: 700;
-  line-height: 0.86;
-  letter-spacing: -0.4px;
-  text-shadow: 0 2px 16px rgba(244, 237, 223, 0.88);
-  opacity: 0;
-  will-change: transform, opacity;
-  transition: transform 0.72s var(--ease-silk), opacity 0.54s ease;
-}
-.pdp-title-line.line-left { align-self: flex-start; color: var(--ink-soft); transform: translate3d(-56px, 0, 0); }
-.pdp-title-line.line-right { align-self: flex-end; color: var(--forest-deep); margin-top: -4px; transform: translate3d(56px, 0, 0); }
-.pdp-page.is-title-in .pdp-title-line { opacity: 1; transform: translate3d(0, 0, 0); }
-.pdp-page.is-title-in .pdp-title-line.line-right { transition-delay: 0.10s; }
-
-/* GPU-Promoted Full-Screen Scrollable Layer (Zero Dead-Zone!) */
-.pdp-scroll-body {
-  position: relative;
-  z-index: 30;
-  width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-  overscroll-behavior-y: contain;
-  scroll-behavior: smooth;
-  transform: translate3d(0, 0, 0);
-  isolation: isolate;
-  pointer-events: auto;
-}
-
-/* 57dvh Spacer -> Faded Story Teaser sits cleanly BENEATH the elevated bottle (ZERO overlap across bottle!) */
-.pdp-hero-spacer {
-  height: 57dvh;
-  background: rgba(255, 255, 255, 0.001);
-  touch-action: pan-y;
-  cursor: pointer;
-}
-
-.pdp-content-sheet {
-  position: relative;
-  min-height: 92dvh;
-  padding: 28px 18px 0 18px;
-  background: linear-gradient(180deg, rgba(244, 237, 223, 0) 0%, rgba(244, 237, 223, 0.72) 48px, rgba(244, 237, 223, 0.96) 115px, var(--paper) 180px);
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.pdp-section { scroll-margin-top: calc(var(--header-h) + 22px); display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px solid var(--rule); }
-.pdp-story-section { border-top: none; padding-top: 4px; }
-
-.pdp-kicker { font-size: 10px; font-weight: 800; letter-spacing: 2.2px; color: var(--brass); text-transform: uppercase; text-shadow: 0 1px 10px rgba(244, 237, 223, 0.92); }
-
-.pdp-story-reveal {
-  font-family: var(--font-serif);
-  font-size: clamp(22px, 6vw, 27px);
-  font-weight: 500;
-  line-height: 1.38;
-  letter-spacing: -0.1px;
-  color: var(--ink);
-  text-shadow: 0 1px 12px rgba(244, 237, 223, 0.72);
-}
-.reveal-word { display: inline; opacity: 0.20; transition: opacity 0.10s linear; }
-
-.pdp-sub-block { display: flex; flex-direction: column; gap: 9px; padding-top: 10px; }
-.pdp-sec-label { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--brass); text-transform: uppercase; }
-.pdp-sec-head-row { display: flex; align-items: center; justify-content: space-between; }
-.pdp-rating-pill { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); }
-
-.pdp-gallery-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-.pdp-gallery-strip::-webkit-scrollbar { display: none; }
-.pdp-gal-thumb { flex: 0 0 auto; width: 96px; height: 122px; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--rule); background: var(--paper-deep); }
-.pdp-gal-thumb.is-active { border-color: var(--forest); }
-.pdp-gal-thumb img { width: 100%; height: 100%; object-fit: cover; }
-
-.pdp-variants-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.pdp-var-btn { height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--rule-strong); background: #FFFCF5; font-size: 12.5px; font-weight: 700; color: var(--ink); }
-.pdp-var-btn.is-active { background: var(--forest); color: #FAF6ED; border-color: var(--forest); }
-
-.pdp-herbs-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.pdp-herb-tag { padding: 5px 11px; border-radius: 999px; background: rgba(45, 64, 48, 0.09); color: var(--forest-deep); font-size: 11.5px; font-weight: 700; }
-
-.pdp-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pdp-meta-cell { padding: 10px 12px; border-radius: 14px; background: #FFFCF5; border: 1px solid var(--rule); }
-.pdp-meta-cell small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.9px; color: var(--ink-muted); text-transform: uppercase; }
-.pdp-meta-cell strong { display: block; margin-top: 2px; font-family: var(--font-serif); font-size: 14px; color: var(--ink); }
-
-.pdp-reviews-list, .pdp-faqs-list { display: flex; flex-direction: column; gap: 8px; }
-.pdp-review-card { padding: 12px 14px; border-radius: 16px; background: #FFFCF5; border: 1px solid var(--rule); }
-.pdp-review-head { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 5px; color: var(--ink-muted); }
-.pdp-review-head strong { color: var(--ink); }
-.pdp-review-card p { font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
-
-.pdp-bottom-pad { height: 195px; }
-
-.pdp-bottom-veil { position: absolute; left: 0; right: 0; bottom: 0; height: calc(154px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(244, 237, 223, 0.98) 0%, rgba(244, 237, 223, 0.78) 54%, rgba(244, 237, 223, 0) 100%); z-index: 50; pointer-events: none; }
-
-/* ==================== PDP FLOATING DOCK: FROSTED BLUR GLASS + IN-CARD TABS + SHRINKING COMPACT PILL ==================== */
-.pdp-float-dock {
-  position: absolute;
-  left: 10px;
-  right: 58px;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  z-index: 65;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  height: 70px;
+  z-index: 6;
   pointer-events: none;
-  opacity: 0;
-  transform: translate3d(0, 26px, 0);
-  transition: opacity 0.52s var(--ease-silk), transform 0.58s var(--ease-silk);
+  background: linear-gradient(180deg, rgba(244, 237, 223, 0.72) 0%, rgba(244, 237, 223, 0.24) 55%, rgba(244, 237, 223, 0) 100%);
 }
-.pdp-page.is-dock-in .pdp-float-dock { opacity: 1; transform: translate3d(0, 0, 0); }
-.pdp-page.is-dock-in .pdp-float-dock > * { pointer-events: auto; }
-
-/* Translucent Frosted Glass Card — Backdrop Blur activates smoothly AFTER zoom completes (60fps!) */
-.pdp-action-card {
-  width: 100%;
-  max-width: 100%;
-  border-radius: 20px;
-  background: rgba(250, 245, 234, 0.72);
-  color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow: 0 18px 38px -12px rgba(34, 24, 12, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.90);
-  padding: 8px;
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  gap: 10px;
-  overflow: hidden;
-  transition: padding 0.30s var(--ease-silk), border-radius 0.30s var(--ease-silk), gap 0.26s var(--ease-silk), background-color 0.26s ease;
-}
-.pdp-page.is-dock-in .pdp-action-card {
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
-  backdrop-filter: blur(14px) saturate(135%);
+.pdp-media-bottom-veil {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(28, 22, 16, 0.22) 0%, rgba(28, 22, 16, 0) 100%);
 }
 
-.pdp-card-thumb {
-  width: 74px;
-  min-height: 92px;
-  align-self: stretch;
-  border-radius: 13px;
-  object-fit: cover;
-  border: 1px solid rgba(56, 42, 26, 0.14);
-  flex-shrink: 0;
-  background: var(--paper-deep);
-  transition: width 0.28s var(--ease-silk), min-height 0.28s var(--ease-silk), height 0.28s var(--ease-silk), border-radius 0.28s var(--ease-silk);
-}
-
-.pdp-card-right-col {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1px 2px 1px 0;
-  gap: 4px;
-}
-
-/* Tactile Clickable Section Tabs INSIDE Card right above Product Name */
-.pdp-card-tabs {
+/* Slide Line/Dot Indicators */
+.pdp-slide-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  transform: translateX(-50%);
+  z-index: 12;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  align-self: flex-start;
-  padding: 2px;
+  gap: 5px;
+  padding: 5px 9px;
   border-radius: 999px;
-  background: rgba(56, 42, 26, 0.08);
-  border: 1px solid rgba(56, 42, 26, 0.10);
+  background: rgba(250, 245, 234, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  transition: opacity 0.22s ease;
 }
-.pdp-tab-chip {
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-family: var(--font-sans);
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.75px;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  background: transparent;
-  transition: background-color 0.20s ease, color 0.20s ease, transform 0.12s ease;
+.pdp-page.is-dock-in .pdp-slide-dots {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
-.pdp-tab-chip.is-active {
+.pdp-media-frame.is-playing-media .pdp-slide-dots { opacity: 0.45; }
+
+.pdp-slide-dot {
+  width: 6px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(36, 28, 20, 0.30);
+  transition: width 0.26s var(--ease-silk), background-color 0.22s ease;
+}
+.pdp-slide-dot.is-active {
+  width: 18px;
+  background: var(--forest-deep);
+}
+
+/* Side Play / Pause Button inside 4-Corner Media Frame */
+.pdp-play-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 14;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(250, 245, 234, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  color: var(--forest-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px -6px rgba(26, 20, 12, 0.28);
+  transition: transform 0.14s ease, background-color 0.20s ease, color 0.20s ease;
+}
+.pdp-page.is-dock-in .pdp-play-btn {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.pdp-play-btn:active { transform: scale(0.88); }
+.pdp-play-btn.is-playing {
   background: var(--forest);
   color: #FAF6ED;
-  box-shadow: 0 2px 6px rgba(26, 40, 28, 0.28);
+  border-color: rgba(255, 255, 255, 0.24);
 }
-.pdp-tab-chip:active { transform: scale(0.93); }
 
-.pdp-card-meta-top {
-  min-width: 0;
+/* 2. BOTTOM ~26% FROSTED GLASS INFO & ACTION CARD (Visible in Clean Photo State) */
+.pdp-info-dock {
+  flex: 0 0 auto;
+  width: 100%;
+  border-radius: 24px;
+  background: rgba(250, 245, 234, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 18px 38px -14px rgba(34, 24, 12, 0.20), inset 0 1px 1px rgba(255, 255, 255, 0.92);
+  padding: 12px 13px 10px 13px;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 8px;
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.42s var(--ease-silk), transform 0.46s var(--ease-silk);
 }
-.pdp-card-name {
-  display: block;
+.pdp-page.is-dock-in .pdp-info-dock {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+}
+.pdp-page.is-tab-open .pdp-info-dock {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.97);
+  pointer-events: none;
+}
+
+.pdp-dock-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pdp-info-name {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-serif);
-  font-size: 16.5px;
+  font-size: clamp(17.5px, 4.9vw, 20px);
   font-weight: 700;
   line-height: 1.15;
   color: var(--ink);
@@ -837,58 +824,459 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pdp-card-prices { display: flex; align-items: baseline; gap: 6px; }
-.pdp-card-sale { font-size: 13.5px; font-weight: 800; color: var(--forest-deep); font-variant-numeric: tabular-nums; }
-.pdp-card-mrp { font-size: 11px; color: var(--ink-muted); text-decoration: line-through; font-variant-numeric: tabular-nums; }
-.pdp-card-size { font-size: 11px; color: var(--ink-soft); }
+.pdp-review-chip {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(56, 42, 26, 0.07);
+  border: 1px solid rgba(56, 42, 26, 0.12);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+.pdp-review-chip:active { transform: scale(0.92); background: rgba(45, 64, 48, 0.14); }
+.pdp-star-icon { color: var(--brass); font-size: 12px; }
+.pdp-rev-cnt { font-weight: 600; color: var(--ink-muted); font-size: 11px; }
 
-.pdp-card-actions-row {
+.pdp-dock-row2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 1px;
+  min-height: 26px;
+}
+.pdp-price-cluster {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pdp-price-sale {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--forest-deep);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.pdp-price-mrp {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+.pdp-discount-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(45, 64, 48, 0.13);
+  color: var(--forest-deep);
+  white-space: nowrap;
 }
 
-.pdp-bare-qty { display: inline-flex; align-items: center; gap: 9px; }
-.pdp-bare-qty button { width: 24px; height: 24px; border-radius: 50%; font-size: 16px; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s ease, background-color 0.14s ease; }
-.pdp-bare-qty button:active { transform: scale(0.86); background: rgba(56, 42, 26, 0.08); }
-.pdp-bare-qty span { min-width: 14px; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
-
-/* Compact Frosted Pill on Scroll — SHRINKS WIDTH cleanly from right toward left (ZERO awkward middle gap!) */
-.pdp-action-card.is-compact {
-  width: fit-content;
-  max-width: min(268px, 100%);
+.pdp-variants-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 52%;
+}
+.pdp-variants-row::-webkit-scrollbar { display: none; }
+.pdp-var-btn {
+  flex: 0 0 auto;
+  height: 25px;
+  padding: 0 9px;
   border-radius: 999px;
-  padding: 5px 5px 5px 6px;
+  border: 1px solid var(--rule-strong);
+  background: rgba(255, 252, 245, 0.82);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.pdp-var-btn.is-active {
+  background: var(--forest);
+  color: #FAF6ED;
+  border-color: var(--forest);
+}
+.pdp-size-static {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 42, 26, 0.06);
+}
+
+.pdp-dock-row3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pdp-qty-stepper {
+  height: 36px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.85);
+  border: 1px solid var(--rule-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pdp-qty-stepper button {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdp-qty-stepper button:active { background: rgba(56, 42, 26, 0.08); transform: scale(0.88); }
+.pdp-qty-stepper span {
+  min-width: 14px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pdp-basket-btn {
+  flex: 1;
+  max-width: 215px;
+  height: 36px;
+  justify-content: space-between;
+  padding: 4px 4px 4px 16px;
+}
+.pdp-basket-btn .solid-pill-circle { width: 28px; height: 28px; }
+
+/* Row 4: Bottom 4-Tab Bar (leaves clean right gutter for bottom-right Sound EQ button!) */
+.pdp-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+  padding-right: 44px;
+  border-top: 1px solid var(--rule);
+}
+.pdp-tab-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  opacity: 0.68;
+  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+.pdp-tab-btn:active { transform: scale(0.92); opacity: 1; background: rgba(56, 42, 26, 0.08); }
+
+/* 3. FROSTED TAB OVERLAY SHEET (Slides smoothly UP over Media & Info Panel!) */
+.pdp-tab-overlay {
+  position: absolute;
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 4px);
+  left: var(--edge-gap);
+  right: var(--edge-gap);
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  z-index: 35;
+  border-radius: 26px;
+  background: rgba(250, 245, 234, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 26px 56px -14px rgba(26, 20, 12, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.94);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 104%, 0);
+  will-change: transform, opacity;
+  transition: transform 0.44s var(--ease-silk), opacity 0.30s ease, visibility 0s linear 0.44s;
+}
+.pdp-page.is-tab-open .pdp-tab-overlay {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  transition: transform 0.44s var(--ease-silk), opacity 0.26s ease, visibility 0s linear 0s;
+}
+
+.pdp-overlay-header {
+  flex: 0 0 auto;
+  padding: 8px 12px 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  touch-action: none;
+}
+.pdp-overlay-handle {
+  width: 36px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: var(--rule-strong);
+  margin: 0 auto;
+}
+.pdp-overlay-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pdp-overlay-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pdp-overlay-tabs::-webkit-scrollbar { display: none; }
+
+/* Active tab highlighted crisp & bold; inactive tabs cleanly dull! */
+.pdp-ov-tab {
+  flex: 0 0 auto;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  opacity: 0.46;
+  background: transparent;
+  transition: opacity 0.22s ease, background-color 0.22s ease, color 0.22s ease, transform 0.12s ease;
+}
+.pdp-ov-tab.is-active {
+  opacity: 1;
+  background: var(--forest);
+  color: #FAF6ED;
+  box-shadow: 0 4px 12px -4px rgba(26, 40, 28, 0.42);
+}
+.pdp-ov-tab:active { transform: scale(0.93); }
+
+.pdp-ov-close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(56, 42, 26, 0.08);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdp-ov-close:active { transform: scale(0.88); }
+
+.pdp-overlay-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+  padding: 14px 15px 18px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pdp-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  animation: dtPanelSwap 0.28s var(--ease-silk);
+}
+@keyframes dtPanelSwap {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.pdp-kicker { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--brass); text-transform: uppercase; }
+.pdp-story-text {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.pdp-sub-block { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.pdp-sec-label { font-size: 10px; font-weight: 800; letter-spacing: 1.8px; color: var(--brass); text-transform: uppercase; }
+.pdp-sec-head-row { display: flex; align-items: center; justify-content: space-between; }
+.pdp-rating-pill { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); }
+
+.pdp-herbs-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.pdp-herb-tag { padding: 6px 12px; border-radius: 999px; background: rgba(45, 64, 48, 0.11); color: var(--forest-deep); font-size: 12px; font-weight: 700; }
+
+.pdp-ing-note-card {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: rgba(255, 252, 245, 0.85);
+  border: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pdp-ing-note-card strong { font-family: var(--font-serif); font-size: 15px; color: var(--ink); }
+.pdp-ing-note-card p { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+
+.pdp-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pdp-meta-cell { padding: 10px 12px; border-radius: 14px; background: rgba(255, 252, 245, 0.86); border: 1px solid var(--rule); }
+.pdp-meta-cell small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.9px; color: var(--ink-muted); text-transform: uppercase; }
+.pdp-meta-cell strong { display: block; margin-top: 2px; font-family: var(--font-serif); font-size: 14px; color: var(--ink); }
+
+.pdp-reviews-list, .pdp-faqs-list { display: flex; flex-direction: column; gap: 8px; }
+.pdp-review-card { padding: 12px 14px; border-radius: 16px; background: rgba(255, 252, 245, 0.88); border: 1px solid var(--rule); }
+.pdp-review-head { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 5px; color: var(--ink-muted); }
+.pdp-review-head strong { color: var(--ink); }
+.pdp-review-card p { font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+
+.pdp-swipe-hint {
+  margin-top: auto;
+  padding-top: 8px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--ink-muted);
+  opacity: 0.72;
+}
+
+/* 4. COMPACT WHITE FROSTED PILL (Morphs into bottom-left when Tab Overlay is open!) */
+.pdp-white-pill {
+  position: absolute;
+  left: var(--edge-gap);
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 48;
+  width: fit-content;
+  max-width: calc(100% - 66px);
+  height: 46px;
+  padding: 4px 5px 4px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 14px 32px -10px rgba(26, 20, 12, 0.28), inset 0 1px 0 #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 18px, 0) scale(0.92);
+  transition: opacity 0.30s var(--ease-silk), transform 0.36s var(--ease-silk), visibility 0s linear 0.30s;
+}
+.pdp-page.is-tab-open .pdp-white-pill {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition: opacity 0.32s var(--ease-silk) 0.08s, transform 0.38s var(--ease-silk) 0.08s, visibility 0s linear 0s;
+}
+
+.pdp-pill-main {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  text-align: left;
+  padding-right: 2px;
 }
-.pdp-action-card.is-compact .pdp-card-thumb { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; align-self: center; }
-.pdp-action-card.is-compact .pdp-card-tabs { display: none; }
-.pdp-action-card.is-compact .pdp-card-right-col { flex: 0 1 auto; flex-direction: row; align-items: center; justify-content: flex-start; padding: 0; gap: 10px; }
-.pdp-action-card.is-compact .pdp-card-meta-top { flex: 0 1 auto; max-width: 128px; min-width: 0; gap: 0; }
-.pdp-action-card.is-compact .pdp-card-name { font-size: 12.5px; }
-.pdp-action-card.is-compact .pdp-card-sale { font-size: 11.5px; }
-.pdp-action-card.is-compact .pdp-card-mrp,
-.pdp-action-card.is-compact .pdp-card-size,
-.pdp-action-card.is-compact .pdp-bare-qty { display: none; }
-.pdp-action-card.is-compact .pdp-card-actions-row { padding-top: 0; flex-shrink: 0; }
-.pdp-action-card.is-compact .pdp-solid-cart-pill { margin-left: 0; height: 30px; padding: 3px 4px 3px 11px; }
+.pdp-pill-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(56, 42, 26, 0.14);
+  background: var(--paper-deep);
+  flex-shrink: 0;
+}
+.pdp-pill-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 148px;
+}
+.pdp-pill-name {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pdp-pill-price {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--forest-deep);
+  font-variant-numeric: tabular-nums;
+}
 
+.pdp-pill-add-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: #FAF6ED;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px -4px rgba(26, 40, 28, 0.45);
+  transition: transform 0.12s ease, background-color 0.14s ease;
+}
+.pdp-pill-add-icon:active { transform: scale(0.90); background: var(--forest-deep); }
+.pdp-pill-add-icon.is-oos,
+.pdp-pill-add-icon:disabled {
+  background: var(--ink-muted);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Bottom-Right Sound EQ Button — Fixed at exact bottom-right corner across BOTH Clean Photo & Tab Overlay states! */
 .pdp-sound-btn {
   position: absolute;
-  right: 8px;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  width: 44px;
-  height: 44px;
-  z-index: 66;
+  right: 10px;
+  bottom: calc(11px + env(safe-area-inset-bottom, 0px));
+  width: 42px;
+  height: 42px;
+  z-index: 52;
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 18px, 0);
   pointer-events: none;
-  transition: opacity 0.48s var(--ease-silk), transform 0.54s var(--ease-silk), background-color 0.14s ease;
+  transition: opacity 0.44s var(--ease-silk), transform 0.48s var(--ease-silk), background-color 0.14s ease;
 }
 .pdp-page.is-dock-in .pdp-sound-btn { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
+
+/* Extra-compact phones (height <= 680px like iPhone SE) */
+@media (max-height: 680px) {
+  .pdp-info-dock { padding: 9px 11px 8px 11px; gap: 6px; }
+  .pdp-info-name { font-size: 16.5px; }
+  .pdp-price-sale { font-size: 16px; }
+  .pdp-qty-stepper, .pdp-basket-btn { height: 33px; }
+  .pdp-basket-btn .solid-pill-circle { width: 25px; height: 25px; }
+}
 
 /* ==================== 5. MINIMAL BACKGROUND-FREE FIXED HEADER ==================== */
 .site-header {
