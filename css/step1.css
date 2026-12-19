@@ -606,28 +606,28 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   z-index: 10;
   width: 100%;
   height: 100%;
-  padding: calc(var(--edge-gap) + env(safe-area-inset-top, 0px)) var(--edge-gap) calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px)) var(--edge-gap);
+  padding: 0 0 calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px)) 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
-/* 1. TOP ~74% 4-CORNER ROUNDED MEDIA FRAME (Behind blank top Back/Share/Cart header!) */
+/* 1. FULL-BLEED TOP/LEFT/RIGHT MEDIA FRAME (Zero gap on top, left, and right!) */
 .pdp-media-frame {
   position: relative;
   flex: 1 1 0%;
   min-height: 0;
   width: 100%;
-  border-radius: 26px;
+  border-radius: 0 0 24px 24px;
   overflow: hidden;
   background: var(--paper-deep);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  box-shadow: 0 22px 48px -18px rgba(32, 22, 10, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: none;
+  box-shadow: 0 16px 36px -18px rgba(32, 22, 10, 0.22);
   touch-action: none;
   transition: transform 0.40s var(--ease-silk), filter 0.36s ease;
 }
 .pdp-page.is-tab-open .pdp-media-frame {
-  transform: scale(0.985);
+  transform: scale(0.99);
 }
 
 /* Horizontal Swipeable Card Slider */
@@ -715,25 +715,21 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   background: linear-gradient(0deg, rgba(28, 22, 16, 0.22) 0%, rgba(28, 22, 16, 0) 100%);
 }
 
-/* Slide Line/Dot Indicators */
+/* Clean Background-Free & Border-Free Slide Line/Dot Indicators */
 .pdp-slide-dots {
   position: absolute;
   left: 50%;
-  bottom: 13px;
+  bottom: 14px;
   transform: translateX(-50%);
   z-index: 12;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 9px;
-  border-radius: 999px;
-  background: rgba(250, 245, 234, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   transition: opacity 0.22s ease;
-}
-.pdp-page.is-dock-in .pdp-slide-dots {
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 .pdp-media-frame.is-playing-media .pdp-slide-dots { opacity: 0.45; }
 
@@ -741,30 +737,32 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   width: 6px;
   height: 5px;
   border-radius: 99px;
-  background: rgba(36, 28, 20, 0.30);
+  background: rgba(250, 246, 237, 0.56);
+  box-shadow: 0 1px 4px rgba(24, 18, 10, 0.35);
   transition: width 0.26s var(--ease-silk), background-color 0.22s ease;
 }
 .pdp-slide-dot.is-active {
-  width: 18px;
+  width: 20px;
   background: var(--forest-deep);
+  box-shadow: 0 1px 5px rgba(250, 246, 237, 0.72);
 }
 
-/* Side Play / Pause Button inside 4-Corner Media Frame */
+/* Side Play / Pause Button with Continuous Circular Progress Ring */
 .pdp-play-btn {
   position: absolute;
   right: 12px;
   bottom: 12px;
   z-index: 14;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: rgba(250, 245, 234, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(250, 245, 234, 0.86);
+  border: none;
   color: var(--forest-deep);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px -6px rgba(26, 20, 12, 0.28);
+  box-shadow: 0 8px 20px -6px rgba(26, 20, 12, 0.30);
   transition: transform 0.14s ease, background-color 0.20s ease, color 0.20s ease;
 }
 .pdp-page.is-dock-in .pdp-play-btn {
@@ -773,36 +771,58 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 }
 .pdp-play-btn:active { transform: scale(0.88); }
 .pdp-play-btn.is-playing {
-  background: var(--forest);
-  color: #FAF6ED;
-  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(250, 245, 234, 0.94);
+  color: var(--forest-deep);
 }
+.pdp-play-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.pdp-ring-track {
+  fill: none;
+  stroke: rgba(45, 64, 48, 0.18);
+  stroke-width: 2.6;
+}
+.pdp-ring-prog {
+  fill: none;
+  stroke: var(--forest);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 116.24;
+  stroke-dashoffset: 116.24;
+}
+.pdp-play-glyph { display: block; margin-left: 1.5px; }
+.pdp-pause-glyph { display: none; }
+.pdp-play-btn.is-playing .pdp-play-glyph { display: none; }
+.pdp-play-btn.is-playing .pdp-pause-glyph { display: block; }
 
-/* 2. BOTTOM ~26% FROSTED GLASS INFO & ACTION CARD (Visible in Clean Photo State) */
+/* 2. BOTTOM CLEAN BORDERLESS INFO & ACTION AREA (No Pill/Card Box, No Border, No Background!) */
 .pdp-info-dock {
   flex: 0 0 auto;
   width: 100%;
-  border-radius: 24px;
-  background: rgba(250, 245, 234, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow: 0 18px 38px -14px rgba(34, 24, 12, 0.20), inset 0 1px 1px rgba(255, 255, 255, 0.92);
-  padding: 12px 13px 10px 13px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 10px 14px 4px 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 20px, 0);
   transition: opacity 0.42s var(--ease-silk), transform 0.46s var(--ease-silk);
 }
 .pdp-page.is-dock-in .pdp-info-dock {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  backdrop-filter: blur(16px) saturate(135%);
 }
 .pdp-page.is-tab-open .pdp-info-dock {
   opacity: 0;
-  transform: translate3d(0, 18px, 0) scale(0.97);
+  transform: translate3d(0, 16px, 0);
   pointer-events: none;
 }
 
@@ -816,7 +836,7 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   flex: 1;
   min-width: 0;
   font-family: var(--font-serif);
-  font-size: clamp(17.5px, 4.9vw, 20px);
+  font-size: clamp(18px, 5vw, 21px);
   font-weight: 700;
   line-height: 1.15;
   color: var(--ink);
@@ -824,32 +844,34 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Normal Clickable Review Trigger (Zero Pill, Zero Background, Zero Border!) */
 .pdp-review-chip {
   flex-shrink: 0;
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background: rgba(56, 42, 26, 0.07);
-  border: 1px solid rgba(56, 42, 26, 0.12);
+  height: auto;
+  padding: 2px 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  transition: transform 0.12s ease, background-color 0.16s ease;
+  transition: transform 0.12s ease, opacity 0.16s ease;
 }
-.pdp-review-chip:active { transform: scale(0.92); background: rgba(45, 64, 48, 0.14); }
-.pdp-star-icon { color: var(--brass); font-size: 12px; }
-.pdp-rev-cnt { font-weight: 600; color: var(--ink-muted); font-size: 11px; }
+.pdp-review-chip:active { transform: scale(0.92); opacity: 0.65; }
+.pdp-star-icon { color: var(--brass); font-size: 13px; }
+.pdp-rev-cnt { font-weight: 600; color: var(--ink-muted); font-size: 11.5px; }
 
 .pdp-dock-row2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 26px;
+  min-height: 24px;
 }
 .pdp-price-cluster {
   display: inline-flex;
@@ -872,12 +894,12 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   font-variant-numeric: tabular-nums;
 }
 .pdp-discount-badge {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.4px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(45, 64, 48, 0.13);
+  letter-spacing: 0.35px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(45, 64, 48, 0.11);
   color: var(--forest-deep);
   white-space: nowrap;
 }
@@ -893,11 +915,11 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 .pdp-variants-row::-webkit-scrollbar { display: none; }
 .pdp-var-btn {
   flex: 0 0 auto;
-  height: 25px;
+  height: 24px;
   padding: 0 9px;
   border-radius: 999px;
   border: 1px solid var(--rule-strong);
-  background: rgba(255, 252, 245, 0.82);
+  background: rgba(255, 252, 245, 0.65);
   font-size: 10.5px;
   font-weight: 700;
   color: var(--ink-soft);
@@ -908,35 +930,36 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   border-color: var(--forest);
 }
 .pdp-size-static {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--ink-muted);
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(56, 42, 26, 0.06);
+  color: var(--ink-soft);
+  padding: 0;
+  background: transparent;
 }
 
+/* Row 3: Quantity + Compact "ADD TO BAG" placed right beside Quantity with clean gap */
 .pdp-dock-row3 {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 1px;
 }
 .pdp-qty-stepper {
-  height: 36px;
-  padding: 0 5px;
+  height: 32px;
+  padding: 0 4px;
   border-radius: 999px;
-  background: rgba(255, 252, 245, 0.85);
+  background: rgba(255, 252, 245, 0.68);
   border: 1px solid var(--rule-strong);
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .pdp-qty-stepper button {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink);
   display: inline-flex;
@@ -947,20 +970,27 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 .pdp-qty-stepper span {
   min-width: 14px;
   text-align: center;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .pdp-basket-btn {
-  flex: 1;
-  max-width: 215px;
-  height: 36px;
-  justify-content: space-between;
-  padding: 4px 4px 4px 16px;
+  flex: 0 0 auto;
+  width: auto;
+  height: 32px;
+  gap: 8px;
+  padding: 3px 4px 3px 13px;
 }
-.pdp-basket-btn .solid-pill-circle { width: 28px; height: 28px; }
+.pdp-basket-btn .solid-pill-txt {
+  font-size: 10.5px;
+  letter-spacing: 0.75px;
+}
+.pdp-basket-btn .solid-pill-circle {
+  width: 24px;
+  height: 24px;
+}
 
 /* Row 4: Bottom 4-Tab Bar (leaves clean right gutter for bottom-right Sound EQ button!) */
 .pdp-tabs-bar {
@@ -1104,11 +1134,32 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   display: flex;
   flex-direction: column;
   gap: 13px;
-  animation: dtPanelSwap 0.28s var(--ease-silk);
 }
-@keyframes dtPanelSwap {
-  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+
+/* Progressive Top-to-Bottom Curtain Unfold Reveal (Matches video_1.mp4 slow vertical lazy reveal!) */
+.dt-unfold-item {
+  opacity: 0.01;
+  transform: translate3d(0, 10px, 0);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 38%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 38%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-size: 100% 280%;
+  mask-size: 100% 280%;
+  -webkit-mask-position: 0% 100%;
+  mask-position: 0% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  will-change: transform, opacity;
+  transition:
+    -webkit-mask-position 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    mask-position 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.52s ease,
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dt-unfold-item.is-unfolded {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
 }
 
 .pdp-kicker { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--brass); text-transform: uppercase; }
@@ -1271,11 +1322,11 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 
 /* Extra-compact phones (height <= 680px like iPhone SE) */
 @media (max-height: 680px) {
-  .pdp-info-dock { padding: 9px 11px 8px 11px; gap: 6px; }
+  .pdp-info-dock { padding: 8px 12px 2px 12px; gap: 6px; }
   .pdp-info-name { font-size: 16.5px; }
   .pdp-price-sale { font-size: 16px; }
-  .pdp-qty-stepper, .pdp-basket-btn { height: 33px; }
-  .pdp-basket-btn .solid-pill-circle { width: 25px; height: 25px; }
+  .pdp-qty-stepper, .pdp-basket-btn { height: 30px; }
+  .pdp-basket-btn .solid-pill-circle { width: 22px; height: 22px; }
 }
 
 /* ==================== 5. MINIMAL BACKGROUND-FREE FIXED HEADER ==================== */
