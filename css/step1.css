@@ -67,6 +67,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: manipulation;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -93,7 +94,7 @@ button {
 .user-menu-panel button > *,
 .cart-drawer-panel button > *,
 .pdp-top-chrome button > *,
-.pdp-shortcut-heads button > *,
+.pdp-card-tabs button > *,
 .parchment-sheet button > *,
 .cat-popup button > *,
 .solid-add-pill > * {
@@ -328,6 +329,7 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 /* ==================== 3. LIST VIEW (ELEVATED UNCUT HERO · SINGLE-PLAY REEL) ==================== */
 .list-viewport {
   position: fixed;
+  touch-action: none;
   top: 0;
   bottom: 0;
   left: 0;
@@ -358,7 +360,7 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 .story-track { width: 100%; height: 2.5px; border-radius: 99px; background: rgba(36, 28, 20, 0.18); overflow: hidden; }
 .story-fill { display: block; width: 100%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brass) 0%, var(--forest) 100%); transform-origin: left center; transform: scaleX(0); }
 
-.list-hero-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; cursor: pointer; background: transparent; }
+.list-hero-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; cursor: pointer; background: transparent; touch-action: none; }
 
 /* ELEVATED UNCUT BOTTLE FRAMING (top: 0, height: 74%, soft bottom feather -> entire bottle + base stays CLEAR above caption & nav!) */
 .list-hero-img {
@@ -454,21 +456,22 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 }
 .list-viewport.is-video-playing .list-bottom-scrim { height: calc(170px + env(safe-area-inset-bottom, 0px)); }
 
-.list-bottom-stack { position: absolute; left: 0; right: 0; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 24; display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
+.list-bottom-stack { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 24; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
 .list-bottom-stack > * { pointer-events: auto; }
 
 .list-caption { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition: opacity 0.34s var(--ease-silk), transform 0.38s var(--ease-silk); }
 .list-viewport.is-video-playing .list-caption { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.95); pointer-events: none !important; }
 
-.list-circles-track { width: 100%; height: 92px; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 6px; overflow: hidden; touch-action: pan-y; transform: translate3d(0, 0, 0); transition: transform 0.44s var(--ease-silk); }
-.list-viewport.is-video-playing .list-circles-track { transform: translate3d(0, 22px, 0); }
+.list-circles-track { width: 100%; height: 112px; padding: 4px 6px 0 6px; display: flex; align-items: flex-start; justify-content: center; gap: 7px; overflow: visible; touch-action: none; transform: translate3d(0, 0, 0); transition: transform 0.44s var(--ease-silk); }
+.list-viewport.is-video-playing .list-circles-track { transform: translate3d(0, 24px, 0); }
 
-.circle-thumb-item { position: relative; flex: 0 0 auto; width: clamp(50px, 14.0vw, 60px); height: clamp(50px, 14.0vw, 60px); border-radius: 50%; padding: 2px; opacity: 0.72; transition: width 0.28s var(--ease-silk), height 0.28s var(--ease-silk), opacity 0.22s ease, transform 0.16s ease; }
-.circle-thumb-item:active { transform: scale(0.92); }
-.circle-thumb-item.is-near { width: clamp(62px, 16.8vw, 72px); height: clamp(62px, 16.8vw, 72px); opacity: 0.90; }
-.circle-thumb-item.is-active { width: clamp(80px, 21.6vw, 92px); height: clamp(80px, 21.6vw, 92px); opacity: 1; }
+.circle-thumb-item { position: relative; flex: 0 0 auto; width: clamp(46px, 12.6vw, 56px); height: clamp(46px, 12.6vw, 56px); border-radius: 50%; padding: 2px; opacity: 0.76; transform: translate3d(0, 36px, 0); transition: width 0.30s var(--ease-silk), height 0.30s var(--ease-silk), opacity 0.24s ease, transform 0.32s var(--ease-silk); }
+.circle-thumb-item:active .circle-thumb-inner { transform: scale(0.91); }
+.circle-thumb-item.is-far { width: clamp(46px, 12.6vw, 56px); height: clamp(46px, 12.6vw, 56px); opacity: 0.76; transform: translate3d(0, 36px, 0); }
+.circle-thumb-item.is-near { width: clamp(62px, 16.4vw, 72px); height: clamp(62px, 16.4vw, 72px); opacity: 0.92; transform: translate3d(0, 17px, 0); }
+.circle-thumb-item.is-active { width: clamp(82px, 21.8vw, 94px); height: clamp(82px, 21.8vw, 94px); opacity: 1; transform: translate3d(0, 0px, 0); }
 
-.circle-thumb-inner { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 2px solid #FAF6ED; box-shadow: 0 8px 18px -6px rgba(38, 26, 12, 0.30); background: var(--paper-deep); }
+.circle-thumb-inner { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 2px solid #FAF6ED; box-shadow: 0 8px 18px -6px rgba(38, 26, 12, 0.30); background: var(--paper-deep); transition: transform 0.14s ease; }
 .circle-thumb-item.is-active .circle-thumb-inner { border: 2.5px solid var(--forest); }
 .circle-thumb-item.is-active.is-playing .circle-thumb-inner { border: 2.5px solid var(--brass); box-shadow: 0 0 0 3px rgba(156, 107, 59, 0.24), 0 8px 20px -6px rgba(38, 26, 12, 0.34); }
 .circle-thumb-inner img { width: 100%; height: 100%; object-fit: cover; object-position: center 46%; transform: scale(1.38); pointer-events: none; }
@@ -568,11 +571,11 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
 }
 .pdp-top-chrome > * { pointer-events: auto; }
 
-.pdp-back-btn { height: 36px; padding: 0 12px 0 8px; border-radius: 999px; background: rgba(250, 245, 234, 0.92); border: 1px solid rgba(56, 42, 26, 0.14); color: var(--ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 6px 16px -8px rgba(34, 24, 12, 0.18); transition: transform 0.14s ease; }
-.pdp-back-btn:active { transform: scale(0.92); }
+.pdp-back-btn { height: 38px; padding: 0 8px 0 4px; border-radius: 999px; background: transparent; border: none; box-shadow: none; color: var(--ink); font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; transition: transform 0.14s ease, background-color 0.14s ease; }
+.pdp-back-btn:active { transform: scale(0.90); background: rgba(56, 42, 26, 0.08); }
 
-.pdp-cart-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(250, 245, 234, 0.92); border: 1px solid rgba(56, 42, 26, 0.14); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px -8px rgba(34, 24, 12, 0.18); transition: transform 0.14s ease; }
-.pdp-cart-btn:active { transform: scale(0.90); }
+.pdp-cart-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; background: transparent; border: none; box-shadow: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; transition: transform 0.14s ease, background-color 0.14s ease; }
+.pdp-cart-btn:active { transform: scale(0.88); background: rgba(56, 42, 26, 0.08); }
 body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
 
 /* Pinned Hero Stage — STRICT pointer-events: none on ALL descendants! */
@@ -724,7 +727,7 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 
 .pdp-bottom-veil { position: absolute; left: 0; right: 0; bottom: 0; height: calc(154px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(244, 237, 223, 0.98) 0%, rgba(244, 237, 223, 0.78) 54%, rgba(244, 237, 223, 0) 100%); z-index: 50; pointer-events: none; }
 
-/* ==================== PDP FLOATING DOCK: BARE HEADS + LARGER-TITLE FROSTED CARD + SOLID ADD PILL ==================== */
+/* ==================== PDP FLOATING DOCK: FROSTED BLUR GLASS + IN-CARD TABS + SHRINKING COMPACT PILL ==================== */
 .pdp-float-dock {
   position: absolute;
   left: 10px;
@@ -734,7 +737,6 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 7px;
   pointer-events: none;
   opacity: 0;
   transform: translate3d(0, 26px, 0);
@@ -743,32 +745,31 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 .pdp-page.is-dock-in .pdp-float-dock { opacity: 1; transform: translate3d(0, 0, 0); }
 .pdp-page.is-dock-in .pdp-float-dock > * { pointer-events: auto; }
 
-.pdp-shortcut-heads { display: inline-flex; align-items: center; gap: 11px; padding-left: 6px; }
-.pdp-head-link { padding: 2px 1px; font-family: var(--font-sans); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink); opacity: 0.44; text-shadow: 0 1px 10px rgba(244, 237, 223, 0.96); transition: opacity 0.2s ease, transform 0.12s ease; }
-.pdp-head-link.is-active { opacity: 1; color: var(--forest-deep); }
-.pdp-head-link:active { transform: scale(0.92); }
-.pdp-head-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: #14100C; display: inline-block; flex-shrink: 0; }
-
-/* Warm Frosted Glass Card (no heavy live blur during animation -> 60fps silky!) */
+/* Translucent Frosted Glass Card — Backdrop Blur activates smoothly AFTER zoom completes (60fps!) */
 .pdp-action-card {
   width: 100%;
+  max-width: 100%;
   border-radius: 20px;
-  background: rgba(250, 245, 234, 0.90);
+  background: rgba(250, 245, 234, 0.72);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow: 0 18px 38px -12px rgba(34, 24, 12, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 38px -12px rgba(34, 24, 12, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.90);
   padding: 8px;
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  gap: 11px;
+  gap: 10px;
   overflow: hidden;
-  transition: padding 0.28s var(--ease-silk), border-radius 0.28s var(--ease-silk), gap 0.26s var(--ease-silk);
+  transition: padding 0.30s var(--ease-silk), border-radius 0.30s var(--ease-silk), gap 0.26s var(--ease-silk), background-color 0.26s ease;
+}
+.pdp-page.is-dock-in .pdp-action-card {
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(135%);
 }
 
 .pdp-card-thumb {
-  width: 70px;
-  min-height: 80px;
+  width: 74px;
+  min-height: 92px;
   align-self: stretch;
   border-radius: 13px;
   object-fit: cover;
@@ -778,30 +779,59 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   transition: width 0.28s var(--ease-silk), min-height 0.28s var(--ease-silk), height 0.28s var(--ease-silk), border-radius 0.28s var(--ease-silk);
 }
 
-/* Tighter vertical spacing so bigger product name fills space cleanly & reduces price->qty gap! */
 .pdp-card-right-col {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   padding: 1px 2px 1px 0;
   gap: 4px;
 }
+
+/* Tactile Clickable Section Tabs INSIDE Card right above Product Name */
+.pdp-card-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(56, 42, 26, 0.08);
+  border: 1px solid rgba(56, 42, 26, 0.10);
+}
+.pdp-tab-chip {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: transparent;
+  transition: background-color 0.20s ease, color 0.20s ease, transform 0.12s ease;
+}
+.pdp-tab-chip.is-active {
+  background: var(--forest);
+  color: #FAF6ED;
+  box-shadow: 0 2px 6px rgba(26, 40, 28, 0.28);
+}
+.pdp-tab-chip:active { transform: scale(0.93); }
 
 .pdp-card-meta-top {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
-/* Enlarged Product Name (17px) for prominent balance & minimal wasted gap above quantity row! */
 .pdp-card-name {
   display: block;
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 700;
-  line-height: 1.14;
+  line-height: 1.15;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
@@ -809,7 +839,7 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 }
 .pdp-card-prices { display: flex; align-items: baseline; gap: 6px; }
 .pdp-card-sale { font-size: 13.5px; font-weight: 800; color: var(--forest-deep); font-variant-numeric: tabular-nums; }
-.pdp-card-mrp { font-size: 11.5px; color: var(--ink-muted); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+.pdp-card-mrp { font-size: 11px; color: var(--ink-muted); text-decoration: line-through; font-variant-numeric: tabular-nums; }
 .pdp-card-size { font-size: 11px; color: var(--ink-soft); }
 
 .pdp-card-actions-row {
@@ -817,30 +847,34 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 2px;
+  padding-top: 1px;
 }
 
-.pdp-bare-qty { display: inline-flex; align-items: center; gap: 10px; }
+.pdp-bare-qty { display: inline-flex; align-items: center; gap: 9px; }
 .pdp-bare-qty button { width: 24px; height: 24px; border-radius: 50%; font-size: 16px; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s ease, background-color 0.14s ease; }
 .pdp-bare-qty button:active { transform: scale(0.86); background: rgba(56, 42, 26, 0.08); }
 .pdp-bare-qty span { min-width: 14px; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-/* Compact Frosted Pill on Scroll */
+/* Compact Frosted Pill on Scroll — SHRINKS WIDTH cleanly from right toward left (ZERO awkward middle gap!) */
 .pdp-action-card.is-compact {
+  width: fit-content;
+  max-width: min(268px, 100%);
   border-radius: 999px;
   padding: 5px 5px 5px 6px;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 .pdp-action-card.is-compact .pdp-card-thumb { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; align-self: center; }
-.pdp-action-card.is-compact .pdp-card-right-col { flex-direction: row; align-items: center; justify-content: space-between; padding: 0; gap: 8px; }
-.pdp-action-card.is-compact .pdp-card-meta-top { flex: 1; min-width: 0; gap: 0; }
-.pdp-action-card.is-compact .pdp-card-name { font-size: 13px; }
+.pdp-action-card.is-compact .pdp-card-tabs { display: none; }
+.pdp-action-card.is-compact .pdp-card-right-col { flex: 0 1 auto; flex-direction: row; align-items: center; justify-content: flex-start; padding: 0; gap: 10px; }
+.pdp-action-card.is-compact .pdp-card-meta-top { flex: 0 1 auto; max-width: 128px; min-width: 0; gap: 0; }
+.pdp-action-card.is-compact .pdp-card-name { font-size: 12.5px; }
 .pdp-action-card.is-compact .pdp-card-sale { font-size: 11.5px; }
 .pdp-action-card.is-compact .pdp-card-mrp,
 .pdp-action-card.is-compact .pdp-card-size,
 .pdp-action-card.is-compact .pdp-bare-qty { display: none; }
 .pdp-action-card.is-compact .pdp-card-actions-row { padding-top: 0; flex-shrink: 0; }
+.pdp-action-card.is-compact .pdp-solid-cart-pill { margin-left: 0; height: 30px; padding: 3px 4px 3px 11px; }
 
 .pdp-sound-btn {
   position: absolute;
@@ -896,7 +930,7 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 body.is-chrome-ready .header-icon-btn { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .header-icon-btn:active { transform: scale(0.88); background: rgba(56, 42, 26, 0.08); }
 
-body.is-menu-open #menuToggleBtn, body.is-search-open #searchToggleBtn, body.is-user-open #userToggleBtn { opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
+body.is-menu-open #menuToggleBtn, body.is-user-open #userToggleBtn { opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
 
 .dot-grid-icon { display: grid; grid-template-columns: repeat(2, 4.8px); grid-template-rows: repeat(2, 4.8px); gap: 3.6px; }
 .dot-grid-icon i { width: 4.8px; height: 4.8px; border-radius: 50%; background: currentColor; display: block; }
@@ -1304,7 +1338,7 @@ body.is-chrome-ready .bottom-dock { opacity: 1; transform: none; pointer-events:
 .pdp-top-right-group {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
 }
 
 /* PDP Kicker + Live Stock Pill + Trust Strip */
@@ -1446,151 +1480,6 @@ body.is-chrome-ready .bottom-dock { opacity: 1; transform: none; pointer-events:
   padding: 3px 4px;
 }
 .menu-legal-btn:active { color: var(--forest); }
-
-/* Top-Left Corner-Morph Search & Quick Filter Drawer */
-.search-drawer-anchor {
-  position: fixed;
-  top: calc(var(--edge-gap) + env(safe-area-inset-top, 0px));
-  bottom: calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px));
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  width: calc(100% - (var(--edge-gap) * 2));
-  max-width: calc(var(--shell-max) - (var(--edge-gap) * 2));
-  z-index: 610;
-  pointer-events: none;
-}
-.search-drawer-panel {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 19px;
-  overflow: hidden;
-  background-color: #FAF6ED;
-  background-image: linear-gradient(165deg, rgba(255, 252, 245, 0.98) 0%, rgba(238, 229, 210, 0.98) 100%), url("../assets/images/parchment-bg.webp");
-  background-size: auto, cover;
-  border: 1px solid rgba(56, 42, 26, 0.18);
-  box-shadow: 0 26px 56px -14px rgba(34, 24, 12, 0.34), inset 0 1px 0 #FFFCF5;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: width 0.36s var(--ease-pull), height 0.36s var(--ease-pull), border-radius 0.34s var(--ease-pull), opacity 0.16s ease 0.24s, visibility 0s linear 0.40s;
-}
-.search-drawer-panel:not(.is-open),
-.search-drawer-panel:not(.is-open) * { pointer-events: none !important; }
-.search-drawer-panel.is-open {
-  border-radius: 22px;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: width 0.44s var(--ease-silk), height 0.44s var(--ease-silk), border-radius 0.40s var(--ease-silk), opacity 0.12s ease 0s, visibility 0s linear 0s;
-}
-.search-drawer-inner {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
-.search-drawer-panel.is-open .search-drawer-inner { opacity: 1; transition-delay: 0.14s; }
-.search-drawer-panel.is-closing .search-drawer-inner { opacity: 0; transition-delay: 0s; transition-duration: 0.10s; }
-.search-drawer-panel.is-open .morph-close-btn { opacity: 1; transform: rotate(0deg) scale(1); transition-delay: 0.12s; }
-.search-drawer-panel.is-open .corner-menu-kicker { opacity: 1; transition-delay: 0.16s; }
-
-.search-drawer-top {
-  flex: 0 0 auto;
-  height: 48px;
-  padding: 0 14px 0 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--rule);
-}
-.search-controls-box {
-  flex: 0 0 auto;
-  padding: 12px 14px 10px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  border-bottom: 1px solid var(--rule);
-}
-.search-chip-row {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.search-chip-row::-webkit-scrollbar { display: none; }
-.search-chip {
-  flex: 0 0 auto;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--rule-strong);
-  background: #FFFCF5;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  color: var(--ink-soft);
-}
-.search-chip.is-active {
-  background: var(--forest);
-  color: #FAF6ED;
-  border-color: var(--forest);
-}
-.search-results-list {
-  flex: 1 1 0%;
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 12px 14px 20px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.search-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-radius: 14px;
-  background: #FFFCF5;
-  border: 1px solid var(--rule);
-}
-.search-row-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-}
-.search-row-main img {
-  width: 44px;
-  height: 54px;
-  border-radius: 9px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-.search-row-meta { flex: 1; min-width: 0; }
-.search-row-meta strong {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 14px;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.search-row-meta small {
-  display: block;
-  font-size: 11px;
-  color: var(--ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* Account Recent Orders List */
 .account-recent-orders {
