@@ -7024,3 +7024,244 @@ html, body {
   border-top: 1px dashed rgba(68, 48, 26, 0.24) !important;
   padding: 12px 2px 4px 2px;
 }
+/* ==========================================================================
+   V32 PRECISION POLISH:
+   1. Grid Cards Emerge Cleanly 5px Above Product Name
+   2. Menu Full-Width Khalbatta + Balanced WhatsApp Icon + 60fps Pull-Back Close
+   3. Full-Height PDP Drawer (No Sound/Cart Pill, Blurred Top Chrome, Highlighted Darker Tab Bar)
+   4. Left-Flush PDP Bottom Dock Tabs Alignment
+   5. Zigzag Invoice Serrated Cut on Cart & Checkout Bottom Footer
+   ========================================================================== */
+
+/* 1. GRID VIEW: Cards rise cleanly starting 5px above product name (zero dead gap, zero title bleed!) */
+.ribbon-layer {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 calc(var(--header-h) + env(safe-area-inset-top, 0px) + 18px),
+    #000 calc(100% - 196px - env(safe-area-inset-bottom, 0px)),
+    transparent calc(100% - 170px - env(safe-area-inset-bottom, 0px))
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 calc(var(--header-h) + env(safe-area-inset-top, 0px) + 18px),
+    #000 calc(100% - 196px - env(safe-area-inset-bottom, 0px)),
+    transparent calc(100% - 170px - env(safe-area-inset-bottom, 0px))
+  );
+}
+.edge-fade-bottom {
+  height: calc(168px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse 58% 68% at 50% 72%, rgba(236, 226, 206, 0.86) 0%, rgba(236, 226, 206, 0.44) 50%, rgba(236, 226, 206, 0) 84%),
+    linear-gradient(0deg, rgba(226, 212, 186, 0.40) 0%, rgba(234, 222, 198, 0.12) 28%, rgba(238, 228, 208, 0) 100%);
+}
+
+/* 2A. MENU DRAWER: Fix Khalbatta 20% Right Cut-Off -> Full Edge-to-Edge Span! */
+.menu-ayurveda-bg {
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  max-height: none;
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.62) 58%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.62) 58%, rgba(0, 0, 0, 0) 100%);
+}
+.menu-ayurveda-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: 0.28;
+}
+
+/* 2B. MENU DRAWER: Balanced Customer Service + Right-Aligned WhatsApp Icon */
+.menu-care-parallel {
+  padding: 12px 8px 4px 8px !important;
+  margin-top: 2px;
+  gap: 10px;
+  align-items: center;
+}
+.menu-care-left {
+  gap: 3px;
+}
+.menu-care-left .menu-care-head {
+  align-items: center;
+  gap: 7px;
+}
+.menu-care-left .menu-care-meta {
+  font-size: 11.2px;
+  line-height: 1.44;
+}
+.menu-wa-icon-btn {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  margin-right: 0;
+  align-self: center;
+  border: 2px solid rgba(240, 230, 210, 0.88);
+  box-shadow: 0 8px 18px -5px rgba(21, 117, 66, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* 2C. 60FPS PURE-GPU PULL-BACK ("KHINCH KE BAND HO") ANIMATION FOR MENU, USER & CART DRAWERS */
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel {
+  transform: translate3d(0, 0, 0) scale(0.06);
+  opacity: 0;
+  transition:
+    transform 0.34s cubic-bezier(0.68, 0, 0.22, 1),
+    opacity 0.12s ease 0.22s,
+    visibility 0s linear 0.34s !important;
+}
+.corner-menu-panel.is-open,
+.user-menu-panel.is-open,
+.cart-drawer-panel.is-open {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 0.38s var(--ease-silk),
+    opacity 0.14s ease 0s,
+    visibility 0s linear 0s !important;
+}
+.corner-menu-panel.is-closing,
+.user-menu-panel.is-closing,
+.cart-drawer-panel.is-closing {
+  transform: translate3d(0, 0, 0) scale(0.06);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.34s cubic-bezier(0.68, 0, 0.22, 1),
+    opacity 0.12s ease 0.22s,
+    visibility 0s linear 0.34s !important;
+}
+
+/* 3. PDP DRAWER OPEN: FULL BOTTOM COVERAGE (8px GAP), HIDE SOUND & PILL, BLUR TOP CHROME, HIGHLIGHT DARKER TAB BAR */
+.pdp-top-chrome {
+  transition: filter 0.30s ease, opacity 0.30s ease;
+}
+.pdp-page.is-tab-open .pdp-top-chrome {
+  filter: blur(6px);
+  opacity: 0.26;
+  pointer-events: none !important;
+}
+.pdp-page.is-tab-open .pdp-top-chrome > * {
+  pointer-events: none !important;
+}
+
+.pdp-tab-overlay {
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 2px);
+  bottom: calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 70;
+}
+
+/* Hide White Add-to-Cart Pill & Sound EQ completely while PDP Drawer is open */
+.pdp-page.is-tab-open .pdp-white-pill,
+.pdp-page.is-tab-open .pdp-sound-btn {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 18px, 0) scale(0.92) !important;
+}
+
+/* Elevated, Darker Highlighted Floating Tab Capsule + Close × (Clearly Distinct from Drawer!) */
+.pdp-overlay-tabs,
+.pdp-ov-close {
+  background-color: #D7C4A1 !important;
+  background-image:
+    linear-gradient(180deg, rgba(226, 209, 178, 0.72) 0%, rgba(206, 184, 146, 0.84) 100%),
+    var(--paper-grain),
+    var(--paper-mottle) !important;
+  background-size: auto, 180px 180px, 380px 380px !important;
+  background-repeat: no-repeat, repeat, repeat !important;
+  border: 1.2px solid rgba(64, 42, 20, 0.44) !important;
+  box-shadow:
+    0 12px 26px -10px rgba(24, 15, 6, 0.44),
+    inset 0 1px 0 rgba(255, 248, 232, 0.56) !important;
+}
+.pdp-ov-close {
+  color: #1A120A !important;
+}
+.dt-ov-curved-notch svg path:first-child {
+  fill: #CFBA94;
+}
+.dt-ov-curved-notch svg path:last-child {
+  stroke: rgba(64, 42, 20, 0.44);
+}
+.pdp-ov-tab {
+  color: #2E2114 !important;
+  opacity: 0.82 !important;
+  font-weight: 700;
+}
+.pdp-ov-tab.is-active {
+  opacity: 1 !important;
+  background: var(--forest-deep) !important;
+  color: #FAF3E3 !important;
+  border-color: var(--forest-deep) !important;
+  box-shadow: 0 5px 14px -4px rgba(18, 30, 20, 0.58) !important;
+}
+.pdp-ov-tab.is-active .pdp-tab-ico {
+  color: #FAF3E3 !important;
+}
+
+/* 4. PDP BOTTOM DOCK: FLUSH-LEFT ALIGNMENT FOR DETAILS / INGREDIENTS / REVIEWS / FAQ */
+.pdp-tabs-bar-wrap {
+  padding-top: 5px;
+  padding-right: 48px;
+  gap: 3px;
+}
+.pdp-explore-cue {
+  padding-left: 0;
+}
+.pdp-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between !important;
+  gap: 0 !important;
+  padding: 2px 0 0 0 !important;
+}
+.pdp-tab-btn {
+  flex: 0 0 auto !important;
+  justify-content: flex-start !important;
+  padding: 0 2px !important;
+}
+.pdp-tab-btn:first-child {
+  padding-left: 0 !important;
+}
+.pdp-tab-sep {
+  margin: 0 !important;
+}
+
+/* 5. CART & CHECKOUT FOOTER: AUTHENTIC ZIGZAG INVOICE / RECEIPT TEAR EDGE */
+.cart-sheet-footer {
+  position: relative;
+  margin-top: 8px;
+  padding: 11px 16px 16px 16px;
+  border-top: none !important;
+  background-color: #DFD1B6 !important;
+  background-image:
+    var(--paper-grain),
+    linear-gradient(180deg, #DFD1B6 0%, #D4C3A2 100%) !important;
+  background-size: 180px 180px, auto !important;
+  background-repeat: repeat, no-repeat !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible;
+}
+.cart-sheet-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8.5px;
+  height: 9px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9' viewBox='0 0 16 9'%3E%3Cpolygon points='0,9 8,1.5 16,9' fill='%23DFD1B6'/%3E%3Cpolyline points='0,9 8,1.5 16,9' fill='none' stroke='rgba(74,50,24,0.34)' stroke-width='1' stroke-linejoin='miter'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: 16px 9px;
+}
