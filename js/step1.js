@@ -754,7 +754,7 @@
         });
 
         dom.ribbonLayer.appendChild(cardEl);
-        nodes.push({ idx: idx, catId: cat.id, catLabel: cat.label, prod: prod, el: cardEl, lastVis: "", lastOpac: "", lastZ: "" });
+        nodes.push({ idx: idx, catId: cat.id, catLabel: cat.label, prod: prod, el: cardEl, lastVis: "", lastOpac: "", lastVeil: "", lastZ: "" });
       });
     });
 
@@ -779,14 +779,14 @@
     var rotY = (x / Math.max(1, metrics.ampX)) * -24;
     var opac = 0.48 + 0.52 * depth01;
     var zIdx = Math.round(60 + cosFront * 90);
-    return { x: x, yOffset: absY - metrics.vh * 0.5, u: u, scale: scale, rotY: rotY, rotZ: rotZ, opac: opac, zIdx: zIdx };
+    return { x: x, yOffset: absY - metrics.vh * 0.5, u: u, scale: scale, rotY: rotY, rotZ: rotZ, opac: opac, depth01: depth01, zIdx: zIdx };
   }
 
   var vineLeaves = [];
   var VINE_SVG_NS = "http://www.w3.org/2000/svg";
 
-  function initAyurvedaSceneArt() {
-    if (!dom.ayurvedaSceneImg || !dom.ayurvedaSceneLayer) return;
+  function bindAyurvedaArtImg(imgEl, layerEl) {
+    if (!imgEl || !layerEl) return;
     var candidates = [
       "assets/images/ayurveda-roots-bg.webp",
       "assets/images/ayurveda-roots-bg.png",
@@ -795,22 +795,27 @@
     var tryIdx = 0;
 
     function markLoaded() {
-      dom.ayurvedaSceneLayer.classList.add("has-art");
+      layerEl.classList.add("has-art");
     }
 
-    dom.ayurvedaSceneImg.addEventListener("load", function () {
-      if (dom.ayurvedaSceneImg.naturalWidth > 0) markLoaded();
+    imgEl.addEventListener("load", function () {
+      if (imgEl.naturalWidth > 0) markLoaded();
     });
-    dom.ayurvedaSceneImg.addEventListener("error", function () {
+    imgEl.addEventListener("error", function () {
       tryIdx++;
       if (tryIdx < candidates.length) {
-        dom.ayurvedaSceneImg.src = candidates[tryIdx];
+        imgEl.src = candidates[tryIdx];
       }
     });
 
-    if (dom.ayurvedaSceneImg.complete && dom.ayurvedaSceneImg.naturalWidth > 0) {
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
       markLoaded();
     }
+  }
+
+  function initAyurvedaSceneArt() {
+    bindAyurvedaArtImg(dom.ayurvedaSceneImg, dom.ayurvedaSceneLayer);
+    bindAyurvedaArtImg(dom.listAyurvedaSceneImg, dom.listAyurvedaSceneLayer);
   }
 
   function initVineFoliage() {
@@ -860,7 +865,7 @@
         el: g,
         basePhase: i / count,
         side: side,
-        sizeMul: 0.86 + ((i * 7) % 5) * 0.08
+        sizeMul: 1.02 + ((i * 7) % 5) * 0.09
       });
     }
 
@@ -909,15 +914,15 @@
       var ny = tx / len;
 
       var u = cur.u;
-      var rootFlare = u > 0.72 ? Math.pow((u - 0.72) / 0.36, 1.85) * 3.1 : 0;
+      var rootFlare = u > 0.68 ? Math.pow((u - 0.68) / 0.40, 1.75) * 3.6 : 0;
       var organicPulse = 1 + Math.sin(u * 22 + 0.8) * 0.14;
       var tipPinch = k === 0 ? 0.35 : (k === 1 ? 0.72 : 1);
-      var halfW = (0.68 + u * 1.18 + rootFlare) * organicPulse * tipPinch;
+      var halfW = (1.15 + u * 1.65 + rootFlare) * organicPulse * tipPinch;
 
       leftEdge.push((cur.x + nx * halfW).toFixed(1) + "," + (cur.y + ny * halfW).toFixed(1));
       rightEdge.push((cur.x - nx * halfW).toFixed(1) + "," + (cur.y - ny * halfW).toFixed(1));
 
-      var tAmp = (1.9 + u * 3.8) * (k === 0 ? 0.25 : 1);
+      var tAmp = (2.7 + u * 4.8) * (k === 0 ? 0.25 : 1);
       var tOff = Math.sin(u * 19.0 - phaseScroll * 2.2) * tAmp;
       tendrilPts.push((cur.x + nx * tOff).toFixed(1) + "," + (cur.y + ny * tOff).toFixed(1));
     }
@@ -937,23 +942,23 @@
 
     var basePt = centerPts[steps];
     var bx = basePt.x;
-    var by = metrics.vh - 8;
+    var by = metrics.vh + 4;
     var rSpread = Math.min(1, rf * 2.4);
     if (dom.vineRoot1) {
-      dom.vineRoot1.setAttribute("d", "M " + bx.toFixed(1) + "," + (by - 38).toFixed(1) + " Q " + (bx - 22 * rSpread).toFixed(1) + "," + (by - 10).toFixed(1) + " " + (bx - 68 * rSpread).toFixed(1) + "," + (by + 16).toFixed(1));
-      dom.vineRoot1.setAttribute("stroke-width", "2.1");
+      dom.vineRoot1.setAttribute("d", "M " + bx.toFixed(1) + "," + (by - 22).toFixed(1) + " Q " + (bx - 36 * rSpread).toFixed(1) + "," + (by - 6).toFixed(1) + " " + (bx - 96 * rSpread).toFixed(1) + "," + (by + 8).toFixed(1));
+      dom.vineRoot1.setAttribute("stroke-width", "2.4");
     }
     if (dom.vineRoot2) {
-      dom.vineRoot2.setAttribute("d", "M " + bx.toFixed(1) + "," + (by - 34).toFixed(1) + " Q " + (bx + 24 * rSpread).toFixed(1) + "," + (by - 8).toFixed(1) + " " + (bx + 72 * rSpread).toFixed(1) + "," + (by + 18).toFixed(1));
-      dom.vineRoot2.setAttribute("stroke-width", "1.9");
+      dom.vineRoot2.setAttribute("d", "M " + bx.toFixed(1) + "," + (by - 20).toFixed(1) + " Q " + (bx + 38 * rSpread).toFixed(1) + "," + (by - 4).toFixed(1) + " " + (bx + 102 * rSpread).toFixed(1) + "," + (by + 10).toFixed(1));
+      dom.vineRoot2.setAttribute("stroke-width", "2.2");
     }
     if (dom.vineRoot3) {
-      dom.vineRoot3.setAttribute("d", "M " + (bx - 6).toFixed(1) + "," + (by - 18).toFixed(1) + " Q " + (bx - 38 * rSpread).toFixed(1) + "," + (by + 2).toFixed(1) + " " + (bx - 104 * rSpread).toFixed(1) + "," + (by + 10).toFixed(1));
-      dom.vineRoot3.setAttribute("stroke-width", "1.15");
+      dom.vineRoot3.setAttribute("d", "M " + (bx - 8).toFixed(1) + "," + (by - 10).toFixed(1) + " Q " + (bx - 64 * rSpread).toFixed(1) + "," + (by + 2).toFixed(1) + " " + (bx - 138 * rSpread).toFixed(1) + "," + (by + 8).toFixed(1));
+      dom.vineRoot3.setAttribute("stroke-width", "1.25");
     }
     if (dom.vineRoot4) {
-      dom.vineRoot4.setAttribute("d", "M " + (bx + 6).toFixed(1) + "," + (by - 16).toFixed(1) + " Q " + (bx + 42 * rSpread).toFixed(1) + "," + (by + 4).toFixed(1) + " " + (bx + 108 * rSpread).toFixed(1) + "," + (by + 12).toFixed(1));
-      dom.vineRoot4.setAttribute("stroke-width", "1.1");
+      dom.vineRoot4.setAttribute("d", "M " + (bx + 8).toFixed(1) + "," + (by - 10).toFixed(1) + " Q " + (bx + 68 * rSpread).toFixed(1) + "," + (by + 2).toFixed(1) + " " + (bx + 142 * rSpread).toFixed(1) + "," + (by + 8).toFixed(1));
+      dom.vineRoot4.setAttribute("stroke-width", "1.2");
     }
 
     if (dom.vineGrowTip) {
@@ -989,17 +994,17 @@
       var tangentDeg = Math.atan2(dyL, dxL) * 57.2958;
       var angleDeg = tangentDeg + lf.side * 42;
 
-      var sc = (0.64 + uLeaf * 0.44) * lf.sizeMul * bloomEase;
+      var sc = (0.76 + uLeaf * 0.48) * lf.sizeMul * bloomEase;
       var edgeFade = 1;
       if (uLeaf < 0.16) edgeFade = Math.max(0, (uLeaf - 0.06) / 0.10);
-      else if (uLeaf > 0.90) edgeFade = Math.max(0, (1.0 - uLeaf) / 0.10);
+      else if (uLeaf > 0.88) edgeFade = Math.max(0, (0.98 - uLeaf) / 0.10);
 
       var flipY = lf.side < 0 ? -sc : sc;
       lf.el.setAttribute(
         "transform",
         "translate(" + lx.toFixed(1) + "," + ly.toFixed(1) + ") rotate(" + angleDeg.toFixed(1) + ") scale(" + sc.toFixed(2) + "," + flipY.toFixed(2) + ")"
       );
-      lf.el.setAttribute("opacity", (edgeFade * bloomEase * 0.92).toFixed(2));
+      lf.el.setAttribute("opacity", (edgeFade * bloomEase * 0.78).toFixed(2));
     }
   }
 
@@ -1023,7 +1028,7 @@
       dom.bgCategoryStage.style.transform = "translate3d(0," + bgParallaxY + "px,0)";
     }
     if (dom.ayurvedaSceneLayer && globalRiseP >= 0.99) {
-      var scPx = (Math.sin(scrollPos * 0.55) * -5.2).toFixed(1);
+      var scPx = (Math.sin(scrollPos * 0.55) * -3.2).toFixed(1);
       var scPy = (Math.cos(scrollPos * 0.45) * 3.2).toFixed(1);
       dom.ayurvedaSceneLayer.style.transform = "translate3d(" + scPx + "px," + scPy + "px,0)";
     }
@@ -1052,15 +1057,20 @@
       var cardRotY = pt.rotY;
       var cardRotZ = pt.rotZ;
       var cardScale = pt.scale;
-      var cardOp = pt.opac;
+      /* Keep cards 100% solid opaque across the active ribbon so the vine behind NEVER bleeds through! */
+      var cardOp = 1;
+      var depthVeil = (1 - pt.depth01) * 0.34;
 
-      if (pt.u < 0.14) {
-        var topFade = Math.max(0, (pt.u - 0.01) / 0.13);
+      if (pt.u < 0.15) {
+        var topFade = Math.max(0, (pt.u - 0.02) / 0.13);
         cardOp *= topFade;
         cardScale *= (0.76 + 0.24 * topFade);
       }
-      if (pt.u > 0.96) {
-        cardOp *= Math.max(0, 1 - (pt.u - 0.96) / 0.22);
+      /* Emerge cleanly from soft mist ABOVE the product title & ADD pill (zero collision with bottom caption!) */
+      if (pt.u > 0.74) {
+        var botFade = Math.max(0, 1 - (pt.u - 0.74) / 0.14);
+        cardOp *= botFade;
+        cardScale *= (0.86 + 0.14 * botFade);
       }
 
       if (typeof riseElapsed === "number") {
@@ -1075,10 +1085,13 @@
         cardOp *= Math.min(1, localP * 2.2);
       }
 
+      var visStr = cardOp <= 0.01 ? "hidden" : "visible";
       var opStr = cardOp.toFixed(2);
+      var veilStr = depthVeil.toFixed(2);
       var zStr = String(pt.zIdx);
-      if (n.lastVis !== "visible") { n.el.style.visibility = "visible"; n.lastVis = "visible"; }
+      if (n.lastVis !== visStr) { n.el.style.visibility = visStr; n.lastVis = visStr; }
       if (n.lastOpac !== opStr) { n.el.style.opacity = opStr; n.lastOpac = opStr; }
+      if (n.lastVeil !== veilStr) { n.el.style.setProperty("--card-veil", veilStr); n.lastVeil = veilStr; }
       if (n.lastZ !== zStr) { n.el.style.zIndex = zStr; n.lastZ = zStr; }
 
       n.el.style.transform =
@@ -4718,7 +4731,7 @@
       "vineRoot1", "vineRoot2", "vineRoot3", "vineRoot4",
       "bgCategoryStage", "bgWordA", "bgWordB", "ribbonLayer",
       "gridProductCaption", "gridCaptionTitleBtn", "gridProdTitle", "gridProdPrice", "gridProdMrp", "gridQuickAddBtn", "gridAddTxt",
-      "listViewport", "listStoryBar", "listStoryFill", "listHeroStage", "listHeroImg", "listHeroVideo",
+      "listViewport", "listStoryBar", "listStoryFill", "listHeroStage", "listHeroImg", "listHeroVideo", "listAyurvedaSceneLayer", "listAyurvedaSceneImg",
       "listReelLayer", "listReelImgA", "listReelImgB",
       "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
