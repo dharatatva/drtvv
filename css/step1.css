@@ -6082,3 +6082,157 @@ body[data-active-cat="health"] .paper-tint-layer { background-color: rgba(94, 86
 .dt-page-sec {
   background: rgba(255, 253, 248, 0.72);
 }
+/* ==========================================================================
+   V29 EMBOSSED HANDMADE ANTIQUE PAPER · AGED EDGE VIGNETTE · SYMMETRICAL MENU · INSTANT REPLAY
+   ========================================================================== */
+
+:root {
+  /* 1. 3D Embossed Paper Relief (feTurbulence + feDiffuseLighting -> warm burnt-umber valleys, transparent highlights) */
+  --paper-relief: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='r' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.042' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='2.4' result='l'%3E%3CfeDistantLight azimuth='45' elevation='56'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='matrix' values='0 0 0 0 0.36 0 0 0 0 0.23 0 0 0 0 0.10 -0.58 0 0 0 0.56'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
+
+  /* 2. Tactile Fine Cotton-Rag Tooth Grain */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.76' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.38 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0.19 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* 3. Organic Tea-Stained Bhojpatra Cloud Patina */
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='380'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.54 0 0 0 0 0.35 0 0 0 0 0.16 0 0 0 0.23 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+
+  /* 4. Authentic Handmade Pulp Fibres & Subtle Antique Foxing Specks */
+  --paper-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%236B4823' stroke-linecap='round'%3E%3Cpath d='M18 34q9-4 17 2' stroke-width='0.65' opacity='0.22'/%3E%3Cpath d='M142 22q6 7 15 5' stroke-width='0.6' opacity='0.18'/%3E%3Cpath d='M204 78q-8 5-12 13' stroke-width='0.7' opacity='0.20'/%3E%3Cpath d='M66 112q11 3 19-4' stroke-width='0.6' opacity='0.18'/%3E%3Cpath d='M168 144q-9-5-17 1' stroke-width='0.65' opacity='0.22'/%3E%3Cpath d='M34 188q10-6 18 0' stroke-width='0.6' opacity='0.20'/%3E%3Cpath d='M116 212q7-8 16-4' stroke-width='0.65' opacity='0.18'/%3E%3Cpath d='M212 198q-7-6-16-2' stroke-width='0.6' opacity='0.18'/%3E%3Cpath d='M92 64q5 9 13 8' stroke-width='0.55' opacity='0.17'/%3E%3C/g%3E%3Cg fill='%235D3D1C'%3E%3Ccircle cx='44' cy='58' r='0.9' opacity='0.24'/%3E%3Ccircle cx='186' cy='42' r='1.1' opacity='0.18'/%3E%3Ccircle cx='122' cy='96' r='0.8' opacity='0.22'/%3E%3Ccircle cx='28' cy='148' r='1.2' opacity='0.19'/%3E%3Ccircle cx='198' cy='132' r='0.85' opacity='0.22'/%3E%3Ccircle cx='88' cy='176' r='1.0' opacity='0.20'/%3E%3Ccircle cx='154' cy='206' r='1.25' opacity='0.17'/%3E%3Ccircle cx='222' cy='218' r='0.8' opacity='0.20'/%3E%3Ccircle cx='62' cy='224' r='0.9' opacity='0.22'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 1. Visible Embossed Handmade Paper Canvas + Warm Burnt-Umber Aged Edge Vignette */
+.ribbon-viewport,
+.list-viewport {
+  background-color: #EFE6D4;
+  background-image:
+    /* Top-center pure #EFE6D4 bridge so phone Chrome bar stays 100% seamless */
+    linear-gradient(180deg, #EFE6D4 0%, rgba(239, 230, 212, 0.55) 4.5%, rgba(239, 230, 212, 0) 10%),
+    /* Left & right aged antique edge darkness */
+    linear-gradient(90deg, rgba(112, 72, 32, 0.25) 0%, rgba(138, 92, 44, 0.10) 8%, transparent 21%, transparent 79%, rgba(138, 92, 44, 0.10) 92%, rgba(112, 72, 32, 0.25) 100%),
+    /* Bottom edge & corner warm sepia patina */
+    linear-gradient(0deg, rgba(108, 68, 28, 0.24) 0%, rgba(136, 90, 42, 0.09) 13%, transparent 30%),
+    /* Soft aged top-left & top-right corner touch */
+    radial-gradient(ellipse 36% 18% at 0% 0%, rgba(120, 78, 34, 0.16) 0%, transparent 72%),
+    radial-gradient(ellipse 36% 18% at 100% 0%, rgba(120, 78, 34, 0.16) 0%, transparent 72%),
+    /* Brighter sunlit parchment center so product cards pop cleanly */
+    radial-gradient(ellipse 72% 58% at 50% 45%, rgba(252, 248, 238, 0.52) 0%, rgba(244, 235, 217, 0.16) 60%, rgba(154, 108, 56, 0.14) 100%),
+    /* Multi-layer tactile embossed paper fibres, grain, relief & tea patina */
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid);
+  background-size: auto, auto, auto, auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat;
+  background-position: top center, center, bottom center, top left, top right, center, 0 0, 0 0, 0 0, 0 0, 0 0;
+  box-shadow:
+    inset 26px 0 46px -22px rgba(104, 66, 26, 0.34),
+    inset -26px 0 46px -22px rgba(104, 66, 26, 0.34),
+    inset 0 -30px 52px -24px rgba(104, 66, 26, 0.30);
+}
+
+@media (min-width: 640px) {
+  .ribbon-viewport,
+  .list-viewport,
+  .pdp-page {
+    box-shadow:
+      0 24px 80px rgba(34, 24, 12, 0.24),
+      0 0 0 1px rgba(56, 42, 26, 0.14),
+      inset 26px 0 46px -22px rgba(104, 66, 26, 0.34),
+      inset -26px 0 46px -22px rgba(104, 66, 26, 0.34),
+      inset 0 -30px 52px -24px rgba(104, 66, 26, 0.30);
+  }
+}
+
+.list-reel-layer,
+.pdp-reel-layer,
+.pdp-slide-item.is-editorial-slide {
+  background-color: #EFE6D4;
+  background-image:
+    linear-gradient(90deg, rgba(112, 72, 32, 0.18) 0%, transparent 18%, transparent 82%, rgba(112, 72, 32, 0.18) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle);
+  background-size: auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px;
+  background-repeat: no-repeat, repeat, repeat, repeat, repeat;
+}
+
+.loader-wash {
+  background-color: #EFE6D4;
+  background-image:
+    linear-gradient(180deg, #EFE6D4 0%, rgba(239, 230, 212, 0) 9%),
+    linear-gradient(90deg, rgba(112, 72, 32, 0.24) 0%, rgba(138, 92, 44, 0.08) 9%, transparent 22%, transparent 78%, rgba(138, 92, 44, 0.08) 91%, rgba(112, 72, 32, 0.24) 100%),
+    linear-gradient(0deg, rgba(108, 68, 28, 0.22) 0%, transparent 28%),
+    radial-gradient(circle at 50% 46%, rgba(252, 248, 238, 0.56) 0%, rgba(164, 118, 62, 0.15) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle);
+  background-size: auto, auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat;
+  box-shadow:
+    inset 24px 0 44px -22px rgba(104, 66, 26, 0.30),
+    inset -24px 0 44px -22px rgba(104, 66, 26, 0.30),
+    inset 0 -28px 48px -24px rgba(104, 66, 26, 0.26);
+}
+
+/* Keep top & bottom edge fades translucent on the sides so left/right antique paper vignette stays visible! */
+.edge-fade-top {
+  background: linear-gradient(180deg, rgba(239, 230, 212, 0.86) 0%, rgba(239, 230, 212, 0.42) 48%, rgba(239, 230, 212, 0) 100%);
+}
+.edge-fade-bottom {
+  background:
+    radial-gradient(ellipse 52% 70% at 50% 68%, rgba(242, 234, 218, 0.86) 0%, rgba(242, 234, 218, 0.48) 46%, rgba(242, 234, 218, 0) 80%),
+    linear-gradient(0deg, rgba(226, 212, 186, 0.36) 0%, rgba(234, 222, 198, 0.10) 26%, rgba(238, 228, 208, 0) 100%);
+}
+.list-bottom-scrim {
+  background:
+    radial-gradient(ellipse 64% 72% at 50% 72%, rgba(240, 231, 213, 0.90) 0%, rgba(240, 231, 213, 0.54) 50%, rgba(240, 231, 213, 0) 84%),
+    linear-gradient(0deg, rgba(232, 220, 198, 0.72) 0%, rgba(236, 226, 206, 0.42) 38%, rgba(239, 230, 212, 0) 100%);
+}
+
+/* 2. Cohesive Tactile Embossed Paper & Aged Vignette on Menu, Cart, Account & Policy Pages */
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel,
+.info-page-sheet {
+  background-color: #F2E9D7;
+  background-image:
+    linear-gradient(90deg, rgba(112, 72, 32, 0.16) 0%, transparent 14%, transparent 86%, rgba(112, 72, 32, 0.16) 100%),
+    linear-gradient(0deg, rgba(108, 68, 28, 0.14) 0%, transparent 20%),
+    linear-gradient(170deg, rgba(252, 248, 239, 0.76) 0%, rgba(238, 226, 203, 0.80) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle);
+  background-size: auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat;
+  box-shadow:
+    0 26px 56px -14px rgba(34, 24, 12, 0.36),
+    inset 0 1px 0 rgba(255, 252, 245, 0.88),
+    inset 18px 0 32px -18px rgba(104, 66, 26, 0.24),
+    inset -18px 0 32px -18px rgba(104, 66, 26, 0.24),
+    inset 0 -18px 34px -18px rgba(104, 66, 26, 0.22);
+}
+
+/* 3. Symmetrical Top-Left Close `×` Spacing inside Menu Drawer (balanced with `En / Hi` on right!) */
+.corner-menu-top {
+  margin-left: 0;
+  padding: 0 4px 0 0;
+}
+.corner-menu-top .morph-close-btn {
+  margin-left: -4px;
+}
+
+/* 4. Instant Replay Intro State (Zero 1-second blank pause when tapping Replay Intro!) */
+.loader-overlay.is-replay-instant,
+.loader-overlay.is-replay-instant .loader-wash,
+.loader-overlay.is-replay-instant .loader-center,
+.loader-overlay.is-replay-instant .loader-meta,
+.loader-overlay.is-replay-instant .loader-wordmark,
+.loader-overlay.is-replay-instant .loader-sub,
+.loader-overlay.is-replay-instant .progress-track,
+.loader-overlay.is-replay-instant .skip-btn {
+  transition: none !important;
+}
