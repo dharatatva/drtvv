@@ -203,8 +203,7 @@ body.is-pdp-open .bottom-dock {
   background-color: var(--paper);
   background-image:
     radial-gradient(ellipse at 22% 10%, rgba(255, 252, 244, 0.62) 0%, transparent 56%),
-    radial-gradient(ellipse at 80% 92%, rgba(168, 134, 92, 0.14) 0%, transparent 58%),
-    url("../assets/images/parchment-bg.webp");
+    radial-gradient(ellipse at 80% 92%, rgba(168, 134, 92, 0.14) 0%, transparent 58%);
   background-size: auto, auto, cover;
   background-position: center, center, center;
   background-repeat: no-repeat, no-repeat, no-repeat;
@@ -510,7 +509,7 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
   width: 100%;
   max-width: var(--shell-max);
   background-color: var(--paper);
-  background-image: url("../assets/images/parchment-bg.webp");
+  background-image: var(--paper-grain), var(--paper-mottle);
   background-size: cover;
   background-position: center;
   overflow: hidden;
@@ -571,7 +570,7 @@ body.is-chrome-ready .grid-caption { opacity: 1; transform: translateY(0); point
   opacity: 0;
   pointer-events: none;
   background-color: var(--paper);
-  background-image: url("../assets/images/parchment-bg.webp");
+  background-image: var(--paper-grain), var(--paper-mottle);
   background-size: cover;
   background-position: center;
   transition: opacity 0.14s ease;
@@ -830,7 +829,7 @@ body.is-cart-open #cartToggleBtn, body.is-cart-open #pdpCartBtn { opacity: 0; po
 }
 .pdp-slide-item.is-editorial-slide {
   background-color: var(--paper);
-  background-image: url("../assets/images/parchment-bg.webp");
+  background-image: var(--paper-grain), var(--paper-mottle);
   background-size: cover;
   display: flex;
   align-items: center;
@@ -1593,7 +1592,7 @@ body.is-header-ready .header-wordmark { opacity: 1; transform: translateY(0); }
   border-radius: 19px;
   overflow: hidden;
   background-color: #FAF6ED;
-  background-image: linear-gradient(165deg, rgba(255, 252, 245, 0.98) 0%, rgba(238, 229, 210, 0.98) 100%), url("../assets/images/parchment-bg.webp");
+  background-image: linear-gradient(165deg, rgba(255, 252, 245, 0.98) 0%, rgba(238, 229, 210, 0.98) 100%);
   background-size: auto, cover;
   border: 1px solid rgba(56, 42, 26, 0.18);
   box-shadow: 0 26px 56px -14px rgba(34, 24, 12, 0.34), inset 0 1px 0 #FFFCF5;
@@ -1882,7 +1881,7 @@ body.is-chrome-ready .bottom-dock { opacity: 1; transform: none; pointer-events:
 .loader-overlay { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 900; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--paper); pointer-events: auto; }
 .loader-overlay.is-revealing { background: transparent; }
 .loader-overlay.is-done { opacity: 0; pointer-events: none; transition: opacity 0.24s ease; }
-.loader-wash { position: absolute; inset: 0; background-color: var(--paper); background-image: radial-gradient(circle at 50% 46%, rgba(255, 252, 245, 0.94) 0%, rgba(235, 222, 198, 0.78) 100%), url("../assets/images/parchment-bg.webp"); background-size: auto, cover; background-position: center, center; background-repeat: no-repeat, no-repeat; opacity: 1; transition: opacity 0.46s var(--ease-silk); }
+.loader-wash { position: absolute; inset: 0; background-color: var(--paper); background-image: radial-gradient(circle at 50% 46%, rgba(255, 252, 245, 0.94) 0%, rgba(235, 222, 198, 0.78) 100%); background-size: auto, cover; background-position: center, center; background-repeat: no-repeat, no-repeat; opacity: 1; transition: opacity 0.46s var(--ease-silk); }
 .loader-overlay.is-revealing .loader-wash { opacity: 0; }
 
 .loader-portal { position: absolute; top: 50%; left: 50%; width: 112px; height: 112px; margin-left: -56px; margin-top: -56px; border-radius: 50%; transform: scale(0.18); opacity: 0; pointer-events: none; z-index: 4; }
@@ -5298,22 +5297,19 @@ body.is-chrome-ready .ribbon-rope-svg {
   background-color: #FAF8F3;
   background-image:
     linear-gradient(180deg, rgba(252, 250, 246, 0.80) 0%, rgba(250, 248, 243, 0.72) 55%, rgba(248, 245, 238, 0.76) 100%),
-    radial-gradient(ellipse at 22% 10%, rgba(255, 255, 255, 0.75) 0%, transparent 56%),
-    url("../assets/images/parchment-bg.webp");
+    radial-gradient(ellipse at 22% 10%, rgba(255, 255, 255, 0.75) 0%, transparent 56%);
   background-size: auto, auto, cover;
 }
 .list-viewport {
   background-color: #FAF8F3;
   background-image:
-    linear-gradient(180deg, rgba(252, 250, 246, 0.78) 0%, rgba(250, 248, 243, 0.74) 100%),
-    url("../assets/images/parchment-bg.webp");
+    linear-gradient(180deg, rgba(252, 250, 246, 0.78) 0%, rgba(250, 248, 243, 0.74) 100%);
   background-size: auto, cover;
 }
 .loader-wash {
   background-color: #FAF8F3;
   background-image:
-    radial-gradient(circle at 50% 46%, rgba(255, 254, 250, 0.95) 0%, rgba(248, 244, 234, 0.82) 100%),
-    url("../assets/images/parchment-bg.webp");
+    radial-gradient(circle at 50% 46%, rgba(255, 254, 250, 0.95) 0%, rgba(248, 244, 234, 0.82) 100%);
 }
 
 /* Lighter category atmospheric wash so off-white canvas stays crisp & luminous */
@@ -5825,4 +5821,264 @@ body[data-active-cat="health"] .paper-tint-layer { background-color: rgba(94, 86
 }
 .dt-page-foot-wa {
   margin-top: 2px;
+}
+/* ==========================================================================
+   V28 PROCEDURAL HANDMADE PAPER MATERIAL · SEAMLESS CHROME HEADER · FULL MENU · PARITY SCENE
+   ========================================================================== */
+
+:root {
+  /* Seamless Antique Paper Palette — #EFE6D4 matches <meta name="theme-color"> 1:1! */
+  --paper: #EFE6D4;
+  --paper-center: #F5EFE2;
+  --paper-deep: #E4D7BE;
+  --paper-soft: #FAF5EA;
+  --paper-card: rgba(248, 242, 229, 0.96);
+
+  /* Procedural Cotton-Rag Fibre Grain (0 KB external image — real-time SVG feTurbulence) */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.29 0 0 0 0 0.15 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Procedural Organic Aged Parchment Patina Blotches (Bhojpatra / Handmade Sheet Feel) */
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.56 0 0 0 0 0.39 0 0 0 0 0.20 0 0 0 0.13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+
+  /* Delicate Laid-Paper Horizontal Cellulose Fibres */
+  --paper-laid: repeating-linear-gradient(
+    0deg,
+    rgba(116, 82, 44, 0.018) 0px,
+    rgba(116, 82, 44, 0.018) 1px,
+    transparent 1px,
+    transparent 5px
+  );
+}
+
+html, body {
+  background-color: #EFE6D4;
+}
+
+/* 1. Actual Procedural Handmade Paper Background (Grid View, List View, Reels, PDP, Loader) */
+.ribbon-viewport,
+.list-viewport {
+  background-color: #EFE6D4;
+  background-image:
+    var(--paper-grain),
+    var(--paper-mottle),
+    var(--paper-laid),
+    linear-gradient(180deg, #EFE6D4 0%, rgba(239, 230, 212, 0.0) 9%),
+    radial-gradient(ellipse 76% 64% at 50% 44%, rgba(252, 248, 239, 0.72) 0%, rgba(245, 238, 224, 0.26) 56%, rgba(168, 128, 76, 0.15) 100%),
+    radial-gradient(ellipse 100% 34% at 50% 100%, rgba(154, 112, 62, 0.16) 0%, transparent 72%);
+  background-size: 220px 220px, 360px 360px, auto, auto, auto, auto;
+  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
+  background-position: 0 0, 0 0, 0 0, top center, center, bottom center;
+  box-shadow: inset 0 -18px 42px -18px rgba(118, 82, 42, 0.20), inset 16px 0 36px -22px rgba(118, 82, 42, 0.18), inset -16px 0 36px -22px rgba(118, 82, 42, 0.18);
+}
+
+@media (min-width: 640px) {
+  .ribbon-viewport,
+  .list-viewport,
+  .pdp-page {
+    box-shadow:
+      0 24px 80px rgba(34, 24, 12, 0.22),
+      0 0 0 1px rgba(56, 42, 26, 0.12),
+      inset 14px 0 34px -20px rgba(118, 82, 42, 0.18),
+      inset -14px 0 34px -20px rgba(118, 82, 42, 0.18);
+  }
+}
+
+.list-reel-layer,
+.pdp-reel-layer,
+.pdp-slide-item.is-editorial-slide {
+  background-color: #EFE6D4;
+  background-image:
+    var(--paper-grain),
+    var(--paper-mottle),
+    radial-gradient(ellipse at 50% 45%, rgba(252, 248, 239, 0.65) 0%, rgba(168, 128, 76, 0.12) 100%);
+  background-size: 220px 220px, 360px 360px, auto;
+  background-repeat: repeat, repeat, no-repeat;
+}
+
+.loader-overlay {
+  background-color: #EFE6D4;
+}
+.loader-wash {
+  background-color: #EFE6D4;
+  background-image:
+    var(--paper-grain),
+    var(--paper-mottle),
+    linear-gradient(180deg, #EFE6D4 0%, rgba(239, 230, 212, 0) 10%),
+    radial-gradient(circle at 50% 46%, rgba(252, 248, 239, 0.78) 0%, rgba(186, 148, 98, 0.16) 100%);
+  background-size: 220px 220px, 360px 360px, auto, auto;
+  background-repeat: repeat, repeat, no-repeat, no-repeat;
+}
+
+/* Soften Loader Portal Rings so expanding edges never look harsh dark-grey */
+.portal-outer {
+  border: 1.5px solid rgba(156, 107, 59, 0.34);
+  box-shadow: 0 0 24px rgba(156, 107, 59, 0.12);
+}
+.portal-inner {
+  border: 1.3px solid rgba(116, 88, 54, 0.24);
+  background: radial-gradient(circle, rgba(252, 248, 239, 0.24) 0%, transparent 64%);
+}
+.loader-overlay.is-revealing .portal-outer {
+  opacity: 0;
+  transform: scale(15.5);
+  transition: transform 0.92s var(--ease-silk), opacity 0.78s ease-out;
+}
+.loader-overlay.is-revealing .portal-inner {
+  opacity: 0;
+  transform: scale(11.5);
+  transition: transform 0.86s var(--ease-silk) 0.06s, opacity 0.72s ease-out 0.06s;
+}
+
+/* Fade Category Tint gently away at the very top edge so Chrome Header (#EFE6D4) stays 100% seamless! */
+.paper-tint-layer {
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.65) 12%, rgba(0, 0, 0, 1) 28%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.65) 12%, rgba(0, 0, 0, 1) 28%);
+}
+body[data-active-cat="men"] .paper-tint-layer { background-color: rgba(45, 64, 48, 0.032); }
+body[data-active-cat="women"] .paper-tint-layer { background-color: rgba(164, 102, 86, 0.038); }
+body[data-active-cat="kids"] .paper-tint-layer { background-color: rgba(182, 152, 88, 0.036); }
+body[data-active-cat="health"] .paper-tint-layer { background-color: rgba(94, 86, 56, 0.038); }
+
+/* Edge Fades & Scrims matched 1:1 to Antique Paper #EFE6D4 / #F3ECDD */
+.edge-fade-top {
+  background: linear-gradient(180deg, #EFE6D4 0%, rgba(239, 230, 212, 0.68) 46%, rgba(239, 230, 212, 0) 100%);
+}
+.edge-fade-bottom {
+  height: calc(192px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse 56% 74% at 50% 68%, rgba(242, 234, 218, 0.90) 0%, rgba(242, 234, 218, 0.56) 46%, rgba(242, 234, 218, 0) 82%),
+    linear-gradient(0deg, rgba(238, 228, 208, 0.56) 0%, rgba(238, 228, 208, 0.16) 30%, rgba(238, 228, 208, 0) 100%);
+}
+.list-top-scrim {
+  background: linear-gradient(180deg, #EFE6D4 0%, rgba(239, 230, 212, 0.54) 52%, rgba(239, 230, 212, 0) 100%);
+}
+.list-bottom-scrim {
+  background: linear-gradient(0deg, rgba(239, 230, 212, 0.96) 0%, rgba(239, 230, 212, 0.84) 44%, rgba(239, 230, 212, 0) 100%);
+}
+.ribbon-card::after {
+  background: rgba(242, 234, 218, var(--card-veil, 0));
+}
+.grid-caption .caption-title,
+.grid-caption .caption-sale,
+.grid-caption .caption-mrp,
+.caption-title {
+  text-shadow: 0 1px 12px rgba(243, 236, 221, 0.98), 0 0 22px rgba(243, 236, 221, 0.92);
+}
+.dock-bare-btn {
+  filter: drop-shadow(0 0 5px rgba(243, 236, 221, 0.98)) drop-shadow(0 1px 2px rgba(243, 236, 221, 0.98));
+}
+.dock-bare-cat,
+.dock-sound-btn {
+  filter: drop-shadow(0 0 5px rgba(243, 236, 221, 0.96));
+}
+
+/* 2. EXACT GEOMETRY PARITY: Grid View & List View Rishi Muni + Khalbatta (Zero Broad/Narrow Shift!) */
+.ayurveda-scene-layer,
+.list-ayurveda-scene-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  max-height: 36vh;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.88) 56%, rgba(0, 0, 0, 0.34) 80%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.88) 56%, rgba(0, 0, 0, 0.34) 80%, rgba(0, 0, 0, 0) 100%);
+}
+.ayurveda-scene-img,
+.list-ayurveda-scene-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: multiply;
+  filter: sepia(0.08) contrast(0.96) saturate(0.88);
+}
+.ayurveda-scene-layer.has-art .ayurveda-scene-img {
+  opacity: 0.52;
+}
+/* List View slightly softer (0.33) so outer circular thumbnails stay super crisp while Rishi & Khalbatta stay visible! */
+.list-ayurveda-scene-layer.has-art .list-ayurveda-scene-img {
+  opacity: 0.33;
+}
+.list-viewport.is-video-playing .list-ayurveda-scene-layer {
+  opacity: 0.28;
+}
+.list-ayurveda-center-veil {
+  background: radial-gradient(ellipse 54% 62% at 50% 62%, rgba(242, 234, 218, 0.66) 0%, rgba(242, 234, 218, 0.24) 50%, rgba(242, 234, 218, 0) 84%);
+}
+
+/* 3. FULL-HEIGHT EXPANDED APOTHECARY MENU DRAWER (Procedural Paper Texture + Zero Half-Open Cut-Off!) */
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel {
+  background-color: #F4ECDC;
+  background-image:
+    var(--paper-grain),
+    var(--paper-mottle),
+    linear-gradient(170deg, rgba(252, 248, 240, 0.96) 0%, rgba(239, 229, 210, 0.97) 100%);
+  background-size: 220px 220px, 360px 360px, auto;
+  background-repeat: repeat, repeat, no-repeat;
+}
+
+.corner-menu-inner {
+  height: 100%;
+  max-height: none;
+  padding: 0 15px 12px 15px;
+  gap: 6px;
+}
+.corner-menu-top {
+  height: 44px;
+}
+.corner-menu-scroll {
+  gap: 10px;
+  padding: 4px 2px 6px 2px;
+}
+.menu-sec-heading {
+  padding: 0 4px 2px 4px;
+}
+.menu-nav-item {
+  min-height: 35px;
+  padding: 4.5px 8px;
+}
+.menu-nav-ico {
+  width: 26px;
+  height: 26px;
+}
+.menu-nav-label {
+  font-size: 15.5px;
+}
+.menu-care-card {
+  padding: 10px 12px;
+  gap: 6px;
+  background: rgba(252, 248, 240, 0.80);
+}
+.menu-wa-cta {
+  height: 38px;
+}
+.menu-brand-footer {
+  padding-top: 8px;
+}
+
+/* 4. COHESIVE HANDMADE PAPER BACKDROP ON ALL POLICY / ABOUT EDITORIAL PAGES */
+.info-page-sheet {
+  background-color: #F4ECDC;
+  background-image:
+    var(--paper-grain),
+    var(--paper-mottle),
+    var(--paper-laid),
+    linear-gradient(180deg, rgba(252, 248, 240, 0.94) 0%, rgba(239, 229, 210, 0.96) 100%);
+  background-size: 220px 220px, 360px 360px, auto, auto;
+  background-repeat: repeat, repeat, repeat, no-repeat;
+}
+.dt-page-hero {
+  background: rgba(255, 253, 248, 0.86);
+}
+.dt-page-sec {
+  background: rgba(255, 253, 248, 0.72);
 }
