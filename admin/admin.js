@@ -619,7 +619,7 @@
     $("kpiMonthRev").textContent = fmtMoney(monthRev);
     $("kpiUsersCnt").textContent = String(totalUsersCnt);
     $("kpiFulfilledCnt").textContent = String(fulfilledCnt);
-    $("kpiProdCnt").textContent = String(activeProdCnt);
+    $("kpiProdCnt").innerHTML = `${activeProdCnt}<span class="tri-denom"> / ${state.products.length}</span>`;
     $("kpiLowStockCnt").textContent = String(lowStockList.length);
     $("kpiAllOrdersCnt").textContent = String(validOrders.length);
 
@@ -705,6 +705,7 @@
     $("qpStock").value = p.stock_qty;
     $("qpActive").checked = Boolean(p.is_active);
     $("qpDeleteSlider").value = "0";
+    if ($("qpCloneSlider")) $("qpCloneSlider").value = "0";
     $("quickProdBackdrop").hidden = false;
   }
 
@@ -1437,8 +1438,26 @@
     $("qpStockInc").addEventListener("click", () => { $("qpStock").value = (Number($("qpStock").value) || 0) + 1; });
     $("qpSaveBtn").addEventListener("click", saveQuickProdChanges);
     $("qpFullEditBtn").addEventListener("click", () => { const p = state.products.find((x) => x.id === state.quickProdId); if (p) openProductModal(p, false); });
-    $("qpCloneBtn").addEventListener("click", () => { const p = state.products.find((x) => x.id === state.quickProdId); if (p) openProductModal(p, true); });
-    $("qpDeleteSlider").addEventListener("change", () => { if (Number($("qpDeleteSlider").value) >= 90) deleteProductById(state.quickProdId); else $("qpDeleteSlider").value = "0"; });
+    const handleCloneSwipe = () => {
+      const val = Number($("qpCloneSlider").value);
+      if (val >= 88) {
+        haptic(18);
+        const p = state.products.find((x) => x.id === state.quickProdId);
+        $("qpCloneSlider").value = "0";
+        if (p) openProductModal(p, true);
+      } else {
+        $("qpCloneSlider").value = "0";
+      }
+    };
+    const handleDeleteSwipe = () => {
+      const val = Number($("qpDeleteSlider").value);
+      if (val >= 88) deleteProductById(state.quickProdId);
+      else $("qpDeleteSlider").value = "0";
+    };
+    $("qpCloneSlider").addEventListener("change", handleCloneSwipe);
+    $("qpCloneSlider").addEventListener("touchend", handleCloneSwipe);
+    $("qpDeleteSlider").addEventListener("change", handleDeleteSwipe);
+    $("qpDeleteSlider").addEventListener("touchend", handleDeleteSwipe);
 
     $("closeProdModalBtn").addEventListener("click", () => closeProductModal(true));
     $("cancelProdBtn").addEventListener("click", () => closeProductModal(true));

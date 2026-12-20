@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#DCE2C8" />
-  <title>Dharatatva Admin — v37</title>
+  <title>Dharatatva Admin — v38</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
   <link rel="stylesheet" href="admin.css?v=37" />
 </head>
@@ -16,7 +16,7 @@
       <div class="login-brand">
         <div class="login-logo-box"><img src="../assets/logo.svg" alt="Dharatatva" /></div>
         <h1>DHARATATVA</h1>
-        <p>Apothecary Admin · v37</p>
+        <p>Apothecary Admin · v38</p>
       </div>
 
       <form id="loginForm" class="login-form">
@@ -33,7 +33,7 @@
       </form>
 
       <div id="demoNoticeBox" class="demo-notice" hidden>
-        <p><strong>Local Preview Mode:</strong> Cloudflare D1 abhi connected nahi hai. Naya v37 UI test karne ke liye kholein:</p>
+        <p><strong>Local Preview Mode:</strong> Cloudflare D1 abhi connected nahi hai. Naya v38 UI test karne ke liye kholein:</p>
         <button type="button" id="enterDemoBtn" class="btn-soft btn-full">Open Local Preview</button>
       </div>
     </div>
@@ -573,15 +573,20 @@
           </div>
         </div>
 
-        <div class="pair-grid">
-          <button type="button" id="qpSaveBtn" class="btn-dark btn-sm">✓ Update</button>
-          <button type="button" id="qpFullEditBtn" class="btn-soft btn-sm">Full Edit →</button>
+        <div class="qp-actions-row">
+          <button type="button" id="qpFullEditBtn" class="btn-soft btn-sm qp-compact-btn">Full Edit →</button>
+          <button type="button" id="qpSaveBtn" class="btn-dark btn-sm qp-compact-btn">✓ Update</button>
         </div>
-        <button type="button" id="qpCloneBtn" class="btn-ghost btn-sm btn-full">Clone Product</button>
 
-        <div class="slide-danger-wrap">
-          <span class="slide-danger-label">Slide to Delete →</span>
-          <input type="range" id="qpDeleteSlider" class="slide-danger-range" min="0" max="100" value="0" aria-label="Slide to delete product" />
+        <div class="qp-swipers-row">
+          <div class="slide-action-wrap is-delete">
+            <span class="slide-action-label">Slide Delete →</span>
+            <input type="range" id="qpDeleteSlider" class="slide-action-range" min="0" max="100" value="0" aria-label="Slide to delete product" />
+          </div>
+          <div class="slide-action-wrap is-clone">
+            <span class="slide-action-label">Slide Clone →</span>
+            <input type="range" id="qpCloneSlider" class="slide-action-range" min="0" max="100" value="0" aria-label="Slide to clone product" />
+          </div>
         </div>
       </div>
     </section>
