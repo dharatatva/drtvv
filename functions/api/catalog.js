@@ -6,6 +6,7 @@ const PUBLIC_SETTING_KEYS = new Set([
   "cod_fee",
   "online_discount",
   "cod_enabled",
+  "cod_unavail_msg",
   "show_coupon_on_checkout",
   "free_shipping_min",
   "shipping_fee",
