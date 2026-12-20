@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dharatatva" />
 
-  <link rel="stylesheet" href="css/step1.css?v=30" />
+  <link rel="stylesheet" href="css/step1.css?v=31" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -310,9 +310,8 @@
       <div id="cornerMenuInner" class="corner-menu-inner">
         <div class="corner-menu-top">
           <button type="button" id="menuCloseBtn" class="morph-close-btn" aria-label="Close menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
             </svg>
           </button>
           <span class="corner-menu-kicker" data-i18n="brandKicker">ELEMENTS OF EARTH</span>
@@ -419,29 +418,29 @@
             </ul>
           </div>
 
-          <!-- CUSTOMER SERVICE FROSTED CARD (Adapted cleanly to Dharatatva Ivory Theme!) -->
-          <div class="menu-care-card">
-            <div class="menu-care-head">
-              <strong data-i18n="menuCareTitle">Customer Service</strong>
-              <span class="menu-live-badge"><i aria-hidden="true"></i><span data-i18n="menuLiveBadge">LIVE ASSISTANCE</span></span>
+          <!-- CUSTOMER SERVICE: Background-Free Parallel Layout (Info Left | Circular WhatsApp Icon Right) -->
+          <div class="menu-care-card menu-care-parallel">
+            <div class="menu-care-left">
+              <div class="menu-care-head">
+                <strong data-i18n="menuCareTitle">Customer Service</strong>
+                <span class="menu-live-badge"><i aria-hidden="true"></i><span data-i18n="menuLiveBadge">LIVE</span></span>
+              </div>
+              <div class="menu-care-meta">
+                <div><span>Hours:</span> Mon–Sat · 9:30 AM – 6:30 PM</div>
+                <div><span>Desk:</span> care@dharatatva.com</div>
+              </div>
             </div>
-            <div class="menu-care-meta">
-              <div><span>Sanctum Hours:</span> Mon – Sat · 9:30 AM – 6:30 PM</div>
-              <div><span>Care Desk:</span> care@dharatatva.com</div>
-            </div>
-            <button type="button" class="menu-wa-cta" data-menu-action="support">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
-              <span data-i18n="menuChatWa">Chat on WhatsApp</span>
+            <button type="button" class="menu-wa-icon-btn" data-menu-action="support" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path>
+                <path d="M9.6 9.3c-.2-.5-.4-.5-.7-.5h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4l-1.9-.9c-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9Z" fill="currentColor" stroke="none"></path>
+              </svg>
             </button>
           </div>
 
-          <!-- Subtle Utility Strip (Replay Intro + Install App) -->
-          <div class="menu-utility-row">
-            <button type="button" class="menu-util-btn" data-menu-action="replay" data-i18n="menuReplay">Replay Intro</button>
-            <span id="pwaInstallRow" hidden>
-              <span class="menu-util-dot" aria-hidden="true">·</span>
-              <button type="button" id="pwaInstallBtn" class="menu-util-btn menu-install-link" data-i18n="menuInstall">Install App</button>
-            </span>
+          <!-- PWA Install Prompt (Shown only when browser offers app install) -->
+          <div id="pwaInstallRow" class="menu-utility-row" hidden>
+            <button type="button" id="pwaInstallBtn" class="menu-util-btn menu-install-link" data-i18n="menuInstall">Install App</button>
           </div>
         </div>
 
@@ -1223,6 +1222,6 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=14"></script>
-  <script defer src="js/step1.js?v=30"></script>
+  <script defer src="js/step1.js?v=31"></script>
 </body>
 </html>
