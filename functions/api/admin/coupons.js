@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON" }, 400); }
 
   if (b.settings && typeof b.settings === "object") {
-    const allowed = ["brand_name", "whatsapp_phone", "cod_fee", "free_shipping_min", "shipping_fee", "sender_address", "gstin"];
+    const allowed = ["brand_name", "whatsapp_phone", "cod_fee", "online_discount", "cod_enabled", "show_coupon_on_checkout", "free_shipping_min", "shipping_fee", "sender_address", "gstin"];
     const stmts = [];
     for (const k of allowed) {
       if (b.settings[k] !== undefined) {
