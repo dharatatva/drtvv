@@ -3374,6 +3374,7 @@
         vb.className = "pdp-var-btn" + (idx === 0 ? " is-active" : "");
         vb.textContent = v.label;
         vb.addEventListener("click", function () {
+          try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
           state.pdpVariantIdx = idx;
           dom.pdpVariantsRow.querySelectorAll(".pdp-var-btn").forEach(function (el, k) {
             el.classList.toggle("is-active", k === idx);
@@ -5129,15 +5130,18 @@
     });
 
     dom.pdpQtyDec.addEventListener("click", function () {
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
       if (state.pdpQty > 1) { state.pdpQty -= 1; syncPdpCardValues(); }
     });
     dom.pdpQtyInc.addEventListener("click", function () {
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
       if (state.pdpQty < 10) { state.pdpQty += 1; syncPdpCardValues(); }
     });
     function handlePdpAddCurrent() {
       if (!state.pdpProduct) return;
       var info = getActivePdpPrice();
       if (info.stockQty <= 0) { showToast(t("outOfStock")); return; }
+      try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
       var q = state.pdpQty;
       state.pdpQty = 1;
       syncPdpCardValues();
