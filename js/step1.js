@@ -566,6 +566,7 @@
   var PDP_RING_CIRC = 116.24;
   var deferredInstallPrompt = null;
   var pendingDeepLinkId = "";
+  var pendingDeepPage = "";
   var isPoppingHistory = false;
   var baseDocTitle = document.title;
 
@@ -724,19 +725,45 @@
   }
 
   function checkInitialDeepLink() {
-    var h = window.location.hash || "";
+    var h = (window.location.hash || "").trim();
     if (h.indexOf("#product/") === 0) {
       pendingDeepLinkId = decodeURIComponent(h.slice(9));
+      return;
     }
+    var pageAlias = {
+      "about": "about", "about-dharatatva": "about", "story": "about",
+      "shipping": "shipping", "shipping-policy": "shipping",
+      "refund": "refund", "returns": "refund", "refund-policy": "refund",
+      "cancellation": "cancellation", "cancellation-policy": "cancellation",
+      "privacy": "privacy", "privacy-policy": "privacy",
+      "terms": "terms", "terms-and-conditions": "terms",
+      "track": "track", "faq": "faq"
+    };
+    if (h.indexOf("#page/") === 0 || h.indexOf("#info-") === 0) {
+      var slug = decodeURIComponent(h.slice(6)).toLowerCase();
+      if (pageAlias[slug]) pendingDeepPage = pageAlias[slug];
+      return;
+    }
+    var pathSlug = (window.location.pathname || "").replace(/^\/+|\/+$/g, "").toLowerCase();
+    if (pageAlias[pathSlug]) pendingDeepPage = pageAlias[pathSlug];
   }
 
   function tryOpenPendingDeepLink() {
-    if (!pendingDeepLinkId || state.pdpOpen) return;
-    var prod = PRODUCTS.find(function (p) { return p.id === pendingDeepLinkId; });
-    if (prod) {
-      pendingDeepLinkId = "";
+    if (pendingDeepLinkId && !state.pdpOpen) {
+      var prod = PRODUCTS.find(function (p) { return p.id === pendingDeepLinkId; });
+      if (prod) {
+        pendingDeepLinkId = "";
+        isPoppingHistory = true;
+        openProductPage(prod, null, state.view);
+        setTimeout(function () { isPoppingHistory = false; }, 80);
+        return;
+      }
+    }
+    if (pendingDeepPage && !state.infoOpen) {
+      var pg = pendingDeepPage;
+      pendingDeepPage = "";
       isPoppingHistory = true;
-      openProductPage(prod, null, state.view);
+      openInfoSheet(pg);
       setTimeout(function () { isPoppingHistory = false; }, 80);
     }
   }
@@ -873,7 +900,7 @@
       dom.cornerMenuInner.style.width = mw + "px";
       if (state.menuOpen) {
         dom.cornerMenuPanel.style.width = mw + "px";
-        dom.cornerMenuPanel.style.height = Math.min(metrics.vh - 16, Math.ceil(dom.cornerMenuInner.scrollHeight) + 2) + "px";
+        dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
       }
     }
     if (dom.userMenuAnchor && dom.userMenuInner) {
@@ -1201,9 +1228,8 @@
       dom.bgCategoryStage.style.transform = "translate3d(0," + bgParallaxY + "px,0)";
     }
     if (dom.ayurvedaSceneLayer && globalRiseP >= 0.99) {
-      var scPx = (Math.sin(scrollPos * 0.55) * -3.2).toFixed(1);
-      var scPy = (Math.cos(scrollPos * 0.45) * 3.2).toFixed(1);
-      dom.ayurvedaSceneLayer.style.transform = "translate3d(" + scPx + "px," + scPy + "px,0)";
+      var scPy = (Math.cos(scrollPos * 0.45) * 2.4).toFixed(1);
+      dom.ayurvedaSceneLayer.style.transform = "translate3d(0," + scPy + "px,0)";
     }
     if (dom.ayurvedaScriptLayer) {
       var lipiPy = (Math.sin(scrollPos * 0.35) * -6.0).toFixed(1);
@@ -1239,9 +1265,9 @@
         cardOp *= topFade;
         cardScale *= (0.76 + 0.24 * topFade);
       }
-      /* Emerge cleanly from soft mist ABOVE the product title & ADD pill (zero collision with bottom caption!) */
-      if (pt.u > 0.74) {
-        var botFade = Math.max(0, 1 - (pt.u - 0.74) / 0.14);
+      /* Emerge cleanly from soft mist ABOVE the product title & ADD pill (zero ghost peek behind caption!) */
+      if (pt.u > 0.67) {
+        var botFade = Math.max(0, 1 - (pt.u - 0.67) / 0.10);
         cardOp *= botFade;
         cardScale *= (0.86 + 0.14 * botFade);
       }
@@ -2016,7 +2042,7 @@
           canvas.width = w;
           canvas.height = h;
           var ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#F4EDDF";
+          ctx.fillStyle = "#EFE6D4";
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
           canvas.toBlob(function (blob) {
@@ -3554,6 +3580,19 @@
     closeInfoSheet();
   }
 
+  function measureCornerMenuHeight() {
+    var maxH = Math.max(360, (metrics.vh || window.innerHeight || 800) - 16);
+    if (!dom.cornerMenuInner) return maxH;
+    var topEl = dom.cornerMenuInner.querySelector(".corner-menu-top");
+    var scrollEl = dom.cornerMenuInner.querySelector(".corner-menu-scroll");
+    var footEl = dom.cornerMenuInner.querySelector(".corner-menu-footer");
+    if (topEl && scrollEl && footEl) {
+      var needed = topEl.offsetHeight + scrollEl.scrollHeight + footEl.offsetHeight + 30;
+      return Math.min(maxH, Math.ceil(needed));
+    }
+    return Math.min(maxH, Math.ceil(dom.cornerMenuInner.scrollHeight) + 24);
+  }
+
   function openMenu() {
     if (loaderActive || state.menuOpen) return;
     clearListTimers(menuCloseTimers);
@@ -3567,7 +3606,7 @@
 
     var fullW = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
     dom.cornerMenuInner.style.width = fullW + "px";
-    var fullH = Math.min(metrics.vh - 16, Math.max(520, Math.ceil(dom.cornerMenuInner.scrollHeight) + 2));
+    var fullH = measureCornerMenuHeight();
 
     dom.cornerMenuPanel.classList.remove("is-closing");
     dom.cornerMenuPanel.style.width = "38px";
@@ -4820,7 +4859,7 @@
     if (state.view !== "grid") switchView("grid");
 
     // Fast-skip intro if user arrived via direct shareable #product/<id> deep link!
-    if (!isReplay && pendingDeepLinkId) {
+    if (!isReplay && (pendingDeepLinkId || pendingDeepPage)) {
       finishLoaderImmediately();
       return;
     }
