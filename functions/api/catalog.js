@@ -4,6 +4,9 @@ const PUBLIC_SETTING_KEYS = new Set([
   "brand_name",
   "whatsapp_phone",
   "cod_fee",
+  "online_discount",
+  "cod_enabled",
+  "show_coupon_on_checkout",
   "free_shipping_min",
   "shipping_fee",
 ]);

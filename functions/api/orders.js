@@ -65,9 +65,19 @@ export async function onRequestPost(context) {
   const settingsRes = await env.DB.prepare("SELECT key, value FROM settings").all();
   const cfg = {};
   for (const row of settingsRes.results || []) cfg[row.key] = row.value;
+  const codEnabled = String(cfg.cod_enabled ?? "1").trim() !== "0";
+  const showCouponOnCheckout = String(cfg.show_coupon_on_checkout ?? "1").trim() !== "0";
+  const onlineDiscountAmt = cleanInt(cfg.online_discount, 0, 0, 5000);
   const codFee = cleanInt(cfg.cod_fee, 40, 0, 500);
   const freeShipMin = cleanInt(cfg.free_shipping_min, 499, 0, 50000);
   const baseShipping = cleanInt(cfg.shipping_fee, 50, 0, 500);
+
+  if (paymentMode === "COD" && !codEnabled) {
+    return jsonResponse({
+      ok: false,
+      error: `Pincode ${pincode} par Cash on Delivery abhi temporarily unavailable hai. Kripya UPI / Online se order place karein.`,
+    }, 400);
+  }
 
   // Verify every item's LIVE price & stock directly from D1 (NEVER trust browser price!)
   const verifiedItems = [];
@@ -128,10 +138,10 @@ export async function onRequestPost(context) {
     });
   }
 
-  // Server-side coupon calculation
+  // Server-side coupon calculation (honors Admin show_coupon_on_checkout flag)
   let discount = 0;
   let appliedCoupon = "";
-  if (couponCode) {
+  if (showCouponOnCheckout && couponCode) {
     const cp = await env.DB.prepare(
       "SELECT * FROM coupons WHERE code = ? AND is_active = 1"
     ).bind(couponCode).first();
@@ -148,6 +158,12 @@ export async function onRequestPost(context) {
       }
     }
   }
+
+  // Apply Admin-configured instant Online / UPI discount when paymentMode === 'UPI'
+  const onlineDiscount = (paymentMode === "UPI" && onlineDiscountAmt > 0)
+    ? Math.min(Math.max(0, subtotal - discount), onlineDiscountAmt)
+    : 0;
+  discount += onlineDiscount;
 
   const netSubtotal = Math.max(0, subtotal - discount);
   let shippingFee = netSubtotal >= freeShipMin ? 0 : baseShipping;
