@@ -1877,7 +1877,7 @@
       pdpUnfoldTimers.push(setTimeout(function () {
         draining = false;
         drainQueue();
-      }, 115));
+      }, 65));
     }
 
     if (typeof IntersectionObserver === "function") {
@@ -1889,7 +1889,7 @@
             drainQueue();
           }
         });
-      }, { root: scrollRoot, threshold: 0.04, rootMargin: "0px 0px -10px 0px" });
+      }, { root: scrollRoot, threshold: 0.01, rootMargin: "0px 0px 90px 0px" });
 
       items.forEach(function (el) { pdpUnfoldObs.observe(el); });
     } else {
@@ -2042,7 +2042,7 @@
           canvas.width = w;
           canvas.height = h;
           var ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#EFE6D4";
+          ctx.fillStyle = "#E8DCC5";
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
           canvas.toBlob(function (blob) {
