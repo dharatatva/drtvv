@@ -7412,3 +7412,276 @@ body.is-pdp-open .list-caption {
   color: #B42318 !important;
   font-weight: 700;
 }
+/* ==========================================================================
+   V38 PDP & DRAWER PRECISION POLISH:
+   1. Deeper Bottom-Left & Bottom-Right Curve on PDP Top Photo Frame + Balanced Ratio
+   2. Unified Persistent Bottom Tab Capsule (Stays in place when opened, Upward Curved Pointer Beak -> Drawer ABOVE, Sound EQ swaps cleanly to ×)
+   3. Faded Translucent Review Cards (Embossed Paper Visible Behind) + Right-Aligned Photo Stack Expanding Leftward
+   4. Background-Free & Border-Free Editorial FAQ Items Separated by Clean Gap & Hairline Divider
+   ========================================================================== */
+
+/* 1. Deeper, More Appealing Bottom-Left & Bottom-Right Curve + Balanced Top/Bottom Ratio */
+.pdp-stage-shell {
+  padding: 0 0 calc(12px + env(safe-area-inset-bottom, 0px)) 0;
+  gap: 0;
+}
+.pdp-media-frame {
+  flex: 1 1 0%;
+  border-radius: 0 0 38px 38px !important;
+  box-shadow: 0 18px 38px -18px rgba(32, 22, 10, 0.28);
+}
+.pdp-play-btn {
+  right: 16px;
+  bottom: 14px;
+}
+
+/* Slightly More Spacious & Elevated Bottom Product Info Area */
+.pdp-info-dock {
+  padding: 13px 15px 8px 15px;
+  gap: 9px;
+}
+.pdp-info-name {
+  font-size: clamp(19px, 5.2vw, 22px);
+}
+.pdp-dock-row3 {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.pdp-explore-cue {
+  padding-top: 4px;
+  padding-left: 2px;
+  transition: opacity 0.22s ease;
+}
+.pdp-page.is-tab-open .pdp-explore-cue {
+  opacity: 0;
+}
+
+/* 2. UNIFIED PERSISTENT BOTTOM TAB BAR (Closed State + Open State in the EXACT Same Position!) */
+.pdp-bottom-tab-dock {
+  position: relative;
+  z-index: 82;
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 4px 12px 2px 12px;
+  overflow: visible;
+}
+.pdp-bottom-tab-dock .pdp-overlay-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 11px;
+  overflow: visible;
+}
+
+/* Prominent Highlighted Embossed-Paper Tab Capsule (Never looks dull or buried!) */
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 3.5px;
+  border-radius: 999px;
+  background-color: #DFCFAE !important;
+  background-image:
+    linear-gradient(180deg, rgba(235, 220, 192, 0.78) 0%, rgba(212, 192, 156, 0.88) 100%),
+    var(--paper-grain),
+    var(--paper-mottle) !important;
+  background-size: auto, 180px 180px, 380px 380px !important;
+  border: 1.2px solid rgba(64, 42, 20, 0.34) !important;
+  box-shadow:
+    0 10px 24px -10px rgba(24, 15, 6, 0.36),
+    inset 0 1px 0 rgba(255, 250, 238, 0.62) !important;
+  overflow: visible;
+}
+
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  height: 31px;
+  padding: 0 5px;
+  font-size: 9.8px;
+  gap: 3px;
+  color: #24190E !important;
+  opacity: 0.90 !important;
+  font-weight: 800;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico {
+  width: 12px;
+  height: 12px;
+  color: var(--forest-deep);
+}
+.pdp-bottom-tab-dock .pdp-ov-tab.is-active {
+  opacity: 1 !important;
+  background: var(--forest-deep) !important;
+  color: #FAF3E3 !important;
+  border-color: var(--forest-deep) !important;
+  box-shadow: 0 5px 14px -4px rgba(18, 30, 20, 0.56) !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab.is-active .pdp-tab-ico {
+  color: #FAF3E3 !important;
+}
+@media (max-width: 375px) {
+  .pdp-bottom-tab-dock .pdp-ov-tab { padding: 0 3.5px; font-size: 9.2px; gap: 2.5px; }
+  .pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico { width: 11px; height: 11px; }
+}
+
+/* Upward Smooth Curved Pointer Beak (Emerges from TOP of Bottom Tab Capsule pointing UP into Drawer!) */
+.dt-ov-curved-notch.is-upward {
+  top: -9.5px;
+  bottom: auto;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 -2px 3px rgba(34, 24, 12, 0.08));
+  transition: transform 0.32s var(--ease-silk), opacity 0.22s ease;
+}
+.pdp-page.is-tab-open .dt-ov-curved-notch.is-upward {
+  opacity: 1;
+}
+.dt-ov-curved-notch.is-upward svg path:first-child {
+  fill: #D8C5A2;
+}
+.dt-ov-curved-notch.is-upward svg path:last-child {
+  stroke: rgba(64, 42, 20, 0.36);
+}
+
+/* Right End Slot: Sound EQ (Closed) <-> Circular × Close (Open) with Comfortable Space! */
+.pdp-dock-end-slot {
+  position: relative;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdp-dock-sound {
+  position: absolute;
+  inset: 0;
+  width: 38px;
+  height: 38px;
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  transition: opacity 0.22s ease, transform 0.24s var(--ease-silk);
+}
+.pdp-page.is-tab-open .pdp-dock-sound {
+  opacity: 0;
+  transform: scale(0.72);
+  pointer-events: none;
+}
+
+.pdp-dock-close {
+  position: absolute;
+  inset: 0;
+  width: 38px !important;
+  height: 38px !important;
+  opacity: 0;
+  transform: scale(0.72) rotate(-45deg);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.26s var(--ease-silk);
+}
+.pdp-page.is-tab-open .pdp-dock-close {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  pointer-events: auto;
+}
+
+/* Drawer Opens Cleanly ABOVE the Persistent Bottom Tab Capsule & Upward Beak! */
+.pdp-tab-overlay {
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 2px) !important;
+  left: var(--edge-gap);
+  right: var(--edge-gap);
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 70;
+  transform: translate3d(0, 26px, 0) scale(0.98);
+  transition: transform 0.34s var(--ease-silk), opacity 0.24s ease, visibility 0s linear 0.34s;
+}
+.pdp-page.is-tab-open .pdp-tab-overlay {
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.36s var(--ease-silk), opacity 0.22s ease, visibility 0s linear 0s;
+}
+.pdp-white-pill {
+  display: none !important;
+}
+
+/* 3. REVIEWS POLISH: Faded Translucent Review Cards + Right-Aligned Photo Stack Growing Leftward! */
+.dt-rev-card {
+  background: rgba(252, 247, 237, 0.22) !important;
+  border: 1px solid rgba(68, 48, 26, 0.19) !important;
+  box-shadow: 0 12px 26px -18px rgba(34, 24, 12, 0.18) !important;
+}
+.dt-rev-card.is-centered {
+  background: rgba(252, 247, 237, 0.28) !important;
+  box-shadow: 0 16px 30px -18px rgba(34, 24, 12, 0.24), 0 0 0 1px rgba(132, 85, 38, 0.18) !important;
+}
+.dt-rev-card.is-text-only {
+  background: rgba(252, 247, 237, 0.20) !important;
+}
+.dt-rc-author-pill {
+  background: rgba(242, 233, 214, 0.62) !important;
+  border-color: rgba(68, 48, 26, 0.18) !important;
+}
+
+/* Right-Aligned Photo Stack: Anchors Flush-Right & Expands Leftward as Photos Increase! */
+.dt-rev-mid-grid {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+.dt-rev-photo-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 3px 0 4px 0;
+}
+.dt-rev-photo-stack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  padding-left: 4px;
+  padding-right: 2px;
+}
+
+/* 4. FAQ POLISH: Background-Free & Box-Free Directly on Embossed Paper + Gap & Hairline Separator! */
+.pdp-faqs-list {
+  gap: 0 !important;
+}
+.dt-qa-card {
+  padding: 14px 2px 16px 2px;
+  border-bottom: 1px solid rgba(68, 48, 26, 0.24);
+  background: transparent !important;
+}
+.dt-qa-card:first-child {
+  padding-top: 4px;
+}
+.dt-qa-card:last-child {
+  border-bottom: none;
+  padding-bottom: 6px;
+}
+.dt-qa-tab,
+.dt-qa-card.is-tone-forest .dt-qa-tab {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 0 6px 0 !important;
+  box-shadow: none !important;
+}
+.dt-qa-body,
+.dt-qa-card.is-tone-forest .dt-qa-body,
+.dt-qa-card.is-focused .dt-qa-body {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 10px;
+}
+.dt-qa-ans-icons {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px dashed rgba(68, 48, 26, 0.18) !important;
+  border-radius: 0 !important;
+  padding: 10px 2px 2px 2px !important;
+  margin-top: 4px;
+}
