@@ -75,6 +75,7 @@
       secRelated: "COMPLETE YOUR RITUAL",
       comboHint: "Pairs well with",
       addBagBtn: "ADD TO BAG",
+      pdpExploreCue: "Explore more about this product",
       navDetails: "Details",
       navIngredients: "Ingredients",
       navReviews: "Reviews",
@@ -109,7 +110,7 @@
       subtotal: "Subtotal",
       shippingLabel: "Shipping & Handling",
       totalPayable: "Total Payable",
-      placeOrder: "Place Order",
+      placeOrder: "PLACE ORDER",
       placingOrder: "Verifying & Placing...",
       orderSuccessTitle: "Order Received!",
       confirmWaBtn: "Confirm on WhatsApp",
@@ -163,6 +164,7 @@
       secRelated: "APNA RITUAL POORA KAREIN",
       comboHint: "Saath mein best",
       addBagBtn: "BAG MEIN JODEIN",
+      pdpExploreCue: "Is product ke baare mein aur jaanein",
       navDetails: "Jaankari",
       navIngredients: "Jadi-Booti",
       navReviews: "Reviews",
@@ -1456,7 +1458,7 @@
       pdpUnfoldTimers.push(setTimeout(function () {
         draining = false;
         drainQueue();
-      }, 210));
+      }, 115));
     }
 
     if (typeof IntersectionObserver === "function") {
@@ -3303,21 +3305,39 @@
   /* ==================== 7. FULL-SCREEN CART + LIVE CHECKOUT FLOW (/api/orders + RAZORPAY) ==================== */
   function setCartStep(step) {
     state.cartStep = step;
-    dom.cartScrollBody.hidden = step !== "bag";
-    dom.cartCheckoutBody.hidden = step !== "checkout";
-    dom.cartSuccessBody.hidden = step !== "success";
-    dom.cartFooter.hidden = step !== "bag" || !state.cart.length;
-    dom.cartBackToBagBtn.hidden = step !== "checkout";
+    var isBag = step === "bag";
+    var isChk = step === "checkout";
+    var isSuc = step === "success";
 
-    if (step === "bag") {
+    dom.cartScrollBody.hidden = isSuc;
+    if (dom.cartBagExtras) dom.cartBagExtras.hidden = !isBag;
+    dom.cartCheckoutBody.hidden = !isChk;
+    dom.cartSuccessBody.hidden = !isSuc;
+    dom.cartFooter.hidden = isSuc || !state.cart.length;
+    dom.cartBackToBagBtn.hidden = true;
+
+    if (dom.cartBagSummary) dom.cartBagSummary.hidden = !isBag;
+    if (dom.cartChkSummary) dom.cartChkSummary.hidden = !isChk;
+    if (dom.cartBagBtns) dom.cartBagBtns.hidden = !isBag;
+    if (dom.cartChkBtns) dom.cartChkBtns.hidden = !isChk;
+    if (dom.chkErrorMsg && !isChk) dom.chkErrorMsg.hidden = true;
+
+    if (isBag) {
       dom.cartDrawerKicker.textContent = t("cartKicker");
       renderCartDrawer();
-    } else if (step === "checkout") {
+      dom.cartScrollBody.scrollTop = 0;
+    } else if (isChk) {
       dom.cartDrawerKicker.textContent = t("checkoutKicker");
+      renderCartDrawer();
       prefillCheckoutForm();
       updateCheckoutTotals();
-      dom.cartCheckoutBody.scrollTop = 0;
-    } else if (step === "success") {
+      requestAnimationFrame(function () {
+        if (dom.cartCheckoutBody && dom.cartScrollBody) {
+          var targetTop = Math.max(0, dom.cartCheckoutBody.offsetTop - 92);
+          dom.cartScrollBody.scrollTo({ top: targetTop, behavior: "smooth" });
+        }
+      });
+    } else if (isSuc) {
       dom.cartDrawerKicker.textContent = t("confirmedKicker");
       dom.cartSuccessBody.scrollTop = 0;
     }
@@ -3590,7 +3610,7 @@
   }
 
   function handleCheckoutSubmit(ev) {
-    ev.preventDefault();
+    if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
     dom.chkErrorMsg.hidden = true;
 
     var name = (dom.chkName.value || "").trim();
@@ -3634,7 +3654,7 @@
     };
 
     dom.chkPlaceOrderBtn.disabled = true;
-    dom.chkPlaceOrderBtn.textContent = t("placingOrder");
+    if (dom.chkPlaceOrderTxt) dom.chkPlaceOrderTxt.textContent = t("placingOrder");
 
     fetch("/api/orders", {
       method: "POST",
@@ -3702,7 +3722,7 @@
       })
       .finally(function () {
         dom.chkPlaceOrderBtn.disabled = false;
-        dom.chkPlaceOrderBtn.textContent = t("placeOrder");
+        if (dom.chkPlaceOrderTxt) dom.chkPlaceOrderTxt.textContent = t("placeOrder");
       });
   }
 
@@ -3810,6 +3830,12 @@
       wrap.innerHTML = '<div class="cart-empty-msg">' + esc(t("emptyCart")) + '</div>';
       dom.cartFooter.hidden = true;
       dom.cartUpsellBlock.hidden = true;
+      if (state.cartStep === "checkout") {
+        state.cartStep = "bag";
+        if (dom.cartBagExtras) dom.cartBagExtras.hidden = false;
+        dom.cartCheckoutBody.hidden = true;
+        dom.cartDrawerKicker.textContent = t("cartKicker");
+      }
       state.lastAddedCartKey = "";
       return;
     }
@@ -3860,8 +3886,9 @@
     dom.cartSubtotalVal.textContent = fmtPrice(sub);
     var remFree = STORE_SETTINGS.free_shipping_min - sub;
     dom.cartShipHint.textContent = remFree <= 0 ? "FREE" : ("Add " + fmtPrice(remFree) + " for FREE");
-    dom.cartFooter.hidden = state.cartStep !== "bag";
+    dom.cartFooter.hidden = state.cartStep === "success";
     renderCartUpsell();
+    if (state.cartStep === "checkout") updateCheckoutTotals();
   }
 
   /* ==================== INFO SHEET: STORY, FAQ, LIVE TRACKING & LEGAL POLICIES ==================== */
@@ -4502,12 +4529,12 @@
       "pdpWhitePill", "pdpPillRestoreBtn", "pdpPillThumb", "pdpPillName", "pdpPillPrice", "pdpPillAddBtn", "pdpSoundBtn",
       "catPopupScrim", "bottomDock", "btnViewGrid", "btnViewList", "catPopup", "catPillBtn", "catPillLabel", "soundToggleBtn",
       "cartScrim", "cartDrawerAnchor", "cartDrawerPanel", "cartDrawerInner", "cartBackToBagBtn", "cartDrawerKicker", "cartHeaderMeta", "cartCloseBtn",
-      "cartScrollBody", "cartItemsList", "cartUpsellBlock", "cartUpsellStrip", "cartPromiseNotes",
+      "cartScrollBody", "cartItemsList", "cartBagExtras", "cartUpsellBlock", "cartUpsellStrip", "cartPromiseNotes",
       "cartCheckoutBody", "checkoutForm", "chkName", "chkPhone", "chkEmail", "chkAddress", "chkCity", "chkPincode", "chkState",
       "chkOptToggle", "chkOptionalWrap", "chkCouponSection", "chkCouponToggleBtn", "chkCouponToggleTxt", "chkCouponExpand", "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payUpiBadge", "payUpiHint", "payCardCod", "payCodHint", "payCodNotice",
-      "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn",
+      "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt",
       "cartSuccessBody", "successOrderIdLine", "successSummaryBox", "successWaBtn", "successTrackBtn", "successContinueBtn",
-      "cartFooter", "cartSubtotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
+      "cartFooter", "cartBagSummary", "cartChkSummary", "cartBagBtns", "cartChkBtns", "cartChkBackBtn", "cartSubtotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
       "dtToast",
       "loaderOverlay", "loaderWash", "loaderPortalOuter", "loaderPortalInner", "skipBtn",
@@ -4744,6 +4771,12 @@
       });
     });
     dom.checkoutForm.addEventListener("submit", handleCheckoutSubmit);
+    if (dom.cartChkBackBtn) {
+      dom.cartChkBackBtn.addEventListener("click", function () { setCartStep("bag"); });
+    }
+    if (dom.chkPlaceOrderBtn) {
+      dom.chkPlaceOrderBtn.addEventListener("click", function () { handleCheckoutSubmit(); });
+    }
 
     dom.successWaBtn.addEventListener("click", function () {
       var o = state.lastOrder;
