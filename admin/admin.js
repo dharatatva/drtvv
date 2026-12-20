@@ -1,10 +1,11 @@
 /**
- * Dharatatva Admin Controller — v36 Sweet & Simple Reference Reset
- * - 2-Tier Curved Shrinking/Expanding Capsule Navigation
- * - 100% Reference-Matched Voice Tasks & Reminders (Continuous Speech + Hinglish/English Date/Time Auto-Parse + Undo Snackbar)
- * - Segregated Tabbed Settings Sheet (Checkout | Coupons | Pages) + Dedicated Edit Store Profile Sheet
- * - Minimal COD & Coupon Switches (Auto Red Pincode Unserviceable Message on Storefront)
- * - Compact + Expense Sheet, 3-Col Product Grid + Quick Sheet + Slide-to-Delete, One-Screen Order Command
+ * Dharatatva Admin Controller — v37 Precision Polish
+ * - Fixed relative /admin/ asset resolution (all 29+ product images & previews render cleanly)
+ * - Backdrop tap lock (sheets close ONLY via × / Cancel with crisp haptic vibration)
+ * - Collapsible COD & Coupon switch cards (OFF = shrunk, ON = expanded, instant toggle save)
+ * - Expenses & Pages CMS removed; Data hero shows Total Users, Fulfilled & All Orders
+ * - Larger bottom main capsule + horizontally sliding sub-menu with concave curved SVG notch
+ * - Mobile-optimized 1-tap Voice Tasks & Reminders (auto-stop, auto Date/Time, Undo)
  */
 (function () {
   "use strict";
@@ -12,14 +13,13 @@
   const $ = (id) => document.getElementById(id);
 
   const ICONS = {
-    data: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>',
-    products: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>',
-    newOrd: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>',
-    shipped: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h9v12Z"></path><path d="M14 9h4l3 3v4a1 1 0 0 1-1 1h-1"></path><circle cx="7.5" cy="17.5" r="2"></circle><circle cx="16.5" cy="17.5" r="2"></circle></svg>',
-    allOrd: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>',
-    overview: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
-    customers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>',
-    expenses: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"></rect><circle cx="12" cy="12" r="2"></circle></svg>'
+    data: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>',
+    products: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>',
+    newOrd: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>',
+    shipped: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h9v12Z"></path><path d="M14 9h4l3 3v4a1 1 0 0 1-1 1h-1"></path><circle cx="7.5" cy="17.5" r="2"></circle><circle cx="16.5" cy="17.5" r="2"></circle></svg>',
+    allOrd: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>',
+    overview: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
+    customers: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>'
   };
 
   const SUB_TABS = {
@@ -34,12 +34,12 @@
     ],
     sales: [
       { id: "overview", label: "Overview", icon: ICONS.overview },
-      { id: "customers", label: "Customers", icon: ICONS.customers },
-      { id: "expenses", label: "Expenses", icon: ICONS.expenses }
+      { id: "customers", label: "Customers", icon: ICONS.customers }
     ]
   };
 
-  const CURVE_X = { shop: "22%", orders: "50%", sales: "78%" };
+  const SUB_SHIFT = { shop: "-34px", orders: "0px", sales: "34px" };
+  const CURVE_X = { shop: "32%", orders: "50%", sales: "68%" };
 
   const state = {
     demoMode: false,
@@ -47,8 +47,6 @@
     mainTab: "shop",
     subTab: { shop: "data", orders: "new", sales: "overview" },
     settingsTab: "checkout",
-    cmsPageKey: "about",
-    expCat: "Packaging",
     prodCatFilter: "all",
     salesRange: "7d",
     salesMode: "all",
@@ -60,12 +58,10 @@
     customers: [],
     coupons: [],
     tasks: [],
-    expenses: [],
-    pages: {},
     settings: {
       brand_name: "Dharatatva",
       whatsapp_phone: "919800000000",
-      care_email: "care@dharatatva.com",
+      care_email: "care@dharatatva.in",
       sanctum_hours: "Mon–Sat · 9:30 AM – 6:30 PM",
       cod_enabled: "1",
       show_coupon_on_checkout: "1",
@@ -75,8 +71,7 @@
       shipping_fee: "50",
       gstin: "URP",
       sender_address: "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016",
-      ambient_audio_url: "",
-      pages_json: "{}"
+      ambient_audio_url: ""
     },
     kpi: {},
     lowStock: [],
@@ -84,15 +79,11 @@
     toastTimer: null,
     undoTimer: null,
     undoFn: null,
-    mediaRecorder: null,
-    recChunks: [],
-    recTimer: null,
-    recSecs: 0,
     speechRec: null,
     speechBaseText: ""
   };
 
-  function haptic(ms = 10) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} }
+  function haptic(ms = 12) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} }
 
   function esc(str) {
     return String(str === null || str === undefined ? "" : str)
@@ -100,15 +91,29 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  /* CRITICAL FIX: Resolve storefront-relative paths (assets/...) cleanly inside /admin/ */
+  function resolveAssetSrc(raw) {
+    const u = String(raw || "").trim();
+    if (!u) return "../assets/logo.svg";
+    if (/^(https?:\/\/|\/|data:|blob:|\.\.\/)/i.test(u)) return u;
+    return "../" + u.replace(/^\.\//, "");
+  }
+
+  function nudgeSheet(panelId) {
+    const el = $(panelId);
+    if (!el) return;
+    haptic(6);
+    el.classList.remove("is-nudge");
+    void el.offsetWidth;
+    el.classList.add("is-nudge");
+  }
+
   function fmtMoney(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
   function fmtSize(b) { return !b ? "0 KB" : b >= 1048576 ? (b / 1048576).toFixed(2) + " MB" : Math.round(b / 1024) + " KB"; }
   function slugify(s) { return String(s || "asset").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "asset"; }
   function dateIso(offsetDays = 0) {
     const d = new Date(Date.now() + offsetDays * 86400000);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
   function fmtTime12(hhmm) {
@@ -189,7 +194,7 @@
     } catch {}
   }
 
-  /* ==================== SMART VOICE & NATURAL LANGUAGE DATE/TIME PARSER (Reference 00:16 - 00:42!) ==================== */
+  /* ==================== INSTANT MOBILE VOICE TASKS & AUTO DATE/TIME PARSER ==================== */
   function parseSmartSchedule(rawText) {
     const low = String(rawText || "").toLowerCase();
     let foundDate = null;
@@ -199,7 +204,6 @@
     else if (/\b(kal|tomorrow)\b/.test(low)) foundDate = dateIso(1);
     else if (/\b(aaj|today)\b/.test(low)) foundDate = dateIso(0);
 
-    // Match patterns like "sham 8:30 baje", "subah 9 baje", "5:15 pm", "8:30 baje", "raat 10 baje", "at 6 pm"
     const hasEvening = /\b(sham|shaam|evening|raat|night|pm)\b/.test(low);
     const hasAfternoon = /\b(dopahar|afternoon)\b/.test(low);
     const hasMorning = /\b(subah|morning|savere|am)\b/.test(low);
@@ -227,7 +231,7 @@
         else if (!mer) {
           if ((hasEvening || hasAfternoon) && hh < 12) hh += 12;
           else if (hasMorning && hh === 12) hh = 0;
-          else if (!hasMorning && hh >= 1 && hh <= 7) hh += 12; // Natural daytime/evening default
+          else if (!hasMorning && hh >= 1 && hh <= 7) hh += 12;
         }
         foundTime = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
       }
@@ -272,7 +276,7 @@
   function toggleTaskVoice() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      showToast("Voice typing browser mein supported nahi — keyboard mic use karein.");
+      showToast("Voice typing unsupported — keyboard mic use karein.");
       return;
     }
     if (state.speechRec) {
@@ -284,14 +288,16 @@
     haptic(10);
     const rec = new SR();
     rec.lang = "en-IN";
-    rec.continuous = true;
+    /* continuous=false matches Android reference app: 1-tap instant capture + clean auto-stop after sentence! */
+    rec.continuous = false;
     rec.interimResults = true;
+    rec.maxAlternatives = 1;
     state.speechRec = rec;
     state.speechBaseText = ($("taskInput").value || "").trim();
 
     $("taskVoiceBtn").classList.add("is-listening");
     $("taskInputBox").classList.add("is-listening");
-    $("taskInput").placeholder = "Listening... speak task or reminder";
+    $("taskInput").placeholder = "Listening... bolna shuru karein";
 
     rec.onresult = (ev) => {
       let spoken = "";
@@ -307,13 +313,13 @@
       updateTaskChipsUI();
     };
 
-    rec.onerror = () => {
+    rec.onerror = (ev) => {
       stopTaskVoice();
-      showToast("Voice capture ruk gaya — dobara mic tap karein.");
+      if (ev && ev.error === "not-allowed") {
+        showToast("Browser site settings mein Mic 'Allow' karein (sirf 1 baar).");
+      }
     };
-    rec.onend = () => {
-      stopTaskVoice();
-    };
+    rec.onend = () => stopTaskVoice();
     try { rec.start(); } catch { stopTaskVoice(); }
   }
 
@@ -389,7 +395,7 @@
         renderTasksList();
       });
       row.querySelector(".task-x-btn").addEventListener("click", () => {
-        haptic(10);
+        haptic(14);
         const idx = state.tasks.findIndex((x) => x.id === id);
         if (idx < 0) return;
         const removed = state.tasks.splice(idx, 1)[0];
@@ -472,45 +478,7 @@
     }
   }
 
-  async function toggleMicRecording() {
-    const btn = $("micRecordBtn");
-    if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
-      state.mediaRecorder.stop();
-      clearInterval(state.recTimer);
-      btn.textContent = "🎙 Record";
-      return;
-    }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-      showToast("Mic recording unsupported — MP3 upload karein.");
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      const mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
-      const mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 48000 }) : new MediaRecorder(stream);
-      state.mediaRecorder = mr; state.recChunks = []; state.recSecs = 0;
-      mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) state.recChunks.push(ev.data); };
-      mr.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const ext = (mr.mimeType || "").includes("mp4") ? "m4a" : "webm";
-        const blob = new Blob(state.recChunks, { type: mr.mimeType || "audio/webm" });
-        const recFile = new File([blob], `${slugify($("pfName").value || "product")}-voice.${ext}`, { type: blob.type });
-        $("pfAudioPreview").src = URL.createObjectURL(blob);
-        $("pfAudioPreview").hidden = false;
-        const url = await processAndStoreMedia(recFile, "audio", false);
-        if (url) $("pfAudio").value = url;
-      };
-      mr.start();
-      btn.textContent = "■ Stop (0s)";
-      state.recTimer = setInterval(() => {
-        state.recSecs += 1;
-        btn.textContent = `■ Stop (${state.recSecs}s)`;
-        if (state.recSecs >= 60 && mr.state === "recording") mr.stop();
-      }, 1000);
-    } catch { showToast("Mic permission denied."); }
-  }
-
-  /* ==================== 2-TIER CURVED SHRINKING/EXPANDING NAVIGATION ==================== */
+  /* ==================== 2-TIER ENLARGED SLIDING & CURVED NAVIGATION ==================== */
   function showLoginGate() { $("loginGate").hidden = false; $("adminShell").hidden = true; }
   function showAdminShell() {
     $("loginGate").hidden = true;
@@ -518,46 +486,45 @@
     $("headerSubLbl").textContent = state.demoMode ? "▸ Preview Mode" : "▸ My Profile";
   }
 
-  function renderSubNav(animatePop = false) {
+  function renderSubNav() {
     const subs = SUB_TABS[state.mainTab] || [];
     const curSub = state.subTab[state.mainTab];
     const pill = $("subNavPill");
+    pill.style.setProperty("--sub-shift", SUB_SHIFT[state.mainTab] || "0px");
     pill.style.setProperty("--curve-x", CURVE_X[state.mainTab] || "50%");
 
-    if (animatePop) {
-      pill.style.animation = "none";
-      void pill.offsetWidth;
-      pill.style.animation = "";
-    }
+    const curveSvg = `
+      <svg class="sub-curve-svg" viewBox="0 0 44 10" fill="none" aria-hidden="true">
+        <path d="M0 0 C12 0, 16 9.5, 22 9.5 C28 9.5, 32 0, 44 0 Z" fill="rgba(255,255,255,0.96)"></path>
+      </svg>`;
 
     pill.innerHTML = subs.map((s) =>
       `<button type="button" class="sub-nav-btn ${s.id === curSub ? "is-active" : ""}" data-sub="${s.id}" aria-label="${esc(s.label)}">
         ${s.icon}<span class="sn-lbl">${esc(s.label)}</span>
       </button>`
-    ).join("");
+    ).join("") + curveSvg;
 
     pill.querySelectorAll("[data-sub]").forEach((btn) => {
       btn.addEventListener("click", () => {
         haptic(8);
         state.subTab[state.mainTab] = btn.getAttribute("data-sub");
-        syncVisibleView(false);
+        syncVisibleView();
       });
     });
   }
 
-  function syncVisibleView(mainSwitched = false) {
+  function syncVisibleView() {
     const mt = state.mainTab;
     const st = state.subTab[mt];
 
     document.querySelectorAll("[data-main-tab]").forEach((b) => {
       b.classList.toggle("is-active", b.getAttribute("data-main-tab") === mt);
     });
-    renderSubNav(mainSwitched);
+    renderSubNav();
 
     const activeViewId = mt === "orders" ? "view-orders" : `view-${mt}-${st}`;
     document.querySelectorAll(".view-panel").forEach((v) => { v.hidden = v.id !== activeViewId; });
 
-    // Seamless olive header tint on hero views, flat ivory on Product/Orders lists!
     const hasHero = activeViewId === "view-shop-data" || mt === "sales";
     $("adminShell").classList.toggle("is-flat-hdr", !hasHero);
 
@@ -569,12 +536,11 @@
     else if (mt === "orders") renderOrders();
     else if (mt === "sales" && st === "overview") renderSalesOverview();
     else if (mt === "sales" && st === "customers") renderCustomers();
-    else if (mt === "sales" && st === "expenses") renderExpenses();
   }
 
   async function refreshAllLiveData(showFeedback = false) {
     if (state.demoMode) {
-      syncVisibleView(false);
+      syncVisibleView();
       if (showFeedback) showToast("Refreshed (Preview)");
       return;
     }
@@ -598,18 +564,13 @@
       state.coupons = setRes.coupons || [];
       state.settings = Object.assign({}, state.settings, setRes.settings || {});
 
-      try { state.pages = JSON.parse(state.settings.pages_json || "{}") || {}; } catch { state.pages = {}; }
       try {
         const rt = JSON.parse(state.settings.admin_tasks_json || "[]");
         if (Array.isArray(rt)) state.tasks = rt;
       } catch {}
-      try {
-        const re = JSON.parse(state.settings.admin_expenses_json || "[]");
-        if (Array.isArray(re)) state.expenses = re;
-      } catch {}
 
       updatePendingCounts();
-      syncVisibleView(false);
+      syncVisibleView();
       if (showFeedback) showToast("Synced live!");
     } catch (err) {
       showToast(err.message || "Refresh failed");
@@ -626,7 +587,7 @@
     $("kpiPendingNum").textContent = String(pend);
   }
 
-  /* ==================== VIEW A: SHOP -> DATA ==================== */
+  /* ==================== VIEW A: SHOP -> DATA (Includes Total Users & Fulfilled Orders!) ==================== */
   function renderShopData() {
     updatePendingCounts();
     updateLiveClock();
@@ -635,6 +596,7 @@
     const validOrders = state.orders.filter((o) => o.order_status !== "cancelled");
     const todayOrders = validOrders.filter((o) => String(o.created_at || "").slice(0, 10) === todayStr);
     const todayRev = todayOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    const fulfilledCnt = state.orders.filter((o) => o.order_status === "delivered").length;
 
     const upiTotal = validOrders.filter((o) => o.payment_mode === "UPI").reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
     const codTotal = validOrders.filter((o) => o.payment_mode === "COD").reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
@@ -644,6 +606,10 @@
     const activeProdCnt = state.products.filter((p) => p.is_active).length;
     const lowStockList = state.products.filter((p) => Number(p.stock_qty) <= 10);
 
+    // Unique user count from customers list (fallback to unique phones in orders)
+    const uniquePhones = new Set(state.orders.map((o) => o.customer_phone).filter(Boolean));
+    const totalUsersCnt = Math.max(state.customers.length, uniquePhones.size);
+
     $("kpiTodayRev").textContent = fmtMoney(state.kpi.todayRevenue ?? todayRev);
     $("kpiTodayCnt").textContent = String(state.kpi.todayOrders ?? todayOrders.length);
     $("kpiUpiTotal").textContent = fmtMoney(upiTotal);
@@ -651,19 +617,14 @@
     $("splitUpiBar").style.width = `${Math.round((upiTotal / sumPay) * 100)}%`;
     $("splitCodBar").style.width = `${Math.round((codTotal / sumPay) * 100)}%`;
     $("kpiMonthRev").textContent = fmtMoney(monthRev);
+    $("kpiUsersCnt").textContent = String(totalUsersCnt);
+    $("kpiFulfilledCnt").textContent = String(fulfilledCnt);
     $("kpiProdCnt").textContent = String(activeProdCnt);
     $("kpiLowStockCnt").textContent = String(lowStockList.length);
-
-    // Compact Expenses strip
-    const todayExps = state.expenses.filter((e) => e.date === todayStr);
-    const todayExpSum = todayExps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-    $("todayExpSummary").textContent = todayExps.length
-      ? `${fmtMoney(todayExpSum)} · ${todayExps.length} item${todayExps.length > 1 ? "s" : ""} today`
-      : "₹0 · No expenses yet.";
+    $("kpiAllOrdersCnt").textContent = String(validOrders.length);
 
     renderTasksList();
 
-    // Low Stock & Refill Alerts
     const refills = state.refillDue.length ? state.refillDue : state.customers.slice(0, 3);
     const alertsHtml = [];
     lowStockList.slice(0, 3).forEach((p) => {
@@ -691,70 +652,15 @@
     bindWaRefillButtons(alWrap);
   }
 
-  /* ==================== EXPENSES SHEET & LEDGER ==================== */
-  function saveExpenses() {
-    saveLocal("dt_admin_expenses", state.expenses);
-    syncSettingPatch({ admin_expenses_json: JSON.stringify(state.expenses.slice(0, 120)) });
-  }
-
-  function openExpenseSheet() {
-    haptic(8);
-    $("expTitle").value = "";
-    $("expAmount").value = "";
-    $("expenseBackdrop").hidden = false;
-    setTimeout(() => $("expTitle").focus(), 60);
-  }
-
-  function closeExpenseSheet() { $("expenseBackdrop").hidden = true; }
-
-  function renderExpenses() {
-    const total = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-    $("expGrandTotal").textContent = fmtMoney(total);
-    const wrap = $("expensesList");
-    if (!state.expenses.length) {
-      wrap.innerHTML = '<div class="empty-msg">Abhi koi expense record nahi hai.</div>';
-      return;
-    }
-    wrap.innerHTML = state.expenses.map((e) => `
-      <div class="simple-row">
-        <div><strong>${esc(e.title)}</strong><small>${esc(e.category || "Daily")} · ${esc(e.date || "")}</small></div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <strong>${fmtMoney(e.amount)}</strong>
-          <button type="button" class="task-x-btn" data-del-exp="${esc(e.id)}" aria-label="Delete">×</button>
-        </div>
-      </div>`).join("");
-
-    wrap.querySelectorAll("[data-del-exp]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        haptic(10);
-        const id = btn.getAttribute("data-del-exp");
-        const idx = state.expenses.findIndex((x) => x.id === id);
-        if (idx < 0) return;
-        const removed = state.expenses.splice(idx, 1)[0];
-        saveExpenses();
-        renderExpenses();
-        renderShopData();
-        showUndoSnackbar(`Deleted: '${removed.title.slice(0, 26)}'`, () => {
-          state.expenses.splice(idx, 0, removed);
-          saveExpenses();
-          renderExpenses();
-          renderShopData();
-        });
-      });
-    });
-  }
-
-  /* ==================== VIEW B: PRODUCT LIST & QUICK SHEET ==================== */
+  /* ==================== VIEW B: PRODUCT LIST (All Images Fixed, Search Removed!) ==================== */
   function renderProductsGrid() {
     const lowCnt = state.products.filter((p) => Number(p.stock_qty) <= 10).length;
     $("prodCountPill").textContent = String(state.products.length);
     $("lowFilterChip").textContent = `● Low (${lowCnt})`;
 
-    const q = ($("prodSearchInput").value || "").trim().toLowerCase();
     const list = state.products.filter((p) => {
-      if (state.prodCatFilter === "low" && Number(p.stock_qty) > 10) return false;
-      else if (state.prodCatFilter !== "all" && state.prodCatFilter !== "low" && p.category_id !== state.prodCatFilter) return false;
-      if (q && !`${p.name} ${p.id} ${p.batch_no || ""}`.toLowerCase().includes(q)) return false;
+      if (state.prodCatFilter === "low") return Number(p.stock_qty) <= 10;
+      if (state.prodCatFilter !== "all" && p.category_id !== state.prodCatFilter) return false;
       return true;
     });
 
@@ -766,10 +672,11 @@
 
     wrap.innerHTML = list.map((p) => {
       const low = Number(p.stock_qty) <= 10;
+      const imgSrc = resolveAssetSrc(p.image);
       return `
         <button type="button" class="prod-tile ${p.is_active ? "" : "is-hidden"}" data-tile-pid="${esc(p.id)}">
           <div class="prod-tile-media">
-            <img src="${esc(p.image || "../assets/logo.svg")}" alt="${esc(p.name)}" loading="lazy" />
+            <img src="${esc(imgSrc)}" alt="${esc(p.name)}" loading="lazy" />
             <span class="tile-low-dot ${low ? "is-low" : ""}">${esc(p.stock_qty)}</span>
           </div>
           <div class="prod-tile-foot">
@@ -791,7 +698,7 @@
     const p = state.products.find((x) => x.id === pid);
     if (!p) return;
     state.quickProdId = pid;
-    $("qpImg").src = p.image || "../assets/logo.svg";
+    $("qpImg").src = resolveAssetSrc(p.image);
     $("qpName").textContent = p.name;
     $("qpMeta").textContent = `${(p.category_id || "men").toUpperCase()} · ${p.size_label || ""} · Batch ${p.batch_no || "—"}`;
     $("qpPrice").value = p.price;
@@ -801,7 +708,11 @@
     $("quickProdBackdrop").hidden = false;
   }
 
-  function closeQuickProdSheet() { $("quickProdBackdrop").hidden = true; state.quickProdId = ""; }
+  function closeQuickProdSheet(withHaptic = false) {
+    if (withHaptic) haptic(18);
+    $("quickProdBackdrop").hidden = true;
+    state.quickProdId = "";
+  }
 
   async function saveQuickProdChanges() {
     const p = state.products.find((x) => x.id === state.quickProdId);
@@ -812,7 +723,7 @@
 
     if (state.demoMode) {
       p.price = price; p.stock_qty = stock_qty; p.is_active = is_active ? 1 : 0;
-      closeQuickProdSheet(); renderProductsGrid(); renderShopData();
+      closeQuickProdSheet(false); renderProductsGrid(); renderShopData();
       showToast("Updated (Preview)");
       return;
     }
@@ -823,24 +734,24 @@
         body: JSON.stringify({ id: p.id, price, stock_qty, is_active })
       });
       p.price = price; p.stock_qty = stock_qty; p.is_active = is_active ? 1 : 0;
-      closeQuickProdSheet(); renderProductsGrid(); renderShopData();
+      closeQuickProdSheet(false); renderProductsGrid(); renderShopData();
       showToast("Product updated live!");
     } catch (err) { showToast(err.message); }
   }
 
   async function deleteProductById(pid) {
     if (!pid) return;
-    haptic(20);
+    haptic(22);
     if (state.demoMode) {
       state.products = state.products.filter((x) => x.id !== pid);
-      closeQuickProdSheet(); renderProductsGrid();
+      closeQuickProdSheet(false); renderProductsGrid();
       showToast("Deleted (Preview)");
       return;
     }
     try {
       await api(`/api/admin/products?id=${encodeURIComponent(pid)}`, { method: "DELETE" });
       state.products = state.products.filter((x) => x.id !== pid);
-      closeQuickProdSheet(); renderProductsGrid();
+      closeQuickProdSheet(false); renderProductsGrid();
       showToast("Product deleted");
     } catch (err) { showToast(err.message); }
   }
@@ -855,7 +766,7 @@
       <div class="ln-field"><input type="number" class="ln-input v-mrp" placeholder="₹ MRP" value="${esc(v.mrp || "")}" /><span class="ln-bar"></span></div>
       <div class="ln-field"><input type="number" class="ln-input v-stock" placeholder="Qty" value="${esc(v.stock_qty ?? 40)}" /><span class="ln-bar"></span></div>
       <button type="button" class="task-x-btn">×</button>`;
-    row.querySelector("button").addEventListener("click", () => row.remove());
+    row.querySelector("button").addEventListener("click", () => { haptic(12); row.remove(); });
     $("variantsEditorList").appendChild(row);
   }
 
@@ -868,7 +779,7 @@
         <div class="ln-field is-textarea"><textarea class="ln-input f-a" rows="2" placeholder="Answer">${esc(f.a || "")}</textarea><span class="ln-bar"></span></div>
       </div>
       <button type="button" class="task-x-btn">×</button>`;
-    row.querySelector("button").addEventListener("click", () => row.remove());
+    row.querySelector("button").addEventListener("click", () => { haptic(12); row.remove(); });
     $("faqsEditorList").appendChild(row);
   }
 
@@ -887,17 +798,18 @@
         <div class="ln-field"><input type="text" class="ln-input r-img" placeholder="Optional photo URL" value="${esc(img0)}" /><span class="ln-bar"></span></div>
       </div>
       <button type="button" class="task-x-btn">×</button>`;
-    row.querySelector("button").addEventListener("click", () => row.remove());
+    row.querySelector("button").addEventListener("click", () => { haptic(12); row.remove(); });
     $("reviewsEditorList").appendChild(row);
   }
 
   function updateImgPreview(val) {
     const box = $("pfImgPreview");
-    box.innerHTML = val ? `<img src="${esc(val)}" alt="" onerror="this.parentNode.textContent='Path set'" />` : "No photo";
+    const v = String(val || "").trim();
+    box.innerHTML = v ? `<img src="${esc(resolveAssetSrc(v))}" alt="" onerror="this.parentNode.textContent='No preview'" />` : "No photo";
   }
 
   function openProductModal(prod = null, isClone = false) {
-    closeQuickProdSheet();
+    closeQuickProdSheet(false);
     $("prodModalTitle").textContent = !prod ? "Add Product" : isClone ? "Clone Product" : "Edit Product";
     $("pfId").value = (prod && !isClone) ? (prod.id || "") : "";
     $("pfCat").value = (prod && prod.category_id) || "men";
@@ -917,7 +829,7 @@
     $("pfVideo").value = (prod && prod.video_url) || "";
     $("pfAudio").value = (prod && prod.audio_url) || "";
     $("pfAudioPreview").hidden = !$("pfAudio").value;
-    if ($("pfAudio").value) $("pfAudioPreview").src = $("pfAudio").value;
+    if ($("pfAudio").value) $("pfAudioPreview").src = resolveAssetSrc($("pfAudio").value);
     $("pfStory").value = (prod && prod.story) || "";
     $("pfHerbs").value = (prod && Array.isArray(prod.herbs) ? prod.herbs : []).join(", ");
     $("pfActive").checked = prod ? Boolean(prod.is_active) : true;
@@ -940,8 +852,8 @@
     $("prodModalBackdrop").hidden = false;
   }
 
-  function closeProductModal() {
-    if (state.mediaRecorder && state.mediaRecorder.state === "recording") state.mediaRecorder.stop();
+  function closeProductModal(withHaptic = false) {
+    if (withHaptic) haptic(18);
     $("prodModalBackdrop").hidden = true;
   }
 
@@ -1012,13 +924,13 @@
       const rec = { ...payload, id, is_active: payload.is_active ? 1 : 0, featured: payload.featured ? 1 : 0 };
       const idx = state.products.findIndex((x) => x.id === id);
       if (idx >= 0) state.products[idx] = rec; else state.products.unshift(rec);
-      closeProductModal(); renderProductsGrid(); showToast("Product saved (Preview)");
+      closeProductModal(false); renderProductsGrid(); showToast("Product saved (Preview)");
       return;
     }
 
     try {
       await api("/api/admin/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      closeProductModal();
+      closeProductModal(false);
       await refreshAllLiveData(false);
       showToast("Product live on storefront!");
     } catch (err) { showToast(err.message); }
@@ -1240,21 +1152,33 @@
     bindWaRefillButtons(wrap);
   }
 
-  /* ==================== SEGREGATED TABBED SETTINGS & STORE PROFILE SHEETS ==================== */
+  /* ==================== 2-TAB COLLAPSIBLE SETTINGS & STORE PROFILE SHEETS ==================== */
+  function syncCodCollapseUI() {
+    const on = $("setCodEnabled").checked;
+    $("codSettingsBody").hidden = !on;
+    $("codOffNote").hidden = on;
+    $("codStateHint").textContent = on ? "ON — COD fee niche edit karein" : "OFF — Auto red Not Serviceable";
+  }
+
+  function syncCouponCollapseUI() {
+    const on = $("setShowCoupon").checked;
+    $("couponSettingsBody").hidden = !on;
+    $("couponOffNote").hidden = on;
+    $("couponStateHint").textContent = on ? "ON — Neeche coupons manage karein" : "OFF — Checkout par coupon hidden";
+  }
+
   function setSettingsTab(tab) {
     state.settingsTab = tab;
     $("settingsSegTabs").querySelectorAll("[data-stab]").forEach((b) => {
       b.classList.toggle("is-active", b.getAttribute("data-stab") === tab);
     });
-    ["checkout", "coupons", "pages"].forEach((k) => {
-      $(`stab-${k}`).hidden = k !== tab;
-    });
+    ["checkout", "coupons"].forEach((k) => { $(`stab-${k}`).hidden = k !== tab; });
   }
 
   function openSettingsSheet() {
     haptic(8);
     const s = state.settings;
-    $("profSummaryLine").textContent = `${s.whatsapp_phone || "WhatsApp"} · ${s.care_email || "care@dharatatva.com"}`;
+    $("profSummaryLine").textContent = `${s.whatsapp_phone || "WhatsApp"} · ${s.care_email || "care@dharatatva.in"}`;
     $("setCodEnabled").checked = String(s.cod_enabled ?? "1") !== "0";
     $("setShowCoupon").checked = String(s.show_coupon_on_checkout ?? "1") !== "0";
     $("setCodFee").value = s.cod_fee || "40";
@@ -1263,28 +1187,35 @@
     $("setShipFee").value = s.shipping_fee || "50";
     $("setAmbientAudio").value = s.ambient_audio_url || "";
     $("ambientAudioPreview").hidden = !$("setAmbientAudio").value;
-    if ($("setAmbientAudio").value) $("ambientAudioPreview").src = $("setAmbientAudio").value;
+    if ($("setAmbientAudio").value) $("ambientAudioPreview").src = resolveAssetSrc($("setAmbientAudio").value);
 
+    syncCodCollapseUI();
+    syncCouponCollapseUI();
     renderCouponsList();
-    fillCmsEditorForKey(state.cmsPageKey);
     setSettingsTab(state.settingsTab);
     $("settingsBackdrop").hidden = false;
   }
 
-  function closeSettingsSheet() { $("settingsBackdrop").hidden = true; }
+  function closeSettingsSheet(withHaptic = false) {
+    if (withHaptic) haptic(18);
+    $("settingsBackdrop").hidden = true;
+  }
 
   function openProfileEditSheet() {
     haptic(8);
     const s = state.settings;
     $("setWa").value = s.whatsapp_phone || "";
-    $("setCareEmail").value = s.care_email || "care@dharatatva.com";
+    $("setCareEmail").value = s.care_email || "care@dharatatva.in";
     $("setSanctumHours").value = s.sanctum_hours || "Mon–Sat · 9:30 AM – 6:30 PM";
     $("setGstin").value = s.gstin || "URP";
     $("setAddr").value = s.sender_address || "";
     $("profileBackdrop").hidden = false;
   }
 
-  function closeProfileEditSheet() { $("profileBackdrop").hidden = true; }
+  function closeProfileEditSheet(withHaptic = false) {
+    if (withHaptic) haptic(18);
+    $("profileBackdrop").hidden = true;
+  }
 
   function renderCouponsList() {
     const wrap = $("couponsList");
@@ -1298,6 +1229,7 @@
 
     wrap.querySelectorAll("[data-del-cp]").forEach((btn) => {
       btn.addEventListener("click", async () => {
+        haptic(14);
         const code = btn.getAttribute("data-del-cp");
         if (state.demoMode) { state.coupons = state.coupons.filter((x) => x.code !== code); renderCouponsList(); showToast(`Deleted ${code}`); return; }
         try {
@@ -1308,19 +1240,6 @@
         } catch (err) { showToast(err.message); }
       });
     });
-  }
-
-  function fillCmsEditorForKey(key) {
-    state.cmsPageKey = key;
-    $("cmsPageChips").querySelectorAll("[data-cmspg]").forEach((b) => {
-      b.classList.toggle("is-active", b.getAttribute("data-cmspg") === key);
-    });
-    const pg = state.pages[key] || {};
-    $("cmsHeroTitle").value = pg.heroTitle || "";
-    $("cmsChips").value = Array.isArray(pg.chips) ? pg.chips.join(", ") : "";
-    $("cmsHeroBody").value = pg.heroBody || "";
-    $("cmsCalloutTitle").value = pg.calloutTitle || "";
-    $("cmsCalloutText").value = pg.calloutText || "";
   }
 
   /* ==================== PRINT 4x6 LABEL, GST INVOICE & CSV ==================== */
@@ -1350,44 +1269,40 @@
   /* ==================== DEMO DATA ==================== */
   function initDemoData() {
     state.products = [
-      { id: "men-neem-fw", category_id: "men", name: "Neem & Vetiver Face Wash", price: 349, mrp: 420, size_label: "100 ml", stock_qty: 42, batch_no: "DT26-01", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/neem-facewash.webp", gallery: [], video_url: "", audio_url: "", story: "Clarifying neem & cooling khus root.", herbs: ["Neem Leaf", "Vetiver Root"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] },
-      { id: "men-kokum-moist", category_id: "men", name: "Kokum & Sandalwood Moisturizer", price: 449, mrp: 540, size_label: "100 g", stock_qty: 7, batch_no: "DT26-02", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/kokum-moisturizer.webp", gallery: [], video_url: "", audio_url: "", story: "Raw cold-pressed kokum butter.", herbs: ["Kokum Butter", "Sandalwood"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] },
-      { id: "health-herbocare", category_id: "health", name: "Herb-O-Care Granules", price: 549, mrp: 650, size_label: "200 g", stock_qty: 28, batch_no: "DT26-03", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/herbocare.webp", gallery: [], video_url: "", audio_url: "", story: "23-herb dark granular wellness churna.", herbs: ["Ashwagandha", "Triphala"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] }
+      { id: "men-neem-fw", category_id: "men", name: "Neem & Vetiver Face Wash", price: 349, mrp: 420, size_label: "100 ml", stock_qty: 42, batch_no: "DT26-01", gst_rate: 12, hsn_code: "30049011", image: "assets/images/prod-men-01.webp", gallery: [], video_url: "", audio_url: "", story: "Clarifying neem & cooling khus root.", herbs: ["Neem Leaf", "Vetiver Root"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] },
+      { id: "men-kokum-moist", category_id: "men", name: "Kokum & Sandalwood Moisturizer", price: 449, mrp: 540, size_label: "100 g", stock_qty: 7, batch_no: "DT26-02", gst_rate: 12, hsn_code: "30049011", image: "assets/images/prod-men-02.webp", gallery: [], video_url: "", audio_url: "", story: "Raw cold-pressed kokum butter.", herbs: ["Kokum Butter", "Sandalwood"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] },
+      { id: "health-herbocare", category_id: "health", name: "Herb-O-Care Granules", price: 549, mrp: 650, size_label: "200 g", stock_qty: 28, batch_no: "DT26-03", gst_rate: 12, hsn_code: "30049011", image: "assets/images/prod-health-01.webp", gallery: [], video_url: "", audio_url: "", story: "23-herb dark granular wellness churna.", herbs: ["Ashwagandha", "Triphala"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] }
     ];
     state.orders = [
-      { id: "DT-261220-4821", customer_name: "Ananya Verma", customer_phone: "9826012345", address_line: "42 Vijay Nagar", city: "Indore", state: "MP", pincode: "452010", subtotal: 848, discount: 0, shipping_fee: 0, total_amount: 848, payment_mode: "UPI", payment_status: "paid", order_status: "pending", courier_name: "", awb_number: "", created_at: `${dateIso(0)} 14:15`, items: [{ product_name: "Kokum & Sandalwood Moisturizer", variant_label: "100 g", unit_price: 449, qty: 1, line_total: 449 }] }
+      { id: "DT-261220-4821", customer_name: "Ananya Verma", customer_phone: "9826012345", address_line: "42 Vijay Nagar", city: "Indore", state: "MP", pincode: "452010", subtotal: 848, discount: 0, shipping_fee: 0, total_amount: 848, payment_mode: "UPI", payment_status: "paid", order_status: "delivered", courier_name: "Delhivery", awb_number: "DLV99281", created_at: `${dateIso(0)} 14:15`, items: [{ product_name: "Kokum & Sandalwood Moisturizer", variant_label: "100 g", unit_price: 449, qty: 1, line_total: 449 }] }
     ];
     state.customers = [{ name: "Ananya Verma", phone: "9826012345", last_city: "Indore", total_orders: 3, total_spent: 2490 }];
     state.coupons = [{ code: "EARTH10", type: "percent", value: 10, min_order: 499, max_discount: 200 }];
     state.tasks = loadLocal("dt_admin_tasks", []);
-    state.expenses = loadLocal("dt_admin_expenses", []);
   }
 
   /* ==================== BOOT & EVENT BINDING ==================== */
   async function boot() {
     state.tasks = loadLocal("dt_admin_tasks", []);
-    state.expenses = loadLocal("dt_admin_expenses", []);
     updateLiveClock();
     setInterval(updateLiveClock, 30000);
     updateTaskChipsUI();
 
-    // Main 3-Tab Shrinking/Expanding Capsule
+    // Main 3-Tab Enlarged Bottom Capsule
     document.querySelectorAll("[data-main-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         haptic(8);
-        const next = btn.getAttribute("data-main-tab");
-        const switched = next !== state.mainTab;
-        state.mainTab = next;
-        syncVisibleView(switched);
+        state.mainTab = btn.getAttribute("data-main-tab");
+        syncVisibleView();
       });
     });
 
     // Header Actions
     $("openSettingsTrigger").addEventListener("click", openSettingsSheet);
-    $("closeSettingsBtn").addEventListener("click", closeSettingsSheet);
-    $("settingsBackdrop").addEventListener("click", (e) => { if (e.target === $("settingsBackdrop")) closeSettingsSheet(); });
+    $("closeSettingsBtn").addEventListener("click", () => closeSettingsSheet(true));
+    $("settingsBackdrop").addEventListener("click", (e) => { if (e.target === $("settingsBackdrop")) nudgeSheet("settingsPanel"); });
     $("refreshBtn").addEventListener("click", () => { haptic(8); refreshAllLiveData(true); });
-    const jumpOrders = () => { haptic(8); state.mainTab = "orders"; state.subTab.orders = "new"; syncVisibleView(true); };
+    const jumpOrders = () => { haptic(8); state.mainTab = "orders"; state.subTab.orders = "new"; syncVisibleView(); };
     $("hdrOrdersBtn").addEventListener("click", jumpOrders);
     $("dashPendingPill").addEventListener("click", jumpOrders);
 
@@ -1399,7 +1314,7 @@
       state.undoFn = null;
     });
 
-    // Reference Tasks & Voice Reminders
+    // Tasks & Instant Voice Reminders
     $("taskInput").addEventListener("input", () => {
       const parsed = parseSmartSchedule($("taskInput").value);
       if (parsed.date && !state.taskDraftDate) state.taskDraftDate = parsed.date;
@@ -1412,38 +1327,30 @@
     $("taskDateInput").addEventListener("change", () => { state.taskDraftDate = $("taskDateInput").value; updateTaskChipsUI(); });
     $("taskTimeInput").addEventListener("change", () => { state.taskDraftTime = $("taskTimeInput").value; updateTaskChipsUI(); });
 
-    // Expenses Sheet
-    $("openAddExpBtn").addEventListener("click", openExpenseSheet);
-    $("openAddExpBtn2").addEventListener("click", openExpenseSheet);
-    $("closeExpenseBtn").addEventListener("click", closeExpenseSheet);
-    $("expenseBackdrop").addEventListener("click", (e) => { if (e.target === $("expenseBackdrop")) closeExpenseSheet(); });
-    $("expCatChips").querySelectorAll("[data-ecat]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.expCat = b.getAttribute("data-ecat");
-        $("expCatChips").querySelectorAll("[data-ecat]").forEach((x) => x.classList.toggle("is-active", x === b));
-      });
-    });
-    $("expenseForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = $("expTitle").value.trim();
-      const amt = Math.max(1, Number.parseInt($("expAmount").value, 10) || 0);
-      if (!title || !amt) return;
-      haptic(8);
-      state.expenses.unshift({ id: Date.now().toString(36), title, amount: amt, category: state.expCat, date: dateIso(0) });
-      saveExpenses();
-      closeExpenseSheet();
-      renderShopData();
-      renderExpenses();
-      showToast(`Expense ${fmtMoney(amt)} added`);
-    });
-
-    // Segregated Settings Tabs & Store Profile Edit Sheet
+    // 2-Tab Collapsible Settings + Instant Live COD & Coupon Toggle Sync
     $("settingsSegTabs").querySelectorAll("[data-stab]").forEach((b) => {
       b.addEventListener("click", () => { haptic(6); setSettingsTab(b.getAttribute("data-stab")); });
     });
+
+    $("setCodEnabled").addEventListener("change", async () => {
+      haptic(10);
+      syncCodCollapseUI();
+      const on = $("setCodEnabled").checked;
+      await syncSettingPatch({ cod_enabled: on ? "1" : "0" });
+      showToast(on ? "COD Enabled" : "COD Disabled (Red pincode notice active)");
+    });
+
+    $("setShowCoupon").addEventListener("change", async () => {
+      haptic(10);
+      syncCouponCollapseUI();
+      const on = $("setShowCoupon").checked;
+      await syncSettingPatch({ show_coupon_on_checkout: on ? "1" : "0" });
+      showToast(on ? "Coupons Enabled on Checkout" : "Coupons Hidden on Checkout");
+    });
+
     $("openProfileEditBtn").addEventListener("click", openProfileEditSheet);
-    $("closeProfileBtn").addEventListener("click", closeProfileEditSheet);
-    $("profileBackdrop").addEventListener("click", (e) => { if (e.target === $("profileBackdrop")) closeProfileEditSheet(); });
+    $("closeProfileBtn").addEventListener("click", () => closeProfileEditSheet(true));
+    $("profileBackdrop").addEventListener("click", (e) => { if (e.target === $("profileBackdrop")) nudgeSheet("profilePanel"); });
 
     $("uploadAmbientAudio").addEventListener("change", async (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -1454,10 +1361,9 @@
 
     $("settingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      haptic(10);
+      haptic(12);
       const settings = {
         cod_enabled: $("setCodEnabled").checked ? "1" : "0",
-        show_coupon_on_checkout: $("setShowCoupon").checked ? "1" : "0",
         cod_fee: $("setCodFee").value,
         online_discount: $("setOnlineDisc").value,
         free_shipping_min: $("setFreeShip").value,
@@ -1470,7 +1376,7 @@
 
     $("profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      haptic(10);
+      haptic(12);
       const settings = {
         whatsapp_phone: $("setWa").value.trim().replace(/\D/g, ""),
         care_email: $("setCareEmail").value.trim(),
@@ -1479,13 +1385,14 @@
         sender_address: $("setAddr").value.trim()
       };
       await syncSettingPatch(settings);
-      $("profSummaryLine").textContent = `${settings.whatsapp_phone || "WhatsApp"} · ${settings.care_email || "care@dharatatva.com"}`;
-      closeProfileEditSheet();
+      $("profSummaryLine").textContent = `${settings.whatsapp_phone || "WhatsApp"} · ${settings.care_email || "care@dharatatva.in"}`;
+      closeProfileEditSheet(false);
       showToast("Store profile updated!");
     });
 
     $("couponForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      haptic(10);
       const payload = {
         code: $("cpCode").value.trim().toUpperCase(),
         type: $("cpType").value,
@@ -1509,32 +1416,14 @@
       } catch (err) { showToast(err.message); }
     });
 
-    $("cmsPageChips").querySelectorAll("[data-cmspg]").forEach((b) => {
-      b.addEventListener("click", () => { haptic(6); fillCmsEditorForKey(b.getAttribute("data-cmspg")); });
-    });
-    $("cmsPageForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const key = state.cmsPageKey;
-      const chips = $("cmsChips").value.split(",").map((s) => s.trim()).filter(Boolean);
-      const entry = {};
-      if ($("cmsHeroTitle").value.trim()) entry.heroTitle = $("cmsHeroTitle").value.trim();
-      if ($("cmsHeroBody").value.trim()) entry.heroBody = $("cmsHeroBody").value.trim();
-      if (chips.length) entry.chips = chips;
-      if ($("cmsCalloutTitle").value.trim()) entry.calloutTitle = $("cmsCalloutTitle").value.trim();
-      if ($("cmsCalloutText").value.trim()) entry.calloutText = $("cmsCalloutText").value.trim();
-      state.pages[key] = entry;
-      await syncSettingPatch({ pages_json: JSON.stringify(state.pages) });
-      showToast(`"${key}" page updated live!`);
-    });
-
-    // Products Grid, Quick Sheet & Full Modal
-    $("prodSearchInput").addEventListener("input", renderProductsGrid);
+    // Products Grid, Quick Sheet & Full Modal (Outside taps LOCKED + Vibrate on x!)
     $("noR2ModeToggle").addEventListener("change", () => {
       state.noR2Mode = $("noR2ModeToggle").checked;
       showToast(state.noR2Mode ? "Zero-R2 Export ON" : "Cloudflare R2 ON");
     });
     $("prodCatFilter").querySelectorAll("[data-pcat]").forEach((b) => {
       b.addEventListener("click", () => {
+        haptic(6);
         state.prodCatFilter = b.getAttribute("data-pcat");
         $("prodCatFilter").querySelectorAll("[data-pcat]").forEach((x) => x.classList.toggle("is-active", x === b));
         renderProductsGrid();
@@ -1542,8 +1431,8 @@
     });
     $("fabAddProduct").addEventListener("click", () => { haptic(10); openProductModal(null, false); });
 
-    $("closeQuickProdBtn").addEventListener("click", closeQuickProdSheet);
-    $("quickProdBackdrop").addEventListener("click", (e) => { if (e.target === $("quickProdBackdrop")) closeQuickProdSheet(); });
+    $("closeQuickProdBtn").addEventListener("click", () => closeQuickProdSheet(true));
+    $("quickProdBackdrop").addEventListener("click", (e) => { if (e.target === $("quickProdBackdrop")) nudgeSheet("quickProdPanel"); });
     $("qpStockDec").addEventListener("click", () => { $("qpStock").value = Math.max(0, (Number($("qpStock").value) || 0) - 1); });
     $("qpStockInc").addEventListener("click", () => { $("qpStock").value = (Number($("qpStock").value) || 0) + 1; });
     $("qpSaveBtn").addEventListener("click", saveQuickProdChanges);
@@ -1551,17 +1440,16 @@
     $("qpCloneBtn").addEventListener("click", () => { const p = state.products.find((x) => x.id === state.quickProdId); if (p) openProductModal(p, true); });
     $("qpDeleteSlider").addEventListener("change", () => { if (Number($("qpDeleteSlider").value) >= 90) deleteProductById(state.quickProdId); else $("qpDeleteSlider").value = "0"; });
 
-    $("closeProdModalBtn").addEventListener("click", closeProductModal);
-    $("cancelProdBtn").addEventListener("click", closeProductModal);
-    $("prodModalBackdrop").addEventListener("click", (e) => { if (e.target === $("prodModalBackdrop")) closeProductModal(); });
+    $("closeProdModalBtn").addEventListener("click", () => closeProductModal(true));
+    $("cancelProdBtn").addEventListener("click", () => closeProductModal(true));
+    $("prodModalBackdrop").addEventListener("click", (e) => { if (e.target === $("prodModalBackdrop")) nudgeSheet("prodModal"); });
     $("prodForm").addEventListener("submit", handleSaveProduct);
     $("pfImage").addEventListener("input", () => updateImgPreview($("pfImage").value.trim()));
-    $("pfAudio").addEventListener("input", () => { const u = $("pfAudio").value.trim(); $("pfAudioPreview").hidden = !u; if (u) $("pfAudioPreview").src = u; });
+    $("pfAudio").addEventListener("input", () => { const u = $("pfAudio").value.trim(); $("pfAudioPreview").hidden = !u; if (u) $("pfAudioPreview").src = resolveAssetSrc(u); });
     $("uploadMainFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "products", true); if (u) { $("pfImage").value = u; updateImgPreview(u); } e.target.value = ""; });
     $("uploadGalFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "gallery", true); if (u) { const c = $("pfGallery").value.trim(); $("pfGallery").value = c ? `${c}\n${u}` : u; } e.target.value = ""; });
     $("uploadVideoFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "reels", false); if (u) $("pfVideo").value = u; e.target.value = ""; });
     $("uploadAudioFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "audio", false); if (u) { $("pfAudio").value = u; $("pfAudioPreview").src = URL.createObjectURL(f); $("pfAudioPreview").hidden = false; } e.target.value = ""; });
-    $("micRecordBtn").addEventListener("click", toggleMicRecording);
     $("addVariantRowBtn").addEventListener("click", () => addVariantRow({}));
     $("presetLiquidBtn").addEventListener("click", () => { const b = Number($("pfPrice").value) || 349, m = Number($("pfMrp").value) || Math.round(b * 1.2); addVariantRow({ label: "100 ml", price: b, mrp: m, stock_qty: 40 }); addVariantRow({ label: "200 ml", price: Math.round(b * 1.8), mrp: Math.round(m * 1.85), stock_qty: 30 }); });
     $("presetJarBtn").addEventListener("click", () => { const b = Number($("pfPrice").value) || 449, m = Number($("pfMrp").value) || Math.round(b * 1.2); addVariantRow({ label: "100 g", price: b, mrp: m, stock_qty: 40 }); addVariantRow({ label: "200 g", price: Math.round(b * 1.78), mrp: Math.round(m * 1.82), stock_qty: 30 }); });
@@ -1594,7 +1482,7 @@
         state.customers.map((c) => [c.name, c.phone, c.last_city, c.total_orders, c.total_spent]));
     });
     $("backupJsonBtn").addEventListener("click", () => {
-      const dump = { exportedAt: new Date().toISOString(), settings: state.settings, products: state.products, orders: state.orders, customers: state.customers, coupons: state.coupons, tasks: state.tasks, expenses: state.expenses };
+      const dump = { exportedAt: new Date().toISOString(), settings: state.settings, products: state.products, orders: state.orders, customers: state.customers, coupons: state.coupons, tasks: state.tasks };
       triggerLocalDownload(new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" }), `dharatatva-backup-${dateIso(0)}.json`);
       showToast("Backup downloaded!");
     });
@@ -1609,10 +1497,10 @@
     });
     $("enterDemoBtn").addEventListener("click", () => {
       state.demoMode = true; state.noR2Mode = true; $("noR2ModeToggle").checked = true;
-      initDemoData(); showAdminShell(); syncVisibleView(true); showToast("Preview open!");
+      initDemoData(); showAdminShell(); syncVisibleView(); showToast("Preview open!");
     });
     $("logoutBtn").addEventListener("click", async () => {
-      haptic(10);
+      haptic(14);
       if (!state.demoMode) { try { await api("/api/admin/logout", { method: "POST" }); } catch {} }
       state.demoMode = false; showLoginGate();
     });

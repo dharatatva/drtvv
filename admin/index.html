@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#DCE2C8" />
-  <title>Dharatatva Admin — v36</title>
+  <title>Dharatatva Admin — v37</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
-  <link rel="stylesheet" href="admin.css?v=36" />
+  <link rel="stylesheet" href="admin.css?v=37" />
 </head>
 <body>
 
@@ -16,7 +16,7 @@
       <div class="login-brand">
         <div class="login-logo-box"><img src="../assets/logo.svg" alt="Dharatatva" /></div>
         <h1>DHARATATVA</h1>
-        <p>Apothecary Admin · v36</p>
+        <p>Apothecary Admin · v37</p>
       </div>
 
       <form id="loginForm" class="login-form">
@@ -33,15 +33,15 @@
       </form>
 
       <div id="demoNoticeBox" class="demo-notice" hidden>
-        <p><strong>Local Preview Mode:</strong> Cloudflare D1 abhi connected nahi hai. Naya v36 UI aur Voice Tasks test karne ke liye kholein:</p>
+        <p><strong>Local Preview Mode:</strong> Cloudflare D1 abhi connected nahi hai. Naya v37 UI test karne ke liye kholein:</p>
         <button type="button" id="enterDemoBtn" class="btn-soft btn-full">Open Local Preview</button>
       </div>
     </div>
   </main>
 
-  <!-- ==================== 2. LOCKED SINGLE-COLUMN APP SHELL ==================== -->
+  <!-- ==================== 2. FULL-BLEED SINGLE-COLUMN APP SHELL ==================== -->
   <div id="adminShell" class="admin-shell" hidden>
-    <!-- MINIMAL SEAMLESS TOP HEADER (Tap Left -> Store Profile & Tabbed Settings!) -->
+    <!-- CONSISTENT SEAMLESS OLIVE HEADER ACROSS EVERY PAGE -->
     <header class="app-header">
       <button type="button" id="openSettingsTrigger" class="brand-trigger" aria-label="Open Store Profile and Settings">
         <span class="brand-avatar"><img src="../assets/logo.svg" alt="" /></span>
@@ -66,12 +66,11 @@
       </div>
     </header>
 
-    <!-- DEDICATED INTERNAL SCROLL STAGE (100% Zero Pull-to-Refresh!) -->
+    <!-- DEDICATED INTERNAL SCROLL STAGE (Zero Pull-to-Refresh!) -->
     <main id="adminScrollStage" class="admin-scroll-stage">
 
       <!-- ==================== VIEW A: SHOP -> DATA ==================== -->
       <section id="view-shop-data" class="view-panel">
-        <!-- Seamless Top Hero Wash -->
         <div class="hero-panel">
           <div class="hero-top-split">
             <div class="hero-sales-col">
@@ -80,7 +79,7 @@
             </div>
             <div class="hero-right-metrics">
               <div class="hero-metric-mini">
-                <small>Orders</small>
+                <small>Today</small>
                 <strong id="kpiTodayCnt">0</strong>
               </div>
               <button type="button" id="dashPendingPill" class="hero-metric-mini is-tap">
@@ -90,7 +89,6 @@
             </div>
           </div>
 
-          <!-- White Floating UPI vs COD Bar -->
           <div class="hero-split-box">
             <div class="split-track">
               <span id="splitUpiBar" class="split-upi" style="width:60%"></span>
@@ -102,12 +100,22 @@
             </div>
           </div>
 
-          <!-- 3-Column Bottom Hero Summary -->
+          <!-- 3x2 Hero Summary: 30-Day Sales, Total Users, Fulfilled Orders, Active Items, Low Stock, Total Orders -->
           <div class="hero-tri-row">
             <div class="hero-tri-cell">
               <small>30-Day Sales</small>
               <strong id="kpiMonthRev">₹0</strong>
               <span>valid orders</span>
+            </div>
+            <div class="hero-tri-cell">
+              <small>Total Users</small>
+              <strong id="kpiUsersCnt">0</strong>
+              <span>customers</span>
+            </div>
+            <div class="hero-tri-cell">
+              <small>Fulfilled</small>
+              <strong id="kpiFulfilledCnt">0</strong>
+              <span>delivered</span>
             </div>
             <div class="hero-tri-cell">
               <small>Active Items</small>
@@ -119,25 +127,16 @@
               <strong id="kpiLowStockCnt">0</strong>
               <span>≤ 10 qty</span>
             </div>
+            <div class="hero-tri-cell">
+              <small>All Orders</small>
+              <strong id="kpiAllOrdersCnt">0</strong>
+              <span>till date</span>
+            </div>
           </div>
         </div>
 
         <div class="view-pad">
-          <!-- Compact Today's Expenses Strip (Opens Clean Bottom Sheet!) -->
-          <div class="clean-card expense-strip">
-            <div class="card-head-left">
-              <span class="card-ico-badge" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>
-              </span>
-              <div class="card-title-col">
-                <strong>Today's Expenses</strong>
-                <small id="todayExpSummary">₹0 · No expenses yet.</small>
-              </div>
-            </div>
-            <button type="button" id="openAddExpBtn" class="btn-dark btn-xs">+ Expense</button>
-          </div>
-
-          <!-- 100% REFERENCE TASKS & REMINDERS CARD (Voice + Auto Date/Time + Undo!) -->
+          <!-- VOICE TASKS & REMINDERS (Reference Parity: 1-Tap Instant Voice + Auto Date/Time + Undo!) -->
           <div class="clean-card">
             <div class="card-head">
               <div class="card-head-left">
@@ -183,7 +182,7 @@
             <div id="tasksList" class="task-list"></div>
           </div>
 
-          <!-- Low Stock & Refill Alerts (Only shown cleanly when needed) -->
+          <!-- Low Stock & Refill Alerts -->
           <div id="dashAlertsCard" class="clean-card" hidden>
             <div class="card-head">
               <strong style="font-size:13px;">Low Stock &amp; Refill Alerts</strong>
@@ -194,7 +193,7 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW B: SHOP -> PRODUCT LIST ==================== -->
+      <!-- ==================== VIEW B: SHOP -> PRODUCT LIST (Search Removed!) ==================== -->
       <section id="view-shop-products" class="view-panel" hidden>
         <div class="view-pad" style="padding-top:4px;">
           <div class="card-head">
@@ -209,11 +208,6 @@
                 <span class="dt-switch-track"></span>
               </span>
             </label>
-          </div>
-
-          <div class="search-pill-box">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-muted);"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-            <input type="search" id="prodSearchInput" placeholder="Search items..." />
           </div>
 
           <div id="prodCatFilter" class="filter-strip">
@@ -244,7 +238,7 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW D: SALES -> OVERVIEW (7-DAY TREND + INVOICE REGISTER) ==================== -->
+      <!-- ==================== VIEW D: SALES -> OVERVIEW ==================== -->
       <section id="view-sales-overview" class="view-panel" hidden>
         <div class="hero-panel">
           <div id="salesRangeChips" class="filter-strip">
@@ -309,45 +303,28 @@
           </div>
         </div>
       </section>
-
-      <!-- ==================== VIEW F: SALES -> EXPENSES ==================== -->
-      <section id="view-sales-expenses" class="view-panel" hidden>
-        <div class="hero-panel">
-          <div class="hero-top-split">
-            <div class="hero-sales-col">
-              <small>Total Expenses</small>
-              <div id="expGrandTotal" class="hero-big-val">₹0</div>
-            </div>
-            <button type="button" id="openAddExpBtn2" class="btn-dark btn-xs">+ Expense</button>
-          </div>
-        </div>
-
-        <div class="view-pad">
-          <div class="clean-card" style="padding:6px 14px;">
-            <div id="expensesList" class="simple-list"></div>
-          </div>
-        </div>
-      </section>
     </main>
 
-    <!-- FLOATING + ADD PRODUCT BUTTON -->
+    <!-- LOWERED FLOATING + ADD PRODUCT BUTTON -->
     <button type="button" id="fabAddProduct" class="fab-add-btn" aria-label="Add product" hidden>+</button>
 
-    <!-- 2-TIER CURVED SHRINKING/EXPANDING BOTTOM NAVIGATION (Exact Reference Style!) -->
+    <!-- ENLARGED 2-TIER SLIDING & CURVED FLOATING BOTTOM NAVIGATION -->
     <nav class="float-nav-dock" aria-label="Admin Navigation">
-      <div id="subNavPill" class="sub-nav-shell" role="tablist"></div>
+      <div class="sub-nav-track">
+        <div id="subNavPill" class="sub-nav-shell" role="tablist"></div>
+      </div>
 
       <div class="main-nav-pill" role="tablist">
         <button type="button" class="main-nav-btn is-active" data-main-tab="shop" role="tab">
           <span class="mn-ico" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"></path><path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"></path><path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path></svg>
           </span>
           <span class="mn-lbl">Shop</span>
         </button>
 
         <button type="button" class="main-nav-btn" data-main-tab="orders" role="tab">
           <span class="mn-ico" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
           </span>
           <span class="mn-lbl">Orders</span>
           <span id="navPendingBadge" class="main-nav-badge" hidden>0</span>
@@ -355,7 +332,7 @@
 
         <button type="button" class="main-nav-btn" data-main-tab="sales" role="tab">
           <span class="mn-ico" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
           </span>
           <span class="mn-lbl">Sales</span>
         </button>
@@ -363,9 +340,9 @@
     </nav>
   </div>
 
-  <!-- ==================== 3. SEGREGATED TABBED SETTINGS & PROFILE SHEET (00:54 - 01:12 Style!) ==================== -->
+  <!-- ==================== 3. 2-TAB SETTINGS & PROFILE SHEET (Checkout | Coupons — Pages Removed!) ==================== -->
   <div id="settingsBackdrop" class="sheet-backdrop" hidden>
-    <section class="sheet-panel" role="dialog" aria-modal="true" aria-label="My Profile and Settings">
+    <section id="settingsPanel" class="sheet-panel" role="dialog" aria-modal="true" aria-label="My Profile and Settings">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3>My Profile</h3>
@@ -378,31 +355,31 @@
           <span class="brand-avatar"><img src="../assets/logo.svg" alt="" /></span>
           <div class="profile-banner-copy">
             <strong>Dharatatva</strong>
-            <small id="profSummaryLine">Indore · care@dharatatva.com</small>
+            <small id="profSummaryLine">Indore · care@dharatatva.in</small>
           </div>
           <button type="button" id="openProfileEditBtn" class="edit-pencil-btn" aria-label="Edit Store Profile" title="Edit Store Profile">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
           </button>
         </div>
 
-        <!-- 3-Tab Segmented Bar: Checkout | Coupons | Pages (ZERO collapsed accordion bugs!) -->
-        <div id="settingsSegTabs" class="seg-tabs-bar" role="tablist">
+        <!-- 2 Clean Segregated Tabs: Checkout | Coupons -->
+        <div id="settingsSegTabs" class="seg-tabs-bar is-2col" role="tablist">
           <button type="button" class="seg-tab-btn is-active" data-stab="checkout" role="tab">Checkout</button>
           <button type="button" class="seg-tab-btn" data-stab="coupons" role="tab">Coupons</button>
-          <button type="button" class="seg-tab-btn" data-stab="pages" role="tab">Pages</button>
         </div>
 
-        <!-- SETTINGS TAB 1: CHECKOUT (Clean Minimal Switches — NO COD Message Textbox!) -->
+        <!-- SETTINGS TAB 1: CHECKOUT (COD Expands ONLY When ON!) -->
         <div id="stab-checkout" style="display:flex;flex-direction:column;gap:12px;">
           <form id="settingsForm" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="set-row-list">
-              <div class="set-row">
+            <!-- Collapsible COD Switch Card -->
+            <div class="toggle-card">
+              <div class="toggle-card-head">
                 <span class="set-row-ico" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"></rect><circle cx="12" cy="12" r="2"></circle></svg>
                 </span>
                 <div class="set-row-copy">
                   <strong>Cash on Delivery (COD)</strong>
-                  <small>OFF par pincode dalte hi red "Not Serviceable" auto dikhega</small>
+                  <small id="codStateHint">ON — COD settings active</small>
                 </div>
                 <label class="dt-switch">
                   <input type="checkbox" id="setCodEnabled" checked />
@@ -410,27 +387,20 @@
                 </label>
               </div>
 
-              <div class="set-row">
-                <span class="set-row-ico" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"></path><circle cx="7" cy="7" r="1"></circle></svg>
-                </span>
-                <div class="set-row-copy">
-                  <strong>Coupon on Checkout</strong>
-                  <small>Storefront checkout par coupon option show / hide karein</small>
-                </div>
-                <label class="dt-switch">
-                  <input type="checkbox" id="setShowCoupon" checked />
-                  <span class="dt-switch-track"></span>
-                </label>
-              </div>
-            </div>
-
-            <div class="clean-card">
-              <div class="pair-grid">
+              <div id="codSettingsBody" class="toggle-card-body">
                 <div class="ln-wrap">
                   <label class="ln-label" for="setCodFee">COD Extra Fee (₹)</label>
                   <div class="ln-field"><input type="number" id="setCodFee" class="ln-input" min="0" value="40" /><span class="ln-bar"></span></div>
                 </div>
+              </div>
+              <div id="codOffNote" class="toggle-off-note" hidden>
+                COD OFF hai — Checkout par pincode dalte hi red "Not Serviceable" auto dikhega.
+              </div>
+            </div>
+
+            <!-- Shipping & UPI Settings Card -->
+            <div class="clean-card">
+              <div class="pair-grid">
                 <div class="ln-wrap">
                   <label class="ln-label" for="setOnlineDisc">UPI Instant Off (₹)</label>
                   <div class="ln-field"><input type="number" id="setOnlineDisc" class="ln-input" min="0" value="0" /><span class="ln-bar"></span></div>
@@ -439,13 +409,14 @@
                   <label class="ln-label" for="setFreeShip">Free Ship Above (₹)</label>
                   <div class="ln-field"><input type="number" id="setFreeShip" class="ln-input" min="0" value="499" /><span class="ln-bar"></span></div>
                 </div>
-                <div class="ln-wrap">
-                  <label class="ln-label" for="setShipFee">Shipping Fee (₹)</label>
-                  <div class="ln-field"><input type="number" id="setShipFee" class="ln-input" min="0" value="50" /><span class="ln-bar"></span></div>
-                </div>
+              </div>
+              <div class="ln-wrap">
+                <label class="ln-label" for="setShipFee">Shipping Fee (₹)</label>
+                <div class="ln-field"><input type="number" id="setShipFee" class="ln-input" min="0" value="50" /><span class="ln-bar"></span></div>
               </div>
             </div>
 
+            <!-- Global Ambient Sound -->
             <div class="clean-card">
               <div class="card-head">
                 <strong style="font-size:12px;">Global Home Ambient Sound</strong>
@@ -463,96 +434,74 @@
 
             <button type="submit" class="btn-dark btn-full">Save Checkout Settings</button>
           </form>
-        </div>
-
-        <!-- SETTINGS TAB 2: COUPONS (Full Scrollable Dedicated Tab!) -->
-        <div id="stab-coupons" hidden style="display:flex;flex-direction:column;gap:12px;">
-          <div class="clean-card">
-            <form id="couponForm" style="display:flex;flex-direction:column;gap:10px;">
-              <div class="pair-grid">
-                <div class="ln-wrap">
-                  <label class="ln-label" for="cpCode">Coupon Code *</label>
-                  <div class="ln-field"><input type="text" id="cpCode" class="ln-input" placeholder="EARTH10" required /><span class="ln-bar"></span></div>
-                </div>
-                <div class="ln-wrap">
-                  <label class="ln-label" for="cpType">Type</label>
-                  <div class="ln-field"><select id="cpType" class="ln-input"><option value="percent">% Percent</option><option value="flat">₹ Flat Off</option></select><span class="ln-bar"></span></div>
-                </div>
-                <div class="ln-wrap">
-                  <label class="ln-label" for="cpVal">Value *</label>
-                  <div class="ln-field"><input type="number" id="cpVal" class="ln-input" min="1" value="10" required /><span class="ln-bar"></span></div>
-                </div>
-                <div class="ln-wrap">
-                  <label class="ln-label" for="cpMin">Min Order (₹)</label>
-                  <div class="ln-field"><input type="number" id="cpMin" class="ln-input" min="0" value="499" /><span class="ln-bar"></span></div>
-                </div>
-              </div>
-              <div class="pair-grid" style="align-items:end;">
-                <div class="ln-wrap">
-                  <label class="ln-label" for="cpMax">Max Discount (₹)</label>
-                  <div class="ln-field"><input type="number" id="cpMax" class="ln-input" min="0" value="200" /><span class="ln-bar"></span></div>
-                </div>
-                <button type="submit" class="btn-dark btn-sm">+ Save Coupon</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="clean-card" style="padding:6px 14px;">
-            <div id="couponsList" class="simple-list"></div>
-          </div>
-        </div>
-
-        <!-- SETTINGS TAB 3: PAGES & BACKUP (Full Scrollable Dedicated Tab!) -->
-        <div id="stab-pages" hidden style="display:flex;flex-direction:column;gap:12px;">
-          <div id="cmsPageChips" class="filter-strip">
-            <button type="button" class="f-chip is-active" data-cmspg="about">About</button>
-            <button type="button" class="f-chip" data-cmspg="shipping">Shipping</button>
-            <button type="button" class="f-chip" data-cmspg="refund">Refunds</button>
-            <button type="button" class="f-chip" data-cmspg="cancellation">Cancel</button>
-            <button type="button" class="f-chip" data-cmspg="privacy">Privacy</button>
-            <button type="button" class="f-chip" data-cmspg="terms">Terms</button>
-          </div>
-
-          <div class="clean-card">
-            <form id="cmsPageForm" style="display:flex;flex-direction:column;gap:10px;">
-              <div class="ln-wrap">
-                <label class="ln-label" for="cmsHeroTitle">Headline</label>
-                <div class="ln-field"><input type="text" id="cmsHeroTitle" class="ln-input" placeholder="Default page headline" /><span class="ln-bar"></span></div>
-              </div>
-              <div class="ln-wrap">
-                <label class="ln-label" for="cmsHeroBody">Intro Paragraph</label>
-                <div class="ln-field is-textarea"><textarea id="cmsHeroBody" class="ln-input" rows="2" placeholder="Page introduction..."></textarea><span class="ln-bar"></span></div>
-              </div>
-              <div class="pair-grid">
-                <div class="ln-wrap">
-                  <label class="ln-label" for="cmsChips">Chips (comma)</label>
-                  <div class="ln-field"><input type="text" id="cmsChips" class="ln-input" placeholder="100% Pure, Small Batch" /><span class="ln-bar"></span></div>
-                </div>
-                <div class="ln-wrap">
-                  <label class="ln-label" for="cmsCalloutTitle">Note Title</label>
-                  <div class="ln-field"><input type="text" id="cmsCalloutTitle" class="ln-input" placeholder="Our Promise" /><span class="ln-bar"></span></div>
-                </div>
-              </div>
-              <div class="ln-wrap">
-                <label class="ln-label" for="cmsCalloutText">Note Text</label>
-                <div class="ln-field"><input type="text" id="cmsCalloutText" class="ln-input" placeholder="Short note..." /><span class="ln-bar"></span></div>
-              </div>
-              <button type="submit" class="btn-dark btn-sm btn-full">Save Page Content</button>
-            </form>
-          </div>
 
           <div class="pair-grid">
             <a href="../index.html" target="_blank" rel="noopener" class="btn-soft btn-sm" style="text-decoration:none;">Storefront ↗</a>
             <button type="button" id="backupJsonBtn" class="btn-ghost btn-sm">Backup JSON</button>
           </div>
         </div>
+
+        <!-- SETTINGS TAB 2: COUPONS (Switch + Collapsible Manager Together — OFF = Shrunk, ON = Expanded!) -->
+        <div id="stab-coupons" hidden style="display:flex;flex-direction:column;gap:12px;">
+          <div class="toggle-card">
+            <div class="toggle-card-head">
+              <span class="set-row-ico" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"></path><circle cx="7" cy="7" r="1"></circle></svg>
+              </span>
+              <div class="set-row-copy">
+                <strong>Coupon on Checkout</strong>
+                <small id="couponStateHint">ON — Coupons active on storefront</small>
+              </div>
+              <label class="dt-switch">
+                <input type="checkbox" id="setShowCoupon" checked />
+                <span class="dt-switch-track"></span>
+              </label>
+            </div>
+
+            <div id="couponOffNote" class="toggle-off-note is-neutral" hidden>
+              Coupons OFF hain — Storefront checkout par coupon box hidden rahega.
+            </div>
+
+            <div id="couponSettingsBody" class="toggle-card-body">
+              <form id="couponForm" style="display:flex;flex-direction:column;gap:10px;">
+                <div class="pair-grid">
+                  <div class="ln-wrap">
+                    <label class="ln-label" for="cpCode">Coupon Code *</label>
+                    <div class="ln-field"><input type="text" id="cpCode" class="ln-input" placeholder="EARTH10" required /><span class="ln-bar"></span></div>
+                  </div>
+                  <div class="ln-wrap">
+                    <label class="ln-label" for="cpType">Type</label>
+                    <div class="ln-field"><select id="cpType" class="ln-input"><option value="percent">% Percent</option><option value="flat">₹ Flat Off</option></select><span class="ln-bar"></span></div>
+                  </div>
+                  <div class="ln-wrap">
+                    <label class="ln-label" for="cpVal">Value *</label>
+                    <div class="ln-field"><input type="number" id="cpVal" class="ln-input" min="1" value="10" required /><span class="ln-bar"></span></div>
+                  </div>
+                  <div class="ln-wrap">
+                    <label class="ln-label" for="cpMin">Min Order (₹)</label>
+                    <div class="ln-field"><input type="number" id="cpMin" class="ln-input" min="0" value="499" /><span class="ln-bar"></span></div>
+                  </div>
+                </div>
+                <div class="pair-grid" style="align-items:end;">
+                  <div class="ln-wrap">
+                    <label class="ln-label" for="cpMax">Max Discount (₹)</label>
+                    <div class="ln-field"><input type="number" id="cpMax" class="ln-input" min="0" value="200" /><span class="ln-bar"></span></div>
+                  </div>
+                  <button type="submit" class="btn-dark btn-sm">+ Save Coupon</button>
+                </div>
+              </form>
+
+              <div id="couponsList" class="simple-list" style="border-top:1px solid var(--rule);padding-top:4px;"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </div>
 
-  <!-- ==================== 4. EDIT STORE PROFILE SHEET (Reference 01:14!) ==================== -->
+  <!-- ==================== 4. EDIT STORE PROFILE SHEET ==================== -->
   <div id="profileBackdrop" class="sheet-backdrop" hidden>
-    <section class="sheet-panel" role="dialog" aria-modal="true" aria-label="Edit Store Profile">
+    <section id="profilePanel" class="sheet-panel" role="dialog" aria-modal="true" aria-label="Edit Store Profile">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3>Store Profile</h3>
@@ -567,7 +516,7 @@
             </div>
             <div class="ln-wrap">
               <label class="ln-label" for="setCareEmail">Care Desk Email</label>
-              <div class="ln-field"><input type="email" id="setCareEmail" class="ln-input" placeholder="care@dharatatva.com" /><span class="ln-bar"></span></div>
+              <div class="ln-field"><input type="email" id="setCareEmail" class="ln-input" placeholder="care@dharatatva.in" /><span class="ln-bar"></span></div>
             </div>
             <div class="ln-wrap">
               <label class="ln-label" for="setSanctumHours">Sanctum Hours</label>
@@ -588,42 +537,9 @@
     </section>
   </div>
 
-  <!-- ==================== 5. ADD EXPENSE SHEET ==================== -->
-  <div id="expenseBackdrop" class="sheet-backdrop" hidden>
-    <section class="sheet-panel" role="dialog" aria-modal="true" aria-label="Add Expense">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <h3>+ Add Expense</h3>
-        <button type="button" id="closeExpenseBtn" class="sheet-close" aria-label="Close">×</button>
-      </div>
-      <form id="expenseForm" class="sheet-body">
-        <div class="clean-card" style="gap:12px;">
-          <div class="pair-grid">
-            <div class="ln-wrap">
-              <label class="ln-label" for="expTitle">Expense Note *</label>
-              <div class="ln-field"><input type="text" id="expTitle" class="ln-input" placeholder="Courier boxes / Herbs" required /><span class="ln-bar"></span></div>
-            </div>
-            <div class="ln-wrap">
-              <label class="ln-label" for="expAmount">Amount (₹) *</label>
-              <div class="ln-field"><input type="number" id="expAmount" class="ln-input" min="1" placeholder="250" required /><span class="ln-bar"></span></div>
-            </div>
-          </div>
-          <div id="expCatChips" class="filter-strip">
-            <button type="button" class="f-chip is-active" data-ecat="Packaging">Packaging</button>
-            <button type="button" class="f-chip" data-ecat="Courier">Courier</button>
-            <button type="button" class="f-chip" data-ecat="Raw Herbs">Raw Herbs</button>
-            <button type="button" class="f-chip" data-ecat="Marketing">Marketing</button>
-            <button type="button" class="f-chip" data-ecat="Other">Other</button>
-          </div>
-        </div>
-        <button type="submit" class="btn-dark btn-full">Save Expense</button>
-      </form>
-    </section>
-  </div>
-
-  <!-- ==================== 6. QUICK PRODUCT DETAILS SHEET (Reference 01:28!) ==================== -->
+  <!-- ==================== 5. QUICK PRODUCT DETAILS SHEET ==================== -->
   <div id="quickProdBackdrop" class="sheet-backdrop" hidden>
-    <section class="sheet-panel" role="dialog" aria-modal="true" aria-label="Product Details">
+    <section id="quickProdPanel" class="sheet-panel" role="dialog" aria-modal="true" aria-label="Product Details">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3>Product Details</h3>
@@ -671,7 +587,7 @@
     </section>
   </div>
 
-  <!-- ==================== 7. FULL PRODUCT EDITOR SHEET (50/50 Lining Inputs) ==================== -->
+  <!-- ==================== 6. FULL PRODUCT EDITOR SHEET (Audio Record Removed!) ==================== -->
   <div id="prodModalBackdrop" class="sheet-backdrop" hidden>
     <section id="prodModal" class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -714,7 +630,7 @@
 
         <div class="sub-box">
           <div class="card-head">
-            <strong style="font-size:12px;">Media Studio (Auto-WebP + Voice + Reel)</strong>
+            <strong style="font-size:12px;">Media Studio (Auto-WebP + Audio + Reel)</strong>
             <small id="uploadStatusTxt" style="font-size:10.5px;color:var(--ink-muted);">Auto WebP</small>
           </div>
           <div class="media-row">
@@ -736,11 +652,8 @@
 
           <div style="border-top:1px solid var(--rule);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
             <div class="card-head">
-              <strong style="font-size:11.5px;">Product Voice / Sound</strong>
-              <div class="btn-row-wrap">
-                <label class="btn-soft btn-xs" style="cursor:pointer;">Upload MP3<input type="file" id="uploadAudioFile" accept="audio/*" hidden /></label>
-                <button type="button" id="micRecordBtn" class="btn-soft btn-xs">🎙 Record</button>
-              </div>
+              <strong style="font-size:11.5px;">Product Audio / Sound</strong>
+              <label class="btn-soft btn-xs" style="cursor:pointer;">Upload MP3<input type="file" id="uploadAudioFile" accept="audio/*" hidden /></label>
             </div>
             <div class="ln-field"><input type="text" id="pfAudio" class="ln-input" placeholder="Blank = Home ambient sound" /><span class="ln-bar"></span></div>
             <audio id="pfAudioPreview" class="audio-preview-el" controls hidden></audio>
@@ -795,7 +708,7 @@
     </section>
   </div>
 
-  <!-- DARK FLOATING UNDO SNACKBAR (Exact Reference 00:50!) -->
+  <!-- DARK FLOATING UNDO SNACKBAR -->
   <div id="undoSnackbar" class="undo-snackbar" role="status" aria-live="polite">
     <span id="undoText">Deleted</span>
     <button type="button" id="undoActionBtn" class="undo-btn">↩ Undo</button>
@@ -803,6 +716,6 @@
 
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="admin.js?v=36"></script>
+  <script defer src="admin.js?v=37"></script>
 </body>
 </html>
