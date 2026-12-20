@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F4EDDF" />
+  <meta name="theme-color" content="#FAF8F3" />
   <title>Dharatatva — Pure Ayurvedic Apothecary &amp; Elements of Earth</title>
   <meta name="description" content="100% natural, preservative-free Ayurvedic personal care, botanical oils, cleansers, and dark granular wellness churnas crafted in small batches in India." />
   <link rel="canonical" href="https://drtvv.pages.dev/" />
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dharatatva" />
 
-  <link rel="stylesheet" href="css/step1.css?v=26" />
+  <link rel="stylesheet" href="css/step1.css?v=27" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -298,10 +298,15 @@
     </div>
   </header>
 
-  <!-- ==================== 3. TOP-LEFT CORNER-MORPH MENU DRAWER (WITH LEGAL & PWA INSTALL) ==================== -->
+  <!-- ==================== 3. TOP-LEFT CORNER-MORPH APOTHECARY MENU DRAWER (v27) ==================== -->
   <div id="cornerMenuScrim" class="overlay-scrim menu-scrim" aria-hidden="true"></div>
   <div id="cornerMenuAnchor" class="corner-menu-anchor">
     <nav id="cornerMenuPanel" class="corner-menu-panel" role="dialog" aria-modal="true" aria-label="Main Menu" aria-hidden="true">
+      <!-- Subtle Rishi Muni & Botanical Watermark anchored softly at bottom of menu drawer -->
+      <div class="menu-ayurveda-bg" aria-hidden="true">
+        <img src="assets/images/ayurveda-roots-bg.webp" alt="" decoding="async" />
+      </div>
+
       <div id="cornerMenuInner" class="corner-menu-inner">
         <div class="corner-menu-top">
           <button type="button" id="menuCloseBtn" class="morph-close-btn" aria-label="Close menu">
@@ -311,35 +316,142 @@
             </svg>
           </button>
           <span class="corner-menu-kicker" data-i18n="brandKicker">ELEMENTS OF EARTH</span>
-        </div>
-
-        <ul class="corner-menu-links">
-          <li><button type="button" class="corner-menu-link" data-menu-action="story"><span data-i18n="menuStory">Our Story</span></button></li>
-          <li><button type="button" class="corner-menu-link" data-menu-action="track"><span data-i18n="menuTrack">Track Order</span></button></li>
-          <li><button type="button" class="corner-menu-link" data-menu-action="faq"><span data-i18n="menuFaq">FAQ</span></button></li>
-          <li><button type="button" class="corner-menu-link" data-menu-action="support"><span data-i18n="menuSupport">WhatsApp Support</span></button></li>
-          <li><button type="button" class="corner-menu-link" data-menu-action="replay"><span data-i18n="menuReplay">Replay Intro</span></button></li>
-          <li id="pwaInstallRow" hidden><button type="button" id="pwaInstallBtn" class="corner-menu-link menu-install-link"><span data-i18n="menuInstall">Install App</span></button></li>
-        </ul>
-
-        <!-- India D2C Legal & Trust Links (Mandatory for Razorpay / Cashfree KYC) -->
-        <div class="menu-legal-bar" role="navigation" aria-label="Policies">
-          <button type="button" class="menu-legal-btn" data-policy="privacy" data-i18n="polPrivacy">Privacy</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" class="menu-legal-btn" data-policy="shipping" data-i18n="polShipping">Shipping</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" class="menu-legal-btn" data-policy="refund" data-i18n="polRefund">Refunds</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" class="menu-legal-btn" data-policy="terms" data-i18n="polTerms">Terms</button>
-        </div>
-
-        <div class="corner-menu-footer">
-          <div class="menu-lang-seg" role="group" aria-label="Language">
+          <div class="menu-lang-seg menu-top-lang" role="group" aria-label="Language">
             <button type="button" class="lang-opt is-active" data-lang="en">En</button>
             <span class="lang-slash" aria-hidden="true">/</span>
             <button type="button" class="lang-opt" data-lang="hi">Hi</button>
           </div>
-          <span class="menu-seal-note" data-i18n="menuSeal">100% Natural · Zero Preservatives</span>
+        </div>
+
+        <div class="corner-menu-scroll">
+          <!-- SECTION 1: EXPLORE -->
+          <div class="menu-group">
+            <span class="menu-sec-heading" data-i18n="menuSecExplore">EXPLORE</span>
+            <ul class="menu-nav-list">
+              <li>
+                <button type="button" class="menu-nav-item" data-menu-action="home">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="menuHome">Home / Products</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-menu-action="about">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"></circle></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="menuAbout">About Dharatatva</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-menu-action="track">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="menuTrack">Track Order</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-menu-action="faq">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.5-2.5 2.1-2.5 3.6"></path><circle cx="12" cy="17.2" r=".75" fill="currentColor" stroke="none"></circle></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="menuFaq">Help &amp; FAQ</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- SECTION 2: ORDERS, FULFILLMENT & GOVERNANCE -->
+          <div class="menu-group">
+            <span class="menu-sec-heading" data-i18n="menuSecGov">ORDERS, FULFILLMENT &amp; GOVERNANCE</span>
+            <ul class="menu-nav-list">
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="shipping">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h9v12Z"></path><path d="M14 9h4l3 3v4a1 1 0 0 1-1 1h-1"></path><circle cx="7.5" cy="17.5" r="2"></circle><circle cx="16.5" cy="17.5" r="2"></circle></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polShippingFull">Shipping Policy</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="refund">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polRefundFull">Returns and Refunds</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="cancellation">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="6.3" y1="6.3" x2="17.7" y2="17.7"></line></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polCancelFull">Cancellation Policy</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="privacy">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polPrivacyFull">Privacy Policy</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="terms">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polTermsFull">Terms and Conditions</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- CUSTOMER SERVICE FROSTED CARD (Adapted cleanly to Dharatatva Ivory Theme!) -->
+          <div class="menu-care-card">
+            <div class="menu-care-head">
+              <strong data-i18n="menuCareTitle">Customer Service</strong>
+              <span class="menu-live-badge"><i aria-hidden="true"></i><span data-i18n="menuLiveBadge">LIVE ASSISTANCE</span></span>
+            </div>
+            <div class="menu-care-meta">
+              <div><span>Sanctum Hours:</span> Mon – Sat · 9:30 AM – 6:30 PM</div>
+              <div><span>Care Desk:</span> care@dharatatva.com</div>
+            </div>
+            <button type="button" class="menu-wa-cta" data-menu-action="support">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
+              <span data-i18n="menuChatWa">Chat on WhatsApp</span>
+            </button>
+          </div>
+
+          <!-- Subtle Utility Strip (Replay Intro + Install App) -->
+          <div class="menu-utility-row">
+            <button type="button" class="menu-util-btn" data-menu-action="replay" data-i18n="menuReplay">Replay Intro</button>
+            <span id="pwaInstallRow" hidden>
+              <span class="menu-util-dot" aria-hidden="true">·</span>
+              <button type="button" id="pwaInstallBtn" class="menu-util-btn menu-install-link" data-i18n="menuInstall">Install App</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Brand Signature Footer -->
+        <div class="corner-menu-footer menu-brand-footer">
+          <img class="menu-brand-logo" src="assets/logo.svg" alt="" aria-hidden="true" />
+          <div class="menu-brand-copy">
+            <strong>Dharatatva</strong>
+            <span>HERBAL | AYURVEDA | MODERN SCIENCE</span>
+          </div>
         </div>
       </div>
     </nav>
@@ -1062,14 +1174,17 @@
     </aside>
   </div>
 
-  <!-- ==================== 8. INFO / TRACKING / LEGAL SHEET + TOAST ==================== -->
+  <!-- ==================== 8. EDITORIAL FULL-PAGE READER (ABOUT / POLICIES / TRACK / FAQ) + TOAST ==================== -->
   <div id="infoScrim" class="overlay-scrim sheet-scrim" aria-hidden="true"></div>
-  <aside id="infoSheet" class="parchment-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Information">
+  <aside id="infoSheet" class="parchment-sheet info-page-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Information">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <h3 id="infoSheetTitle">Our Story</h3>
+    <div class="sheet-head info-page-head">
+      <div class="info-head-copy">
+        <span id="infoSheetKicker" class="info-page-kicker">DHARATATVA</span>
+        <h3 id="infoSheetTitle">About Dharatatva</h3>
+      </div>
       <button type="button" id="infoCloseBtn" class="sheet-close-btn" aria-label="Close">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
@@ -1108,6 +1223,6 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=14"></script>
-  <script defer src="js/step1.js?v=26"></script>
+  <script defer src="js/step1.js?v=27"></script>
 </body>
 </html>
