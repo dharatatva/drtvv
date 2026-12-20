@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#DCE2C8" />
-  <title>Dharatatva Admin — v38</title>
+  <title>Dharatatva Admin — v39</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
-  <link rel="stylesheet" href="admin.css?v=37" />
+  <link rel="stylesheet" href="admin.css?v=39" />
 </head>
 <body>
 
@@ -16,7 +16,7 @@
       <div class="login-brand">
         <div class="login-logo-box"><img src="../assets/logo.svg" alt="Dharatatva" /></div>
         <h1>DHARATATVA</h1>
-        <p>Apothecary Admin · v38</p>
+        <p>Apothecary Command · v39</p>
       </div>
 
       <form id="loginForm" class="login-form">
@@ -33,7 +33,7 @@
       </form>
 
       <div id="demoNoticeBox" class="demo-notice" hidden>
-        <p><strong>Local Preview Mode:</strong> Cloudflare D1 abhi connected nahi hai. Naya v38 UI test karne ke liye kholein:</p>
+        <p><strong>Local Preview Mode:</strong> Cloudflare D1 abhi connected nahi hai. Naya v39 UI test karne ke liye kholein:</p>
         <button type="button" id="enterDemoBtn" class="btn-soft btn-full">Open Local Preview</button>
       </div>
     </div>
@@ -41,7 +41,6 @@
 
   <!-- ==================== 2. FULL-BLEED SINGLE-COLUMN APP SHELL ==================== -->
   <div id="adminShell" class="admin-shell" hidden>
-    <!-- CONSISTENT SEAMLESS OLIVE HEADER ACROSS EVERY PAGE -->
     <header class="app-header">
       <button type="button" id="openSettingsTrigger" class="brand-trigger" aria-label="Open Store Profile and Settings">
         <span class="brand-avatar"><img src="../assets/logo.svg" alt="" /></span>
@@ -66,22 +65,21 @@
       </div>
     </header>
 
-    <!-- DEDICATED INTERNAL SCROLL STAGE (Zero Pull-to-Refresh!) -->
     <main id="adminScrollStage" class="admin-scroll-stage">
 
       <!-- ==================== VIEW A: SHOP -> DATA ==================== -->
       <section id="view-shop-data" class="view-panel">
         <div class="hero-panel">
           <div class="hero-top-split">
-            <div class="hero-sales-col">
+            <button type="button" id="heroTodaySalesBtn" class="hero-sales-col hero-tap-block">
               <small>Today's Sales</small>
               <div id="kpiTodayRev" class="hero-big-val">₹0</div>
-            </div>
+            </button>
             <div class="hero-right-metrics">
-              <div class="hero-metric-mini">
+              <button type="button" id="heroTodayOrdBtn" class="hero-metric-mini is-tap">
                 <small>Today</small>
                 <strong id="kpiTodayCnt">0</strong>
-              </div>
+              </button>
               <button type="button" id="dashPendingPill" class="hero-metric-mini is-tap">
                 <small>Pending</small>
                 <strong id="kpiPendingNum">0</strong>
@@ -95,48 +93,101 @@
               <span id="splitCodBar" class="split-cod" style="width:40%"></span>
             </div>
             <div class="split-legend">
-              <span><i class="dot" style="background:var(--forest);"></i>UPI <strong id="kpiUpiTotal">₹0</strong></span>
-              <span><i class="dot" style="background:#C88A32;"></i>COD <strong id="kpiCodTotal">₹0</strong></span>
+              <button type="button" id="heroUpiBtn" class="legend-tap"><i class="dot" style="background:var(--forest);"></i>UPI <strong id="kpiUpiTotal">₹0</strong></button>
+              <button type="button" id="heroCodBtn" class="legend-tap"><i class="dot" style="background:#C88A32;"></i>COD <strong id="kpiCodTotal">₹0</strong></button>
             </div>
           </div>
 
-          <!-- 3x2 Hero Summary: 30-Day Sales, Total Users, Fulfilled Orders, Active Items, Low Stock, Total Orders -->
+          <!-- Clickable 3x2 Hero Summary -->
           <div class="hero-tri-row">
-            <div class="hero-tri-cell">
+            <button type="button" class="hero-tri-cell is-tap" data-jump="sales-30d">
               <small>30-Day Sales</small>
               <strong id="kpiMonthRev">₹0</strong>
               <span>valid orders</span>
-            </div>
-            <div class="hero-tri-cell">
+            </button>
+            <button type="button" class="hero-tri-cell is-tap" data-jump="customers">
               <small>Total Users</small>
               <strong id="kpiUsersCnt">0</strong>
               <span>customers</span>
-            </div>
-            <div class="hero-tri-cell">
+            </button>
+            <button type="button" class="hero-tri-cell is-tap" data-jump="ord-delivered">
               <small>Fulfilled</small>
               <strong id="kpiFulfilledCnt">0</strong>
               <span>delivered</span>
-            </div>
-            <div class="hero-tri-cell">
+            </button>
+            <button type="button" class="hero-tri-cell is-tap" data-jump="products-all">
               <small>Active Items</small>
-              <strong id="kpiProdCnt">0</strong>
+              <strong id="kpiProdCnt" class="inline-nowrap">0</strong>
               <span>in catalog</span>
-            </div>
-            <div class="hero-tri-cell">
+            </button>
+            <button type="button" class="hero-tri-cell is-tap" data-jump="products-low">
               <small>Low Stock</small>
               <strong id="kpiLowStockCnt">0</strong>
               <span>≤ 10 qty</span>
-            </div>
-            <div class="hero-tri-cell">
+            </button>
+            <button type="button" class="hero-tri-cell is-tap" data-jump="ord-all">
               <small>All Orders</small>
               <strong id="kpiAllOrdersCnt">0</strong>
               <span>till date</span>
-            </div>
+            </button>
           </div>
         </div>
 
         <div class="view-pad">
-          <!-- VOICE TASKS & REMINDERS (Reference Parity: 1-Tap Instant Voice + Auto Date/Time + Undo!) -->
+          <!-- ORDER PIPELINE CLICKABLE 3x2 GLASS GRID (New, To Pack, Ready to Ship, Shipped, Delivered, Cancelled) -->
+          <div class="pipeline-section">
+            <div class="pipeline-head">
+              <strong>Order Pipeline</strong>
+              <button type="button" class="pipeline-link" data-jump="ord-all">View All →</button>
+            </div>
+            <div class="pipeline-grid">
+              <button type="button" class="pipe-tile is-new" data-pipe-stage="pending">
+                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">New</span></div>
+                <strong id="pipePending">0</strong>
+                <small>to confirm</small>
+              </button>
+              <button type="button" class="pipe-tile is-pack" data-pipe-stage="confirmed">
+                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">To Pack</span></div>
+                <strong id="pipeConfirmed">0</strong>
+                <small>confirmed</small>
+              </button>
+              <button type="button" class="pipe-tile is-ready" data-pipe-stage="packed">
+                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">To Ship</span></div>
+                <strong id="pipePacked">0</strong>
+                <small>packed</small>
+              </button>
+              <button type="button" class="pipe-tile is-ship" data-pipe-stage="dispatched">
+                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">Shipped</span></div>
+                <strong id="pipeDispatched">0</strong>
+                <small>in transit</small>
+              </button>
+              <button type="button" class="pipe-tile is-done" data-pipe-stage="delivered">
+                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">Delivered</span></div>
+                <strong id="pipeDelivered">0</strong>
+                <small>completed</small>
+              </button>
+              <button type="button" class="pipe-tile is-cancel" data-pipe-stage="cancelled">
+                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">Cancelled</span></div>
+                <strong id="pipeCancelled">0</strong>
+                <small>restocked</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- QUICK INSIGHTS STRIP (Jump straight to Product-wise, City-wise & Customer Directory) -->
+          <div class="quick-pills-row">
+            <button type="button" class="btn-soft btn-sm quick-pill-item" data-jump="sales-products">
+              <span>📦 Product-wise</span>
+            </button>
+            <button type="button" class="btn-soft btn-sm quick-pill-item" data-jump="sales-cities">
+              <span>📍 City-wise</span>
+            </button>
+            <button type="button" class="btn-soft btn-sm quick-pill-item" data-jump="customers">
+              <span>👥 Users</span>
+            </button>
+          </div>
+
+          <!-- VOICE TASKS & REMINDERS -->
           <div class="clean-card">
             <div class="card-head">
               <div class="card-head-left">
@@ -145,7 +196,7 @@
                 </span>
                 <div class="card-title-col">
                   <strong>Tasks &amp; Reminders</strong>
-                  <small id="taskLiveClock">Sun, 20 Dec</small>
+                  <small id="taskLiveClock">Mon, 21 Dec</small>
                 </div>
               </div>
               <span id="taskDueBadge" class="due-pill" hidden>0 due</span>
@@ -193,7 +244,7 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW B: SHOP -> PRODUCT LIST (Search Removed!) ==================== -->
+      <!-- ==================== VIEW B: SHOP -> PRODUCT LIST ==================== -->
       <section id="view-shop-products" class="view-panel" hidden>
         <div class="view-pad" style="padding-top:4px;">
           <div class="card-head">
@@ -223,22 +274,33 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW C: ORDERS (NEW / SHIPPED / ALL) ==================== -->
+      <!-- ==================== VIEW C: SEQUENTIAL ORDERS PIPELINE ==================== -->
       <section id="view-orders" class="view-panel" hidden>
         <div class="view-pad" style="padding-top:4px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <div class="search-pill-box" style="flex:1;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-muted);"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-              <input type="search" id="ordSearchInput" placeholder="Search Order ID, phone, AWB..." />
+              <input type="search" id="ordSearchInput" placeholder="Search Order ID, customer, city, AWB..." />
             </div>
             <button type="button" id="exportOrdersCsvBtn" class="btn-soft btn-xs">CSV</button>
+          </div>
+
+          <!-- Fine-Grained Stage Filter Strip (Synced with Dashboard Pipeline Grid & Sub-Tabs!) -->
+          <div id="ordStageChips" class="filter-strip">
+            <button type="button" class="f-chip is-active" data-ostage="all">All</button>
+            <button type="button" class="f-chip" data-ostage="pending">New</button>
+            <button type="button" class="f-chip" data-ostage="confirmed">To Pack</button>
+            <button type="button" class="f-chip" data-ostage="packed">To Ship</button>
+            <button type="button" class="f-chip" data-ostage="dispatched">Shipped</button>
+            <button type="button" class="f-chip" data-ostage="delivered">Delivered</button>
+            <button type="button" class="f-chip" data-ostage="cancelled">Cancelled</button>
           </div>
 
           <div id="ordersList" class="orders-list"></div>
         </div>
       </section>
 
-      <!-- ==================== VIEW D: SALES -> OVERVIEW ==================== -->
+      <!-- ==================== VIEW D: SALES -> OVERVIEW (Invoices | Product-wise | City-wise) ==================== -->
       <section id="view-sales-overview" class="view-panel" hidden>
         <div class="hero-panel">
           <div id="salesRangeChips" class="filter-strip">
@@ -264,43 +326,76 @@
         </div>
 
         <div class="view-pad">
-          <div class="card-head">
-            <strong style="font-size:14px;">Invoice Register</strong>
-            <div id="salesModeChips" style="display:inline-flex;gap:5px;">
-              <button type="button" class="f-chip is-active" data-smode="all">All</button>
-              <button type="button" class="f-chip" data-smode="UPI">UPI</button>
-              <button type="button" class="f-chip" data-smode="COD">COD</button>
+          <!-- 3-Way Analytics Switcher: Invoices | Product-wise | City-wise -->
+          <div id="salesAnalyticsTabs" class="seg-tabs-bar" role="tablist">
+            <button type="button" class="seg-tab-btn is-active" data-sview="invoices" role="tab">Invoices</button>
+            <button type="button" class="seg-tab-btn" data-sview="products" role="tab">Product-wise</button>
+            <button type="button" class="seg-tab-btn" data-sview="cities" role="tab">City-wise</button>
+          </div>
+
+          <!-- Sub-panel 1: Invoices -->
+          <div id="sview-invoices" class="sales-subpanel">
+            <div class="card-head">
+              <strong style="font-size:13.5px;">Invoice Register</strong>
+              <div id="salesModeChips" style="display:inline-flex;gap:5px;">
+                <button type="button" class="f-chip is-active" data-smode="all">All</button>
+                <button type="button" class="f-chip" data-smode="UPI">UPI</button>
+                <button type="button" class="f-chip" data-smode="COD">COD</button>
+              </div>
+            </div>
+            <div class="clean-card" style="padding:6px 14px;">
+              <div id="salesInvoiceList" class="simple-list"></div>
             </div>
           </div>
 
-          <div class="clean-card" style="padding:6px 14px;">
-            <div id="salesInvoiceList" class="simple-list"></div>
+          <!-- Sub-panel 2: Product-wise Breakdown -->
+          <div id="sview-products" class="sales-subpanel" hidden>
+            <div class="card-head">
+              <strong style="font-size:13.5px;">Product-wise Demand</strong>
+              <button type="button" id="exportProdAnalyticsBtn" class="btn-soft btn-xs">Export CSV</button>
+            </div>
+            <div class="clean-card" style="padding:8px 14px;">
+              <div id="salesProductBreakdown" class="breakdown-list"></div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: City-wise Breakdown -->
+          <div id="sview-cities" class="sales-subpanel" hidden>
+            <div class="card-head">
+              <strong style="font-size:13.5px;">City-wise Reach</strong>
+              <button type="button" id="exportCityAnalyticsBtn" class="btn-soft btn-xs">Export CSV</button>
+            </div>
+            <div class="clean-card" style="padding:8px 14px;">
+              <div id="salesCityBreakdown" class="breakdown-list"></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== VIEW E: SALES -> CUSTOMERS ==================== -->
+      <!-- ==================== VIEW E: SALES -> CUSTOMERS (Auto-Bunched by Phone!) ==================== -->
       <section id="view-sales-customers" class="view-panel" hidden>
         <div class="hero-panel">
           <div class="hero-tri-row">
-            <div class="hero-tri-cell"><small>Customers</small><strong id="custTotalPill">0</strong><span>total</span></div>
+            <div class="hero-tri-cell"><small>Customers</small><strong id="custTotalPill">0</strong><span>unique users</span></div>
             <div class="hero-tri-cell"><small>Total Billed</small><strong id="custTotalBilled">₹0</strong><span>lifetime</span></div>
-            <div class="hero-tri-cell"><small>Refill Due</small><strong id="custRefillCnt">0</strong><span>follow-up</span></div>
+            <div class="hero-tri-cell"><small>Repeat Users</small><strong id="custRepeatCnt">0</strong><span>2+ orders</span></div>
           </div>
         </div>
 
         <div class="view-pad">
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;">
             <div class="search-pill-box" style="flex:1;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-muted);"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-              <input type="search" id="custSearchInput" placeholder="Search name, mobile, city..." />
+              <input type="search" id="custSearchInput" placeholder="Search name, phone, city, address, product..." />
             </div>
-            <button type="button" id="exportCustCsvBtn" class="btn-soft btn-xs">CSV</button>
+            <button type="button" id="exportCustVcfBtn" class="btn-soft btn-xs" title="Download Contacts (.vcf)">.vcf</button>
+            <button type="button" id="exportCustCsvBtn" class="btn-soft btn-xs" title="Download Full Excel/CSV">.csv</button>
           </div>
 
-          <div class="clean-card" style="padding:6px 14px;">
-            <div id="customersList" class="simple-list"></div>
-          </div>
+          <!-- Dynamic City Filter Strip -->
+          <div id="custCityChips" class="filter-strip"></div>
+
+          <div id="customersList" class="customer-cards-list"></div>
         </div>
       </section>
     </main>
@@ -340,9 +435,96 @@
     </nav>
   </div>
 
-  <!-- ==================== 3. 2-TAB SETTINGS & PROFILE SHEET (Checkout | Coupons — Pages Removed!) ==================== -->
+  <!-- ==================== 3. CUSTOMER BUNCH LEDGER SHEET (Video Reference Flow!) ==================== -->
+  <div id="custDetailBackdrop" class="sheet-backdrop" hidden>
+    <section id="custDetailPanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="Customer History">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div style="min-width:0;">
+          <h3 id="cdName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Customer</h3>
+          <small id="cdPhoneSub" style="font-size:11.5px;color:var(--ink-soft);font-weight:600;">+91 —</small>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:7px;">
+          <button type="button" id="cdExportCsvBtn" class="btn-soft btn-xs" title="Download this customer's order history">CSV</button>
+          <button type="button" id="cdExportVcfBtn" class="btn-soft btn-xs" title="Save phone contact">.vcf</button>
+          <button type="button" id="closeCustDetailBtn" class="sheet-close" aria-label="Close">×</button>
+        </div>
+      </div>
+
+      <div class="sheet-body">
+        <!-- Customer Summary & Address Glass Card -->
+        <div class="glass-card cd-hero-card">
+          <div class="cd-summary-top">
+            <div>
+              <small style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">Lifetime Billed</small>
+              <div id="cdTotalSpent" style="font-size:23px;font-weight:800;color:var(--forest-deep);line-height:1.15;">₹0</div>
+            </div>
+            <div style="text-align:right;">
+              <span id="cdOrderCountBadge" class="due-pill">0 Orders</span>
+              <small id="cdLastSeen" style="display:block;margin-top:4px;font-size:10.5px;color:var(--ink-muted);"></small>
+            </div>
+          </div>
+
+          <div id="cdAddressBox" class="cd-address-box"></div>
+
+          <!-- 1-Tap Call & WhatsApp Action Buttons (Video Reference 00:13!) -->
+          <div class="cd-actions-grid">
+            <a id="cdCallLink" href="#" class="btn-soft btn-sm" style="text-decoration:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>Call</span>
+            </a>
+            <button type="button" id="cdWaBtn" class="btn-wa btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+              <span>WhatsApp</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Regular / Frequently Ordered Items Chips (Video Reference 00:13!) -->
+        <div id="cdRegularItemsWrap" class="cd-section" hidden>
+          <span class="cd-sec-kicker">REGULAR ITEMS</span>
+          <div id="cdRegularChips" class="regular-chips-wrap"></div>
+        </div>
+
+        <!-- Complete Order Bunch History -->
+        <div class="cd-section">
+          <div class="card-head">
+            <span class="cd-sec-kicker">ORDER HISTORY</span>
+            <small id="cdHistCountLbl" style="font-size:11px;color:var(--ink-muted);"></small>
+          </div>
+          <div id="cdOrdersList" class="cd-orders-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 4. IN-APP RETAIL INVOICE PREVIEW SHEET (Video Reference 00:05!) ==================== -->
+  <div id="invoiceBackdrop" class="sheet-backdrop" hidden>
+    <section id="invoicePanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="Retail Invoice">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div style="display:inline-flex;align-items:center;gap:8px;">
+          <h3>Order Invoice</h3>
+          <span id="invPayBadge" class="st-pill st-paid">UPI</span>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:7px;">
+          <button type="button" id="invPrintBtn" class="btn-soft btn-xs">Print / PDF</button>
+          <button type="button" id="closeInvoiceBtn" class="sheet-close" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="sheet-body">
+        <div id="invoiceReceiptBox" class="invoice-receipt-box"></div>
+        <div class="pair-grid">
+          <button type="button" id="invLabelBtn" class="btn-soft btn-sm">4×6 Shipping Label</button>
+          <button type="button" id="invWaSendBtn" class="btn-wa btn-sm">Send Bill on WA</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 5. 2-TAB SETTINGS & PROFILE SHEET ==================== -->
   <div id="settingsBackdrop" class="sheet-backdrop" hidden>
-    <section id="settingsPanel" class="sheet-panel" role="dialog" aria-modal="true" aria-label="My Profile and Settings">
+    <section id="settingsPanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="My Profile and Settings">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3>My Profile</h3>
@@ -350,7 +532,6 @@
       </div>
 
       <div class="sheet-body">
-        <!-- Store Profile Banner Card + Edit Pencil Button -->
         <div class="profile-banner-card">
           <span class="brand-avatar"><img src="../assets/logo.svg" alt="" /></span>
           <div class="profile-banner-copy">
@@ -362,16 +543,13 @@
           </button>
         </div>
 
-        <!-- 2 Clean Segregated Tabs: Checkout | Coupons -->
         <div id="settingsSegTabs" class="seg-tabs-bar is-2col" role="tablist">
           <button type="button" class="seg-tab-btn is-active" data-stab="checkout" role="tab">Checkout</button>
           <button type="button" class="seg-tab-btn" data-stab="coupons" role="tab">Coupons</button>
         </div>
 
-        <!-- SETTINGS TAB 1: CHECKOUT (COD Expands ONLY When ON!) -->
         <div id="stab-checkout" style="display:flex;flex-direction:column;gap:12px;">
           <form id="settingsForm" style="display:flex;flex-direction:column;gap:12px;">
-            <!-- Collapsible COD Switch Card -->
             <div class="toggle-card">
               <div class="toggle-card-head">
                 <span class="set-row-ico" aria-hidden="true">
@@ -398,7 +576,6 @@
               </div>
             </div>
 
-            <!-- Shipping & UPI Settings Card -->
             <div class="clean-card">
               <div class="pair-grid">
                 <div class="ln-wrap">
@@ -416,7 +593,6 @@
               </div>
             </div>
 
-            <!-- Global Ambient Sound -->
             <div class="clean-card">
               <div class="card-head">
                 <strong style="font-size:12px;">Global Home Ambient Sound</strong>
@@ -441,7 +617,6 @@
           </div>
         </div>
 
-        <!-- SETTINGS TAB 2: COUPONS (Switch + Collapsible Manager Together — OFF = Shrunk, ON = Expanded!) -->
         <div id="stab-coupons" hidden style="display:flex;flex-direction:column;gap:12px;">
           <div class="toggle-card">
             <div class="toggle-card-head">
@@ -499,9 +674,9 @@
     </section>
   </div>
 
-  <!-- ==================== 4. EDIT STORE PROFILE SHEET ==================== -->
+  <!-- ==================== 6. EDIT STORE PROFILE SHEET ==================== -->
   <div id="profileBackdrop" class="sheet-backdrop" hidden>
-    <section id="profilePanel" class="sheet-panel" role="dialog" aria-modal="true" aria-label="Edit Store Profile">
+    <section id="profilePanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="Edit Store Profile">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3>Store Profile</h3>
@@ -537,9 +712,9 @@
     </section>
   </div>
 
-  <!-- ==================== 5. QUICK PRODUCT DETAILS SHEET ==================== -->
+  <!-- ==================== 7. QUICK PRODUCT DETAILS SHEET (Glassmorphic Reference Style!) ==================== -->
   <div id="quickProdBackdrop" class="sheet-backdrop" hidden>
-    <section id="quickProdPanel" class="sheet-panel" role="dialog" aria-modal="true" aria-label="Product Details">
+    <section id="quickProdPanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="Product Details">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3>Product Details</h3>
@@ -547,10 +722,10 @@
       </div>
       <div class="sheet-body">
         <div style="display:flex;gap:12px;align-items:center;">
-          <img id="qpImg" src="" alt="" style="width:56px;height:66px;border-radius:14px;object-fit:cover;background:var(--surface-soft);" />
+          <img id="qpImg" src="" alt="" style="width:56px;height:66px;border-radius:14px;object-fit:cover;background:var(--surface-soft);box-shadow:0 4px 12px -4px rgba(0,0,0,0.18);" />
           <div style="flex:1;min-width:0;">
             <strong id="qpName" style="font-size:16px;display:block;"></strong>
-            <small id="qpMeta" style="color:var(--ink-muted);font-size:11.5px;"></small>
+            <small id="qpMeta" style="color:var(--ink-soft);font-size:11.5px;"></small>
           </div>
         </div>
 
@@ -579,22 +754,22 @@
         </div>
 
         <div class="qp-swipers-row">
-          <div class="slide-action-wrap is-delete">
-            <span class="slide-action-label">Slide Delete →</span>
-            <input type="range" id="qpDeleteSlider" class="slide-action-range" min="0" max="100" value="0" aria-label="Slide to delete product" />
+          <div class="glass-swipe is-delete">
+            <span class="glass-swipe-label">Slide to Delete</span>
+            <input type="range" id="qpDeleteSlider" class="glass-swipe-range" min="0" max="100" value="0" aria-label="Slide to delete product" />
           </div>
-          <div class="slide-action-wrap is-clone">
-            <span class="slide-action-label">Slide Clone →</span>
-            <input type="range" id="qpCloneSlider" class="slide-action-range" min="0" max="100" value="0" aria-label="Slide to clone product" />
+          <div class="glass-swipe is-clone">
+            <span class="glass-swipe-label">Slide to Clone</span>
+            <input type="range" id="qpCloneSlider" class="glass-swipe-range" min="0" max="100" value="0" aria-label="Slide to clone product" />
           </div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- ==================== 6. FULL PRODUCT EDITOR SHEET (Audio Record Removed!) ==================== -->
+  <!-- ==================== 8. FULL PRODUCT EDITOR SHEET ==================== -->
   <div id="prodModalBackdrop" class="sheet-backdrop" hidden>
-    <section id="prodModal" class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
+    <section id="prodModal" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-head">
         <h3 id="prodModalTitle">Add Product</h3>
@@ -721,6 +896,6 @@
 
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="admin.js?v=37"></script>
+  <script defer src="admin.js?v=39"></script>
 </body>
 </html>

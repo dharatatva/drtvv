@@ -1,11 +1,11 @@
 /**
- * Dharatatva Admin Controller — v37 Precision Polish
- * - Fixed relative /admin/ asset resolution (all 29+ product images & previews render cleanly)
- * - Backdrop tap lock (sheets close ONLY via × / Cancel with crisp haptic vibration)
- * - Collapsible COD & Coupon switch cards (OFF = shrunk, ON = expanded, instant toggle save)
- * - Expenses & Pages CMS removed; Data hero shows Total Users, Fulfilled & All Orders
- * - Larger bottom main capsule + horizontally sliding sub-menu with concave curved SVG notch
- * - Mobile-optimized 1-tap Voice Tasks & Reminders (auto-stop, auto Date/Time, Undo)
+ * Dharatatva Admin Controller — v39 Command Center
+ * - Clickable Order Pipeline 3x2 Glass Grid + All Top Hero KPIs Interactive
+ * - Strict Real-World Sequential Order Workflow (Pending -> Confirm -> Pack -> AWB/Ship -> Delivered)
+ * - Auto-Bunched Customer Directory by Phone (Order Count upfront, Tap -> Ledger Sheet + Address + Regular Items + Call/WA + .csv/.vcf)
+ * - In-App Retail Invoice Preview Modal + 4x6 Label + WhatsApp Bill Share
+ * - Product-wise & City-wise Sales Analytics with Unique Users, Orders, Revenue & CSV Export
+ * - Glassmorphic Swipe-to-Delete / Swipe-to-Clone + Mobile Voice Tasks & Reminders
  */
 (function () {
   "use strict";
@@ -19,7 +19,9 @@
     shipped: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h9v12Z"></path><path d="M14 9h4l3 3v4a1 1 0 0 1-1 1h-1"></path><circle cx="7.5" cy="17.5" r="2"></circle><circle cx="16.5" cy="17.5" r="2"></circle></svg>',
     allOrd: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>',
     overview: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
-    customers: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>'
+    customers: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>',
+    call: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>',
+    wa: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>'
   };
 
   const SUB_TABS = {
@@ -28,7 +30,7 @@
       { id: "products", label: "Product", icon: ICONS.products }
     ],
     orders: [
-      { id: "new", label: "New", icon: ICONS.newOrd },
+      { id: "new", label: "Active", icon: ICONS.newOrd },
       { id: "shipped", label: "Shipped", icon: ICONS.shipped },
       { id: "all", label: "All", icon: ICONS.allOrd }
     ],
@@ -46,11 +48,16 @@
     noR2Mode: false,
     mainTab: "shop",
     subTab: { shop: "data", orders: "new", sales: "overview" },
+    ordStageFilter: "all",
+    salesSubView: "invoices",
+    custCityFilter: "all",
     settingsTab: "checkout",
     prodCatFilter: "all",
     salesRange: "7d",
     salesMode: "all",
     quickProdId: "",
+    activeCustPhone: "",
+    activeInvoiceId: "",
     taskDraftDate: "",
     taskDraftTime: "",
     products: [],
@@ -91,7 +98,19 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  /* CRITICAL FIX: Resolve storefront-relative paths (assets/...) cleanly inside /admin/ */
+  function normPhone(p) {
+    return String(p || "").replace(/\D/g, "").slice(-10);
+  }
+
+  function titleCase(s) {
+    return String(s || "").trim().replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+  }
+
+  function initialsOf(name) {
+    const parts = String(name || "DT").trim().split(/\s+/);
+    return ((parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : (parts[0] && parts[0][1] ? parts[0][1] : ""))).toUpperCase() || "DT";
+  }
+
   function resolveAssetSrc(raw) {
     const u = String(raw || "").trim();
     if (!u) return "../assets/logo.svg";
@@ -194,6 +213,88 @@
     } catch {}
   }
 
+  /* ==================== AUTO-BUNCHED CUSTOMER ENGINE (Same Phone -> Single Customer Ledger!) ==================== */
+  function buildCustomerBunches() {
+    const map = new Map();
+
+    // Seed from server customers first
+    (state.customers || []).forEach((c) => {
+      const ph = normPhone(c.phone);
+      if (!ph) return;
+      map.set(ph, {
+        phone: ph,
+        name: c.name || "Customer",
+        city: titleCase(c.last_city || ""),
+        pincode: c.last_pincode || "",
+        address: c.last_address || "",
+        orders: [],
+        validSpent: 0,
+        serverSpent: Number(c.total_spent) || 0,
+        serverCount: Number(c.total_orders) || 0,
+        itemCounts: {},
+        lastDate: ""
+      });
+    });
+
+    // Bunch every order by normalized 10-digit phone number
+    const sortedOrders = [...state.orders].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+    sortedOrders.forEach((o) => {
+      const ph = normPhone(o.customer_phone);
+      if (!ph) return;
+      if (!map.has(ph)) {
+        map.set(ph, {
+          phone: ph,
+          name: o.customer_name || "Customer",
+          city: titleCase(o.city || ""),
+          pincode: o.pincode || "",
+          address: o.address_line || "",
+          orders: [],
+          validSpent: 0,
+          serverSpent: 0,
+          serverCount: 0,
+          itemCounts: {},
+          lastDate: ""
+        });
+      }
+      const b = map.get(ph);
+      b.orders.push(o);
+      if (!b.lastDate && o.created_at) b.lastDate = o.created_at;
+      if (!b.name || b.name === "Customer") b.name = o.customer_name || b.name;
+      if (!b.address && o.address_line) b.address = o.address_line;
+      if (!b.city && o.city) b.city = titleCase(o.city);
+      if (!b.pincode && o.pincode) b.pincode = o.pincode;
+
+      if (o.order_status !== "cancelled") {
+        b.validSpent += Number(o.total_amount) || 0;
+        (o.items || []).forEach((it) => {
+          const nm = it.product_name || "Item";
+          b.itemCounts[nm] = (b.itemCounts[nm] || 0) + (Number(it.qty) || 1);
+        });
+      }
+    });
+
+    const list = Array.from(map.values()).map((b) => {
+      b.orderCount = Math.max(b.orders.length, b.serverCount);
+      b.totalSpent = b.orders.length ? b.validSpent : b.serverSpent;
+      b.regularItems = Object.entries(b.itemCounts)
+        .sort((x, y) => y[1] - x[1])
+        .map(([name, qty]) => ({ name, qty }));
+      return b;
+    });
+
+    list.sort((a, b) => (b.orderCount - a.orderCount) || (b.totalSpent - a.totalSpent));
+    return list;
+  }
+
+  function getCustomerOrderCountMap() {
+    const m = {};
+    state.orders.forEach((o) => {
+      const ph = normPhone(o.customer_phone);
+      if (ph) m[ph] = (m[ph] || 0) + 1;
+    });
+    return m;
+  }
+
   /* ==================== INSTANT MOBILE VOICE TASKS & AUTO DATE/TIME PARSER ==================== */
   function parseSmartSchedule(rawText) {
     const low = String(rawText || "").toLowerCase();
@@ -275,20 +376,12 @@
 
   function toggleTaskVoice() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      showToast("Voice typing unsupported — keyboard mic use karein.");
-      return;
-    }
-    if (state.speechRec) {
-      haptic(8);
-      stopTaskVoice();
-      return;
-    }
+    if (!SR) { showToast("Voice typing unsupported — keyboard mic use karein."); return; }
+    if (state.speechRec) { haptic(8); stopTaskVoice(); return; }
 
     haptic(10);
     const rec = new SR();
     rec.lang = "en-IN";
-    /* continuous=false matches Android reference app: 1-tap instant capture + clean auto-stop after sentence! */
     rec.continuous = false;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
@@ -301,23 +394,17 @@
 
     rec.onresult = (ev) => {
       let spoken = "";
-      for (let i = 0; i < ev.results.length; i++) {
-        spoken += ev.results[i][0].transcript;
-      }
+      for (let i = 0; i < ev.results.length; i++) spoken += ev.results[i][0].transcript;
       const combined = state.speechBaseText ? `${state.speechBaseText} ${spoken.trim()}` : spoken.trim();
       $("taskInput").value = combined;
-
       const parsed = parseSmartSchedule(combined);
       if (parsed.date) state.taskDraftDate = parsed.date;
       if (parsed.time) state.taskDraftTime = parsed.time;
       updateTaskChipsUI();
     };
-
     rec.onerror = (ev) => {
       stopTaskVoice();
-      if (ev && ev.error === "not-allowed") {
-        showToast("Browser site settings mein Mic 'Allow' karein (sirf 1 baar).");
-      }
+      if (ev && ev.error === "not-allowed") showToast("Browser site settings mein Mic 'Allow' karein.");
     };
     rec.onend = () => stopTaskVoice();
     try { rec.start(); } catch { stopTaskVoice(); }
@@ -333,19 +420,14 @@
     const txt = ($("taskInput").value || "").trim();
     if (!txt) return;
     haptic(10);
-
     const parsed = parseSmartSchedule(txt);
-    const finalDate = state.taskDraftDate || parsed.date || dateIso(0);
-    const finalTime = state.taskDraftTime || parsed.time || "";
-
     state.tasks.unshift({
       id: Date.now().toString(36),
       text: txt,
-      date: finalDate,
-      time: finalTime,
+      date: state.taskDraftDate || parsed.date || dateIso(0),
+      time: state.taskDraftTime || parsed.time || "",
       done: false
     });
-
     $("taskInput").value = "";
     state.taskDraftDate = "";
     state.taskDraftTime = "";
@@ -478,7 +560,7 @@
     }
   }
 
-  /* ==================== 2-TIER ENLARGED SLIDING & CURVED NAVIGATION ==================== */
+  /* ==================== NAVIGATION & JUMP ROUTER ==================== */
   function showLoginGate() { $("loginGate").hidden = false; $("adminShell").hidden = true; }
   function showAdminShell() {
     $("loginGate").hidden = true;
@@ -507,10 +589,58 @@
     pill.querySelectorAll("[data-sub]").forEach((btn) => {
       btn.addEventListener("click", () => {
         haptic(8);
-        state.subTab[state.mainTab] = btn.getAttribute("data-sub");
+        const sub = btn.getAttribute("data-sub");
+        state.subTab[state.mainTab] = sub;
+        if (state.mainTab === "orders") {
+          state.ordStageFilter = sub === "new" ? "active" : sub === "shipped" ? "dispatched" : "all";
+        }
         syncVisibleView();
       });
     });
+  }
+
+  function jumpToStage(stage) {
+    haptic(8);
+    state.mainTab = "orders";
+    if (stage === "pending" || stage === "confirmed" || stage === "packed") {
+      state.subTab.orders = "new";
+      state.ordStageFilter = stage;
+    } else if (stage === "dispatched") {
+      state.subTab.orders = "shipped";
+      state.ordStageFilter = "dispatched";
+    } else {
+      state.subTab.orders = "all";
+      state.ordStageFilter = stage;
+    }
+    syncVisibleView();
+  }
+
+  function handleQuickJump(target) {
+    haptic(8);
+    if (target === "sales-today") {
+      state.mainTab = "sales"; state.subTab.sales = "overview"; state.salesRange = "today"; state.salesSubView = "invoices";
+    } else if (target === "sales-30d") {
+      state.mainTab = "sales"; state.subTab.sales = "overview"; state.salesRange = "30d"; state.salesSubView = "invoices";
+    } else if (target === "sales-upi") {
+      state.mainTab = "sales"; state.subTab.sales = "overview"; state.salesMode = "UPI"; state.salesSubView = "invoices";
+    } else if (target === "sales-cod") {
+      state.mainTab = "sales"; state.subTab.sales = "overview"; state.salesMode = "COD"; state.salesSubView = "invoices";
+    } else if (target === "sales-products") {
+      state.mainTab = "sales"; state.subTab.sales = "overview"; state.salesRange = "all"; state.salesSubView = "products";
+    } else if (target === "sales-cities") {
+      state.mainTab = "sales"; state.subTab.sales = "overview"; state.salesRange = "all"; state.salesSubView = "cities";
+    } else if (target === "customers") {
+      state.mainTab = "sales"; state.subTab.sales = "customers";
+    } else if (target === "products-all") {
+      state.mainTab = "shop"; state.subTab.shop = "products"; state.prodCatFilter = "all";
+    } else if (target === "products-low") {
+      state.mainTab = "shop"; state.subTab.shop = "products"; state.prodCatFilter = "low";
+    } else if (target === "ord-delivered") {
+      jumpToStage("delivered"); return;
+    } else if (target === "ord-all") {
+      jumpToStage("all"); return;
+    }
+    syncVisibleView();
   }
 
   function syncVisibleView() {
@@ -580,14 +710,16 @@
   }
 
   function updatePendingCounts() {
-    const pend = state.orders.filter((o) => o.order_status === "pending" || o.order_status === "confirmed").length;
-    $("navPendingBadge").hidden = pend <= 0;
-    $("navPendingBadge").textContent = String(pend);
-    $("hdrPendingNum").textContent = String(pend);
-    $("kpiPendingNum").textContent = String(pend);
+    const activeCnt = state.orders.filter((o) =>
+      o.order_status === "pending" || o.order_status === "confirmed" || o.order_status === "packed"
+    ).length;
+    $("navPendingBadge").hidden = activeCnt <= 0;
+    $("navPendingBadge").textContent = String(activeCnt);
+    $("hdrPendingNum").textContent = String(activeCnt);
+    $("kpiPendingNum").textContent = String(activeCnt);
   }
 
-  /* ==================== VIEW A: SHOP -> DATA (Includes Total Users & Fulfilled Orders!) ==================== */
+  /* ==================== VIEW A: SHOP -> DATA + CLICKABLE ORDER PIPELINE GRID ==================== */
   function renderShopData() {
     updatePendingCounts();
     updateLiveClock();
@@ -596,7 +728,11 @@
     const validOrders = state.orders.filter((o) => o.order_status !== "cancelled");
     const todayOrders = validOrders.filter((o) => String(o.created_at || "").slice(0, 10) === todayStr);
     const todayRev = todayOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
-    const fulfilledCnt = state.orders.filter((o) => o.order_status === "delivered").length;
+
+    const cnts = { pending: 0, confirmed: 0, packed: 0, dispatched: 0, delivered: 0, cancelled: 0 };
+    state.orders.forEach((o) => {
+      if (cnts[o.order_status] !== undefined) cnts[o.order_status] += 1;
+    });
 
     const upiTotal = validOrders.filter((o) => o.payment_mode === "UPI").reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
     const codTotal = validOrders.filter((o) => o.payment_mode === "COD").reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
@@ -605,10 +741,7 @@
     const monthRev = state.kpi.monthRevenue ?? validOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
     const activeProdCnt = state.products.filter((p) => p.is_active).length;
     const lowStockList = state.products.filter((p) => Number(p.stock_qty) <= 10);
-
-    // Unique user count from customers list (fallback to unique phones in orders)
-    const uniquePhones = new Set(state.orders.map((o) => o.customer_phone).filter(Boolean));
-    const totalUsersCnt = Math.max(state.customers.length, uniquePhones.size);
+    const bunches = buildCustomerBunches();
 
     $("kpiTodayRev").textContent = fmtMoney(state.kpi.todayRevenue ?? todayRev);
     $("kpiTodayCnt").textContent = String(state.kpi.todayOrders ?? todayOrders.length);
@@ -617,15 +750,31 @@
     $("splitUpiBar").style.width = `${Math.round((upiTotal / sumPay) * 100)}%`;
     $("splitCodBar").style.width = `${Math.round((codTotal / sumPay) * 100)}%`;
     $("kpiMonthRev").textContent = fmtMoney(monthRev);
-    $("kpiUsersCnt").textContent = String(totalUsersCnt);
-    $("kpiFulfilledCnt").textContent = String(fulfilledCnt);
-    $("kpiProdCnt").innerHTML = `${activeProdCnt}<span class="tri-denom"> / ${state.products.length}</span>`;
+    $("kpiUsersCnt").textContent = String(bunches.length);
+    $("kpiFulfilledCnt").textContent = String(cnts.delivered);
+    $("kpiProdCnt").innerHTML = `<span>${activeProdCnt}</span><span class="tri-denom">/ ${state.products.length}</span>`;
     $("kpiLowStockCnt").textContent = String(lowStockList.length);
     $("kpiAllOrdersCnt").textContent = String(validOrders.length);
 
+    // Update 3x2 Order Pipeline Clickable Grid
+    const pipeMap = [
+      ["pipePending", cnts.pending],
+      ["pipeConfirmed", cnts.confirmed],
+      ["pipePacked", cnts.packed],
+      ["pipeDispatched", cnts.dispatched],
+      ["pipeDelivered", cnts.delivered],
+      ["pipeCancelled", cnts.cancelled]
+    ];
+    pipeMap.forEach(([id, val]) => {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = String(val);
+      const tile = el.closest(".pipe-tile");
+      if (tile) tile.classList.toggle("has-count", val > 0);
+    });
+
     renderTasksList();
 
-    const refills = state.refillDue.length ? state.refillDue : state.customers.slice(0, 3);
     const alertsHtml = [];
     lowStockList.slice(0, 3).forEach((p) => {
       alertsHtml.push(`
@@ -634,11 +783,17 @@
           <button type="button" class="btn-soft btn-xs" data-open-qp="${esc(p.id)}">Restock</button>
         </div>`);
     });
-    refills.slice(0, 3).forEach((c) => {
+    bunches.slice(0, 3).forEach((c) => {
       alertsHtml.push(`
         <div class="simple-row">
-          <div><strong>Refill: ${esc(c.name || "Customer")}</strong><small>+91 ${esc(c.phone)} · ${esc(c.last_city || "India")}</small></div>
-          <button type="button" class="btn-wa btn-xs" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name || "")}">WA</button>
+          <button type="button" style="text-align:left;flex:1;min-width:0;" data-open-cust="${esc(c.phone)}">
+            <strong>${esc(c.name)} (${c.orderCount} ${c.orderCount === 1 ? "order" : "orders"})</strong>
+            <small>+91 ${esc(c.phone)} · ${esc(c.city || "India")}</small>
+          </button>
+          <div class="icon-contact-pair">
+            <a href="tel:+91${esc(c.phone)}" class="ico-circle-btn is-call" aria-label="Call">${ICONS.call}</a>
+            <button type="button" class="ico-circle-btn is-wa" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name)}" aria-label="WhatsApp">${ICONS.wa}</button>
+          </div>
         </div>`);
     });
 
@@ -649,14 +804,21 @@
     alWrap.querySelectorAll("[data-open-qp]").forEach((b) => {
       b.addEventListener("click", () => openQuickProdSheet(b.getAttribute("data-open-qp")));
     });
+    alWrap.querySelectorAll("[data-open-cust]").forEach((b) => {
+      b.addEventListener("click", () => openCustomerDetailSheet(b.getAttribute("data-open-cust")));
+    });
     bindWaRefillButtons(alWrap);
   }
 
-  /* ==================== VIEW B: PRODUCT LIST (All Images Fixed, Search Removed!) ==================== */
+  /* ==================== VIEW B: PRODUCT LIST ==================== */
   function renderProductsGrid() {
     const lowCnt = state.products.filter((p) => Number(p.stock_qty) <= 10).length;
     $("prodCountPill").textContent = String(state.products.length);
     $("lowFilterChip").textContent = `● Low (${lowCnt})`;
+
+    $("prodCatFilter").querySelectorAll("[data-pcat]").forEach((b) => {
+      b.classList.toggle("is-active", b.getAttribute("data-pcat") === state.prodCatFilter);
+    });
 
     const list = state.products.filter((p) => {
       if (state.prodCatFilter === "low") return Number(p.stock_qty) <= 10;
@@ -672,11 +834,10 @@
 
     wrap.innerHTML = list.map((p) => {
       const low = Number(p.stock_qty) <= 10;
-      const imgSrc = resolveAssetSrc(p.image);
       return `
         <button type="button" class="prod-tile ${p.is_active ? "" : "is-hidden"}" data-tile-pid="${esc(p.id)}">
           <div class="prod-tile-media">
-            <img src="${esc(imgSrc)}" alt="${esc(p.name)}" loading="lazy" />
+            <img src="${esc(resolveAssetSrc(p.image))}" alt="${esc(p.name)}" loading="lazy" />
             <span class="tile-low-dot ${low ? "is-low" : ""}">${esc(p.stock_qty)}</span>
           </div>
           <div class="prod-tile-foot">
@@ -705,7 +866,7 @@
     $("qpStock").value = p.stock_qty;
     $("qpActive").checked = Boolean(p.is_active);
     $("qpDeleteSlider").value = "0";
-    if ($("qpCloneSlider")) $("qpCloneSlider").value = "0";
+    $("qpCloneSlider").value = "0";
     $("quickProdBackdrop").hidden = false;
   }
 
@@ -937,45 +1098,154 @@
     } catch (err) { showToast(err.message); }
   }
 
-  /* ==================== VIEW C: ORDERS ==================== */
-  function nextOrderStep(cur) {
-    if (cur === "pending") return { next: "confirmed", label: "✓ Confirm" };
-    if (cur === "confirmed") return { next: "packed", label: "📦 Packed" };
-    if (cur === "packed") return { next: "dispatched", label: "🚚 Dispatched" };
-    if (cur === "dispatched") return { next: "delivered", label: "✅ Delivered" };
-    return null;
+  /* ==================== VIEW C: STRICT SEQUENTIAL ORDER FULFILLMENT ==================== */
+  function openWaMessage(phone, msg) {
+    const p = normPhone(phone);
+    window.open(`https://wa.me/91${p}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   }
 
-  function openWaMessage(phone, msg) {
-    const p = String(phone || "").replace(/\D/g, "").slice(-10);
-    window.open(`https://wa.me/91${p}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+  function renderOrderStageBody(o) {
+    const st = o.order_status;
+
+    // STAGE 1: NEW ORDER RECEIVED -> ONLY Confirm Order + Slide to Cancel!
+    if (st === "pending") {
+      return `
+        <div class="ord-stage-banner"><span>Step 1 · Review &amp; Confirm Order</span></div>
+        <div class="ord-seq-primary-row">
+          <button type="button" class="btn-dark btn-sm act-next" data-next="confirmed" style="flex:1;">✓ Confirm Order</button>
+          ${o.payment_mode === "COD" ? '<button type="button" class="btn-soft btn-sm act-cod-upi">Offer UPI</button>' : ""}
+        </div>
+        <div class="glass-swipe is-delete" style="height:36px;">
+          <span class="glass-swipe-label">Slide to Cancel Order</span>
+          <input type="range" class="glass-swipe-range act-cancel-slider" min="0" max="100" value="0" aria-label="Slide to cancel order" />
+        </div>`;
+    }
+
+    // STAGE 2: CONFIRMED -> READY TO PACK (Mark Packed + 4x6 Label + Invoice + WA Confirm + Slide Cancel)
+    if (st === "confirmed") {
+      return `
+        <div class="ord-stage-banner"><span>Step 2 · Pack Parcel &amp; Print Label</span></div>
+        <div class="ord-seq-primary-row">
+          <button type="button" class="btn-dark btn-sm act-next" data-next="packed" style="flex:1;">📦 Mark Packed</button>
+          <button type="button" class="btn-soft btn-xs act-label">4×6 Label</button>
+          <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
+          <button type="button" class="btn-wa btn-xs act-wa-confirm">WA Confirm</button>
+        </div>
+        <div class="glass-swipe is-delete" style="height:36px;">
+          <span class="glass-swipe-label">Slide to Cancel &amp; Restock</span>
+          <input type="range" class="glass-swipe-range act-cancel-slider" min="0" max="100" value="0" aria-label="Slide to cancel order" />
+        </div>`;
+    }
+
+    // STAGE 3: PACKED -> ONLY HERE Courier & AWB Inputs Appear! + Mark Shipped!
+    if (st === "packed") {
+      return `
+        <div class="ord-stage-banner"><span>Step 3 · Enter Courier &amp; AWB to Ship</span></div>
+        <div class="pair-grid">
+          <div class="ln-field"><input type="text" class="ln-input ord-courier" list="courierDatalist" placeholder="Courier (Delhivery / DTDC)" value="${esc(o.courier_name || "")}" /><span class="ln-bar"></span></div>
+          <div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB / Tracking No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div>
+        </div>
+        <div class="ord-seq-primary-row">
+          <button type="button" class="btn-dark btn-sm act-ship-now" style="flex:1;">🚚 Save AWB &amp; Mark Shipped</button>
+          <button type="button" class="btn-soft btn-xs act-label">4×6 Label</button>
+          <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
+        </div>
+        <div class="glass-swipe is-delete" style="height:36px;">
+          <span class="glass-swipe-label">Slide to Cancel &amp; Restock</span>
+          <input type="range" class="glass-swipe-range act-cancel-slider" min="0" max="100" value="0" aria-label="Slide to cancel order" />
+        </div>`;
+    }
+
+    // STAGE 4: DISPATCHED / SHIPPED -> Shows Saved AWB + Mark Delivered + WA Track!
+    if (st === "dispatched") {
+      return `
+        <div class="ord-stage-banner"><span>Step 4 · In Transit — Awaiting Delivery</span></div>
+        <div class="ord-awb-saved">
+          <span>🚚 <strong>${esc(o.courier_name || "Courier")}</strong> · AWB: <strong>${esc(o.awb_number || "Not added")}</strong></span>
+          <button type="button" class="btn-soft btn-xs act-toggle-awb">Edit</button>
+        </div>
+        <div class="pair-grid awb-edit-drawer" hidden>
+          <div class="ln-field"><input type="text" class="ln-input ord-courier" list="courierDatalist" placeholder="Courier" value="${esc(o.courier_name || "")}" /><span class="ln-bar"></span></div>
+          <div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div>
+          <button type="button" class="btn-soft btn-xs act-save-awb" style="grid-column:1/-1;">Save Updated AWB</button>
+        </div>
+        <div class="ord-seq-primary-row">
+          <button type="button" class="btn-dark btn-sm act-next" data-next="delivered" style="flex:1;">✅ Mark Delivered</button>
+          <button type="button" class="btn-wa btn-xs act-wa-dispatch">WA Track</button>
+          <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
+        </div>`;
+    }
+
+    // STAGE 5: DELIVERED -> Clean Completed View!
+    if (st === "delivered") {
+      return `
+        <div class="ord-stage-banner"><span>✓ Order Completed</span><span>${o.awb_number ? `AWB: ${esc(o.awb_number)}` : ""}</span></div>
+        <div class="ord-seq-primary-row">
+          <button type="button" class="btn-soft btn-xs act-invoice">View Invoice</button>
+          <button type="button" class="btn-wa btn-xs act-wa-feedback">WA Feedback / Refill</button>
+        </div>`;
+    }
+
+    // STAGE 6: CANCELLED
+    return `<div class="ord-stage-banner" style="color:var(--danger);"><span>✕ Cancelled · Stock Restored</span></div>`;
   }
 
   function renderOrders() {
     const sub = state.subTab.orders;
+    const sf = state.ordStageFilter;
     const q = ($("ordSearchInput").value || "").trim().toLowerCase();
+
+    // Update stage chip counts & active state
+    const stageCounts = { all: state.orders.length, pending: 0, confirmed: 0, packed: 0, dispatched: 0, delivered: 0, cancelled: 0 };
+    state.orders.forEach((o) => { if (stageCounts[o.order_status] !== undefined) stageCounts[o.order_status] += 1; });
+
+    const labels = { all: "All", pending: "New", confirmed: "To Pack", packed: "To Ship", dispatched: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
+    $("ordStageChips").querySelectorAll("[data-ostage]").forEach((b) => {
+      const k = b.getAttribute("data-ostage");
+      b.textContent = `${labels[k]} (${stageCounts[k] || 0})`;
+      const isAct = (sf === "active" && k === "all" && sub === "new") ? false : (sf === k);
+      b.classList.toggle("is-active", isAct);
+    });
+
     const list = state.orders.filter((o) => {
-      if (sub === "new" && !(o.order_status === "pending" || o.order_status === "confirmed")) return false;
-      if (sub === "shipped" && !(o.order_status === "packed" || o.order_status === "dispatched")) return false;
-      if (q && !`${o.id} ${o.customer_name} ${o.customer_phone} ${o.city} ${o.pincode} ${o.awb_number || ""}`.toLowerCase().includes(q)) return false;
+      if (sf === "active") {
+        if (!(o.order_status === "pending" || o.order_status === "confirmed" || o.order_status === "packed")) return false;
+      } else if (sf !== "all") {
+        if (o.order_status !== sf) return false;
+      }
+      if (q) {
+        const itemsTxt = (o.items || []).map((i) => i.product_name).join(" ");
+        const hay = `${o.id} ${o.customer_name} ${o.customer_phone} ${o.city} ${o.pincode} ${o.address_line} ${o.awb_number || ""} ${itemsTxt}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
 
     const wrap = $("ordersList");
     if (!list.length) {
-      wrap.innerHTML = `<div class="empty-msg">No orders in ${esc(sub.toUpperCase())}.</div>`;
+      wrap.innerHTML = `<div class="empty-msg">Is stage mein abhi koi order nahi hai.</div>`;
       return;
     }
 
-    const flowSteps = ["confirmed", "packed", "dispatched", "delivered"];
+    const countMap = getCustomerOrderCountMap();
+    const flowSteps = ["pending", "confirmed", "packed", "dispatched", "delivered"];
+    const stepLabels = { pending: "New", confirmed: "Confirm", packed: "Packed", dispatched: "Shipped", delivered: "Done" };
+
     wrap.innerHTML = list.map((o) => {
-      const itemsHtml = (o.items || []).map((it) => `• ${esc(it.product_name)} (${esc(it.variant_label)}) ×${esc(it.qty)} — <strong>${fmtMoney(it.line_total)}</strong>`).join("<br>");
+      const ph = normPhone(o.customer_phone);
+      const custCnt = countMap[ph] || 1;
+      const itemsHtml = (o.items || []).map((it) =>
+        `• ${esc(it.product_name)} (${esc(it.variant_label)}) ×${esc(it.qty)} — <strong>${fmtMoney(it.line_total)}</strong>`
+      ).join("<br>");
       const curIdx = flowSteps.indexOf(o.order_status);
-      const nextAct = nextOrderStep(o.order_status);
+
       return `
         <article class="order-card" data-oid="${esc(o.id)}">
           <div class="order-top">
-            <div><span class="order-id">${esc(o.id)}</span><small style="display:block;font-size:10.5px;color:var(--ink-muted);">${esc(o.created_at || "")}</small></div>
+            <div>
+              <span class="order-id">${esc(o.id)}</span>
+              <small style="display:block;font-size:10.5px;color:var(--ink-muted);">${esc(o.created_at || "")}</small>
+            </div>
             <div class="order-badges">
               <span class="st-pill st-${esc(o.payment_status)}">${esc(o.payment_mode)} · ${esc(o.payment_status)}</span>
               <span class="st-pill st-${esc(o.order_status)}">${esc(o.order_status)}</span>
@@ -983,36 +1253,29 @@
             </div>
           </div>
 
-          <div class="order-stepper">
-            ${flowSteps.map((s, idx) => `<span class="order-step-pill ${idx <= curIdx ? "is-done" : ""}">${esc(s)}</span>`).join("")}
+          ${o.order_status !== "cancelled" ? `
+            <div class="order-stepper" style="grid-template-columns:repeat(5,1fr);">
+              ${flowSteps.map((s, idx) => `<span class="order-step-pill ${idx <= curIdx ? "is-done" : ""}">${stepLabels[s]}</span>`).join("")}
+            </div>` : ""}
+
+          <!-- Tap Customer Name to open Full Customer Bunch Ledger! + Instant Call & WhatsApp Icons! -->
+          <div class="ord-cust-bar">
+            <button type="button" class="ord-cust-info" data-open-cust="${esc(ph)}">
+              <div class="ord-cust-name-row">
+                <strong>${esc(o.customer_name)}</strong>
+                <span class="ord-repeat-tag">${custCnt} ${custCnt === 1 ? "order" : "orders"} ▸</span>
+              </div>
+              <span class="ord-cust-addr">${esc(o.address_line)}, ${esc(titleCase(o.city))} - <strong>${esc(o.pincode)}</strong></span>
+            </button>
+            <div class="icon-contact-pair">
+              <a href="tel:+91${esc(ph)}" class="ico-circle-btn is-call" aria-label="Call ${esc(o.customer_name)}">${ICONS.call}</a>
+              <button type="button" class="ico-circle-btn is-wa act-wa-direct" aria-label="WhatsApp ${esc(o.customer_name)}">${ICONS.wa}</button>
+            </div>
           </div>
 
-          <div style="font-size:12px;color:var(--ink-soft);">
-            <div><strong>${esc(o.customer_name)}</strong> · +91 ${esc(o.customer_phone)}</div>
-            <div>${esc(o.address_line)}, ${esc(o.city)} - <strong>${esc(o.pincode)}</strong></div>
-          </div>
           <div class="order-items-box">${itemsHtml || "No items"}</div>
 
-          <div class="pair-grid">
-            <div class="ln-field"><input type="text" class="ln-input ord-courier" list="courierDatalist" placeholder="Courier" value="${esc(o.courier_name || "")}" /><span class="ln-bar"></span></div>
-            <div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB / Tracking" value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div>
-          </div>
-
-          <div class="order-action-strip">
-            ${nextAct ? `<button type="button" class="btn-dark btn-xs act-next" data-next="${nextAct.next}">${nextAct.label}</button>` : ""}
-            <button type="button" class="btn-soft btn-xs act-save">Save AWB</button>
-            <button type="button" class="btn-wa btn-xs act-wa-confirm">WA Confirm</button>
-            <button type="button" class="btn-wa btn-xs act-wa-dispatch">WA Track</button>
-            ${o.payment_mode === "COD" && o.order_status !== "delivered" && o.order_status !== "cancelled" ? '<button type="button" class="btn-soft btn-xs act-cod-upi">Offer UPI</button>' : ""}
-            <button type="button" class="btn-ghost btn-xs act-label">4×6 Label</button>
-            <button type="button" class="btn-ghost btn-xs act-invoice">Invoice</button>
-          </div>
-
-          ${o.order_status !== "cancelled" && o.order_status !== "delivered" ? `
-            <div class="slide-danger-wrap" style="height:34px;">
-              <span class="slide-danger-label" style="font-size:10.5px;">Slide to Cancel &amp; Restore Stock →</span>
-              <input type="range" class="slide-danger-range act-cancel-slider" min="0" max="100" value="0" />
-            </div>` : ""}
+          ${renderOrderStageBody(o)}
         </article>`;
     }).join("") + `<datalist id="courierDatalist"><option value="Delhivery"></option><option value="DTDC"></option><option value="India Post"></option><option value="BlueDart"></option><option value="Shiprocket"></option></datalist>`;
 
@@ -1020,54 +1283,98 @@
       const oid = card.getAttribute("data-oid");
       const o = state.orders.find((x) => x.id === oid);
       if (!o) return;
+      const trackLink = `${window.location.origin}/#info-track`;
 
-      const patchOrd = async (overrideStatus) => {
+      const openCust = card.querySelector("[data-open-cust]");
+      if (openCust) openCust.addEventListener("click", () => openCustomerDetailSheet(openCust.getAttribute("data-open-cust")));
+
+      const waDir = card.querySelector(".act-wa-direct");
+      if (waDir) waDir.addEventListener("click", () => {
+        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nRegarding your Dharatatva order *${o.id}* (${fmtMoney(o.total_amount)}).`);
+      });
+
+      const patchOrd = async (overrideStatus, customCourier, customAwb) => {
+        const cIn = card.querySelector(".ord-courier");
+        const aIn = card.querySelector(".ord-awb");
         const payload = {
           id: oid,
           order_status: overrideStatus || o.order_status,
-          courier_name: card.querySelector(".ord-courier").value.trim(),
-          awb_number: card.querySelector(".ord-awb").value.trim()
+          courier_name: customCourier !== undefined ? customCourier : (cIn ? cIn.value.trim() : (o.courier_name || "")),
+          awb_number: customAwb !== undefined ? customAwb : (aIn ? aIn.value.trim() : (o.awb_number || ""))
         };
-        haptic(10);
-        if (state.demoMode) { Object.assign(o, payload); updatePendingCounts(); renderOrders(); showToast(`${oid} updated (Preview)`); return; }
+        haptic(12);
+        if (state.demoMode) {
+          Object.assign(o, payload);
+          updatePendingCounts(); renderOrders();
+          showToast(`${oid} -> ${payload.order_status.toUpperCase()}`);
+          return;
+        }
         try {
           await api("/api/admin/orders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-          Object.assign(o, payload); updatePendingCounts(); renderOrders(); showToast(`${oid} -> ${payload.order_status.toUpperCase()}`);
+          Object.assign(o, payload);
+          updatePendingCounts(); renderOrders();
+          showToast(`${oid} -> ${payload.order_status.toUpperCase()}`);
         } catch (err) { showToast(err.message); }
       };
 
-      const nb = card.querySelector(".act-next");
-      if (nb) nb.addEventListener("click", () => patchOrd(nb.getAttribute("data-next")));
-      card.querySelector(".act-save").addEventListener("click", () => patchOrd(null));
+      card.querySelectorAll(".act-next").forEach((nb) => {
+        nb.addEventListener("click", () => patchOrd(nb.getAttribute("data-next")));
+      });
 
-      const trackLink = `${window.location.origin}/#info-track`;
-      card.querySelector(".act-wa-confirm").addEventListener("click", () => {
+      const shipBtn = card.querySelector(".act-ship-now");
+      if (shipBtn) shipBtn.addEventListener("click", () => patchOrd("dispatched"));
+
+      const togAwb = card.querySelector(".act-toggle-awb");
+      const awbDrawer = card.querySelector(".awb-edit-drawer");
+      if (togAwb && awbDrawer) togAwb.addEventListener("click", () => { awbDrawer.hidden = !awbDrawer.hidden; });
+
+      const saveAwb = card.querySelector(".act-save-awb");
+      if (saveAwb) saveAwb.addEventListener("click", () => patchOrd(null));
+
+      const waConf = card.querySelector(".act-wa-confirm");
+      if (waConf) waConf.addEventListener("click", () => {
         const lines = (o.items || []).map((i) => `• ${i.product_name} (${i.variant_label}) ×${i.qty}`).join("\n");
         openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* confirm ho gaya hai!\n\n${lines}\nTotal: *${fmtMoney(o.total_amount)}* (${o.payment_mode})\n\nTrack: ${trackLink}`);
       });
-      card.querySelector(".act-wa-dispatch").addEventListener("click", () => {
-        const cour = card.querySelector(".ord-courier").value.trim() || o.courier_name || "Courier Partner";
-        const awb = card.querySelector(".ord-awb").value.trim() || o.awb_number || "Updating soon";
-        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* dispatch ho gaya hai!\n\nCourier: *${cour}*\nAWB: *${awb}*\nTrack: ${trackLink}`);
+
+      const waDisp = card.querySelector(".act-wa-dispatch");
+      if (waDisp) waDisp.addEventListener("click", () => {
+        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* dispatch ho gaya hai!\n\nCourier: *${o.courier_name || "Courier Partner"}*\nAWB: *${o.awb_number || "Updating soon"}*\nTrack: ${trackLink}`);
       });
+
+      const waFeed = card.querySelector(".act-wa-feedback");
+      if (waFeed) waFeed.addEventListener("click", () => {
+        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* deliver ho chuka hai! Umeed hai products pasand aaye honge. Apna feedback zaroor share karein!`);
+      });
+
       const codBtn = card.querySelector(".act-cod-upi");
-      if (codBtn) {
-        codBtn.addEventListener("click", () => {
-          const saveAmt = Number(state.settings.online_discount) || 30;
-          openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapke COD order *${o.id}* (${fmtMoney(o.total_amount)}) ko UPI prepaid karne par *₹${saveAmt} instant savings* + fast dispatch milega. UPI QR ke liye reply karein!`);
-        });
-      }
-      card.querySelector(".act-label").addEventListener("click", () => printShippingLabel(o));
-      card.querySelector(".act-invoice").addEventListener("click", () => printInvoice(o));
+      if (codBtn) codBtn.addEventListener("click", () => {
+        const saveAmt = Number(state.settings.online_discount) || 30;
+        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapke COD order *${o.id}* (${fmtMoney(o.total_amount)}) ko UPI prepaid karne par *₹${saveAmt} instant savings* + fast dispatch milega. UPI QR ke liye reply karein!`);
+      });
+
+      const lblBtn = card.querySelector(".act-label");
+      if (lblBtn) lblBtn.addEventListener("click", () => printShippingLabel(o));
+
+      const invBtn = card.querySelector(".act-invoice");
+      if (invBtn) invBtn.addEventListener("click", () => openInvoicePreviewSheet(o.id));
+
       const cs = card.querySelector(".act-cancel-slider");
-      if (cs) cs.addEventListener("change", () => { if (Number(cs.value) >= 90) patchOrd("cancelled"); else cs.value = "0"; });
+      if (cs) {
+        const checkCancel = () => {
+          if (Number(cs.value) >= 88) patchOrd("cancelled");
+          else cs.value = "0";
+        };
+        cs.addEventListener("change", checkCancel);
+        cs.addEventListener("touchend", checkCancel);
+      }
     });
   }
 
-  /* ==================== VIEW D & E: SALES OVERVIEW & CUSTOMERS ==================== */
-  function renderSalesOverview() {
+  /* ==================== VIEW D: SALES OVERVIEW (Invoices | Product-wise | City-wise) ==================== */
+  function getSalesFilteredOrders() {
     const now = Date.now(), todayStr = dateIso(0);
-    const filtered = state.orders.filter((o) => {
+    return state.orders.filter((o) => {
       if (o.order_status === "cancelled") return false;
       if (state.salesMode !== "all" && o.payment_mode !== state.salesMode) return false;
       const dStr = String(o.created_at || "").slice(0, 10);
@@ -1079,7 +1386,57 @@
       }
       return true;
     });
+  }
 
+  function computeProductAnalytics(orders) {
+    const map = new Map();
+    orders.forEach((o) => {
+      const ph = normPhone(o.customer_phone);
+      const seenInOrder = new Set();
+      (o.items || []).forEach((it) => {
+        const key = it.product_name || "Unknown Product";
+        if (!map.has(key)) map.set(key, { name: key, qty: 0, orders: 0, users: new Set(), revenue: 0 });
+        const rec = map.get(key);
+        rec.qty += Number(it.qty) || 1;
+        rec.revenue += Number(it.line_total) || (Number(it.unit_price) * (Number(it.qty) || 1)) || 0;
+        if (!seenInOrder.has(key)) { rec.orders += 1; seenInOrder.add(key); }
+        if (ph) rec.users.add(ph);
+      });
+    });
+    return Array.from(map.values())
+      .map((r) => ({ name: r.name, qty: r.qty, orders: r.orders, users: r.users.size, revenue: r.revenue }))
+      .sort((a, b) => b.revenue - a.revenue || b.qty - a.qty);
+  }
+
+  function computeCityAnalytics(orders) {
+    const map = new Map();
+    orders.forEach((o) => {
+      const city = titleCase(o.city || "Other") || "Other";
+      const ph = normPhone(o.customer_phone);
+      if (!map.has(city)) map.set(city, { city, orders: 0, users: new Set(), revenue: 0 });
+      const rec = map.get(city);
+      rec.orders += 1;
+      rec.revenue += Number(o.total_amount) || 0;
+      if (ph) rec.users.add(ph);
+    });
+    return Array.from(map.values())
+      .map((r) => ({ city: r.city, orders: r.orders, users: r.users.size, revenue: r.revenue }))
+      .sort((a, b) => b.revenue - a.revenue || b.orders - a.orders);
+  }
+
+  function renderSalesOverview() {
+    $("salesRangeChips").querySelectorAll("[data-srange]").forEach((b) => {
+      b.classList.toggle("is-active", b.getAttribute("data-srange") === state.salesRange);
+    });
+    $("salesModeChips").querySelectorAll("[data-smode]").forEach((b) => {
+      b.classList.toggle("is-active", b.getAttribute("data-smode") === state.salesMode);
+    });
+    $("salesAnalyticsTabs").querySelectorAll("[data-sview]").forEach((b) => {
+      b.classList.toggle("is-active", b.getAttribute("data-sview") === state.salesSubView);
+    });
+    ["invoices", "products", "cities"].forEach((k) => { $(`sview-${k}`).hidden = k !== state.salesSubView; });
+
+    const filtered = getSalesFilteredOrders();
     const totalSum = filtered.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
     const avgBill = filtered.length ? Math.round(totalSum / filtered.length) : 0;
     $("salesRangeTotal").textContent = fmtMoney(totalSum);
@@ -1104,26 +1461,59 @@
         <span class="trend-day">${esc(d.lbl)}</span>
       </div>`).join("");
 
+    // 1. Invoices List (Tap any invoice -> In-App Retail Invoice Preview Modal!)
     const invWrap = $("salesInvoiceList");
     invWrap.innerHTML = filtered.length
-      ? filtered.slice(0, 40).map((o) => `
+      ? filtered.slice(0, 50).map((o) => `
           <div class="simple-row">
-            <div>
+            <button type="button" style="text-align:left;flex:1;min-width:0;" data-open-inv="${esc(o.id)}">
               <strong>${fmtMoney(o.total_amount)}</strong> <span style="font-size:11px;color:var(--ink-muted);">#${esc(o.id)} · ${esc(o.payment_mode)}</span>
-              <small>${esc(o.customer_name)} · ${esc(o.city || "")} · ${esc(String(o.created_at || "").slice(0, 10))}</small>
-            </div>
-            <button type="button" class="btn-soft btn-xs" data-print-inv="${esc(o.id)}">PDF</button>
+              <small>${esc(o.customer_name)} · ${esc(titleCase(o.city || ""))} · ${esc(String(o.created_at || "").slice(0, 10))}</small>
+            </button>
+            <button type="button" class="btn-soft btn-xs" data-open-inv="${esc(o.id)}">Bill</button>
           </div>`).join("")
       : '<div class="empty-msg">No invoices in this period.</div>';
 
-    invWrap.querySelectorAll("[data-print-inv]").forEach((b) => {
+    invWrap.querySelectorAll("[data-open-inv]").forEach((b) => {
+      b.addEventListener("click", () => openInvoicePreviewSheet(b.getAttribute("data-open-inv")));
+    });
+
+    // 2. Product-wise Analytics
+    const prods = computeProductAnalytics(filtered);
+    const maxP = Math.max(1, ...prods.map((p) => p.revenue));
+    $("salesProductBreakdown").innerHTML = prods.length
+      ? prods.map((p) => `
+          <div class="bd-row">
+            <div class="bd-top"><strong>${esc(p.name)}</strong><span>${fmtMoney(p.revenue)}</span></div>
+            <div class="bd-meta"><span>${p.qty} units sold · ${p.orders} ${p.orders === 1 ? "order" : "orders"}</span><span>${p.users} ${p.users === 1 ? "user" : "users"}</span></div>
+            <div class="bd-bar-track"><div class="bd-bar-fill" style="width:${Math.max(6, Math.round((p.revenue / maxP) * 100))}%"></div></div>
+          </div>`).join("")
+      : '<div class="empty-msg">No product sales in this period.</div>';
+
+    // 3. City-wise Analytics (Tap city -> filters Customers directory to that city!)
+    const cities = computeCityAnalytics(filtered);
+    const maxC = Math.max(1, ...cities.map((c) => c.revenue));
+    const cWrap = $("salesCityBreakdown");
+    cWrap.innerHTML = cities.length
+      ? cities.map((c) => `
+          <button type="button" class="bd-row" data-filter-city="${esc(c.city)}">
+            <div class="bd-top"><strong>📍 ${esc(c.city)}</strong><span>${fmtMoney(c.revenue)}</span></div>
+            <div class="bd-meta"><span>${c.orders} ${c.orders === 1 ? "order" : "orders"}</span><span>${c.users} ${c.users === 1 ? "user" : "users"} ▸</span></div>
+            <div class="bd-bar-track"><div class="bd-bar-fill" style="width:${Math.max(6, Math.round((c.revenue / maxC) * 100))}%"></div></div>
+          </button>`).join("")
+      : '<div class="empty-msg">No city data in this period.</div>';
+
+    cWrap.querySelectorAll("[data-filter-city]").forEach((b) => {
       b.addEventListener("click", () => {
-        const ord = state.orders.find((x) => x.id === b.getAttribute("data-print-inv"));
-        if (ord) printInvoice(ord);
+        haptic(8);
+        state.custCityFilter = b.getAttribute("data-filter-city");
+        state.subTab.sales = "customers";
+        syncVisibleView();
       });
     });
   }
 
+  /* ==================== VIEW E: AUTO-BUNCHED CUSTOMERS + LEDGER SHEET + .VCF/.CSV ==================== */
   function bindWaRefillButtons(root) {
     if (!root) return;
     root.querySelectorAll("[data-wa-refill]").forEach((btn) => {
@@ -1135,22 +1525,217 @@
   }
 
   function renderCustomers() {
-    const q = ($("custSearchInput").value || "").trim().toLowerCase();
-    const list = state.customers.filter((c) => !q || `${c.name} ${c.phone} ${c.last_city}`.toLowerCase().includes(q));
-    const billed = state.customers.reduce((s, c) => s + (Number(c.total_spent) || 0), 0);
-    $("custTotalPill").textContent = String(state.customers.length);
+    const allBunches = buildCustomerBunches();
+    const billed = allBunches.reduce((s, c) => s + (Number(c.totalSpent) || 0), 0);
+    const repeatCnt = allBunches.filter((c) => c.orderCount >= 2).length;
+    $("custTotalPill").textContent = String(allBunches.length);
     $("custTotalBilled").textContent = fmtMoney(billed);
-    $("custRefillCnt").textContent = String(state.refillDue.length);
+    $("custRepeatCnt").textContent = String(repeatCnt);
+
+    // Dynamic City Filter Chips
+    const cityCounts = {};
+    allBunches.forEach((c) => {
+      const ct = c.city || "Other";
+      cityCounts[ct] = (cityCounts[ct] || 0) + 1;
+    });
+    const cityEntries = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
+    const chipWrap = $("custCityChips");
+    chipWrap.innerHTML =
+      `<button type="button" class="f-chip ${state.custCityFilter === "all" ? "is-active" : ""}" data-ccity="all">All Cities (${allBunches.length})</button>` +
+      cityEntries.map(([ct, cnt]) =>
+        `<button type="button" class="f-chip ${state.custCityFilter === ct ? "is-active" : ""}" data-ccity="${esc(ct)}">${esc(ct)} (${cnt})</button>`
+      ).join("");
+
+    chipWrap.querySelectorAll("[data-ccity]").forEach((b) => {
+      b.addEventListener("click", () => {
+        haptic(6);
+        state.custCityFilter = b.getAttribute("data-ccity");
+        renderCustomers();
+      });
+    });
+
+    const q = ($("custSearchInput").value || "").trim().toLowerCase();
+    const list = allBunches.filter((c) => {
+      if (state.custCityFilter !== "all" && (c.city || "Other") !== state.custCityFilter) return false;
+      if (q) {
+        const prodsTxt = c.regularItems.map((i) => i.name).join(" ");
+        const hay = `${c.name} ${c.phone} ${c.city} ${c.pincode} ${c.address} ${prodsTxt}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
 
     const wrap = $("customersList");
-    wrap.innerHTML = list.length
-      ? list.map((c) => `
-          <div class="simple-row">
-            <div><strong>${esc(c.name || "Customer")}</strong><small>+91 ${esc(c.phone)} · ${esc(c.last_city || "India")} · ${esc(c.total_orders || 1)} orders · ${fmtMoney(c.total_spent || 0)}</small></div>
-            <button type="button" class="btn-wa btn-xs" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name || "")}">WA Refill</button>
-          </div>`).join("")
-      : '<div class="empty-msg">No customers found.</div>';
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-msg">Koi customer nahi mila.</div>';
+      return;
+    }
+
+    wrap.innerHTML = list.map((c) => `
+      <div class="cust-bunch-card">
+        <button type="button" class="cust-bunch-main" data-open-cust="${esc(c.phone)}">
+          <span class="cust-avatar-ring">${esc(initialsOf(c.name))}</span>
+          <div class="cust-bunch-copy">
+            <div class="cust-bunch-top">
+              <strong>${esc(c.name)}</strong>
+              <span class="cust-ord-pill">${c.orderCount} ${c.orderCount === 1 ? "Order" : "Orders"}</span>
+            </div>
+            <span class="cust-bunch-sub">+91 ${esc(c.phone)} · <strong>${fmtMoney(c.totalSpent)}</strong> · ${esc(c.city || "India")}</span>
+            ${c.address ? `<span class="cust-bunch-addr">${esc(c.address)}${c.pincode ? " - " + esc(c.pincode) : ""}</span>` : ""}
+          </div>
+        </button>
+        <div class="icon-contact-pair">
+          <a href="tel:+91${esc(c.phone)}" class="ico-circle-btn is-call" aria-label="Call ${esc(c.name)}">${ICONS.call}</a>
+          <button type="button" class="ico-circle-btn is-wa" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name)}" aria-label="WhatsApp ${esc(c.name)}">${ICONS.wa}</button>
+        </div>
+      </div>`).join("");
+
+    wrap.querySelectorAll("[data-open-cust]").forEach((b) => {
+      b.addEventListener("click", () => {
+        haptic(8);
+        openCustomerDetailSheet(b.getAttribute("data-open-cust"));
+      });
+    });
     bindWaRefillButtons(wrap);
+  }
+
+  function openCustomerDetailSheet(phone) {
+    const ph = normPhone(phone);
+    const bunch = buildCustomerBunches().find((c) => c.phone === ph);
+    if (!bunch) return;
+    state.activeCustPhone = ph;
+
+    $("cdName").textContent = bunch.name;
+    $("cdPhoneSub").textContent = `+91 ${bunch.phone}${bunch.city ? " · " + bunch.city : ""}`;
+    $("cdTotalSpent").textContent = fmtMoney(bunch.totalSpent);
+    $("cdOrderCountBadge").textContent = `${bunch.orderCount} ${bunch.orderCount === 1 ? "Order" : "Orders"}`;
+    $("cdLastSeen").textContent = bunch.lastDate ? `Last: ${String(bunch.lastDate).slice(0, 10)}` : "";
+    $("cdAddressBox").innerHTML = bunch.address
+      ? `<strong>Address:</strong> ${esc(bunch.address)}${bunch.city ? ", " + esc(bunch.city) : ""}${bunch.pincode ? " - <strong>" + esc(bunch.pincode) + "</strong>" : ""}`
+      : "No saved address on file yet.";
+
+    $("cdCallLink").href = `tel:+91${bunch.phone}`;
+
+    // Regular Items Chips
+    if (bunch.regularItems.length) {
+      $("cdRegularItemsWrap").hidden = false;
+      $("cdRegularChips").innerHTML = bunch.regularItems.map((it) =>
+        `<span class="reg-item-chip">${esc(it.name)}${it.qty > 1 ? ` ×${it.qty}` : ""}</span>`
+      ).join("");
+    } else {
+      $("cdRegularItemsWrap").hidden = true;
+    }
+
+    // Complete Order History Bunch
+    $("cdHistCountLbl").textContent = `${bunch.orders.length} ${bunch.orders.length === 1 ? "record" : "records"}`;
+    const listWrap = $("cdOrdersList");
+    if (!bunch.orders.length) {
+      listWrap.innerHTML = '<div class="empty-msg">No itemized orders synced yet.</div>';
+    } else {
+      listWrap.innerHTML = bunch.orders.map((o) => {
+        const itemsLine = (o.items || []).map((i) => `${esc(i.product_name)} (${esc(i.variant_label)}) ×${i.qty}`).join(" · ");
+        return `
+          <div class="cd-order-row">
+            <div class="cd-order-head">
+              <div>
+                <strong style="font-size:13px;">${esc(o.id)}</strong>
+                <small style="display:block;font-size:10.5px;color:var(--ink-muted);">${esc(o.created_at || "")}</small>
+              </div>
+              <div style="text-align:right;">
+                <strong style="font-size:14.5px;">${fmtMoney(o.total_amount)}</strong>
+                <div style="margin-top:2px;"><span class="st-pill st-${esc(o.order_status)}">${esc(o.order_status)}</span></div>
+              </div>
+            </div>
+            <div class="cd-order-items">${itemsLine || "Order details"}</div>
+            <div class="cd-order-foot">
+              <span style="font-size:11px;font-weight:700;color:var(--ink-muted);">${esc(o.payment_mode)} · ${esc(titleCase(o.city || ""))}</span>
+              <div style="display:inline-flex;align-items:center;gap:6px;">
+                <button type="button" class="btn-soft btn-xs" data-cd-inv="${esc(o.id)}">Invoice</button>
+                <a href="tel:+91${esc(bunch.phone)}" class="ico-circle-btn is-call" style="width:28px;height:28px;" aria-label="Call">${ICONS.call}</a>
+                <button type="button" class="ico-circle-btn is-wa" style="width:28px;height:28px;" data-cd-wa="${esc(o.id)}" aria-label="WhatsApp">${ICONS.wa}</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      listWrap.querySelectorAll("[data-cd-inv]").forEach((b) => {
+        b.addEventListener("click", () => openInvoicePreviewSheet(b.getAttribute("data-cd-inv")));
+      });
+      listWrap.querySelectorAll("[data-cd-wa]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const ord = bunch.orders.find((x) => x.id === b.getAttribute("data-cd-wa"));
+          if (ord) openWaMessage(bunch.phone, `Namaste ${bunch.name} ji 🌿\nRegarding your Dharatatva order *${ord.id}* (${fmtMoney(ord.total_amount)} · ${ord.order_status.toUpperCase()}).`);
+        });
+      });
+    }
+
+    $("custDetailBackdrop").hidden = false;
+  }
+
+  function closeCustomerDetailSheet(withHaptic = false) {
+    if (withHaptic) haptic(18);
+    $("custDetailBackdrop").hidden = true;
+    state.activeCustPhone = "";
+  }
+
+  function exportVcfContacts(customersList, filename) {
+    if (!customersList.length) { showToast("No customers to export."); return; }
+    const cards = customersList.map((c) => [
+      "BEGIN:VCARD",
+      "VERSION:3.0",
+      `FN:${c.name} (Dharatatva)`,
+      `TEL;TYPE=CELL:+91${c.phone}`,
+      c.address ? `ADR;TYPE=HOME:;;${c.address.replace(/;/g, ",")};${c.city || ""};;${c.pincode || ""};India` : "",
+      `NOTE:Orders: ${c.orderCount} | Total: Rs.${c.totalSpent}`,
+      "END:VCARD"
+    ].filter(Boolean).join("\r\n"));
+    triggerLocalDownload(new Blob([cards.join("\r\n")], { type: "text/vcard;charset=utf-8" }), filename);
+    showToast(`Exported ${filename}`);
+  }
+
+  /* ==================== IN-APP RETAIL INVOICE PREVIEW SHEET ==================== */
+  function openInvoicePreviewSheet(orderId) {
+    const o = state.orders.find((x) => x.id === orderId);
+    if (!o) return;
+    haptic(8);
+    state.activeInvoiceId = orderId;
+
+    $("invPayBadge").textContent = `${o.payment_mode} · ${o.payment_status}`;
+    $("invPayBadge").className = `st-pill st-${o.payment_status}`;
+
+    const rowsHtml = (o.items || []).map((i) => `
+      <tr>
+        <td><strong>${esc(i.product_name)}</strong><br><small style="color:var(--ink-muted);">${esc(i.variant_label)}</small></td>
+        <td>${esc(i.qty)}</td>
+        <td>${fmtMoney(i.unit_price)}</td>
+        <td><strong>${fmtMoney(i.line_total)}</strong></td>
+      </tr>`).join("");
+
+    $("invoiceReceiptBox").innerHTML = `
+      <div class="inv-head-center">
+        <strong>DHARATATVA</strong>
+        <small>ORDER #${esc(o.id)} · ${esc(o.created_at || "")}</small>
+        <small>To: <strong>${esc(o.customer_name)}</strong> (+91 ${esc(normPhone(o.customer_phone))})</small>
+        <small>${esc(o.address_line)}, ${esc(titleCase(o.city || ""))} - ${esc(o.pincode)}</small>
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="inv-totals-foot">
+        <div class="inv-tot-line"><span>Subtotal</span><span>${fmtMoney(o.subtotal || o.total_amount)}</span></div>
+        ${Number(o.discount) > 0 ? `<div class="inv-tot-line" style="color:var(--wa);"><span>Discount</span><span>-${fmtMoney(o.discount)}</span></div>` : ""}
+        <div class="inv-tot-line"><span>Shipping</span><span>${Number(o.shipping_fee) > 0 ? fmtMoney(o.shipping_fee) : "FREE"}</span></div>
+        <div class="inv-grand-line"><span>GRAND TOTAL</span><span>${fmtMoney(o.total_amount)}</span></div>
+      </div>`;
+
+    $("invoiceBackdrop").hidden = false;
+  }
+
+  function closeInvoicePreviewSheet(withHaptic = false) {
+    if (withHaptic) haptic(18);
+    $("invoiceBackdrop").hidden = true;
+    state.activeInvoiceId = "";
   }
 
   /* ==================== 2-TAB COLLAPSIBLE SETTINGS & STORE PROFILE SHEETS ==================== */
@@ -1256,7 +1841,7 @@
     const w = window.open("", "_blank", "width=780,height=920");
     if (!w) return;
     const rows = (o.items || []).map((i, idx) => `<tr><td>${idx + 1}</td><td>${esc(i.product_name)} (${esc(i.variant_label)})</td><td>${esc(i.hsn_code || "30049011")}</td><td>${esc(i.gst_rate || 12)}%</td><td>${esc(i.qty)}</td><td>${fmtMoney(i.unit_price)}</td><td>${fmtMoney(i.line_total)}</td></tr>`).join("");
-    w.document.write(`<!doctype html><html><head><title>Invoice ${esc(o.id)}</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#1B2118}h1{margin:0 0 4px 0;font-family:Georgia,serif;letter-spacing:2px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#DCE2C8}.totals{margin-top:16px;text-align:right;font-size:14px;line-height:1.7}</style></head><body><h1>DHARATATVA</h1><div>${esc(state.settings.sender_address)} | GST: ${esc(state.settings.gstin || "URP")}</div><hr style="margin:14px 0;"/><div style="display:flex;justify-content:space-between;font-size:13px;"><div><strong>Bill To:</strong><br>${esc(o.customer_name)}<br>${esc(o.address_line)}, ${esc(o.city)} - ${esc(o.pincode)}<br>+91 ${esc(o.customer_phone)}</div><div style="text-align:right;"><strong>Invoice #:</strong> ${esc(o.id)}<br><strong>Date:</strong> ${esc(o.created_at || "")}<br><strong>Payment:</strong> ${esc(o.payment_mode)} (${esc(o.payment_status)})</div></div><table><thead><tr><th>#</th><th>Product</th><th>HSN</th><th>GST</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div>Subtotal: ${fmtMoney(o.subtotal)}</div>${Number(o.discount) > 0 ? `<div>Discount: -${fmtMoney(o.discount)}</div>` : ""}<div>Shipping: ${Number(o.shipping_fee) > 0 ? fmtMoney(o.shipping_fee) : "FREE"}</div><div style="font-size:18px;font-weight:700;margin-top:4px;">Grand Total: ${fmtMoney(o.total_amount)}</div></div><script>window.onload=function(){window.print();};</script></body></html>`);
+    w.document.write(`<!doctype html><html><head><title>Invoice ${esc(o.id)}</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#1B2118}h1{margin:0 0 4px 0;font-family:Georgia,serif;letter-spacing:2px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#DCE2C8}.totals{margin-top:16px;text-align:right;font-size:14px;line-height:1.7}</style></head><body><h1>DHARATATVA</h1><div>${esc(state.settings.sender_address)} | GST: ${esc(state.settings.gstin || "URP")}</div><hr style="margin:14px 0;"/><div style="display:flex;justify-content:space-between;font-size:13px;"><div><strong>Bill To:</strong><br>${esc(o.customer_name)}<br>${esc(o.address_line)}, ${esc(o.city)} - ${esc(o.pincode)}<br>+91 ${esc(o.customer_phone)}</div><div style="text-align:right;"><strong>Invoice #:</strong> ${esc(o.id)}<br><strong>Date:</strong> ${esc(o.created_at || "")}<br><strong>Payment:</strong> ${esc(o.payment_mode)} (${esc(o.payment_status)})</div></div><table><thead><tr><th>#</th><th>Product</th><th>HSN</th><th>GST</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div>Subtotal: ${fmtMoney(o.subtotal || o.total_amount)}</div>${Number(o.discount) > 0 ? `<div>Discount: -${fmtMoney(o.discount)}</div>` : ""}<div>Shipping: ${Number(o.shipping_fee) > 0 ? fmtMoney(o.shipping_fee) : "FREE"}</div><div style="font-size:18px;font-weight:700;margin-top:4px;">Grand Total: ${fmtMoney(o.total_amount)}</div></div><script>window.onload=function(){window.print();};</script></body></html>`);
     w.document.close();
   }
 
@@ -1275,9 +1860,11 @@
       { id: "health-herbocare", category_id: "health", name: "Herb-O-Care Granules", price: 549, mrp: 650, size_label: "200 g", stock_qty: 28, batch_no: "DT26-03", gst_rate: 12, hsn_code: "30049011", image: "assets/images/prod-health-01.webp", gallery: [], video_url: "", audio_url: "", story: "23-herb dark granular wellness churna.", herbs: ["Ashwagandha", "Triphala"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] }
     ];
     state.orders = [
-      { id: "DT-261220-4821", customer_name: "Ananya Verma", customer_phone: "9826012345", address_line: "42 Vijay Nagar", city: "Indore", state: "MP", pincode: "452010", subtotal: 848, discount: 0, shipping_fee: 0, total_amount: 848, payment_mode: "UPI", payment_status: "paid", order_status: "delivered", courier_name: "Delhivery", awb_number: "DLV99281", created_at: `${dateIso(0)} 14:15`, items: [{ product_name: "Kokum & Sandalwood Moisturizer", variant_label: "100 g", unit_price: 449, qty: 1, line_total: 449 }] }
+      { id: "DT-261221-1420", customer_name: "Dipesh Singh", customer_phone: "7610111610", address_line: "12-B Shreeji Valley, Bicholi Mardana", city: "Indore", state: "MP", pincode: "452010", subtotal: 549, discount: 0, shipping_fee: 0, total_amount: 549, payment_mode: "UPI", payment_status: "paid", order_status: "pending", courier_name: "", awb_number: "", created_at: `${dateIso(0)} 01:15`, items: [{ product_name: "Herb-O-Care Granules", variant_label: "200 g", unit_price: 549, qty: 1, line_total: 549 }] },
+      { id: "DT-261220-1416", customer_name: "Dipesh Singh", customer_phone: "7610111610", address_line: "12-B Shreeji Valley, Bicholi Mardana", city: "Indore", state: "MP", pincode: "452010", subtotal: 758, discount: 25, shipping_fee: 0, total_amount: 733, payment_mode: "UPI", payment_status: "paid", order_status: "confirmed", courier_name: "", awb_number: "", created_at: `${dateIso(-1)} 19:54`, items: [{ product_name: "Neem & Vetiver Face Wash", variant_label: "100 ml", unit_price: 349, qty: 1, line_total: 349 }, { product_name: "Kokum & Sandalwood Moisturizer", variant_label: "100 g", unit_price: 449, qty: 1, line_total: 449 }] },
+      { id: "DT-261219-4821", customer_name: "Ananya Verma", customer_phone: "9826012345", address_line: "42 Arera Colony", city: "Bhopal", state: "MP", pincode: "462016", subtotal: 848, discount: 0, shipping_fee: 0, total_amount: 848, payment_mode: "COD", payment_status: "pending", order_status: "packed", courier_name: "", awb_number: "", created_at: `${dateIso(-2)} 14:15`, items: [{ product_name: "Kokum & Sandalwood Moisturizer", variant_label: "100 g", unit_price: 449, qty: 2, line_total: 898 }] }
     ];
-    state.customers = [{ name: "Ananya Verma", phone: "9826012345", last_city: "Indore", total_orders: 3, total_spent: 2490 }];
+    state.customers = [];
     state.coupons = [{ code: "EARTH10", type: "percent", value: 10, min_order: 499, max_discount: 200 }];
     state.tasks = loadLocal("dt_admin_tasks", []);
   }
@@ -1289,13 +1876,29 @@
     setInterval(updateLiveClock, 30000);
     updateTaskChipsUI();
 
-    // Main 3-Tab Enlarged Bottom Capsule
+    // Main 3-Tab Bottom Capsule
     document.querySelectorAll("[data-main-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         haptic(8);
         state.mainTab = btn.getAttribute("data-main-tab");
+        if (state.mainTab === "orders" && state.subTab.orders === "new") state.ordStageFilter = "active";
         syncVisibleView();
       });
+    });
+
+    // Clickable Hero Metrics, Pipeline 3x2 Tiles & Quick Jump Pills
+    $("heroTodaySalesBtn").addEventListener("click", () => handleQuickJump("sales-today"));
+    $("heroTodayOrdBtn").addEventListener("click", () => handleQuickJump("sales-today"));
+    $("heroUpiBtn").addEventListener("click", () => handleQuickJump("sales-upi"));
+    $("heroCodBtn").addEventListener("click", () => handleQuickJump("sales-cod"));
+    $("hdrOrdersBtn").addEventListener("click", () => { haptic(8); state.mainTab = "orders"; state.subTab.orders = "new"; state.ordStageFilter = "active"; syncVisibleView(); });
+    $("dashPendingPill").addEventListener("click", () => { haptic(8); state.mainTab = "orders"; state.subTab.orders = "new"; state.ordStageFilter = "active"; syncVisibleView(); });
+
+    document.querySelectorAll("[data-jump]").forEach((el) => {
+      el.addEventListener("click", () => handleQuickJump(el.getAttribute("data-jump")));
+    });
+    document.querySelectorAll("[data-pipe-stage]").forEach((tile) => {
+      tile.addEventListener("click", () => jumpToStage(tile.getAttribute("data-pipe-stage")));
     });
 
     // Header Actions
@@ -1303,9 +1906,46 @@
     $("closeSettingsBtn").addEventListener("click", () => closeSettingsSheet(true));
     $("settingsBackdrop").addEventListener("click", (e) => { if (e.target === $("settingsBackdrop")) nudgeSheet("settingsPanel"); });
     $("refreshBtn").addEventListener("click", () => { haptic(8); refreshAllLiveData(true); });
-    const jumpOrders = () => { haptic(8); state.mainTab = "orders"; state.subTab.orders = "new"; syncVisibleView(); };
-    $("hdrOrdersBtn").addEventListener("click", jumpOrders);
-    $("dashPendingPill").addEventListener("click", jumpOrders);
+
+    // Customer Detail Ledger Sheet & Invoice Preview Sheet (Backdrop Locked + Haptic Close!)
+    $("closeCustDetailBtn").addEventListener("click", () => closeCustomerDetailSheet(true));
+    $("custDetailBackdrop").addEventListener("click", (e) => { if (e.target === $("custDetailBackdrop")) nudgeSheet("custDetailPanel"); });
+    $("cdWaBtn").addEventListener("click", () => {
+      const b = buildCustomerBunches().find((x) => x.phone === state.activeCustPhone);
+      if (b) openWaMessage(b.phone, `Namaste ${b.name} ji 🌿\nDharatatva se aapse judne ke liye dhanyavaad!`);
+    });
+    $("cdExportCsvBtn").addEventListener("click", () => {
+      const b = buildCustomerBunches().find((x) => x.phone === state.activeCustPhone);
+      if (!b) return;
+      exportCsv(`customer-${slugify(b.name)}-${b.phone}.csv`,
+        ["Order ID", "Date", "Status", "Payment", "Total", "Items", "Address", "City", "Pincode"],
+        b.orders.map((o) => [
+          o.id, o.created_at, o.order_status, o.payment_mode, o.total_amount,
+          (o.items || []).map((i) => `${i.product_name} (${i.variant_label}) x${i.qty}`).join("; "),
+          o.address_line, o.city, o.pincode
+        ]));
+    });
+    $("cdExportVcfBtn").addEventListener("click", () => {
+      const b = buildCustomerBunches().find((x) => x.phone === state.activeCustPhone);
+      if (b) exportVcfContacts([b], `${slugify(b.name)}-${b.phone}.vcf`);
+    });
+
+    $("closeInvoiceBtn").addEventListener("click", () => closeInvoicePreviewSheet(true));
+    $("invoiceBackdrop").addEventListener("click", (e) => { if (e.target === $("invoiceBackdrop")) nudgeSheet("invoicePanel"); });
+    $("invPrintBtn").addEventListener("click", () => {
+      const o = state.orders.find((x) => x.id === state.activeInvoiceId);
+      if (o) printInvoice(o);
+    });
+    $("invLabelBtn").addEventListener("click", () => {
+      const o = state.orders.find((x) => x.id === state.activeInvoiceId);
+      if (o) printShippingLabel(o);
+    });
+    $("invWaSendBtn").addEventListener("click", () => {
+      const o = state.orders.find((x) => x.id === state.activeInvoiceId);
+      if (!o) return;
+      const lines = (o.items || []).map((i) => `• ${i.product_name} (${i.variant_label}) ×${i.qty} = ${fmtMoney(i.line_total)}`).join("\n");
+      openWaMessage(o.customer_phone, `*DHARATATVA — Order Bill*\nOrder: *${o.id}*\n\n${lines}\n\n*Grand Total: ${fmtMoney(o.total_amount)}* (${o.payment_mode})\nDhanyavaad ${o.customer_name} ji 🌿`);
+    });
 
     // Undo Snackbar
     $("undoActionBtn").addEventListener("click", () => {
@@ -1328,22 +1968,18 @@
     $("taskDateInput").addEventListener("change", () => { state.taskDraftDate = $("taskDateInput").value; updateTaskChipsUI(); });
     $("taskTimeInput").addEventListener("change", () => { state.taskDraftTime = $("taskTimeInput").value; updateTaskChipsUI(); });
 
-    // 2-Tab Collapsible Settings + Instant Live COD & Coupon Toggle Sync
+    // Settings & Profile
     $("settingsSegTabs").querySelectorAll("[data-stab]").forEach((b) => {
       b.addEventListener("click", () => { haptic(6); setSettingsTab(b.getAttribute("data-stab")); });
     });
-
     $("setCodEnabled").addEventListener("change", async () => {
-      haptic(10);
-      syncCodCollapseUI();
+      haptic(10); syncCodCollapseUI();
       const on = $("setCodEnabled").checked;
       await syncSettingPatch({ cod_enabled: on ? "1" : "0" });
       showToast(on ? "COD Enabled" : "COD Disabled (Red pincode notice active)");
     });
-
     $("setShowCoupon").addEventListener("change", async () => {
-      haptic(10);
-      syncCouponCollapseUI();
+      haptic(10); syncCouponCollapseUI();
       const on = $("setShowCoupon").checked;
       await syncSettingPatch({ show_coupon_on_checkout: on ? "1" : "0" });
       showToast(on ? "Coupons Enabled on Checkout" : "Coupons Hidden on Checkout");
@@ -1359,25 +1995,20 @@
       if (url) { $("setAmbientAudio").value = url; $("ambientAudioPreview").src = URL.createObjectURL(f); $("ambientAudioPreview").hidden = false; }
       e.target.value = "";
     });
-
     $("settingsForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      haptic(12);
-      const settings = {
+      e.preventDefault(); haptic(12);
+      await syncSettingPatch({
         cod_enabled: $("setCodEnabled").checked ? "1" : "0",
         cod_fee: $("setCodFee").value,
         online_discount: $("setOnlineDisc").value,
         free_shipping_min: $("setFreeShip").value,
         shipping_fee: $("setShipFee").value,
         ambient_audio_url: $("setAmbientAudio").value.trim()
-      };
-      await syncSettingPatch(settings);
+      });
       showToast("Checkout settings saved live!");
     });
-
     $("profileForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      haptic(12);
+      e.preventDefault(); haptic(12);
       const settings = {
         whatsapp_phone: $("setWa").value.trim().replace(/\D/g, ""),
         care_email: $("setCareEmail").value.trim(),
@@ -1390,10 +2021,8 @@
       closeProfileEditSheet(false);
       showToast("Store profile updated!");
     });
-
     $("couponForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      haptic(10);
+      e.preventDefault(); haptic(10);
       const payload = {
         code: $("cpCode").value.trim().toUpperCase(),
         type: $("cpType").value,
@@ -1404,8 +2033,7 @@
       if (state.demoMode) {
         state.coupons = state.coupons.filter((c) => c.code !== payload.code);
         state.coupons.unshift(payload);
-        $("cpCode").value = ""; renderCouponsList(); showToast(`Saved ${payload.code}`);
-        return;
+        $("cpCode").value = ""; renderCouponsList(); showToast(`Saved ${payload.code}`); return;
       }
       try {
         await api("/api/admin/coupons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -1417,18 +2045,13 @@
       } catch (err) { showToast(err.message); }
     });
 
-    // Products Grid, Quick Sheet & Full Modal (Outside taps LOCKED + Vibrate on x!)
+    // Products Grid, Quick Sheet & Full Modal
     $("noR2ModeToggle").addEventListener("change", () => {
       state.noR2Mode = $("noR2ModeToggle").checked;
       showToast(state.noR2Mode ? "Zero-R2 Export ON" : "Cloudflare R2 ON");
     });
     $("prodCatFilter").querySelectorAll("[data-pcat]").forEach((b) => {
-      b.addEventListener("click", () => {
-        haptic(6);
-        state.prodCatFilter = b.getAttribute("data-pcat");
-        $("prodCatFilter").querySelectorAll("[data-pcat]").forEach((x) => x.classList.toggle("is-active", x === b));
-        renderProductsGrid();
-      });
+      b.addEventListener("click", () => { haptic(6); state.prodCatFilter = b.getAttribute("data-pcat"); renderProductsGrid(); });
     });
     $("fabAddProduct").addEventListener("click", () => { haptic(10); openProductModal(null, false); });
 
@@ -1438,20 +2061,17 @@
     $("qpStockInc").addEventListener("click", () => { $("qpStock").value = (Number($("qpStock").value) || 0) + 1; });
     $("qpSaveBtn").addEventListener("click", saveQuickProdChanges);
     $("qpFullEditBtn").addEventListener("click", () => { const p = state.products.find((x) => x.id === state.quickProdId); if (p) openProductModal(p, false); });
+
     const handleCloneSwipe = () => {
-      const val = Number($("qpCloneSlider").value);
-      if (val >= 88) {
+      if (Number($("qpCloneSlider").value) >= 88) {
         haptic(18);
         const p = state.products.find((x) => x.id === state.quickProdId);
         $("qpCloneSlider").value = "0";
         if (p) openProductModal(p, true);
-      } else {
-        $("qpCloneSlider").value = "0";
-      }
+      } else $("qpCloneSlider").value = "0";
     };
     const handleDeleteSwipe = () => {
-      const val = Number($("qpDeleteSlider").value);
-      if (val >= 88) deleteProductById(state.quickProdId);
+      if (Number($("qpDeleteSlider").value) >= 88) deleteProductById(state.quickProdId);
       else $("qpDeleteSlider").value = "0";
     };
     $("qpCloneSlider").addEventListener("change", handleCloneSwipe);
@@ -1475,33 +2095,56 @@
     $("addFaqRowBtn").addEventListener("click", () => addFaqRow({}));
     $("addRevRowBtn").addEventListener("click", () => addReviewRow({}));
 
-    // Orders & Sales Filters + Exports
+    // Orders Stage Filter Chips & Search
     $("ordSearchInput").addEventListener("input", renderOrders);
+    $("ordStageChips").querySelectorAll("[data-ostage]").forEach((b) => {
+      b.addEventListener("click", () => {
+        haptic(6);
+        state.ordStageFilter = b.getAttribute("data-ostage");
+        renderOrders();
+      });
+    });
+
+    // Sales Filters, Analytics Tabs & CSV/VCF Exports
     $("custSearchInput").addEventListener("input", renderCustomers);
     $("salesRangeChips").querySelectorAll("[data-srange]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.salesRange = b.getAttribute("data-srange");
-        $("salesRangeChips").querySelectorAll("[data-srange]").forEach((x) => x.classList.toggle("is-active", x === b));
-        renderSalesOverview();
-      });
+      b.addEventListener("click", () => { state.salesRange = b.getAttribute("data-srange"); renderSalesOverview(); });
     });
     $("salesModeChips").querySelectorAll("[data-smode]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.salesMode = b.getAttribute("data-smode");
-        $("salesModeChips").querySelectorAll("[data-smode]").forEach((x) => x.classList.toggle("is-active", x === b));
-        renderSalesOverview();
-      });
+      b.addEventListener("click", () => { state.salesMode = b.getAttribute("data-smode"); renderSalesOverview(); });
     });
+    $("salesAnalyticsTabs").querySelectorAll("[data-sview]").forEach((b) => {
+      b.addEventListener("click", () => { haptic(6); state.salesSubView = b.getAttribute("data-sview"); renderSalesOverview(); });
+    });
+
     $("exportOrdersCsvBtn").addEventListener("click", () => {
-      exportCsv(`dharatatva-orders-${dateIso(0)}.csv`, ["Order ID", "Date", "Customer", "Phone", "City", "Pincode", "Payment", "Status", "Total", "Courier", "AWB"],
-        state.orders.map((o) => [o.id, o.created_at, o.customer_name, o.customer_phone, o.city, o.pincode, o.payment_mode, o.order_status, o.total_amount, o.courier_name, o.awb_number]));
+      exportCsv(`dharatatva-orders-${dateIso(0)}.csv`,
+        ["Order ID", "Date", "Customer", "Phone", "Address", "City", "Pincode", "Payment", "Status", "Total", "Courier", "AWB"],
+        state.orders.map((o) => [o.id, o.created_at, o.customer_name, o.customer_phone, o.address_line, o.city, o.pincode, o.payment_mode, o.order_status, o.total_amount, o.courier_name, o.awb_number]));
     });
     $("exportCustCsvBtn").addEventListener("click", () => {
-      exportCsv(`dharatatva-customers-${dateIso(0)}.csv`, ["Name", "Phone", "City", "Orders", "Spent"],
-        state.customers.map((c) => [c.name, c.phone, c.last_city, c.total_orders, c.total_spent]));
+      const bunches = buildCustomerBunches();
+      exportCsv(`dharatatva-customers-${dateIso(0)}.csv`,
+        ["Name", "Phone", "City", "Pincode", "Address", "Order Count", "Lifetime Spent", "Regular Items"],
+        bunches.map((c) => [c.name, c.phone, c.city, c.pincode, c.address, c.orderCount, c.totalSpent, c.regularItems.map((i) => `${i.name} x${i.qty}`).join("; ")]));
+    });
+    $("exportCustVcfBtn").addEventListener("click", () => {
+      exportVcfContacts(buildCustomerBunches(), `dharatatva-customers-${dateIso(0)}.vcf`);
+    });
+    $("exportProdAnalyticsBtn").addEventListener("click", () => {
+      const rows = computeProductAnalytics(getSalesFilteredOrders());
+      exportCsv(`dharatatva-product-sales-${dateIso(0)}.csv`,
+        ["Product", "Units Sold", "Orders", "Unique Users", "Revenue (INR)"],
+        rows.map((r) => [r.name, r.qty, r.orders, r.users, r.revenue]));
+    });
+    $("exportCityAnalyticsBtn").addEventListener("click", () => {
+      const rows = computeCityAnalytics(getSalesFilteredOrders());
+      exportCsv(`dharatatva-city-sales-${dateIso(0)}.csv`,
+        ["City", "Orders", "Unique Users", "Revenue (INR)"],
+        rows.map((r) => [r.city, r.orders, r.users, r.revenue]));
     });
     $("backupJsonBtn").addEventListener("click", () => {
-      const dump = { exportedAt: new Date().toISOString(), settings: state.settings, products: state.products, orders: state.orders, customers: state.customers, coupons: state.coupons, tasks: state.tasks };
+      const dump = { exportedAt: new Date().toISOString(), settings: state.settings, products: state.products, orders: state.orders, customers: buildCustomerBunches(), coupons: state.coupons, tasks: state.tasks };
       triggerLocalDownload(new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" }), `dharatatva-backup-${dateIso(0)}.json`);
       showToast("Backup downloaded!");
     });
