@@ -37,10 +37,17 @@
   var LABELS = {
     en: {
       brandKicker: "ELEMENTS OF EARTH",
-      menuStory: "Our Story",
+      menuSecExplore: "EXPLORE",
+      menuSecGov: "ORDERS, FULFILLMENT & GOVERNANCE",
+      menuHome: "Home / Products",
+      menuAbout: "About Dharatatva",
+      menuStory: "About Dharatatva",
       menuTrack: "Track Order",
-      menuFaq: "FAQ",
+      menuFaq: "Help & FAQ",
       menuSupport: "WhatsApp Support",
+      menuCareTitle: "Customer Service",
+      menuLiveBadge: "LIVE ASSISTANCE",
+      menuChatWa: "Chat on WhatsApp",
       menuReplay: "Replay Intro",
       menuInstall: "Install App",
       menuSeal: "100% Natural · Zero Preservatives",
@@ -48,6 +55,11 @@
       polShipping: "Shipping",
       polRefund: "Refunds",
       polTerms: "Terms",
+      polShippingFull: "Shipping Policy",
+      polRefundFull: "Returns and Refunds",
+      polCancelFull: "Cancellation Policy",
+      polPrivacyFull: "Privacy Policy",
+      polTermsFull: "Terms and Conditions",
       searchKicker: "SEARCH APOTHECARY",
       searchPlaceholder: "Search neem, hair oil, churna, glow...",
       catAll: "ALL",
@@ -126,10 +138,17 @@
     },
     hi: {
       brandKicker: "DHARTI KE TATVA",
-      menuStory: "Hamari Kahani",
+      menuSecExplore: "EXPLORE",
+      menuSecGov: "ORDERS AUR POLICIES",
+      menuHome: "Home / Products",
+      menuAbout: "Dharatatva Ke Baare Mein",
+      menuStory: "Dharatatva Ke Baare Mein",
       menuTrack: "Order Track Karein",
-      menuFaq: "Sawaal-Jawaab",
+      menuFaq: "Sawaal-Jawaab (FAQ)",
       menuSupport: "WhatsApp Madad",
+      menuCareTitle: "Customer Service",
+      menuLiveBadge: "LIVE ASSISTANCE",
+      menuChatWa: "WhatsApp par Baat Karein",
       menuReplay: "Intro Dobara Dekhein",
       menuInstall: "App Install Karein",
       menuSeal: "100% Shuddh · Bina Preservative",
@@ -137,6 +156,11 @@
       polShipping: "Shipping",
       polRefund: "Refund",
       polTerms: "Niyam",
+      polShippingFull: "Shipping Policy",
+      polRefundFull: "Returns aur Refunds",
+      polCancelFull: "Cancellation Policy",
+      polPrivacyFull: "Privacy Policy",
+      polTermsFull: "Terms and Conditions",
       searchKicker: "PRODUCT KHOJEIN",
       searchPlaceholder: "Neem, tel, churna, glow khojein...",
       catAll: "SABHI",
@@ -228,39 +252,188 @@
     { q: "Is Cash on Delivery (COD) available?", a: "Yes, both Prepaid UPI (zero COD fee, faster dispatch) and Cash on Delivery are available across serviceable Indian pincodes." }
   ];
 
-  var POLICIES = {
-    privacy: {
-      title: "Privacy Policy (DPDP Act India)",
-      paragraphs: [
-        "Dharatatva collects only the minimum details needed to deliver your order: your name, 10-digit mobile number, delivery address, pincode, and optional email address.",
-        "Your browsing cart and saved address stay locally on your own device (localStorage) for speed. Confirmed orders are stored securely over HTTPS solely for fulfillment, tracking, and optional refill reminders.",
-        "We never sell or rent customer data to third-party advertisers. To request deletion of your order contact details, message us anytime on WhatsApp Support."
-      ]
+  /* ============================================================================
+     EDITABLE PAGE CONTENT (ABOUT + ALL GOVERNANCE PAGES)
+     Aap yahan kisi bhi page ka text, heading, ya bullets aasaani se replace kar sakte hain.
+     ============================================================================ */
+  var SITE_PAGES = {
+    about: {
+      kicker: "OUR PHILOSOPHY · ELEMENTS OF EARTH",
+      title: "About Dharatatva",
+      heroTitle: "Rooted in Earth, Crafted Slowly in Small Batches",
+      heroBody: "Dharatatva was born from a quiet belief: everyday personal care and wellness should come directly from whole roots, leaves, barks, and cold-pressed seed oils — never synthetic fillers, silicones, or harsh foaming agents.",
+      chips: ["100% Natural Botanicals", "Zero Synthetic Preservatives", "Small-Batch Indore Craft"],
+      sections: [
+        {
+          heading: "Our Ayurvedic Foundation",
+          body: "Inspired by classical Indian apothecary wisdom, every Men, Women, Kids, and Health formulation is steeped, filtered, and prepared in food-grade stainless-steel vessels without shortcuts.",
+          bullets: [
+            "Whole-herb botanical infusions instead of diluted artificial extracts.",
+            "Dark granular herbal churnas that preserve volatile aroma longer than fine powders.",
+            "Multi-action all-in-one rituals designed for real Indian climates and busy routines."
+          ]
+        },
+        {
+          heading: "Modern Science Meets Pure Craft",
+          body: "We combine traditional Taila Pak and slow-extraction methods with clean hygiene, batch traceability, and honest ingredient transparency — so every bottle carries the integrity of earth.",
+          bullets: [
+            "Zero parabens, zero SLS/SLES, zero mineral oil, and zero synthetic perfume.",
+            "Fresh seasonal batches dispatched directly from our Indore apothecary."
+          ]
+        }
+      ],
+      calloutTitle: "Our Promise to You",
+      calloutText: "Slight natural variations in colour or earthy aroma between batches are a mark of real, unbleached botanicals — never synthetic dyes or stabilizers."
     },
     shipping: {
-      title: "Shipping & Delivery Policy",
-      paragraphs: [
-        "All small-batch orders are freshly packed and dispatched within 1–2 working days from our facility in Indore, Madhya Pradesh.",
-        "Prepaid orders above ₹499 qualify for FREE pan-India shipping. Orders below ₹499 carry a flat ₹50 shipping charge, and COD orders carry a small handling fee shown clearly before checkout.",
-        "Delivery typically takes 3–6 working days depending on your pincode. Tracking AWB details are shared directly via WhatsApp and live Order Tracking."
-      ]
+      kicker: "ORDERS & FULFILLMENT",
+      title: "Shipping Policy",
+      heroTitle: "Fresh Small-Batch Dispatch Across India",
+      heroBody: "Every Dharatatva order is freshly packed at our Indore facility and handed over to trusted pan-India courier partners with live tracking updates.",
+      chips: ["1–2 Days Dispatch", "Free Shipping Above ₹499", "Pan-India Delivery"],
+      sections: [
+        {
+          heading: "Processing & Dispatch Timeline",
+          body: "Orders placed on working days (Monday to Saturday) are carefully packed and dispatched within 1–2 business days.",
+          bullets: [
+            "Prepaid UPI / Online orders receive priority verification and faster dispatch.",
+            "Orders placed on Sundays or public holidays are processed on the next working day."
+          ]
+        },
+        {
+          heading: "Shipping Charges & Delivery Estimates",
+          body: "We keep shipping transparent with zero hidden surprises at checkout.",
+          bullets: [
+            "FREE pan-India shipping on orders above ₹499.",
+            "Flat ₹50 standard shipping on orders below ₹499 (COD handling fee shown clearly before confirmation).",
+            "Estimated delivery: 3–5 working days for metro & tier-1 cities; 4–7 working days for remote pincodes."
+          ]
+        },
+        {
+          heading: "Live Order Tracking",
+          body: "Once dispatched, your courier partner name and AWB tracking number are shared via WhatsApp and stay live inside the Track Order page on this website."
+        }
+      ],
+      calloutTitle: "Need Urgent Delivery Help?",
+      calloutText: "Share your Order ID on WhatsApp Support (Mon–Sat, 9:30 AM – 6:30 PM) and our dispatch desk will assist you immediately."
     },
     refund: {
-      title: "Refund & Cancellation Policy",
-      paragraphs: [
-        "Orders can be cancelled before dispatch by contacting us on WhatsApp with your Order ID. Full refunds for cancelled prepaid orders are processed back to your original UPI/card within 5–7 working days.",
-        "Due to the hygienic and preservative-free nature of personal care and wellness churnas, opened jars cannot be returned. However, if you receive a damaged, leaked, or wrong item, share an unboxing photo/video within 48 hours of delivery for a free replacement or 100% refund."
-      ]
+      kicker: "ORDERS & FULFILLMENT",
+      title: "Returns and Refunds",
+      heroTitle: "Fair, Transparent Care for Damaged or Wrong Deliveries",
+      heroBody: "Because Dharatatva formulations are 100% preservative-free personal care and wellness preparations, opened or used jars cannot be restocked for hygiene reasons. However, you are always protected against transit damage or fulfillment errors.",
+      chips: ["48-Hour Claim Window", "100% Replacement / Refund", "5–7 Working Days Payout"],
+      sections: [
+        {
+          heading: "When You Are Eligible for a Replacement or Refund",
+          body: "We offer a free replacement or 100% refund in the following cases:",
+          bullets: [
+            "Product arrived leaked, broken, or physically damaged during transit.",
+            "Wrong product, size, or quantity delivered compared to your order.",
+            "Missing item from a multi-product shipment."
+          ]
+        },
+        {
+          heading: "How to Raise a Request (Within 48 Hours)",
+          body: "Simply message our Care Desk on WhatsApp or email care@dharatatva.com within 48 hours of delivery with:",
+          bullets: [
+            "Your Order ID (e.g. DT-XXXXXX-XXXX).",
+            "A clear unboxing photo or short video showing the outer shipping label and product condition."
+          ]
+        },
+        {
+          heading: "Refund Processing Timeline",
+          body: "Once verified (usually within 24 working hours), prepaid refunds are initiated back to your original UPI / bank / card within 5–7 working days. For COD orders, refunds are sent via UPI or bank transfer."
+        }
+      ],
+      calloutTitle: "Care Desk Assurance",
+      calloutText: "Write to care@dharatatva.com or tap Chat on WhatsApp below — every genuine transit issue is resolved promptly without lengthy forms."
+    },
+    cancellation: {
+      kicker: "ORDERS & FULFILLMENT",
+      title: "Cancellation Policy",
+      heroTitle: "Easy Cancellation Before Dispatch",
+      heroBody: "Plans change — you can cancel your Dharatatva order quickly as long as it has not yet been handed over to our courier partner.",
+      chips: ["Pre-Dispatch Free Cancel", "Instant Confirmation", "Full Prepaid Refund"],
+      sections: [
+        {
+          heading: "Cancellation Window",
+          body: "Orders can be cancelled anytime before status changes to Dispatched (typically within 6–12 hours of placing the order).",
+          bullets: [
+            "Message us on WhatsApp with your Order ID and registered mobile number to cancel immediately.",
+            "Once a parcel has been picked up by the courier partner, cancellation cannot be processed mid-transit."
+          ]
+        },
+        {
+          heading: "Refunds for Cancelled Prepaid Orders",
+          body: "For cancelled UPI / Online orders, 100% of the paid amount is refunded back to your original payment source within 5–7 working days without any deduction."
+        },
+        {
+          heading: "Brand-Initiated Cancellations",
+          body: "In rare cases of non-serviceable pincodes, extreme stock-out, or incomplete address verification, Dharatatva may cancel an order and issue a full instant refund with a WhatsApp update."
+        }
+      ],
+      calloutTitle: "Quick Tip",
+      calloutText: "Need to change your phone number or delivery address instead of cancelling? Just message us before dispatch and we will update it for you."
+    },
+    privacy: {
+      kicker: "GOVERNANCE & TRUST",
+      title: "Privacy Policy",
+      heroTitle: "Respecting Your Data Under India's DPDP Framework",
+      heroBody: "Dharatatva collects only the essential information required to prepare, ship, and support your order — nothing extra, and never sold to third-party advertisers.",
+      chips: ["Minimal Data Collection", "HTTPS Encrypted", "Zero Data Selling"],
+      sections: [
+        {
+          heading: "Information We Collect",
+          body: "When you place an order or save your profile on your device, we only use:",
+          bullets: [
+            "Name and 10-digit mobile number for order confirmation & courier delivery.",
+            "Delivery address, city, state, pincode, and optional email for receipts.",
+            "Order items and payment mode (we never store your UPI PIN, CVV, or card credentials)."
+          ]
+        },
+        {
+          heading: "On-Device Convenience Storage",
+          body: "Your shopping cart, language preference, and saved delivery profile stay locally in your own browser storage so repeat checkouts take one tap."
+        },
+        {
+          heading: "Your Rights & Deletion Requests",
+          body: "You may request correction or deletion of your order contact records anytime by emailing care@dharatatva.com or messaging our WhatsApp Care Desk."
+        }
+      ],
+      calloutTitle: "Safe Payments",
+      calloutText: "All online UPI and card payments are processed through PCI-DSS compliant payment gateways over encrypted HTTPS connections."
     },
     terms: {
-      title: "Terms & Conditions · Trust & Purity",
-      paragraphs: [
-        "All Dharatatva formulations are traditional Ayurvedic and botanical personal care / wellness preparations crafted without synthetic preservatives. Individual skin and wellness results may vary; perform a small patch test before using new topical products.",
-        "Prices displayed on the storefront are inclusive of applicable GST and are verified in real time against our server at checkout to ensure 100% accuracy.",
-        "Registered Brand & Dispatch Address: Dharatatva Apothecary, Bicholi Mardana, Indore, Madhya Pradesh - 452016, India."
-      ]
+      kicker: "GOVERNANCE & TRUST",
+      title: "Terms and Conditions",
+      heroTitle: "Honest Ayurvedic Care & Transparent Storefront Terms",
+      heroBody: "By browsing or placing an order on Dharatatva, you agree to the clear terms below designed to protect both customers and our small-batch apothecary.",
+      chips: ["GST-Inclusive Pricing", "Ayurvedic Guidance", "Indore Jurisdiction"],
+      sections: [
+        {
+          heading: "Ayurvedic Formulation & Patch Test Note",
+          body: "All Dharatatva products are traditional Ayurvedic and natural botanical personal care / wellness preparations free from synthetic preservatives.",
+          bullets: [
+            "Individual skin, hair, and wellness experiences may vary naturally.",
+            "We recommend a small inner-wrist patch test before trying any new topical botanical product.",
+            "For internal wellness churnas, consult a qualified practitioner if pregnant, nursing, or on prescription medication."
+          ]
+        },
+        {
+          heading: "Pricing, Offers & Server Verification",
+          body: "All storefront prices are listed in Indian Rupees (₹/INR) inclusive of applicable GST. Cart totals, discounts, and stock availability are verified in real time at checkout."
+        },
+        {
+          heading: "Registered Entity & Contact",
+          body: "Dharatatva Apothecary · Bicholi Mardana, Indore, Madhya Pradesh – 452016, India. Care Desk: care@dharatatva.com. Any legal disputes are subject to Indore, MP jurisdiction."
+        }
+      ],
+      calloutTitle: "Questions Before Ordering?",
+      calloutText: "Reach out to our team on WhatsApp anytime during Sanctum Hours (Mon – Sat, 9:30 AM – 6:30 PM) for product guidance."
     }
   };
+  var POLICIES = SITE_PAGES;
 
   var STORE_SETTINGS = {
     brand_name: "Dharatatva",
@@ -700,7 +873,7 @@
       dom.cornerMenuInner.style.width = mw + "px";
       if (state.menuOpen) {
         dom.cornerMenuPanel.style.width = mw + "px";
-        dom.cornerMenuPanel.style.height = (Math.ceil(dom.cornerMenuInner.scrollHeight) + 2) + "px";
+        dom.cornerMenuPanel.style.height = Math.min(metrics.vh - 16, Math.ceil(dom.cornerMenuInner.scrollHeight) + 2) + "px";
       }
     }
     if (dom.userMenuAnchor && dom.userMenuInner) {
@@ -3394,7 +3567,7 @@
 
     var fullW = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
     dom.cornerMenuInner.style.width = fullW + "px";
-    var fullH = Math.ceil(dom.cornerMenuInner.scrollHeight) + 2;
+    var fullH = Math.min(metrics.vh - 16, Math.max(520, Math.ceil(dom.cornerMenuInner.scrollHeight) + 2));
 
     dom.cornerMenuPanel.classList.remove("is-closing");
     dom.cornerMenuPanel.style.width = "38px";
@@ -4152,21 +4325,62 @@
     var body = dom.infoSheetBody;
     body.innerHTML = "";
 
-    if (POLICIES[type]) {
-      var pol = POLICIES[type];
-      dom.infoSheetTitle.textContent = pol.title;
-      pol.paragraphs.forEach(function (para) {
-        var pEl = document.createElement("p");
-        pEl.className = "dt-write-line";
-        pEl.textContent = para;
-        body.appendChild(pEl);
+    var pageKey = type === "story" ? "about" : type;
+
+    if (SITE_PAGES[pageKey]) {
+      var pg = SITE_PAGES[pageKey];
+      if (dom.infoSheetKicker) dom.infoSheetKicker.textContent = pg.kicker || "DHARATATVA";
+      dom.infoSheetTitle.textContent = pg.title;
+
+      var chipsHtml = (pg.chips || []).map(function (ch) {
+        return '<span class="dt-page-chip">' + esc(ch) + '</span>';
+      }).join("");
+
+      var outHtml =
+        '<div class="dt-page-hero">' +
+          '<h4>' + esc(pg.heroTitle) + '</h4>' +
+          '<p>' + esc(pg.heroBody) + '</p>' +
+          (chipsHtml ? '<div class="dt-page-meta-row">' + chipsHtml + '</div>' : '') +
+        '</div>';
+
+      (pg.sections || []).forEach(function (sec, sIdx) {
+        var bulletsHtml = (sec.bullets && sec.bullets.length)
+          ? '<ul class="dt-page-bullets">' + sec.bullets.map(function (b) { return '<li><span>' + esc(b) + '</span></li>'; }).join("") + '</ul>'
+          : '';
+        outHtml +=
+          '<section class="dt-page-sec">' +
+            '<div class="dt-page-sec-head">' +
+              '<span class="dt-page-sec-num">' + String(sIdx + 1).padStart(2, "0") + '</span>' +
+              '<h5>' + esc(sec.heading) + '</h5>' +
+            '</div>' +
+            (sec.body ? '<p>' + esc(sec.body) + '</p>' : '') +
+            bulletsHtml +
+          '</section>';
       });
-    } else if (type === "story") {
-      dom.infoSheetTitle.textContent = t("menuStory");
-      var h = '<h4 class="dt-write-block">Rooted in Earth, Crafted Slowly</h4>';
-      STORY_PARAGRAPHS.forEach(function (p) { h += '<p class="dt-write-line">' + esc(p) + "</p>"; });
-      body.innerHTML = h;
+
+      if (pg.calloutTitle) {
+        outHtml +=
+          '<div class="dt-page-callout">' +
+            '<strong>' + esc(pg.calloutTitle) + '</strong>' +
+            '<p>' + esc(pg.calloutText || "") + '</p>' +
+          '</div>';
+      }
+
+      outHtml +=
+        '<button type="button" class="menu-wa-cta dt-page-foot-wa" data-page-wa="1">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>' +
+          '<span>' + esc(t("menuChatWa")) + '</span>' +
+        '</button>';
+
+      body.innerHTML = outHtml;
+      var waBtn = body.querySelector("[data-page-wa]");
+      if (waBtn) {
+        waBtn.addEventListener("click", function () {
+          window.open("https://wa.me/" + STORE_SETTINGS.whatsapp_phone + "?text=" + encodeURIComponent("Namaste Dharatatva! Mujhe " + pg.title + " ke baare mein jaankari chahiye."), "_blank", "noopener,noreferrer");
+        });
+      }
     } else if (type === "faq") {
+      if (dom.infoSheetKicker) dom.infoSheetKicker.textContent = "APOTHECARY HELP";
       dom.infoSheetTitle.textContent = t("menuFaq");
       var stage = document.createElement("div");
       stage.className = "info-faq-stage";
@@ -4188,6 +4402,7 @@
       stage.appendChild(listWrap);
       body.appendChild(stage);
     } else if (type === "track") {
+      if (dom.infoSheetKicker) dom.infoSheetKicker.textContent = "LIVE ORDER STATUS";
       dom.infoSheetTitle.textContent = t("menuTrack");
       var savedPhone = prePhone || state.profile.phone || "";
       var savedOid = preOrderId || (state.myOrders[0] ? state.myOrders[0].id : "");
@@ -4757,7 +4972,7 @@
       "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt",
       "cartSuccessBody", "successOrderIdLine", "successSummaryBox", "successWaBtn", "successTrackBtn", "successContinueBtn",
       "cartFooter", "cartBagSummary", "cartChkSummary", "cartBagBtns", "cartChkBtns", "cartChkBackBtn", "cartSubtotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
-      "infoScrim", "infoSheet", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
+      "infoScrim", "infoSheet", "infoSheetKicker", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
       "dtToast",
       "loaderOverlay", "loaderWash", "loaderPortalOuter", "loaderPortalInner", "skipBtn",
       "loaderCenter", "emblemWrap", "progressFill", "counterText"
@@ -4828,11 +5043,19 @@
     document.querySelectorAll("[data-menu-action]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var act = btn.getAttribute("data-menu-action");
-        if (act === "story" || act === "track" || act === "faq") openInfoSheet(act);
-        else if (act === "support") {
+        if (act === "home") {
+          closeMenu(false, false);
+          if (state.pdpOpen) closeProductPage();
+          if (state.view === "list") switchView("grid");
+          else jumpToIndex(0);
+        } else if (act === "about" || act === "story" || act === "track" || act === "faq") {
+          openInfoSheet(act);
+        } else if (act === "support") {
           closeMenu(false, false);
           window.open("https://wa.me/" + STORE_SETTINGS.whatsapp_phone + "?text=" + encodeURIComponent("Namaste! Mujhe Dharatatva products ke baare mein jaankari chahiye."), "_blank", "noopener,noreferrer");
-        } else if (act === "replay") runSequence(true);
+        } else if (act === "replay") {
+          runSequence(true);
+        }
       });
     });
 
