@@ -50,10 +50,22 @@
   :root { --shell-max: 480px; }
 }
 
-body[data-active-cat="men"] { --wm-top: rgba(34, 58, 40, 0.28); --wm-mid: rgba(34, 58, 40, 0.15); --wm-bot: rgba(34, 58, 40, 0.04); }
-body[data-active-cat="women"] { --wm-top: rgba(132, 70, 58, 0.27); --wm-mid: rgba(132, 70, 58, 0.14); --wm-bot: rgba(132, 70, 58, 0.04); }
-body[data-active-cat="kids"] { --wm-top: rgba(142, 102, 42, 0.27); --wm-mid: rgba(142, 102, 42, 0.14); --wm-bot: rgba(142, 102, 42, 0.04); }
-body[data-active-cat="health"] { --wm-top: rgba(74, 66, 38, 0.29); --wm-mid: rgba(74, 66, 38, 0.15); --wm-bot: rgba(74, 66, 38, 0.04); }
+body[data-active-cat="men"] {
+  --wm-top: rgba(34, 58, 40, 0.28); --wm-mid: rgba(34, 58, 40, 0.15); --wm-bot: rgba(34, 58, 40, 0.04);
+  --vine-leaf: #4A6849; --vine-leaf-lt: #6F8B65; --vine-bud: #8E6E42; --vine-vein: rgba(244, 237, 223, 0.55); --vine-bark: #674B30;
+}
+body[data-active-cat="women"] {
+  --wm-top: rgba(132, 70, 58, 0.27); --wm-mid: rgba(132, 70, 58, 0.14); --wm-bot: rgba(132, 70, 58, 0.04);
+  --vine-leaf: #566B4F; --vine-leaf-lt: #7D916D; --vine-bud: #BC6D5B; --vine-vein: rgba(248, 240, 228, 0.58); --vine-bark: #74513E;
+}
+body[data-active-cat="kids"] {
+  --wm-top: rgba(142, 102, 42, 0.27); --wm-mid: rgba(142, 102, 42, 0.14); --wm-bot: rgba(142, 102, 42, 0.04);
+  --vine-leaf: #627544; --vine-leaf-lt: #8B9B60; --vine-bud: #CA983B; --vine-vein: rgba(248, 242, 226, 0.56); --vine-bark: #795B35;
+}
+body[data-active-cat="health"] {
+  --wm-top: rgba(74, 66, 38, 0.29); --wm-mid: rgba(74, 66, 38, 0.15); --wm-bot: rgba(74, 66, 38, 0.04);
+  --vine-leaf: #3D6243; --vine-leaf-lt: #5F8560; --vine-bud: #BE8D2E; --vine-vein: rgba(244, 237, 223, 0.55); --vine-bark: #5D452B;
+}
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -224,12 +236,159 @@ body[data-active-cat="women"] .paper-tint-layer { background-color: rgba(164, 10
 body[data-active-cat="kids"] .paper-tint-layer { background-color: rgba(182, 152, 88, 0.055); }
 body[data-active-cat="health"] .paper-tint-layer { background-color: rgba(94, 86, 56, 0.06); }
 
-.ribbon-rope-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: 0; transition: opacity 0.65s ease; }
-body.is-rising .ribbon-rope-svg, body.is-chrome-ready .ribbon-rope-svg { opacity: 1; }
-.rope-path-glow { fill: none; stroke: url(#ropeGlowGrad); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.rope-path-core { fill: none; stroke: url(#ropeFadeGrad); stroke-width: 1.5; stroke-dasharray: 5 6; stroke-linecap: round; stroke-linejoin: round; }
+/* 1A. Subtle Ancient Ayurvedic Lipi & Sacred Mandala Layer (~6-8% opacity) */
+.ayurveda-script-layer {
+  position: absolute;
+  inset: -14px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  will-change: transform;
+}
+body.is-rising .ayurveda-script-layer,
+body.is-chrome-ready .ayurveda-script-layer { opacity: 0.16; }
+.ayurveda-script-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 
-.bg-category-stage { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.94); transition: opacity 0.65s var(--ease-silk), transform 0.8s var(--ease-silk); }
+/* 1B. Bottom Ayurvedic Roots Scene (Rishi Muni + Banyan + Stone Khalbatta & Herbs) */
+.ayurveda-scene-layer {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -6px;
+  height: clamp(238px, 34vh, 336px);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.95s var(--ease-silk), transform 1.05s var(--ease-silk);
+  will-change: transform, opacity;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.88) 54%, rgba(0, 0, 0, 0.36) 80%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.88) 54%, rgba(0, 0, 0, 0.36) 80%, rgba(0, 0, 0, 0) 100%);
+}
+body.is-rising .ayurveda-scene-layer,
+body.is-chrome-ready .ayurveda-scene-layer {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.ayurveda-scene-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  filter: sepia(0.10) contrast(0.95) saturate(0.88);
+  transition: opacity 0.65s ease;
+}
+.ayurveda-scene-layer.has-art .ayurveda-scene-img { opacity: 0.56; }
+.ayurveda-scene-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  mix-blend-mode: multiply;
+  opacity: 0.86;
+  transition: opacity 0.5s ease;
+}
+.ayurveda-scene-layer.has-art .ayurveda-scene-fallback {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 1C. Living Root-to-Vine Botanical Bel/Lata SVG */
+.ribbon-rope-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+body.is-rising .ribbon-rope-svg,
+body.is-chrome-ready .ribbon-rope-svg { opacity: 1; }
+.vine-path-glow {
+  fill: none;
+  stroke: url(#vineGlowGrad);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vine-trunk-taper {
+  fill: url(#vineTrunkGrad);
+  stroke: none;
+}
+.vine-rootlet {
+  fill: none;
+  stroke: var(--vine-bark, #674B30);
+  stroke-linecap: round;
+  opacity: 0.42;
+  transition: stroke 0.72s ease;
+}
+.vine-twin-tendril {
+  fill: none;
+  stroke: url(#vineTendrilGrad);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vine-leaf-main {
+  fill: var(--vine-leaf, #4A6849);
+  fill-opacity: 0.64;
+  stroke: var(--vine-leaf, #4A6849);
+  stroke-width: 0.65;
+  stroke-opacity: 0.52;
+  transition: fill 0.72s ease, stroke 0.72s ease;
+}
+.vine-leaf-sec {
+  fill: var(--vine-leaf-lt, #6F8B65);
+  fill-opacity: 0.50;
+  stroke: var(--vine-leaf, #4A6849);
+  stroke-width: 0.55;
+  stroke-opacity: 0.42;
+  transition: fill 0.72s ease, stroke 0.72s ease;
+}
+.vine-leaf-vein {
+  fill: none;
+  stroke: var(--vine-vein, rgba(244, 237, 223, 0.55));
+  stroke-width: 0.55;
+  stroke-linecap: round;
+}
+.vine-leaf-curl {
+  fill: none;
+  stroke: var(--vine-leaf, #4A6849);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-opacity: 0.54;
+  transition: stroke 0.72s ease;
+}
+.vine-bud {
+  fill: var(--vine-bud, #8E6E42);
+  fill-opacity: 0.72;
+  stroke: var(--vine-bark, #674B30);
+  stroke-width: 0.45;
+  stroke-opacity: 0.4;
+  transition: fill 0.72s ease, stroke 0.72s ease;
+}
+.vine-grow-tip {
+  fill: var(--vine-leaf-lt, #6F8B65);
+  fill-opacity: 0;
+  stroke: rgba(244, 237, 223, 0.75);
+  stroke-width: 1.4;
+  transition: fill-opacity 0.25s ease;
+}
+
+.bg-category-stage { position: absolute; inset: 0; z-index: 5; pointer-events: none; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.94); transition: opacity 0.65s var(--ease-silk), transform 0.8s var(--ease-silk); }
 body.is-rising .bg-category-stage, body.is-chrome-ready .bg-category-stage { opacity: 1; transform: scale(1); }
 
 .bg-cat-word {
@@ -288,7 +447,18 @@ body.is-rising .bg-category-stage, body.is-chrome-ready .bg-category-stage { opa
 .edge-fade { position: absolute; left: 0; right: 0; pointer-events: none; z-index: 180; opacity: 0; transition: opacity 0.5s ease; }
 body.is-rising .edge-fade, body.is-chrome-ready .edge-fade { opacity: 1; }
 .edge-fade-top { top: 0; height: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 12px); background: linear-gradient(180deg, rgba(244, 237, 223, 0.92) 0%, rgba(244, 237, 223, 0.44) 56%, rgba(244, 237, 223, 0) 100%); }
-.edge-fade-bottom { bottom: 0; height: calc(176px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(244, 237, 223, 0.98) 0%, rgba(244, 237, 223, 0.80) 56%, rgba(244, 237, 223, 0) 100%); }
+.edge-fade-bottom {
+  bottom: 0;
+  height: calc(196px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse 64% 78% at 50% 72%, rgba(244, 237, 223, 0.92) 0%, rgba(244, 237, 223, 0.64) 48%, rgba(244, 237, 223, 0) 84%),
+    linear-gradient(0deg, rgba(244, 237, 223, 0.72) 0%, rgba(244, 237, 223, 0.24) 36%, rgba(244, 237, 223, 0) 100%);
+}
+.grid-caption .caption-title,
+.grid-caption .caption-sale,
+.grid-caption .caption-mrp {
+  text-shadow: 0 1px 10px rgba(244, 237, 223, 0.96), 0 0 18px rgba(244, 237, 223, 0.88);
+}
 
 /* ==================== 2. SHARED BORDERLESS EDITORIAL PRODUCT CAPTION ==================== */
 .editorial-product-caption { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; width: 100%; padding: 0 16px; }
