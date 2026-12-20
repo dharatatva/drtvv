@@ -9,6 +9,10 @@ const PUBLIC_SETTING_KEYS = new Set([
   "show_coupon_on_checkout",
   "free_shipping_min",
   "shipping_fee",
+  "ambient_audio_url",
+  "sanctum_hours",
+  "care_email",
+  "pages_json",
 ]);
 
 export async function onRequestGet({ env }) {
@@ -66,9 +70,11 @@ export async function onRequestGet({ env }) {
     image: p.image,
     gallery: parseJsonSafe(p.gallery_json, []),
     videoUrl: p.video_url || "",
+    audioUrl: p.audio_url || "",
     story: p.story || "",
     herbs: parseJsonSafe(p.herbs_json, []),
     meta: parseJsonSafe(p.meta_json, {}),
+    details: parseJsonSafe(p.details_json, null),
     rating: p.rating,
     reviewCount: p.review_count,
     reviews: parseJsonSafe(p.reviews_json, []),

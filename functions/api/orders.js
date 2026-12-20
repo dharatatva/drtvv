@@ -1,5 +1,28 @@
 import { jsonResponse, cleanText, cleanInt, syncOrderToGoogleSheet } from "../_lib/auth.js";
 
+async function notifyTelegramNewOrder(env, info) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  const text = [
+    `🌿 *New Dharatatva Order!*`,
+    `Order ID: \`${info.orderId}\``,
+    `Customer: ${info.customerName} (+91 ${info.customerPhone})`,
+    `Payment: ${info.paymentMode} · *₹${info.totalAmount}*`,
+    `Address: ${info.address}`,
+    `Items: ${info.items}`,
+  ].join("\n");
+  try {
+    await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: env.TELEGRAM_CHAT_ID,
+        text,
+        parse_mode: "Markdown",
+      }),
+    });
+  } catch {}
+}
+
 function makeOrderId() {
   const d = new Date();
   const ymd = `${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
@@ -252,6 +275,21 @@ export async function onRequestPost(context) {
   );
 
   await env.DB.batch(stmts);
+
+  // Optional non-blocking Telegram Instant Phone Alert!
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID && typeof context.waitUntil === "function") {
+    context.waitUntil(
+      notifyTelegramNewOrder(env, {
+        orderId,
+        customerName,
+        customerPhone,
+        address: `${addressLine}, ${city}, ${stateName} - ${pincode}`,
+        paymentMode,
+        totalAmount,
+        items: verifiedItems.map((i) => `${i.product_name} (${i.variant_label}) ×${i.qty}`).join(", "),
+      })
+    );
+  }
 
   // Optional non-blocking Google Sheet auto-backup!
   if (env.GOOGLE_SHEET_WEBHOOK_URL && typeof context.waitUntil === "function") {
