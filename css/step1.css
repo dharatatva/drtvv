@@ -5282,3 +5282,547 @@ body.is-chrome-ready .ribbon-rope-svg {
   background: radial-gradient(ellipse 68% 72% at 50% 66%, rgba(244, 237, 223, 0.78) 0%, rgba(244, 237, 223, 0.38) 54%, rgba(244, 237, 223, 0) 88%);
   pointer-events: none;
 }
+/* ==========================================================================
+   V27 WARM OFF-WHITE IVORY CANVAS · CLEAR DOCK ICONS · LIST SCENE · APOTHECARY MENU & PAGES
+   ========================================================================== */
+
+/* 1. Brighter, Airier Warm Ivory / Off-White Theme (Eliminates muddy/dull matching with Rishi & cards!) */
+:root {
+  --paper: #FAF8F3;
+  --paper-deep: #EFE9DC;
+  --paper-soft: #FFFDF9;
+  --paper-card: rgba(255, 253, 249, 0.96);
+}
+
+.ribbon-viewport {
+  background-color: #FAF8F3;
+  background-image:
+    linear-gradient(180deg, rgba(252, 250, 246, 0.80) 0%, rgba(250, 248, 243, 0.72) 55%, rgba(248, 245, 238, 0.76) 100%),
+    radial-gradient(ellipse at 22% 10%, rgba(255, 255, 255, 0.75) 0%, transparent 56%),
+    url("../assets/images/parchment-bg.webp");
+  background-size: auto, auto, cover;
+}
+.list-viewport {
+  background-color: #FAF8F3;
+  background-image:
+    linear-gradient(180deg, rgba(252, 250, 246, 0.78) 0%, rgba(250, 248, 243, 0.74) 100%),
+    url("../assets/images/parchment-bg.webp");
+  background-size: auto, cover;
+}
+.loader-wash {
+  background-color: #FAF8F3;
+  background-image:
+    radial-gradient(circle at 50% 46%, rgba(255, 254, 250, 0.95) 0%, rgba(248, 244, 234, 0.82) 100%),
+    url("../assets/images/parchment-bg.webp");
+}
+
+/* Lighter category atmospheric wash so off-white canvas stays crisp & luminous */
+body[data-active-cat="men"] .paper-tint-layer { background-color: rgba(45, 64, 48, 0.024); }
+body[data-active-cat="women"] .paper-tint-layer { background-color: rgba(164, 102, 86, 0.028); }
+body[data-active-cat="kids"] .paper-tint-layer { background-color: rgba(182, 152, 88, 0.028); }
+body[data-active-cat="health"] .paper-tint-layer { background-color: rgba(94, 86, 56, 0.030); }
+
+/* Match all edge fades, depth veils, and scrims cleanly to #FAF8F3 Warm Off-White */
+.edge-fade-top {
+  background: linear-gradient(180deg, rgba(250, 248, 243, 0.94) 0%, rgba(250, 248, 243, 0.45) 56%, rgba(250, 248, 243, 0) 100%);
+}
+.edge-fade-bottom {
+  background:
+    radial-gradient(ellipse 56% 74% at 50% 68%, rgba(250, 248, 243, 0.92) 0%, rgba(250, 248, 243, 0.58) 46%, rgba(250, 248, 243, 0) 82%),
+    linear-gradient(0deg, rgba(250, 248, 243, 0.56) 0%, rgba(250, 248, 243, 0.16) 30%, rgba(250, 248, 243, 0) 100%);
+}
+.ribbon-card::after {
+  background: rgba(250, 248, 243, var(--card-veil, 0));
+}
+.grid-caption .caption-title,
+.grid-caption .caption-sale,
+.grid-caption .caption-mrp,
+.caption-title {
+  text-shadow: 0 1px 12px rgba(250, 248, 243, 0.98), 0 0 22px rgba(250, 248, 243, 0.92);
+}
+
+/* Crisp separation of Rishi Muni & Khalbatta on clean Off-White canvas */
+.ayurveda-scene-img {
+  filter: sepia(0.06) contrast(0.98) saturate(0.90);
+}
+.ayurveda-scene-layer.has-art .ayurveda-scene-img {
+  opacity: 0.54;
+}
+
+/* 2. High-Visibility Grid / List Toggle Icons Over Bottom Artwork (Never Fades Out!) */
+.dock-bare-toggle {
+  gap: 4px;
+}
+.dock-bare-btn {
+  position: relative;
+  color: #3B3025;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 5px rgba(250, 248, 243, 0.98)) drop-shadow(0 1px 2px rgba(250, 248, 243, 0.98));
+  transition: opacity 0.20s ease, color 0.20s ease, transform 0.12s ease;
+}
+.dock-bare-btn.is-active {
+  color: var(--forest-deep);
+  opacity: 1;
+}
+.dock-bare-btn.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--forest);
+  transform: translateX(-50%);
+}
+.dock-bare-cat,
+.dock-sound-btn {
+  filter: drop-shadow(0 0 5px rgba(250, 248, 243, 0.96));
+}
+
+/* 3. Clearly Visible Rishi Muni & Khalbatta in List View (Balanced behind 5 circles) */
+.list-top-scrim {
+  background: linear-gradient(180deg, rgba(250, 248, 243, 0.92) 0%, rgba(250, 248, 243, 0.42) 55%, rgba(250, 248, 243, 0) 100%);
+}
+.list-bottom-scrim {
+  background: linear-gradient(0deg, rgba(250, 248, 243, 0.98) 0%, rgba(250, 248, 243, 0.86) 44%, rgba(250, 248, 243, 0) 100%);
+}
+.list-ayurveda-scene-layer {
+  max-height: 38vh;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.88) 54%, rgba(0, 0, 0, 0.34) 80%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.88) 54%, rgba(0, 0, 0, 0.34) 80%, rgba(0, 0, 0, 0) 100%);
+}
+.list-ayurveda-scene-img {
+  filter: sepia(0.08) contrast(0.96) saturate(0.88);
+}
+.list-ayurveda-scene-layer.has-art .list-ayurveda-scene-img {
+  opacity: 0.48;
+}
+.list-viewport.is-video-playing .list-ayurveda-scene-layer {
+  opacity: 0.36;
+}
+.list-ayurveda-center-veil {
+  background: radial-gradient(ellipse 52% 60% at 50% 60%, rgba(250, 248, 243, 0.62) 0%, rgba(250, 248, 243, 0.24) 50%, rgba(250, 248, 243, 0) 84%);
+}
+
+/* 4. REDESIGNED THEME-MATCHED APOTHECARY MENU DRAWER (v27) */
+.corner-menu-panel {
+  background-color: #FAF8F3;
+  background-image: linear-gradient(170deg, rgba(255, 254, 250, 0.98) 0%, rgba(246, 241, 230, 0.98) 100%);
+}
+.menu-ayurveda-bg {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 0;
+  aspect-ratio: 3 / 2;
+  max-height: 46%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0) 100%);
+}
+.menu-ayurveda-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: multiply;
+  opacity: 0.24;
+  filter: sepia(0.10) saturate(0.84);
+}
+
+.corner-menu-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-height: calc(100dvh - 16px);
+  padding: 0 15px 14px 15px;
+  gap: 8px;
+}
+.corner-menu-top {
+  flex: 0 0 auto;
+  height: 46px;
+  margin-left: -10px;
+  padding-right: 2px;
+  border-bottom: 1px solid var(--rule);
+}
+.menu-top-lang {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.corner-menu-panel.is-open .menu-top-lang { opacity: 1; transition-delay: 0.16s; }
+.corner-menu-panel.is-closing .menu-top-lang { opacity: 0; transition-delay: 0s; }
+
+.corner-menu-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 6px 2px 8px 2px;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 0.26s ease, transform 0.34s var(--ease-silk);
+}
+.corner-menu-panel.is-open .corner-menu-scroll {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0.14s;
+}
+.corner-menu-panel.is-closing .corner-menu-scroll {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition-delay: 0s;
+  transition-duration: 0.10s;
+}
+
+.menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.menu-sec-heading {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--brass);
+  padding: 0 4px 4px 4px;
+}
+
+.menu-nav-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.menu-nav-item {
+  width: 100%;
+  min-height: 39px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  color: var(--ink);
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+.menu-nav-item:active {
+  background: rgba(45, 64, 48, 0.08);
+  transform: scale(0.985);
+}
+.menu-nav-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(156, 107, 59, 0.11);
+  color: var(--brass);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.menu-nav-label {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.menu-nav-chev {
+  font-size: 16px;
+  color: var(--ink-muted);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+/* Frosted Customer Service Card inside Menu Drawer */
+.menu-care-card {
+  padding: 12px 13px;
+  border-radius: 18px;
+  background: rgba(255, 254, 250, 0.84);
+  border: 1px solid rgba(56, 42, 26, 0.14);
+  box-shadow: 0 10px 24px -14px rgba(34, 24, 12, 0.22), inset 0 1px 0 #FFFFFF;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.menu-care-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.menu-care-head strong {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.menu-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--forest-deep);
+  background: rgba(31, 122, 76, 0.12);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.menu-live-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1FA85C;
+  box-shadow: 0 0 0 2px rgba(31, 168, 92, 0.25);
+}
+.menu-care-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.menu-care-meta span {
+  font-weight: 700;
+  color: var(--ink);
+}
+.menu-wa-cta {
+  width: 100%;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #218C54 0%, #176A3F 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  box-shadow: 0 10px 20px -8px rgba(23, 106, 63, 0.54);
+  transition: transform 0.12s ease, filter 0.16s ease;
+}
+.menu-wa-cta:active {
+  transform: scale(0.96);
+  filter: brightness(0.95);
+}
+
+.menu-utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.menu-util-btn {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 3px 6px;
+}
+.menu-util-btn:active { color: var(--forest); }
+.menu-util-dot { color: var(--rule-strong); }
+
+.menu-brand-footer {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.menu-brand-logo {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.menu-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.menu-brand-copy strong {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.menu-brand-copy span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  color: var(--brass);
+  text-transform: uppercase;
+}
+
+/* 5. FULL EDITORIAL APOTHECARY PAGE READER (About, Shipping, Returns, Cancellation, Privacy, Terms, Track, FAQ) */
+.info-page-sheet {
+  top: calc(var(--edge-gap) + env(safe-area-inset-top, 0px));
+  bottom: calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px));
+  max-height: none;
+  background-color: #FAF8F3;
+  background-image: linear-gradient(180deg, #FFFDF9 0%, #F7F3E9 100%);
+  padding: 10px 16px 16px 16px;
+}
+.info-page-head {
+  align-items: flex-start;
+  padding-bottom: 11px;
+}
+.info-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.info-page-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.info-page-sheet .info-sheet-body {
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: none;
+  padding: 4px 2px 24px 2px;
+  gap: 14px;
+}
+
+/* Editorial Page Content Blocks (Easy to read & easy to replace copy later!) */
+.dt-page-hero {
+  padding: 14px 15px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid rgba(56, 42, 26, 0.12);
+  box-shadow: 0 10px 24px -16px rgba(34, 24, 12, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dt-page-hero h4 {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.dt-page-hero p {
+  font-size: 13px;
+  line-height: 1.56;
+  color: var(--ink-soft);
+}
+.dt-page-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+.dt-page-chip {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(45, 64, 48, 0.09);
+  color: var(--forest-deep);
+}
+
+.dt-page-sec {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(56, 42, 26, 0.11);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.dt-page-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dt-page-sec-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brass-soft);
+  color: var(--brass);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.dt-page-sec-head h5 {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.dt-page-sec p {
+  font-size: 12.8px;
+  line-height: 1.58;
+  color: var(--ink-soft);
+}
+.dt-page-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+.dt-page-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+.dt-page-bullets li::before {
+  content: "•";
+  color: var(--forest);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.dt-page-callout {
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: rgba(45, 64, 48, 0.07);
+  border-left: 3px solid var(--forest);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dt-page-callout strong {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--forest-deep);
+}
+.dt-page-callout p {
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.dt-page-foot-wa {
+  margin-top: 2px;
+}
