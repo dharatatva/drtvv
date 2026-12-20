@@ -79,6 +79,18 @@
       navIngredients: "Ingredients",
       navReviews: "Reviews",
       navFaq: "FAQ",
+      detWeHave: "WE HAVE THE",
+      detWhatItDoes: "WHAT IT DOES FOR YOU",
+      detDoThis: "Do this",
+      detJourneyKicker: "AYURVEDIC RHYTHM",
+      ingTapHint: "Tap herb to inspect",
+      ingBenefitsKicker: "BENEFITS:",
+      ingCautionKicker: "AVOID / FREE FROM:",
+      ingPairsKicker: "SYNERGIZES BEST WITH:",
+      ingBestUsedKicker: "BEST USED:",
+      revTopLoved: "Top Loved",
+      faqAskTitle: "Still have a question?",
+      faqAskSub: "Chat directly with our Ayurvedic team on WhatsApp",
       ingPromiseHead: "Zero Synthetic Fillers",
       ingPromiseBody: "Prepared in small seasonal batches using whole roots, cold-pressed oils, and natural botanicals — free from parabens, sulphates, mineral oils, and artificial fragrance.",
       cartKicker: "YOUR CART",
@@ -88,8 +100,10 @@
       promiseTitle: "DHARATATVA PROMISE",
       promiseLine1: "Small-batch Ayurvedic formulations crafted with whole roots, cold-pressed oils, and zero synthetic preservatives.",
       promiseLine2: "Free pan-India shipping above ₹499. Dispatched fresh within 1–2 working days.",
-      chkDelivery: "DELIVERY DETAILS",
+      chkDelivery: "QUICK DELIVERY",
       chkCoupon: "COUPON CODE",
+      haveCoupon: "Have a coupon code?",
+      onlineDiscLabel: "Online Payment Savings",
       applyBtn: "Apply",
       chkPayment: "PAYMENT MODE",
       subtotal: "Subtotal",
@@ -153,6 +167,18 @@
       navIngredients: "Jadi-Booti",
       navReviews: "Reviews",
       navFaq: "FAQ",
+      detWeHave: "HAMARA SHUDDH",
+      detWhatItDoes: "YEH AAPKE LIYE KYA KARTA HAI",
+      detDoThis: "Aise Use Karein",
+      detJourneyKicker: "AYURVEDIC SAFAR",
+      ingTapHint: "Jadi-booti par tap karein",
+      ingBenefitsKicker: "FAAYDE:",
+      ingCautionKicker: "SAVDHANI / FREE FROM:",
+      ingPairsKicker: "BEST SYNERGY:",
+      ingBestUsedKicker: "KAB USE KAREIN:",
+      revTopLoved: "Sabse Pasandida",
+      faqAskTitle: "Koi aur sawaal hai?",
+      faqAskSub: "Hamari Ayurvedic team se seedha WhatsApp par poochein",
       ingPromiseHead: "Zero Synthetic Fillers",
       ingPromiseBody: "Asli jad, pattiyon aur cold-pressed tel se chhote batch mein tayyar — bina paraben, sulphate, mineral oil ya artificial perfume ke.",
       cartKicker: "AAPKA CART",
@@ -164,6 +190,8 @@
       promiseLine2: "₹499 se upar poori India mein free shipping. 1–2 working days mein taaza dispatch.",
       chkDelivery: "DELIVERY PATA",
       chkCoupon: "COUPON CODE",
+      haveCoupon: "Coupon code hai?",
+      onlineDiscLabel: "Online Payment Bachat",
       applyBtn: "Lagayein",
       chkPayment: "PAYMENT TARIKA",
       subtotal: "Kul Rashi",
@@ -236,6 +264,9 @@
     brand_name: "Dharatatva",
     whatsapp_phone: "919800000000",
     cod_fee: 40,
+    online_discount: 0,
+    cod_enabled: true,
+    show_coupon_on_checkout: true,
     free_shipping_min: 499,
     shipping_fee: 50
   };
@@ -298,13 +329,22 @@
     }
   }
 
+  function parseBoolSetting(val, fallback) {
+    if (val === undefined || val === null || val === "") return fallback;
+    var s = String(val).trim().toLowerCase();
+    return !(s === "0" || s === "false" || s === "no" || s === "off");
+  }
+
   function applyServerSettings(s) {
     if (!s || typeof s !== "object") return;
     if (s.brand_name) STORE_SETTINGS.brand_name = String(s.brand_name);
     if (s.whatsapp_phone) STORE_SETTINGS.whatsapp_phone = String(s.whatsapp_phone).replace(/\D/g, "");
-    if (s.cod_fee !== undefined) STORE_SETTINGS.cod_fee = Number(s.cod_fee) || 0;
-    if (s.free_shipping_min !== undefined) STORE_SETTINGS.free_shipping_min = Number(s.free_shipping_min) || 0;
-    if (s.shipping_fee !== undefined) STORE_SETTINGS.shipping_fee = Number(s.shipping_fee) || 0;
+    if (s.cod_fee !== undefined) STORE_SETTINGS.cod_fee = Math.max(0, Number(s.cod_fee) || 0);
+    if (s.online_discount !== undefined) STORE_SETTINGS.online_discount = Math.max(0, Number(s.online_discount) || 0);
+    if (s.cod_enabled !== undefined) STORE_SETTINGS.cod_enabled = parseBoolSetting(s.cod_enabled, true);
+    if (s.show_coupon_on_checkout !== undefined) STORE_SETTINGS.show_coupon_on_checkout = parseBoolSetting(s.show_coupon_on_checkout, true);
+    if (s.free_shipping_min !== undefined) STORE_SETTINGS.free_shipping_min = Math.max(0, Number(s.free_shipping_min) || 0);
+    if (s.shipping_fee !== undefined) STORE_SETTINGS.shipping_fee = Math.max(0, Number(s.shipping_fee) || 0);
   }
 
   var state = {
@@ -329,6 +369,10 @@
     pdpSlideIdx: 0,
     pdpSlides: [],
     pdpActiveTab: null,
+    pdpSelectedHerbIdx: 0,
+    pdpRevSort: "recent",
+    pdpRevPhotos: [],
+    pdpRevLightboxOpen: false,
     pdpSourceRect: null,
     catPopupOpen: false,
     infoOpen: false,
@@ -1250,6 +1294,7 @@
 
   function preparePdpMedia(prod) {
     stopPdpMediaCompletely();
+    closeRevLightbox();
     if (!prod) return;
     var gal = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
     pdpMedia.scenes = gal.length >= 2 ? gal.slice(1).concat([gal[0]]) : gal;
@@ -1380,11 +1425,9 @@
     // Collect direct structural units & cards inside the active panel
     var items = [];
     Array.prototype.forEach.call(panelEl.children, function (child) {
-      if (child.hidden) return;
+      if (child.hidden || child.classList.contains("dt-faq-watermark")) return;
       if (
-        child.classList.contains("pdp-reviews-list") ||
-        child.classList.contains("pdp-faqs-list") ||
-        child.classList.contains("pdp-meta-grid")
+        child.classList.contains("pdp-faqs-list")
       ) {
         Array.prototype.forEach.call(child.children, function (sub) { items.push(sub); });
       } else {
@@ -1444,7 +1487,7 @@
     state.pdpActiveTab = tabName;
     var isOpen = Boolean(tabName);
 
-    if (!isOpen) clearPdpUnfold();
+    if (!isOpen) { clearPdpUnfold(); closeRevLightbox(); }
     if (isOpen && (pdpMedia.status === "playing" || pdpMedia.status === "paused")) {
       pausePdpMediaToFrontImage(true);
     }
@@ -1474,6 +1517,7 @@
       });
       dom.pdpOverlayScroll.scrollTop = 0;
       if (activePanelEl) runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll);
+      if (tabName === "reviews") setTimeout(syncCenteredReviewCard, 60);
 
       var curIdx = PDP_TAB_ORDER.indexOf(tabName);
       var nextTab = curIdx < PDP_TAB_ORDER.length - 1 ? PDP_TAB_ORDER[curIdx + 1] : null;
@@ -1613,6 +1657,1091 @@
     }
   }
 
+  /* ==================== EDITORIAL FAQ ENGINE (FINE-LINE ICONS + FOLDER-TAB Q|A CARDS) ==================== */
+  var FAQ_SVGS = {
+    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+    drop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7 5.6 9.1a8 8 0 1 0 12.8 0L12 2.7Z"></path><path d="M9.5 15.5a3 3 0 0 0 4.5 1.5"></path></svg>',
+    sunmoon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="12" r="4"></circle><path d="M10 4v2"></path><path d="M10 18v2"></path><path d="M4.3 6.3 5.7 7.7"></path><path d="M4.3 17.7 5.7 16.3"></path><path d="M17.5 6.5a5.5 5.5 0 0 0 0 11 4.5 4.5 0 0 1 0-11Z"></path></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M4.5 13.5c2.2-1 4.8-1 7.5 0s5.3 1 7.5 0"></path><path d="M10 8.5v2"></path><path d="M9 9.5h2"></path><path d="M15.5 9.5v2"></path><path d="M14.5 10.5h2"></path></svg>',
+    face: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11.5" r="6.5"></circle><path d="M8.8 10.8h.8"></path><path d="M12.6 10.8h.8"></path><path d="M9.8 14h2.6"></path><path d="M17.5 13.5c1.6 1.8 2.5 3.1 2.5 4.2a2.5 2.5 0 0 1-5 0c0-1.1.9-2.4 2.5-4.2Z"></path></svg>',
+    truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h9v12Z"></path><path d="M14 9h4l3 3v4a1 1 0 0 1-1 1h-1"></path><circle cx="7.5" cy="17.5" r="2"></circle><circle cx="16.5" cy="17.5" r="2"></circle></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>',
+    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h5"></path><circle cx="16.5" cy="12.5" r="1"></circle></svg>',
+    jar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="7" width="12" height="13" rx="3"></rect><path d="M8 7V4.8A.8.8 0 0 1 8.8 4h6.4a.8.8 0 0 1 .8.8V7"></path><path d="M9 12.5h6"></path><path d="M9 15.5h4"></path></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>'
+  };
+
+  function inferFaqMeta(faqObj, idx) {
+    var txt = ((faqObj.q || "") + " " + (faqObj.a || "")).toLowerCase();
+    if (txt.indexOf("how often") !== -1 || txt.indexOf("routine") !== -1 || txt.indexOf("use ") !== -1) {
+      return {
+        tag: "Q & A · USAGE",
+        tabIcon: "sunmoon",
+        badges: [
+          { icon: "sunmoon", label: "AM & PM" },
+          { icon: "drop", label: "Daily Ritual" },
+          { icon: "face", label: "Gentle Care" }
+        ]
+      };
+    }
+    if (txt.indexOf("paraben") !== -1 || txt.indexOf("chemical") !== -1 || txt.indexOf("preservative") !== -1 || txt.indexOf("natural") !== -1) {
+      return {
+        tag: "Q & A · PURITY",
+        tabIcon: "leaf",
+        badges: [
+          { icon: "shield", label: "Zero Parabens" },
+          { icon: "leaf", label: "100% Pure" },
+          { icon: "jar", label: "Small Batch" }
+        ]
+      };
+    }
+    if (txt.indexOf("deliver") !== -1 || txt.indexOf("ship") !== -1 || txt.indexOf("dispatch") !== -1) {
+      return {
+        tag: "Q & A · DELIVERY",
+        tabIcon: "truck",
+        badges: [
+          { icon: "truck", label: "1–2d Dispatch" },
+          { icon: "pin", label: "Pan-India" },
+          { icon: "jar", label: "Safe Pack" }
+        ]
+      };
+    }
+    if (txt.indexOf("shelf") !== -1 || txt.indexOf("month") !== -1 || txt.indexOf("store") !== -1) {
+      return {
+        tag: "Q & A · FRESHNESS",
+        tabIcon: "clock",
+        badges: [
+          { icon: "clock", label: "12–18 Months" },
+          { icon: "jar", label: "Cool & Dry" },
+          { icon: "leaf", label: "Aroma Locked" }
+        ]
+      };
+    }
+    if (txt.indexOf("cod") !== -1 || txt.indexOf("upi") !== -1 || txt.indexOf("payment") !== -1 || txt.indexOf("cash") !== -1) {
+      return {
+        tag: "Q & A · PAYMENT",
+        tabIcon: "wallet",
+        badges: [
+          { icon: "wallet", label: "UPI & COD" },
+          { icon: "shield", label: "100% Secure" },
+          { icon: "truck", label: "Fast Confirm" }
+        ]
+      };
+    }
+    return {
+      tag: "Q & A · 0" + (idx + 1),
+      tabIcon: "sparkle",
+      badges: [
+        { icon: "leaf", label: "Botanical" },
+        { icon: "sparkle", label: "All Types" },
+        { icon: "shield", label: "Lab Safe" }
+      ]
+    };
+  }
+
+  function renderFaqAssuranceBar(targetEl, categoryId) {
+    if (!targetEl) return;
+    var items;
+    if (categoryId === "health") {
+      items = [
+        { icon: "leaf", label: "Whole Herbs" },
+        { icon: "sparkle", label: "Dark Granules" },
+        { icon: "sunmoon", label: "Daily Balance" }
+      ];
+    } else if (categoryId === "global") {
+      items = [
+        { icon: "shield", label: "Zero Chemicals" },
+        { icon: "truck", label: "Pan-India" },
+        { icon: "jar", label: "Fresh Batch" }
+      ];
+    } else {
+      items = [
+        { icon: "face", label: "Gentle Skin" },
+        { icon: "sparkle", label: "Pure Botanicals" },
+        { icon: "shield", label: "Zero Parabens" }
+      ];
+    }
+    targetEl.innerHTML = items.map(function (it) {
+      return (
+        '<div class="dt-faq-bar-item">' +
+          '<span class="dt-faq-bar-svg">' + (FAQ_SVGS[it.icon] || FAQ_SVGS.leaf) + '</span>' +
+          '<span>' + esc(it.label) + '</span>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function buildEditorialFaqCard(faqObj, idx) {
+    var meta = inferFaqMeta(faqObj, idx);
+    var toneCls = idx % 2 === 1 ? " is-tone-forest" : "";
+    var card = document.createElement("div");
+    card.className = "dt-qa-card" + toneCls;
+
+    var tabIconSvg = (FAQ_SVGS[meta.tabIcon] || FAQ_SVGS.leaf).replace("<svg ", '<svg width="13" height="13" ');
+    var badgesHtml = meta.badges.map(function (b) {
+      return (
+        '<div class="dt-qa-ans-chip">' +
+          (FAQ_SVGS[b.icon] || FAQ_SVGS.leaf) +
+          '<span>' + esc(b.label) + '</span>' +
+        '</div>'
+      );
+    }).join("");
+
+    card.innerHTML =
+      '<div class="dt-qa-tab">' + tabIconSvg + '<span>' + esc(meta.tag) + '</span></div>' +
+      '<div class="dt-qa-body">' +
+        '<span class="dt-qa-card-mark" aria-hidden="true">?</span>' +
+        '<div class="dt-qa-q-row">' +
+          '<span class="dt-qa-letter">Q</span>' +
+          '<span class="dt-qa-vline" aria-hidden="true"></span>' +
+          '<p class="dt-qa-q-text">' + esc(faqObj.q) + '</p>' +
+        '</div>' +
+        '<div class="dt-qa-a-row">' +
+          '<span class="dt-qa-letter">A</span>' +
+          '<span class="dt-qa-vline" aria-hidden="true"></span>' +
+          '<p class="dt-qa-a-text">' + esc(faqObj.a) + '</p>' +
+        '</div>' +
+        '<div class="dt-qa-ans-icons">' + badgesHtml + '</div>' +
+      '</div>';
+
+    card.addEventListener("click", function () {
+      var parent = card.parentNode;
+      if (parent) {
+        parent.querySelectorAll(".dt-qa-card.is-focused").forEach(function (el) {
+          if (el !== card) el.classList.remove("is-focused");
+        });
+      }
+      card.classList.toggle("is-focused");
+    });
+
+    return card;
+  }
+
+  /* ==================== EDITORIAL REVIEWS ENGINE (30/70 LAUREL · PHOTO STACK · PEEK CAROUSEL · MULTI-IMG TAP) ==================== */
+  function parseReviewDateScore(dateStr) {
+    if (!dateStr) return 0;
+    var months = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    var parts = String(dateStr).trim().toLowerCase().split(/\s+/);
+    var m = months[(parts[0] || "").slice(0, 3)] || 6;
+    var y = parseInt(parts[1], 10) || 2026;
+    return y * 100 + m;
+  }
+
+  function getCategoryReviewParams(prod) {
+    var base = Math.min(5.0, Math.max(4.4, Number(prod && prod.rating) || 4.9));
+    var p1 = Math.min(5.0, Number((base + 0.1).toFixed(1)));
+    var p2 = Number(base.toFixed(1));
+    var p3 = Number(Math.max(4.5, base - 0.1).toFixed(1));
+    var p4 = Math.min(5.0, Number((base + 0.05).toFixed(1)));
+
+    if (prod && prod.category === "health") {
+      return [
+        { label: "Purity", score: p1, icon: "leaf" },
+        { label: "Results", score: p2, icon: "sparkle" },
+        { label: "Granules", score: p3, icon: "jar" },
+        { label: "Packaging", score: p4, icon: "shield" }
+      ];
+    }
+    return [
+      { label: "Purity", score: p1, icon: "leaf" },
+      { label: "Results", score: p2, icon: "sparkle" },
+      { label: "Aroma", score: p3, icon: "drop" },
+      { label: "Packaging", score: p4, icon: "shield" }
+    ];
+  }
+
+  function getEnrichedReviews(prod) {
+    var raw = (prod && Array.isArray(prod.reviews) && prod.reviews.length) ? prod.reviews : [];
+    var gal = (prod && Array.isArray(prod.gallery) && prod.gallery.length) ? prod.gallery : (prod && prod.image ? [prod.image] : []);
+
+    return raw.map(function (r, idx) {
+      var imgs = [];
+      if (Array.isArray(r.images) && r.images.length) imgs = r.images.slice();
+      else if (r.image) imgs = [r.image];
+      else if (idx === 0 && gal.length) imgs = gal.slice(0, 3);
+      else if (idx === 1 && gal.length > 1) imgs = gal.slice(1, 3);
+
+      return {
+        author: r.author || "Verified Buyer",
+        city: r.city || "India",
+        rating: Math.min(5, Math.max(1, Number(r.rating) || 5)),
+        date: r.date || "Nov 2026",
+        dateScore: parseReviewDateScore(r.date) || (202612 - idx),
+        origIdx: idx,
+        text: r.text || "",
+        images: imgs
+      };
+    });
+  }
+
+  function openRevLightbox(startIdx) {
+    var photos = state.pdpRevPhotos || [];
+    if (!photos.length || !dom.pdpRevLightbox) return;
+    state.pdpRevLightboxOpen = true;
+    dom.pdpRevLbTitle.textContent = "CUSTOMER PHOTOS (" + photos.length + ")";
+    dom.pdpRevLbGrid.innerHTML = "";
+
+    function selectPhoto(i) {
+      var item = photos[i] || photos[0];
+      dom.pdpRevLbHero.hidden = false;
+      dom.pdpRevLbHeroImg.src = item.src;
+      dom.pdpRevLbCaption.textContent = item.author + " · " + item.city + " (" + "★".repeat(item.rating) + ")";
+      dom.pdpRevLbGrid.querySelectorAll(".dt-rev-lb-tile").forEach(function (el, k) {
+        el.classList.toggle("is-active", k === i);
+      });
+    }
+
+    photos.forEach(function (ph, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dt-rev-lb-tile" + (i === startIdx ? " is-active" : "");
+      b.innerHTML = '<img src="' + esc(ph.src) + '" alt="" loading="lazy" />';
+      b.addEventListener("click", function () { selectPhoto(i); });
+      dom.pdpRevLbGrid.appendChild(b);
+    });
+
+    selectPhoto(Math.max(0, Math.min(photos.length - 1, startIdx || 0)));
+    dom.pdpRevLightbox.classList.add("is-open");
+    dom.pdpRevLightbox.setAttribute("aria-hidden", "false");
+  }
+
+  function closeRevLightbox() {
+    if (!state.pdpRevLightboxOpen || !dom.pdpRevLightbox) return;
+    state.pdpRevLightboxOpen = false;
+    dom.pdpRevLightbox.classList.remove("is-open");
+    dom.pdpRevLightbox.setAttribute("aria-hidden", "true");
+  }
+
+  function syncCenteredReviewCard() {
+    var car = dom.pdpReviewsList;
+    if (!car) return;
+    var cards = car.querySelectorAll(".dt-rev-card");
+    if (!cards.length) return;
+    var cRect = car.getBoundingClientRect();
+    var center = cRect.left + cRect.width * 0.5;
+    var bestIdx = 0;
+    var bestDist = Infinity;
+
+    cards.forEach(function (card, idx) {
+      var r = card.getBoundingClientRect();
+      var dist = Math.abs((r.left + r.width * 0.5) - center);
+      if (dist < bestDist) { bestDist = dist; bestIdx = idx; }
+    });
+
+    cards.forEach(function (card, idx) {
+      card.classList.toggle("is-centered", idx === bestIdx);
+    });
+    if (dom.pdpRevIndexPill) {
+      dom.pdpRevIndexPill.textContent = (bestIdx + 1) + " / " + cards.length;
+    }
+    if (dom.pdpRevDots) {
+      dom.pdpRevDots.querySelectorAll(".dt-rev-dot").forEach(function (d, i) {
+        d.classList.toggle("is-active", i === bestIdx);
+      });
+    }
+  }
+
+  function renderPdpReviewsSection(prod) {
+    if (!prod) return;
+
+    // 1. 30/70 Laurel Rating + Parameters Strip
+    var avg = Number(prod.rating || 4.9).toFixed(1);
+    var totalCnt = prod.reviewCount || (prod.reviews ? prod.reviews.length : 18);
+    dom.pdpRevBigScore.textContent = avg;
+    dom.pdpRatingPill.textContent = totalCnt + " Reviews";
+
+    var params = getCategoryReviewParams(prod);
+    dom.pdpRevParamsTrack.innerHTML = params.map(function (pm) {
+      var pct = Math.round((pm.score / 5) * 100);
+      return (
+        '<div class="dt-rev-param-cell">' +
+          '<span class="dt-rev-param-label">' + esc(pm.label) + '</span>' +
+          '<strong class="dt-rev-param-val">' + esc(pm.score.toFixed(1)) + '</strong>' +
+          '<span class="dt-rev-param-bar"><i style="width:' + pct + '%"></i></span>' +
+          '<span class="dt-rev-param-ico">' + (FAQ_SVGS[pm.icon] || FAQ_SVGS.leaf) + '</span>' +
+        '</div>'
+      );
+    }).join("");
+
+    // 2. Collect Photos for Overlapping Stack + View All
+    var enriched = getEnrichedReviews(prod);
+    var allPhotos = [];
+    var seenSrc = {};
+    enriched.forEach(function (r) {
+      (r.images || []).forEach(function (src) {
+        if (!src || seenSrc[src]) return;
+        seenSrc[src] = true;
+        allPhotos.push({ src: src, author: r.author, city: r.city, rating: r.rating });
+      });
+    });
+    state.pdpRevPhotos = allPhotos;
+
+    if (allPhotos.length) {
+      dom.pdpRevPhotoRow.hidden = false;
+      dom.pdpRevPhotoStack.innerHTML = "";
+      var showMax = Math.min(5, allPhotos.length);
+      for (var pi = 0; pi < showMax; pi++) {
+        (function (photoIdx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dt-stack-thumb";
+          btn.style.zIndex = String(showMax - photoIdx);
+          btn.setAttribute("aria-label", "View customer photo " + (photoIdx + 1));
+          btn.innerHTML = '<img src="' + esc(allPhotos[photoIdx].src) + '" alt="" loading="lazy" />';
+          btn.addEventListener("click", function () { openRevLightbox(photoIdx); });
+          dom.pdpRevPhotoStack.appendChild(btn);
+        })(pi);
+      }
+
+      var viewAllBtn = document.createElement("button");
+      viewAllBtn.type = "button";
+      viewAllBtn.className = "dt-stack-viewall";
+      viewAllBtn.innerHTML = '<strong>View All</strong><small>' + allPhotos.length + ' photos →</small>';
+      viewAllBtn.addEventListener("click", function () { openRevLightbox(0); });
+      dom.pdpRevPhotoStack.appendChild(viewAllBtn);
+    } else {
+      dom.pdpRevPhotoRow.hidden = true;
+    }
+
+    // 3. Sort Reviews based on Dropdown (recent / highest / oldest)
+    var sorted = enriched.slice();
+    if (state.pdpRevSort === "highest") {
+      sorted.sort(function (a, b) { return (b.rating - a.rating) || (b.dateScore - a.dateScore); });
+    } else if (state.pdpRevSort === "oldest") {
+      sorted.sort(function (a, b) { return (a.dateScore - b.dateScore) || (b.origIdx - a.origIdx); });
+    } else {
+      sorted.sort(function (a, b) { return (b.dateScore - a.dateScore) || (a.origIdx - b.origIdx); });
+    }
+
+    // 4. Build Center-Focused Peek-Edge Review Cards (with In-Card Tap-to-Slide Multi-Image!)
+    dom.pdpReviewsList.innerHTML = "";
+    dom.pdpRevDots.innerHTML = "";
+
+    sorted.forEach(function (r, idx) {
+      var initials = (r.author || "DT").split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
+      var card = document.createElement("article");
+      card.className = "dt-rev-card" + (idx === 0 ? " is-centered" : "");
+
+      // Optional Multi-Image Top Frame inside the Review Card
+      if (r.images && r.images.length) {
+        var mediaWrap = document.createElement("div");
+        mediaWrap.className = "dt-rc-media";
+        mediaWrap.setAttribute("data-slide-idx", "0");
+
+        var slidesHtml = r.images.map(function (src) {
+          return '<div class="dt-rc-media-slide"><img src="' + esc(src) + '" alt="" loading="lazy" /></div>';
+        }).join("");
+
+        var barsHtml = r.images.length > 1
+          ? '<div class="dt-rc-media-bars">' + r.images.map(function (_, bi) { return '<i' + (bi === 0 ? ' class="is-on"' : '') + '></i>'; }).join("") + '</div>'
+          : "";
+
+        var pillHtml = r.images.length > 1
+          ? '<span class="dt-rc-media-pill">1 / ' + r.images.length + ' · Tap</span>'
+          : "";
+
+        mediaWrap.innerHTML = '<div class="dt-rc-media-track">' + slidesHtml + '</div>' + barsHtml + pillHtml;
+
+        if (r.images.length > 1) {
+          mediaWrap.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var mRect = mediaWrap.getBoundingClientRect();
+            var cur = parseInt(mediaWrap.getAttribute("data-slide-idx"), 10) || 0;
+            var goBack = (ev.clientX - mRect.left) < (mRect.width * 0.34);
+            var next = goBack
+              ? (cur - 1 + r.images.length) % r.images.length
+              : (cur + 1) % r.images.length;
+
+            mediaWrap.setAttribute("data-slide-idx", String(next));
+            var trk = mediaWrap.querySelector(".dt-rc-media-track");
+            if (trk) trk.style.transform = "translate3d(" + (-next * 100) + "%,0,0)";
+            mediaWrap.querySelectorAll(".dt-rc-media-bars i").forEach(function (bar, bi) {
+              bar.classList.toggle("is-on", bi === next);
+            });
+            var pl = mediaWrap.querySelector(".dt-rc-media-pill");
+            if (pl) pl.textContent = (next + 1) + " / " + r.images.length + " · Tap";
+            try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
+          });
+        }
+        card.appendChild(mediaWrap);
+      }
+
+      var quoteHead = document.createElement("div");
+      quoteHead.className = "dt-rc-quote-head";
+      quoteHead.innerHTML =
+        '<span class="dt-rc-qbadge" aria-hidden="true">“</span>' +
+        '<div class="dt-rc-stars-row">' +
+          '<span class="dt-rc-stars">' + "★".repeat(r.rating) + "☆".repeat(5 - r.rating) + '</span>' +
+          '<span class="dt-rc-rule" aria-hidden="true"></span>' +
+        '</div>' +
+        '<span class="dt-rc-verified">Verified ✓</span>';
+      card.appendChild(quoteHead);
+
+      var textP = document.createElement("p");
+      textP.className = "dt-rc-text";
+      textP.textContent = r.text;
+      card.appendChild(textP);
+
+      var authorPill = document.createElement("div");
+      authorPill.className = "dt-rc-author-pill";
+      authorPill.innerHTML =
+        '<span class="dt-rc-avatar" aria-hidden="true">' + esc(initials) + '</span>' +
+        '<div class="dt-rc-author-meta">' +
+          '<strong>' + esc(r.author) + '</strong>' +
+          '<small>' + esc(r.city) + ' · ' + esc(r.date) + '</small>' +
+        '</div>';
+      card.appendChild(authorPill);
+
+      dom.pdpReviewsList.appendChild(card);
+
+      // Carousel dot indicator
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "dt-rev-dot" + (idx === 0 ? " is-active" : "");
+      dot.setAttribute("aria-label", "Review " + (idx + 1));
+      dot.addEventListener("click", function () {
+        card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      });
+      dom.pdpRevDots.appendChild(dot);
+    });
+
+    dom.pdpReviewsList.scrollLeft = 0;
+    if (dom.pdpRevIndexPill) dom.pdpRevIndexPill.textContent = sorted.length ? ("1 / " + sorted.length) : "0";
+    dom.pdpRevDots.hidden = sorted.length <= 1;
+    requestAnimationFrame(syncCenteredReviewCard);
+  }
+
+  /* ==================== EDITORIAL DETAILS & BOTANICAL MONOGRAPH ENGINE (v20) ==================== */
+  var HERB_MONOGRAPH_DB = {
+    "neem": {
+      sub: "Azadirachta indica · Clarifying Leaf Extract",
+      benefits: [
+        { icon: "sparkle", label: "Clarifies Pores" },
+        { icon: "shield", label: "Antibacterial Shield" },
+        { icon: "drop", label: "Oil Balance" },
+        { icon: "leaf", label: "Calms Redness" }
+      ],
+      caution: "Avoid pairing with harsh synthetic benzoyl peroxide or high-strength chemical exfoliants at the same time.",
+      bestUsed: "Day & Night",
+      para: "Shade-dried Indian neem leaves gently lift excess sebum, urban dust, and congestion without disturbing your natural lipid barrier.",
+      pointers: [
+        ["Extraction Craft:", "Slow-steeped whole leaf decoction preserving active nimbin and natural chlorophyll."],
+        ["Skin Synergy:", "Works calmly on humid, acne-prone, and combination skin without post-wash tightness."],
+        ["Clean Purity:", "Zero SLS/SLES, zero synthetic green dyes, and zero artificial cooling menthol."]
+      ]
+    },
+    "vetiver": {
+      sub: "Chrysopogon zizanioides · Cooling Khus Root",
+      benefits: [
+        { icon: "drop", label: "Deep Cooling" },
+        { icon: "shield", label: "Barrier Calm" },
+        { icon: "sparkle", label: "Even Tone" },
+        { icon: "leaf", label: "Earthy Aroma" }
+      ],
+      caution: "Free from synthetic perfume fixatives — store away from direct harsh sunlight to preserve earthy khus aroma.",
+      bestUsed: "Day & Night",
+      para: "Wild-harvested khus roots naturally cool heat-stressed skin, tighten the look of pores, and leave a grounded rain-on-earth finish.",
+      pointers: [
+        ["Root Distillation:", "Steam-infused whole vetiver root fibres for authentic earthy calm."],
+        ["Daily Comfort:", "Ideal after sun exposure, workouts, or long commutes in Indian summers."],
+        ["Zero Synthetics:", "No artificial fragrance oils, phthalates, or alcohol drying agents."]
+      ]
+    },
+    "kokum": {
+      sub: "Garcinia indica · Raw Cold-Pressed Seed Butter",
+      benefits: [
+        { icon: "drop", label: "Non-Greasy Moisture" },
+        { icon: "shield", label: "Barrier Repair" },
+        { icon: "sparkle", label: "Soft Elasticity" },
+        { icon: "leaf", label: "Zero Pore Clog" }
+      ],
+      caution: "Contains zero silicones or petrolatum — melts smoothly on skin warmth; avoid leaving jar open in humid bathrooms.",
+      bestUsed: "Day & Night",
+      para: "Konkan-sourced Kokum butter is one of Ayurveda's lightest yet richest botanical butters, delivering deep hydration with a velvet matte dry-down.",
+      pointers: [
+        ["Cold-Pressed Craft:", "Unrefined seed butter rich in stearic and oleic fatty acids."],
+        ["All-Season Feel:", "Absorbs swiftly without sticky shine — comfortable even in warm Indian weather."],
+        ["Pure Base:", "100% free from mineral oil, paraffin wax, and silicone dimethicone."]
+      ]
+    },
+    "bhringraj": {
+      sub: "Eclipta prostrata · King of Hair Botanicals",
+      benefits: [
+        { icon: "leaf", label: "Root Nourishment" },
+        { icon: "shield", label: "Reduces Breakage" },
+        { icon: "sparkle", label: "Natural Lustre" },
+        { icon: "sunmoon", label: "Calms Scalp" }
+      ],
+      caution: "Avoid washing with scalding hot water after oiling — rinse with lukewarm or cool water for best shine.",
+      bestUsed: "Night Ritual",
+      para: "Traditionally revered as Keshraj, slow-infused Bhringraj awakens tired follicles, softens coarse strands, and supports fuller-looking hair.",
+      pointers: [
+        ["Taila Pak Vidhi:", "Slow-simmered herbal oil infusion so lipid-soluble actives penetrate deeply."],
+        ["Scalp Rhythm:", "Gentle 3-minute fingertip massage boosts micro-circulation before sleep."],
+        ["Zero Mineral Oil:", "100% pure cold-pressed botanical oil base with zero synthetic fragrance."]
+      ]
+    },
+    "amla": {
+      sub: "Phyllanthus emblica · Vitamin-Rich Indian Gooseberry",
+      benefits: [
+        { icon: "sparkle", label: "Antioxidant Boost" },
+        { icon: "shield", label: "Root Strength" },
+        { icon: "leaf", label: "Natural Vitality" },
+        { icon: "drop", label: "Gloss & Softness" }
+      ],
+      caution: "Natural botanical colour may deepen slightly over seasonal batches — a sign of zero chemical bleaching.",
+      bestUsed: "Day & Night",
+      para: "Sun-matured Amla delivers potent plant polyphenols and natural vitamin C synergy that fortify hair roots and brighten dull tone.",
+      pointers: [
+        ["Whole Fruit Power:", "Uses whole deseeded fruit extract rather than synthetic ascorbic fillers."],
+        ["Daily Resilience:", "Defends against oxidative stress from dust, hard water, and sun."],
+        ["Pure Craft:", "Preservative-free seasonal batching for peak botanical potency."]
+      ]
+    },
+    "saffron": {
+      sub: "Crocus sativus · Kashmiri Kesar Threads",
+      benefits: [
+        { icon: "sparkle", label: "Luminous Glow" },
+        { icon: "drop", label: "Even Radiance" },
+        { icon: "shield", label: "Antioxidant Care" },
+        { icon: "leaf", label: "Velvet Softness" }
+      ],
+      caution: "Avoid pairing simultaneously with strong synthetic bleaching creams or harsh AHA/BHA peels.",
+      bestUsed: "Day & Night",
+      para: "Genuine kesar strands steeped slowly in botanical media help revive dull, fatigued skin into a warm, lit-from-within radiance.",
+      pointers: [
+        ["Authentic Strands:", "Real crocin-rich saffron threads — never artificial yellow colouring."],
+        ["Kumkumadi Wisdom:", "Blended with harmonizing roots for gentle daily brightening."],
+        ["Clean Formula:", "Zero hydroquinone, zero parabens, and zero synthetic shimmer."]
+      ]
+    },
+    "ashwagandha": {
+      sub: "Withania somnifera · Adaptogenic Rasayana Root",
+      benefits: [
+        { icon: "shield", label: "Stress Resilience" },
+        { icon: "sunmoon", label: "Restorative Calm" },
+        { icon: "sparkle", label: "Steady Vitality" },
+        { icon: "leaf", label: "Root Renewal" }
+      ],
+      caution: "If pregnant, nursing, or on prescription thyroid/sedative medication, consult your physician before internal use.",
+      bestUsed: "Morning & Night",
+      para: "Slow-dried Nagori Ashwagandha root supports deep recovery — helping calm overworked nerves, restore daily stamina, and renew stressed skin.",
+      pointers: [
+        ["Full-Spectrum Root:", "Pure root material free from leaf fillers or synthetic binders."],
+        ["Consistent Rhythm:", "Best experienced with steady daily use over 4–8 weeks."],
+        ["Small-Batch Tested:", "Cleanly processed in stainless-steel vessels with zero preservatives."]
+      ]
+    },
+    "triphala": {
+      sub: "Amla · Haritaki · Bibhitaki · Classic Rasayana Trio",
+      benefits: [
+        { icon: "leaf", label: "Gentle Cleanse" },
+        { icon: "sparkle", label: "Gut Rhythm" },
+        { icon: "shield", label: "Daily Balance" },
+        { icon: "clock", label: "Lightness" }
+      ],
+      caution: "Avoid drinking ice-cold water immediately after intake — always pair with lukewarm water for optimal absorption.",
+      bestUsed: "Post-Meal / Night",
+      para: "The timeless three-fruit Ayurvedic synergy crafted in dark granular form so volatile aroma and digestive potency stay locked without fine powder mess.",
+      pointers: [
+        ["Dark Granular Format:", "Easy to swallow with lukewarm water — never sticks to the throat like fine dust."],
+        ["Non-Habit Forming:", "Supports natural gut motility gently without harsh synthetic laxatives."],
+        ["Zero Fillers:", "100% pure herbal blend with zero added sugar, talc, or preservatives."]
+      ]
+    },
+    "tulsi": {
+      sub: "Ocimum tenuiflorum · Sacred Clarifying Leaf",
+      benefits: [
+        { icon: "shield", label: "Immunity & Calm" },
+        { icon: "leaf", label: "Purifying Leaf" },
+        { icon: "drop", label: "Fresh Clarity" },
+        { icon: "sparkle", label: "Antioxidant Care" }
+      ],
+      caution: "Store tightly sealed in a cool, dry place to keep Tulsi's natural volatile eugenol oils fresh.",
+      bestUsed: "Day & Night",
+      para: "Sacred Rama and Krishna Tulsi leaves bring natural purifying protection that soothes reactive skin and strengthens everyday wellness.",
+      pointers: [
+        ["Whole Leaf Synergy:", "Rich in natural plant adaptogens and clarifying botanical oils."],
+        ["Gentle Daily Use:", "Safe for consistent everyday rituals across changing Indian seasons."],
+        ["Zero Chemicals:", "Free from synthetic preservatives, parabens, and artificial scents."]
+      ]
+    },
+    "sandalwood": {
+      sub: "Santalum album · Cooling Heartwood Botanical",
+      benefits: [
+        { icon: "drop", label: "Soothing Cool" },
+        { icon: "sparkle", label: "Refined Texture" },
+        { icon: "shield", label: "Calms Irritation" },
+        { icon: "leaf", label: "Calm Fragrance" }
+      ],
+      caution: "Zero artificial sandalwood perfume oils — natural woody aroma stays subtle and close to the skin.",
+      bestUsed: "Day & Night",
+      para: "Cooling chandan heartwood calms heat-induced redness, softens rough patches, and lends a serene meditative warmth to daily care.",
+      pointers: [
+        ["Authentic Heartwood:", "Finely steeped for silky absorption and natural skin-calming comfort."],
+        ["Post-Sun Soothe:", "Helps restore calm after outdoor heat, shaving, or dry wind."],
+        ["Clean Apothecary:", "Zero synthetic dyes, parabens, or harsh astringents."]
+      ]
+    }
+  };
+
+  function resolveProductArchetype(prod) {
+    var nm = ((prod && prod.name) || "").toLowerCase();
+    var fmt = ((prod && prod.meta && prod.meta.Format) || "").toLowerCase();
+    var cat = (prod && prod.category) || "men";
+    if (cat === "health" || nm.indexOf("churna") !== -1 || nm.indexOf("granule") !== -1 || nm.indexOf("rasayana") !== -1 || nm.indexOf("powder") !== -1) {
+      return nm.indexOf("drop") !== -1 ? "health-drops" : "health-churna";
+    }
+    if (nm.indexOf("oil") !== -1 || nm.indexOf("elixir") !== -1 || nm.indexOf("serum") !== -1 || fmt.indexOf("tailam") !== -1) return "hair-oil";
+    if (nm.indexOf("shampoo") !== -1 || nm.indexOf("hair cleanser") !== -1) return "shampoo";
+    if (nm.indexOf("face wash") !== -1) return "face-wash";
+    if (nm.indexOf("body wash") !== -1) return "body-wash";
+    if (nm.indexOf("moisturizer") !== -1 || nm.indexOf("cream") !== -1 || nm.indexOf("balm") !== -1) return "moisturizer";
+    if (nm.indexOf("scrub") !== -1 || nm.indexOf("mask") !== -1 || nm.indexOf("ubtan") !== -1 || nm.indexOf("depilatory") !== -1) return "ubtan-mask";
+    return "face-wash";
+  }
+
+  function getProductDetailsBlueprint(prod) {
+    var arch = resolveProductArchetype(prod);
+    if (arch === "health-churna") {
+      return {
+        solutionWord: "BALANCE",
+        benefits: [
+          { icon: "leaf", text: "Supports gentle daily digestion & gut rhythm naturally" },
+          { icon: "sparkle", text: "Dark granular texture locks volatile herbal aroma longer" },
+          { icon: "clock", text: "Helps ease heaviness & bloating after everyday meals" },
+          { icon: "shield", text: "Non-habit forming whole-herb blend — zero synthetic fillers" },
+          { icon: "sunmoon", text: "Crafted in small batches for steady, long-term vitality" }
+        ],
+        archSub: "(for a steady, calm daily wellness ritual)",
+        steps: [
+          { icon: "jar", label: "Measure 1 tsp" },
+          { icon: "drop", label: "Warm water" },
+          { icon: "clock", label: "Post-meal" },
+          { icon: "sunmoon", label: "Daily rhythm" },
+          { icon: "leaf", label: "Stay hydrated" }
+        ],
+        ritualTip: "Take 1 level teaspoon of dark granules with lukewarm water 20–30 minutes after dinner or as directed.",
+        journeyTitle: "CONSISTENT AYURVEDIC PROGRESS",
+        milestones: [
+          { num: "Day 1", desc: "Lighter post-meal comfort with zero chalky powder stickiness" },
+          { num: "Wk 3", desc: "Steadier morning gut rhythm and calmer daily energy" },
+          { num: "Wk 8+", desc: "Deep, balanced metabolic harmony backed by whole herbs" }
+        ],
+        notePara: "Unlike fine dusty churnas that lose essential oils quickly, Dharatatva's dark granular format preserves botanical potency and makes daily intake effortless.",
+        pointers: [
+          "100% whole roots, fruits & spices — zero added sugar, talc, or preservatives.",
+          "Always use a dry spoon and tighten the lid firmly after each serving.",
+          "Consistent daily timing delivers noticeably better results than occasional use."
+        ]
+      };
+    }
+    if (arch === "health-drops") {
+      return {
+        solutionWord: "IMMUNITY",
+        benefits: [
+          { icon: "drop", text: "Concentrated herbal drops absorb rapidly with warm water" },
+          { icon: "shield", text: "Strengthens everyday seasonal resilience naturally" },
+          { icon: "leaf", text: "Pure whole-leaf extracts — zero alcohol or artificial flavours" },
+          { icon: "sunmoon", text: "Fits effortlessly into morning tea, kadha, or warm water" },
+          { icon: "sparkle", text: "Small-batch extracted for crisp herbal freshness" }
+        ],
+        archSub: "(for a clean morning immunity boost)",
+        steps: [
+          { icon: "jar", label: "Shake gently" },
+          { icon: "drop", label: "Add 4–5 drops" },
+          { icon: "sunmoon", label: "Warm water" },
+          { icon: "clock", label: "Sip slowly" },
+          { icon: "shield", label: "Daily shield" }
+        ],
+        ritualTip: "Add 4–5 drops into a glass of lukewarm water or herbal tea twice daily for seasonal wellness.",
+        journeyTitle: "VISIBLE DAILY RESILIENCE",
+        milestones: [
+          { num: "Day 1", desc: "Instant refreshing herbal warmth and soothing throat comfort" },
+          { num: "Wk 3", desc: "Steadier energy across weather shifts and busy schedules" },
+          { num: "Wk 8+", desc: "Stronger everyday baseline wellness through pure botanicals" }
+        ],
+        notePara: "Extracted gently in clean stainless-steel vessels so volatile plant oils remain active without synthetic alcohol carriers.",
+        pointers: [
+          "Zero added sweeteners, preservatives, or artificial colouring.",
+          "Keep dropper clean and store away from direct afternoon heat.",
+          "Safe to pair with warm water, ginger tea, or honey."
+        ]
+      };
+    }
+    if (arch === "hair-oil") {
+      return {
+        solutionWord: "NOURISH",
+        benefits: [
+          { icon: "leaf", text: "Deeply nourishes scalp roots with slow-infused whole herbs" },
+          { icon: "shield", text: "Helps reduce dry breakage & strengthens fragile strands" },
+          { icon: "sparkle", text: "Restores natural glossy sheen without sticky heavy residue" },
+          { icon: "sunmoon", text: "Calms stressed scalp & supports restful evening oiling" },
+          { icon: "drop", text: "100% cold-pressed plant oil base — zero mineral oil" }
+        ],
+        archSub: "(for a calm, restorative oiling ritual)",
+        steps: [
+          { icon: "drop", label: "Warm in palms" },
+          { icon: "face", label: "Part scalp" },
+          { icon: "sunmoon", label: "3-min massage" },
+          { icon: "clock", label: "Steep 1hr / night" },
+          { icon: "leaf", label: "Mild wash" }
+        ],
+        ritualTip: "Massage gently with fingertip pads (never nails) 2–3 times a week; leave at least 1 hour or overnight.",
+        journeyTitle: "VISIBLE HAIR JOURNEY",
+        milestones: [
+          { num: "Wk 1", desc: "Softer strands, calmer scalp comfort & less post-wash frizz" },
+          { num: "Wk 4", desc: "Noticeably smoother texture and reduced breakage while combing" },
+          { num: "Wk 8+", desc: "Stronger-feeling roots with healthy, natural apothecary lustre" }
+        ],
+        notePara: "Infused slowly using classical Taila Pak principles rather than blending synthetic fragrances into cheap mineral oil.",
+        pointers: [
+          "Zero liquid paraffin, silicones, or synthetic perfumes.",
+          "Warm a small portion lightly in winter for deeper scalp absorption.",
+          "Pairs seamlessly with our gentle herbal cleansers."
+        ]
+      };
+    }
+    if (arch === "shampoo" || arch === "body-wash") {
+      return {
+        solutionWord: "PURIFY",
+        benefits: [
+          { icon: "drop", text: "Lifts sweat, oil & urban dust cleanly without stripping" },
+          { icon: "shield", text: "Protects natural moisture barrier for soft, calm comfort" },
+          { icon: "leaf", text: "Botanical plant saponins replace harsh SLS/SLES foam" },
+          { icon: "sparkle", text: "Leaves subtle earthy freshness that calms the senses" },
+          { icon: "face", text: "Gentle enough for everyday use across all Indian seasons" }
+        ],
+        archSub: "(for a clean, calm wash ritual)",
+        steps: [
+          { icon: "drop", label: "Pre-rinse 30s" },
+          { icon: "leaf", label: "Emulsify palms" },
+          { icon: "face", label: "Massage gently" },
+          { icon: "clock", label: "Let steep 20s" },
+          { icon: "sparkle", label: "Cool rinse" }
+        ],
+        ritualTip: "Emulsify with a splash of water between your palms before applying, then rinse thoroughly with lukewarm or cool water.",
+        journeyTitle: "VISIBLE BARRIER CARE",
+        milestones: [
+          { num: "Day 1", desc: "Clean, breathable freshness without tight, squeaky dryness" },
+          { num: "Wk 3", desc: "Balanced oil production and noticeably calmer, softer feel" },
+          { num: "Wk 8+", desc: "Resilient, healthy natural barrier with lasting earthy glow" }
+        ],
+        notePara: "Formulated without sulphates, synthetic pearlizers, or harsh artificial foamers — pure plant cleansers keep your daily wash calm and balanced.",
+        pointers: [
+          "100% sulphate-free, paraben-free, and biodegradable botanical base.",
+          "Because there are no synthetic thickeners, natural colour may vary slightly by batch.",
+          "Follow with our Kokum moisturizer or botanical oil to lock hydration."
+        ]
+      };
+    }
+    if (arch === "moisturizer") {
+      return {
+        solutionWord: "HYDRATE",
+        benefits: [
+          { icon: "drop", text: "Locks deep plant-butter moisture with a clean velvet finish" },
+          { icon: "shield", text: "Strengthens dry, stressed skin barrier & soothes tightness" },
+          { icon: "sparkle", text: "Improves natural suppleness & healthy lit-from-within glow" },
+          { icon: "leaf", text: "Zero mineral oil, silicones, or pore-clogging petroleum wax" },
+          { icon: "face", text: "Fast-absorbing comfort tailored for Indian weather" }
+        ],
+        archSub: "(for lasting, non-greasy hydration)",
+        steps: [
+          { icon: "drop", label: "Damp skin" },
+          { icon: "jar", label: "Pea-size scoop" },
+          { icon: "sunmoon", label: "Warm palms" },
+          { icon: "face", label: "Press gently" },
+          { icon: "shield", label: "AM & PM lock" }
+        ],
+        ritualTip: "Apply onto slightly damp skin right after bathing or cleansing so botanical butters seal in moisture swiftly.",
+        journeyTitle: "VISIBLE SKIN RECOVERY",
+        milestones: [
+          { num: "Day 1", desc: "Immediate velvety softness with zero heavy, oily shine" },
+          { num: "Wk 3", desc: "Visibly calmer dry patches and smoother, bouncier texture" },
+          { num: "Wk 8+", desc: "Deeply resilient skin barrier that stays hydrated longer" }
+        ],
+        notePara: "Whipped in small batches with raw Indian botanical butters and soothing herbal infusions — completely free from synthetic preservatives.",
+        pointers: [
+          "Store in a cool dry place; natural plant butters soften slightly in peak summer.",
+          "Gentle enough for daily morning and bedtime application.",
+          "Perform a quick inner-wrist patch test if trying new herbs for the first time."
+        ]
+      };
+    }
+    if (arch === "ubtan-mask") {
+      return {
+        solutionWord: "RENEW",
+        benefits: [
+          { icon: "sparkle", text: "Gently polishes dull buildup for visibly brighter texture" },
+          { icon: "leaf", text: "Traditional whole-herb powder activated fresh before use" },
+          { icon: "shield", text: "Zero harsh chemical bleaches, thioglycolates, or microplastics" },
+          { icon: "drop", text: "Balances excess oil while keeping skin supple and calm" },
+          { icon: "face", text: "Leaves skin remarkably smooth with authentic earthy aroma" }
+        ],
+        archSub: "(for a fresh, gentle weekly renewal)",
+        steps: [
+          { icon: "jar", label: "Mix with water" },
+          { icon: "leaf", label: "Smooth paste" },
+          { icon: "face", label: "Apply evenly" },
+          { icon: "clock", label: "Wait 8–10m" },
+          { icon: "drop", label: "Gentle rinse" }
+        ],
+        ritualTip: "Mix with rosewater or plain water into a smooth paste; rinse gently with circular strokes before it dries rock-hard.",
+        journeyTitle: "VISIBLE RENEWAL ARC",
+        milestones: [
+          { num: "Use 1", desc: "Immediately smoother touch and brighter, refreshed skin tone" },
+          { num: "Wk 3", desc: "More refined texture and visibly calmer dull patches" },
+          { num: "Wk 8+", desc: "Naturally radiant, even-toned skin with zero chemical fatigue" }
+        ],
+        notePara: "Kept dry and preservative-free until the moment you mix it — delivering peak freshness just like traditional home apothecary blends.",
+        pointers: [
+          "Use 1–2 times weekly and always follow with light botanical hydration.",
+          "Keep jar tightly sealed away from bathroom steam.",
+          "Patch test on inner forearm before full application."
+        ]
+      };
+    }
+    // Default: Face Wash
+    return {
+      solutionWord: "SOLUTION",
+      benefits: [
+        { icon: "drop", text: "Deeply lifts oil & urban dust while protecting moisture" },
+        { icon: "sparkle", text: "Enhances natural radiance & visibly clearer, calmer tone" },
+        { icon: "leaf", text: "Balances excess sebum & soothes daily heat redness" },
+        { icon: "shield", text: "Strengthens skin barrier resilience — zero harsh sulphates" },
+        { icon: "face", text: "Gentle enough for AM & PM daily use, even on sensitive skin" }
+      ],
+      archSub: "(for a clean, calm daily cleanse)",
+      steps: [
+        { icon: "drop", label: "Splash cool" },
+        { icon: "leaf", label: "1–2 pumps" },
+        { icon: "face", label: "Massage 30s" },
+        { icon: "clock", label: "Focus T-zone" },
+        { icon: "sparkle", label: "Pat dry" }
+      ],
+      ritualTip: "Massage gently across damp face for 30 seconds so botanical actives clarify pores calmly, then pat dry with a soft towel.",
+      journeyTitle: "VISIBLE SKIN CLARITY",
+      milestones: [
+        { num: "Day 1", desc: "Fresh, breathable clean feel with zero post-wash tightness" },
+        { num: "Wk 3", desc: "Noticeably balanced oil levels and calmer, brighter tone" },
+        { num: "Wk 8+", desc: "Clearer, resilient skin barrier sustained by pure herbs" }
+      ],
+      notePara: "Crafted in small seasonal batches using whole botanical extracts instead of harsh foaming detergents — honest everyday cleansing for Indian climates.",
+      pointers: [
+        "100% free from SLS/SLES, parabens, mineral oil, and artificial fragrance.",
+        "Follow immediately with a light herbal moisturizer to seal hydration.",
+        "Suitable for steady morning and evening cleansing year-round."
+      ]
+    };
+  }
+
+  function renderPdpDetailsSection(prod) {
+    if (!prod) return;
+    var bp = getProductDetailsBlueprint(prod);
+    var herbs = (prod.herbs && prod.herbs.length) ? prod.herbs : ["Pure Botanicals", "Cold-Pressed Base"];
+
+    if (dom.pdpDetSolutionWord) dom.pdpDetSolutionWord.textContent = bp.solutionWord;
+    if (dom.pdpDetFormulaBar) dom.pdpDetFormulaBar.textContent = herbs.join(" + ").toUpperCase();
+
+    // 1. Asymmetric 3-Over-2 Hairline Grid ("WHAT IT DOES FOR YOU")
+    if (dom.pdpDetBenefitsGrid) {
+      var top3 = bp.benefits.slice(0, 3).map(function (b) {
+        return '<div class="dt-hl-cell"><span class="dt-hl-ico">' + (FAQ_SVGS[b.icon] || FAQ_SVGS.leaf) + '</span><p class="dt-hl-text">' + esc(b.text) + '</p></div>';
+      }).join("");
+      var bot2 = bp.benefits.slice(3, 5).map(function (b) {
+        return '<div class="dt-hl-cell"><span class="dt-hl-ico">' + (FAQ_SVGS[b.icon] || FAQ_SVGS.shield) + '</span><p class="dt-hl-text">' + esc(b.text) + '</p></div>';
+      }).join("");
+      dom.pdpDetBenefitsGrid.innerHTML = '<div class="dt-hl-row-3">' + top3 + '</div><div class="dt-hl-row-2">' + bot2 + '</div>';
+    }
+
+    // 2. Curved Semi-Circular Arch Ritual Timeline ("Do this")
+    if (dom.pdpDetArchSub) dom.pdpDetArchSub.textContent = bp.archSub;
+    if (dom.pdpDetRitualArch) {
+      var archSvg =
+        '<svg class="dt-arch-svg" viewBox="0 0 320 196" preserveAspectRatio="none" aria-hidden="true">' +
+          '<path d="M 32 184 A 132 132 0 0 1 288 184" fill="none" stroke="rgba(45, 64, 48, 0.28)" stroke-width="1.3" stroke-dasharray="3 3"></path>' +
+          '<path d="M 52 184 A 112 112 0 0 1 268 184" fill="none" stroke="rgba(156, 107, 59, 0.16)" stroke-width="1"></path>' +
+        '</svg>';
+      var nodesHtml = bp.steps.slice(0, 5).map(function (st, idx) {
+        return (
+          '<div class="dt-arch-node is-n' + idx + '">' +
+            '<span class="dt-arch-circle">' + (FAQ_SVGS[st.icon] || FAQ_SVGS.leaf) + '</span>' +
+            '<span class="dt-arch-label">' + esc(st.label) + '</span>' +
+          '</div>'
+        );
+      }).join("");
+      var coreHtml = '<div class="dt-arch-core"><img src="' + esc(prod.image) + '" alt="" loading="lazy" /></div>';
+      dom.pdpDetRitualArch.innerHTML = archSvg + nodesHtml + coreHtml;
+    }
+    if (dom.pdpDetRitualTip) dom.pdpDetRitualTip.textContent = bp.ritualTip;
+
+    // 3. Curved 3-Stage Milestone Arc
+    if (dom.pdpDetJourneyTitle) dom.pdpDetJourneyTitle.textContent = bp.journeyTitle;
+    if (dom.pdpDetMilestoneArc) {
+      var msSvg =
+        '<svg class="dt-ms-svg" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">' +
+          '<path d="M 14 40 Q 150 -8 286 40" fill="none" stroke="rgba(56, 42, 26, 0.30)" stroke-width="1.2"></path>' +
+        '</svg>';
+      var msCols = bp.milestones.map(function (m, idx) {
+        var cls = idx === 1 ? " is-peak" : " is-side";
+        return (
+          '<div class="dt-ms-col' + cls + '">' +
+            '<span class="dt-ms-num">' + esc(m.num) + '</span>' +
+            '<p class="dt-ms-desc">' + esc(m.desc) + '</p>' +
+          '</div>'
+        );
+      }).join("");
+      dom.pdpDetMilestoneArc.innerHTML = msSvg + '<div class="dt-ms-grid">' + msCols + '</div>';
+    }
+
+    // 4. Editorial Specs Hairline Ledger + Rich Pointers
+    if (dom.pdpMetaGrid) {
+      dom.pdpMetaGrid.innerHTML = "";
+      var metaObj = Object.assign({}, prod.meta || {});
+      if (prod.batchNo && !metaObj.Batch) metaObj.Batch = prod.batchNo;
+      Object.keys(metaObj).forEach(function (k) {
+        var row = document.createElement("div");
+        row.className = "dt-spec-row";
+        row.innerHTML = "<small>" + esc(k) + "</small><strong>" + esc(metaObj[k]) + "</strong>";
+        dom.pdpMetaGrid.appendChild(row);
+      });
+    }
+    if (dom.pdpDetNotesBlock) {
+      var ptrsHtml = bp.pointers.map(function (pt) {
+        return '<li><span class="dt-ptr-dot" aria-hidden="true">✓</span><span>' + esc(pt) + '</span></li>';
+      }).join("");
+      dom.pdpDetNotesBlock.innerHTML =
+        '<p class="dt-det-note-para">' + esc(bp.notePara) + '</p>' +
+        '<ul class="dt-det-pointers">' + ptrsHtml + '</ul>';
+    }
+  }
+
+  function resolveHerbMonograph(herbName, prod) {
+    var low = String(herbName || "").toLowerCase();
+    var keys = Object.keys(HERB_MONOGRAPH_DB);
+    for (var i = 0; i < keys.length; i++) {
+      if (low.indexOf(keys[i]) !== -1) return HERB_MONOGRAPH_DB[keys[i]];
+    }
+    var isHealth = prod && prod.category === "health";
+    return {
+      sub: isHealth ? "Whole Botanical · Ayurvedic Rasayana Active" : "Pure Plant Extract · Small-Batch Botanical",
+      benefits: isHealth
+        ? [
+            { icon: "leaf", label: "Whole Herb" },
+            { icon: "sparkle", label: "Daily Vitality" },
+            { icon: "shield", label: "Gut Calm" },
+            { icon: "clock", label: "Steady Rhythm" }
+          ]
+        : [
+            { icon: "sparkle", label: "Natural Glow" },
+            { icon: "shield", label: "Barrier Care" },
+            { icon: "drop", label: "Calm Balance" },
+            { icon: "leaf", label: "Pure Botanical" }
+          ],
+      caution: isHealth
+        ? "Zero added sugar, talc, or preservatives — avoid icy cold drinks immediately after taking."
+        : "Zero parabens, sulphates, mineral oil, or artificial fragrance — avoid mixing with harsh chemical peels.",
+      bestUsed: isHealth ? "Morning & Night" : "Day & Night",
+      para: herbName + " is thoughtfully steeped in small seasonal batches to preserve its natural phytonutrients, soothing balance, and authentic earthy character.",
+      pointers: [
+        ["Small-Batch Craft:", "Slowly processed in food-grade stainless steel to protect delicate plant actives."],
+        ["Harmonized Blend:", "Paired with complementary Ayurvedic herbs so one clean ritual replaces multi-step synthetics."],
+        ["Zero Preservatives:", "Free from synthetic stabilizers, artificial colours, and harsh chemical fillers."]
+      ]
+    };
+  }
+
+  function renderSelectedHerbMonograph(prod, herbIdx, animateSwap) {
+    var herbs = (prod && prod.herbs && prod.herbs.length) ? prod.herbs : ["Pure Botanicals"];
+    var safeIdx = Math.max(0, Math.min(herbs.length - 1, herbIdx || 0));
+    state.pdpSelectedHerbIdx = safeIdx;
+    var activeHerb = herbs[safeIdx];
+    var info = resolveHerbMonograph(activeHerb, prod);
+
+    // Highlight active herb pill
+    if (dom.pdpHerbsRow) {
+      dom.pdpHerbsRow.querySelectorAll(".dt-ing-pill").forEach(function (el, k) {
+        var on = k === safeIdx;
+        el.classList.toggle("is-active", on);
+        el.setAttribute("aria-selected", String(on));
+      });
+    }
+
+    if (animateSwap && dom.pdpIngMonograph) {
+      dom.pdpIngMonograph.classList.remove("is-swapping");
+      void dom.pdpIngMonograph.offsetWidth;
+      dom.pdpIngMonograph.classList.add("is-swapping");
+    }
+
+    if (dom.pdpMonoTitle) dom.pdpMonoTitle.textContent = activeHerb.toUpperCase();
+    if (dom.pdpMonoSubtitle) dom.pdpMonoSubtitle.textContent = info.sub;
+
+    if (dom.pdpMonoBenefits) {
+      dom.pdpMonoBenefits.innerHTML = info.benefits.map(function (b) {
+        return (
+          '<div class="dt-mono-ben-cell">' +
+            '<span class="dt-mono-ben-ico">' + (FAQ_SVGS[b.icon] || FAQ_SVGS.leaf) + '</span>' +
+            '<span class="dt-mono-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+            '<span>' + esc(b.label) + '</span>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    if (dom.pdpMonoCautionRow) {
+      dom.pdpMonoCautionRow.innerHTML =
+        '<span class="dt-minus-badge" aria-hidden="true">−</span>' +
+        '<span>' + esc(info.caution) + '</span>';
+    }
+
+    if (dom.pdpMonoSynergyGrid) {
+      var companions = herbs.filter(function (_, i) { return i !== safeIdx; });
+      var extras = (prod && prod.category === "health")
+        ? ["Lukewarm Water", "Whole Spices", "Daily Rhythm", "Mindful Meals"]
+        : ["Cold-Pressed Base", "Botanical Extracts", "Soft Hydration", "Daily SPF"];
+      while (companions.length < 4 && extras.length) companions.push(extras.shift());
+      dom.pdpMonoSynergyGrid.innerHTML = companions.slice(0, 4).map(function (c) {
+        return '<div class="dt-syn-item"><span class="dt-check-badge" aria-hidden="true">✓</span><span>' + esc(c) + '</span></div>';
+      }).join("");
+    }
+
+    if (dom.pdpMonoBestUsed) dom.pdpMonoBestUsed.textContent = info.bestUsed;
+
+    if (dom.pdpIngDeepKicker) dom.pdpIngDeepKicker.textContent = "INSIDE " + activeHerb.toUpperCase();
+    if (dom.pdpIngDeepPara) dom.pdpIngDeepPara.textContent = info.para;
+    if (dom.pdpIngPointersList) {
+      dom.pdpIngPointersList.innerHTML = info.pointers.map(function (pair) {
+        return (
+          '<li>' +
+            '<span class="dt-ptr-dot" aria-hidden="true">✓</span>' +
+            '<span><strong>' + esc(pair[0]) + '</strong> ' + esc(pair[1]) + '</span>' +
+          '</li>'
+        );
+      }).join("");
+    }
+  }
+
+  function renderPdpIngredientsSection(prod) {
+    if (!prod || !dom.pdpHerbsRow) return;
+    var herbs = (prod.herbs && prod.herbs.length) ? prod.herbs : ["Pure Botanicals"];
+    dom.pdpHerbsRow.innerHTML = "";
+    herbs.forEach(function (h, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dt-ing-pill" + (idx === 0 ? " is-active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(idx === 0));
+      btn.textContent = h;
+      btn.addEventListener("click", function () {
+        renderSelectedHerbMonograph(prod, idx, true);
+        try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
+      });
+      dom.pdpHerbsRow.appendChild(btn);
+    });
+    renderSelectedHerbMonograph(prod, 0, false);
+  }
+
   function populatePdpContent(prod) {
     state.pdpProduct = prod;
     state.pdpVariantIdx = 0;
@@ -1686,41 +2815,20 @@
     dom.pdpCatKicker.textContent = (catObj ? (catObj.label + " · " + catObj.subtitle) : prod.category).toUpperCase();
     dom.pdpStoryText.textContent = prod.story || "";
 
-    dom.pdpHerbsRow.innerHTML = "";
-    (prod.herbs || []).forEach(function (h) {
-      var s = document.createElement("span");
-      s.className = "pdp-herb-tag";
-      s.textContent = h;
-      dom.pdpHerbsRow.appendChild(s);
-    });
+    renderPdpDetailsSection(prod);
+    renderPdpIngredientsSection(prod);
 
-    dom.pdpMetaGrid.innerHTML = "";
-    var metaObj = Object.assign({}, prod.meta || {});
-    if (prod.batchNo && !metaObj.Batch) metaObj.Batch = prod.batchNo;
-    Object.keys(metaObj).forEach(function (k) {
-      var c = document.createElement("div");
-      c.className = "pdp-meta-cell";
-      c.innerHTML = "<small>" + esc(k) + "</small><strong>" + esc(metaObj[k]) + "</strong>";
-      dom.pdpMetaGrid.appendChild(c);
-    });
+    state.pdpRevSort = "recent";
+    if (dom.pdpRevSortSelect) dom.pdpRevSortSelect.value = "recent";
+    closeRevLightbox();
+    renderPdpReviewsSection(prod);
 
-    dom.pdpRatingPill.textContent = "★ " + (prod.rating || 4.9) + " · " + (prod.reviewCount || 18) + " reviews";
-    dom.pdpReviewsList.innerHTML = "";
-    (prod.reviews || []).forEach(function (r) {
-      var rc = document.createElement("div");
-      rc.className = "pdp-review-card";
-      rc.innerHTML =
-        '<div class="pdp-review-head"><strong>' + esc(r.author) + ' · ' + esc(r.city) + '</strong><span>' + "★".repeat(Math.min(5, Math.max(1, Number(r.rating) || 5))) + ' · ' + esc(r.date) + '</span></div>' +
-        '<p>' + esc(r.text) + '</p>';
-      dom.pdpReviewsList.appendChild(rc);
-    });
-
+    renderFaqAssuranceBar(dom.pdpFaqIconBar, prod.category);
     dom.pdpFaqsList.innerHTML = "";
-    (prod.faqs || []).forEach(function (f) {
-      var d = document.createElement("details");
-      d.className = "faq-item";
-      d.innerHTML = "<summary>" + esc(f.q) + "</summary><p>" + esc(f.a) + "</p>";
-      dom.pdpFaqsList.appendChild(d);
+    var pFaqs = (prod.faqs && prod.faqs.length) ? prod.faqs : GLOBAL_FAQS.slice(0, 2);
+    if (dom.pdpFaqCountPill) dom.pdpFaqCountPill.textContent = pFaqs.length + " Q & A";
+    pFaqs.forEach(function (f, fIdx) {
+      dom.pdpFaqsList.appendChild(buildEditorialFaqCard(f, fIdx));
     });
 
     renderPdpRelated(prod);
@@ -2189,20 +3297,74 @@
 
   function calcCheckoutPricing() {
     var sub = getCartSubtotal();
-    var disc = 0;
-    var cp = state.appliedCoupon;
+    var couponDisc = 0;
+    var cp = STORE_SETTINGS.show_coupon_on_checkout ? state.appliedCoupon : null;
     if (cp && sub >= (cp.minOrder || 0)) {
       if (cp.type === "percent") {
-        disc = Math.round((sub * cp.value) / 100);
-        if (cp.maxDiscount > 0) disc = Math.min(disc, cp.maxDiscount);
+        couponDisc = Math.round((sub * cp.value) / 100);
+        if (cp.maxDiscount > 0) couponDisc = Math.min(couponDisc, cp.maxDiscount);
       } else {
-        disc = Math.min(sub, cp.value);
+        couponDisc = Math.min(sub, cp.value);
       }
     }
-    var net = Math.max(0, sub - disc);
+    var onlineDisc = (state.paymentMode === "UPI" && STORE_SETTINGS.online_discount > 0)
+      ? Math.min(Math.max(0, sub - couponDisc), STORE_SETTINGS.online_discount)
+      : 0;
+    var net = Math.max(0, sub - couponDisc - onlineDisc);
     var ship = net >= STORE_SETTINGS.free_shipping_min ? 0 : STORE_SETTINGS.shipping_fee;
     if (state.paymentMode === "COD") ship += STORE_SETTINGS.cod_fee;
-    return { subtotal: sub, discount: disc, shipping: ship, total: net + ship };
+    return {
+      subtotal: sub,
+      couponDiscount: couponDisc,
+      onlineDiscount: onlineDisc,
+      discount: couponDisc + onlineDisc,
+      shipping: ship,
+      total: net + ship
+    };
+  }
+
+  function syncPincodeCodState() {
+    var pin = (dom.chkPincode && dom.chkPincode.value || "").replace(/\D/g, "");
+    var codBlockedHere = !STORE_SETTINGS.cod_enabled && pin.length === 6;
+    var codRadio = dom.payCardCod ? dom.payCardCod.querySelector('input[type="radio"]') : null;
+    var upiRadio = dom.payCardUpi ? dom.payCardUpi.querySelector('input[type="radio"]') : null;
+
+    if (dom.payCardCod) dom.payCardCod.classList.toggle("is-cod-unavail", codBlockedHere);
+    if (codRadio) codRadio.disabled = codBlockedHere;
+
+    if (codBlockedHere) {
+      state.paymentMode = "UPI";
+      if (upiRadio) upiRadio.checked = true;
+      if (codRadio) codRadio.checked = false;
+      if (dom.payCodHint) dom.payCodHint.textContent = "Unavailable on " + pin;
+      if (dom.payCodNotice) {
+        var saveExtra = STORE_SETTINGS.online_discount > 0
+          ? (" Pay via UPI / Online & save " + fmtPrice(STORE_SETTINGS.online_discount) + " instantly.")
+          : " Please continue with instant UPI / Online payment.";
+        dom.payCodNotice.innerHTML =
+          "<strong>Pincode " + esc(pin) + ":</strong> We are currently facing a temporary courier partner issue for Cash on Delivery in this area, so COD is unavailable right now." + esc(saveExtra);
+        dom.payCodNotice.hidden = false;
+      }
+    } else {
+      if (dom.payCodHint) {
+        dom.payCodHint.textContent = STORE_SETTINGS.cod_fee > 0
+          ? ("+" + fmtPrice(STORE_SETTINGS.cod_fee) + " COD extra")
+          : "Pay on delivery";
+      }
+      if (dom.payCodNotice) dom.payCodNotice.hidden = true;
+    }
+
+    // Online payment savings badge & hint
+    if (dom.payUpiBadge) {
+      dom.payUpiBadge.hidden = STORE_SETTINGS.online_discount <= 0;
+      dom.payUpiBadge.textContent = "Save " + fmtPrice(STORE_SETTINGS.online_discount);
+    }
+    if (dom.payUpiHint) {
+      dom.payUpiHint.textContent = STORE_SETTINGS.online_discount > 0
+        ? ("Instant " + fmtPrice(STORE_SETTINGS.online_discount) + " off · ₹0 Extra")
+        : "Instant · ₹0 Extra";
+    }
+    updateCheckoutTotals();
   }
 
   function prefillCheckoutForm() {
@@ -2213,15 +3375,49 @@
     dom.chkCity.value = state.profile.city || "";
     dom.chkState.value = state.profile.state || "";
     dom.chkPincode.value = state.profile.pincode || "";
-    dom.payCodHint.textContent = STORE_SETTINGS.cod_fee > 0 ? ("+" + fmtPrice(STORE_SETTINGS.cod_fee) + " COD handling") : "Pay on delivery";
     dom.chkErrorMsg.hidden = true;
+
+    // Optional Email/State stays collapsed unless user expands it
+    if (dom.chkOptionalWrap) dom.chkOptionalWrap.hidden = true;
+    if (dom.chkOptToggle) {
+      dom.chkOptToggle.setAttribute("aria-expanded", "false");
+      dom.chkOptToggle.textContent = "+ Email / State";
+    }
+
+    // Admin-controlled Coupon visibility (always starts collapsed as plain text!)
+    if (dom.chkCouponSection) {
+      dom.chkCouponSection.hidden = !STORE_SETTINGS.show_coupon_on_checkout;
+    }
+    if (!STORE_SETTINGS.show_coupon_on_checkout) {
+      state.appliedCoupon = null;
+    }
+    if (dom.chkCouponExpand) dom.chkCouponExpand.hidden = !state.appliedCoupon;
+    if (dom.chkCouponToggleBtn) {
+      dom.chkCouponToggleBtn.setAttribute("aria-expanded", String(Boolean(state.appliedCoupon)));
+    }
+    if (dom.chkCouponToggleTxt) {
+      dom.chkCouponToggleTxt.textContent = state.appliedCoupon
+        ? ("Coupon applied: " + state.appliedCoupon.code)
+        : t("haveCoupon");
+    }
+
+    syncPincodeCodState();
   }
 
   function updateCheckoutTotals() {
     var pr = calcCheckoutPricing();
     dom.chkSubVal.textContent = fmtPrice(pr.subtotal);
-    dom.chkDiscRow.hidden = pr.discount <= 0;
-    dom.chkDiscVal.textContent = "-" + fmtPrice(pr.discount);
+    if (dom.chkOnlineDiscRow) {
+      dom.chkOnlineDiscRow.hidden = pr.onlineDiscount <= 0;
+      dom.chkOnlineDiscVal.textContent = "-" + fmtPrice(pr.onlineDiscount);
+    }
+    dom.chkDiscRow.hidden = pr.couponDiscount <= 0;
+    dom.chkDiscVal.textContent = "-" + fmtPrice(pr.couponDiscount);
+    if (dom.chkShipLabel) {
+      dom.chkShipLabel.textContent = (state.paymentMode === "COD" && STORE_SETTINGS.cod_fee > 0)
+        ? "Shipping + COD Extra"
+        : t("shippingLabel");
+    }
     dom.chkShipVal.textContent = pr.shipping <= 0 ? "FREE" : fmtPrice(pr.shipping);
     dom.chkTotalVal.textContent = fmtPrice(pr.total);
     dom.payCardUpi.classList.toggle("is-selected", state.paymentMode === "UPI");
@@ -2251,6 +3447,7 @@
       state.appliedCoupon = found;
       dom.chkCouponMsg.className = "chk-hint-msg";
       dom.chkCouponMsg.textContent = "Coupon " + found.code + " applied!";
+      if (dom.chkCouponToggleTxt) dom.chkCouponToggleTxt.textContent = "Coupon applied: " + found.code;
     }
     updateCheckoutTotals();
   }
@@ -2296,7 +3493,14 @@
     var pincode = (dom.chkPincode.value || "").replace(/\D/g, "");
 
     if (!name || phone.length !== 10 || !address || !city || pincode.length !== 6) {
-      dom.chkErrorMsg.textContent = "Naam, 10-digit mobile, address, city aur 6-digit pincode sahi daalein.";
+      dom.chkErrorMsg.textContent = "Naam, 10-digit mobile, pincode, city aur address sahi daalein.";
+      dom.chkErrorMsg.hidden = false;
+      return;
+    }
+
+    if (!STORE_SETTINGS.cod_enabled && state.paymentMode === "COD") {
+      syncPincodeCodState();
+      dom.chkErrorMsg.textContent = "Pincode " + pincode + " par COD temporarily unavailable hai. UPI / Online se order place karein.";
       dom.chkErrorMsg.hidden = false;
       return;
     }
@@ -2314,7 +3518,7 @@
       state: stateName,
       pincode: pincode,
       payment_mode: state.paymentMode,
-      coupon_code: state.appliedCoupon ? state.appliedCoupon.code : "",
+      coupon_code: (STORE_SETTINGS.show_coupon_on_checkout && state.appliedCoupon) ? state.appliedCoupon.code : "",
       items: state.cart.map(function (c) {
         return { product_id: c.id, variant_label: c.size, qty: c.qty };
       })
@@ -2591,12 +3795,28 @@
       body.innerHTML = h;
     } else if (type === "faq") {
       dom.infoSheetTitle.textContent = t("menuFaq");
-      GLOBAL_FAQS.forEach(function (f) {
-        var d = document.createElement("details");
-        d.className = "faq-item dt-write-block";
-        d.innerHTML = "<summary>" + esc(f.q) + "</summary><p>" + esc(f.a) + "</p>";
-        body.appendChild(d);
+      var stage = document.createElement("div");
+      stage.className = "info-faq-stage";
+      var wm = document.createElement("span");
+      wm.className = "dt-faq-watermark";
+      wm.setAttribute("aria-hidden", "true");
+      wm.textContent = "?";
+      stage.appendChild(wm);
+
+      var bar = document.createElement("div");
+      bar.className = "dt-faq-icon-bar dt-write-block";
+      renderFaqAssuranceBar(bar, "global");
+      stage.appendChild(bar);
+
+      var listWrap = document.createElement("div");
+      listWrap.className = "pdp-faqs-list";
+      GLOBAL_FAQS.forEach(function (f, fIdx) {
+        var card = buildEditorialFaqCard(f, fIdx);
+        card.classList.add("dt-write-block");
+        listWrap.appendChild(card);
       });
+      stage.appendChild(listWrap);
+      body.appendChild(stage);
     } else if (type === "track") {
       dom.infoSheetTitle.textContent = t("menuTrack");
       var savedPhone = prePhone || state.profile.phone || "";
@@ -3154,15 +4374,15 @@
       "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
       "pdpTabOverlay", "pdpOverlayHeader", "pdpOverlayCloseBtn", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",
-      "pdpCatKicker", "pdpStockTag", "pdpStoryText", "pdpMetaGrid", "pdpRelatedBlock", "pdpRelatedStrip",
-      "pdpHerbsRow", "pdpRatingPill", "pdpReviewsList", "pdpFaqsList", "pdpSwipeHint",
+      "pdpCatKicker", "pdpStockTag", "pdpDetSolutionWord", "pdpDetFormulaBar", "pdpStoryText", "pdpDetBenefitsGrid", "pdpDetArchSub", "pdpDetRitualArch", "pdpDetRitualTip", "pdpDetJourneyTitle", "pdpDetMilestoneArc", "pdpMetaGrid", "pdpDetNotesBlock", "pdpRelatedBlock", "pdpRelatedStrip",
+      "pdpIngTapHint", "pdpHerbsRow", "pdpIngMonograph", "pdpMonoTitle", "pdpMonoSubtitle", "pdpMonoBenefits", "pdpMonoCautionHead", "pdpMonoCautionRow", "pdpMonoSynergyGrid", "pdpMonoBestUsed", "pdpIngDeepKicker", "pdpIngDeepPara", "pdpIngPointersList", "pdpRevBigScore", "pdpRevBadgeSub", "pdpRevParamsTrack", "pdpRevPhotoRow", "pdpRevPhotoStack", "pdpRatingPill", "pdpRevIndexPill", "pdpRevSortSelect", "pdpReviewsList", "pdpRevDots", "pdpRevLightbox", "pdpRevLbTitle", "pdpRevLbClose", "pdpRevLbHero", "pdpRevLbHeroImg", "pdpRevLbCaption", "pdpRevLbGrid", "pdpFaqCountPill", "pdpFaqIconBar", "pdpFaqsList", "pdpFaqAskBtn", "pdpSwipeHint",
       "pdpWhitePill", "pdpPillRestoreBtn", "pdpPillThumb", "pdpPillName", "pdpPillPrice", "pdpPillAddBtn", "pdpSoundBtn",
       "catPopupScrim", "bottomDock", "btnViewGrid", "btnViewList", "catPopup", "catPillBtn", "catPillLabel", "soundToggleBtn",
       "cartScrim", "cartDrawerAnchor", "cartDrawerPanel", "cartDrawerInner", "cartBackToBagBtn", "cartDrawerKicker", "cartHeaderMeta", "cartCloseBtn",
       "cartScrollBody", "cartItemsList", "cartUpsellBlock", "cartUpsellStrip", "cartPromiseNotes",
       "cartCheckoutBody", "checkoutForm", "chkName", "chkPhone", "chkEmail", "chkAddress", "chkCity", "chkPincode", "chkState",
-      "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payCardCod", "payCodHint",
-      "chkSubVal", "chkDiscRow", "chkDiscVal", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn",
+      "chkOptToggle", "chkOptionalWrap", "chkCouponSection", "chkCouponToggleBtn", "chkCouponToggleTxt", "chkCouponExpand", "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payUpiBadge", "payUpiHint", "payCardCod", "payCodHint", "payCodNotice",
+      "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn",
       "cartSuccessBody", "successOrderIdLine", "successSummaryBox", "successWaBtn", "successTrackBtn", "successContinueBtn",
       "cartFooter", "cartSubtotalVal", "cartShipHint", "cartClearBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
@@ -3309,6 +4529,25 @@
     dom.pdpPillRestoreBtn.addEventListener("click", function () {
       setPdpTab(null);
     });
+    dom.pdpRevSortSelect.addEventListener("change", function () {
+      state.pdpRevSort = dom.pdpRevSortSelect.value || "recent";
+      if (state.pdpProduct) renderPdpReviewsSection(state.pdpProduct);
+    });
+    var revScrollRaf = false;
+    dom.pdpReviewsList.addEventListener("scroll", function () {
+      if (revScrollRaf) return;
+      revScrollRaf = true;
+      requestAnimationFrame(function () {
+        revScrollRaf = false;
+        syncCenteredReviewCard();
+      });
+    }, { passive: true });
+    dom.pdpRevLbClose.addEventListener("click", closeRevLightbox);
+    dom.pdpFaqAskBtn.addEventListener("click", function () {
+      var pName = state.pdpProduct ? state.pdpProduct.name : "Dharatatva products";
+      var qMsg = "Namaste Dharatatva! Mujhe " + pName + " ke baare mein ek sawaal poochna hai.";
+      window.open("https://wa.me/" + STORE_SETTINGS.whatsapp_phone + "?text=" + encodeURIComponent(qMsg), "_blank", "noopener,noreferrer");
+    });
 
     document.querySelectorAll("[data-pdp-tab]").forEach(function (tabBtn) {
       tabBtn.addEventListener("click", function () {
@@ -3352,9 +4591,36 @@
       setCartStep("checkout");
     });
 
+    if (dom.chkOptToggle && dom.chkOptionalWrap) {
+      dom.chkOptToggle.addEventListener("click", function () {
+        var willShow = dom.chkOptionalWrap.hidden;
+        dom.chkOptionalWrap.hidden = !willShow;
+        dom.chkOptToggle.setAttribute("aria-expanded", String(willShow));
+        dom.chkOptToggle.textContent = willShow ? "− Hide optional" : "+ Email / State";
+      });
+    }
+    if (dom.chkCouponToggleBtn && dom.chkCouponExpand) {
+      dom.chkCouponToggleBtn.addEventListener("click", function () {
+        var willShow = dom.chkCouponExpand.hidden;
+        dom.chkCouponExpand.hidden = !willShow;
+        dom.chkCouponToggleBtn.setAttribute("aria-expanded", String(willShow));
+        if (willShow && dom.chkCouponInput) setTimeout(function () { dom.chkCouponInput.focus(); }, 40);
+      });
+    }
+    if (dom.chkPincode) {
+      dom.chkPincode.addEventListener("input", syncPincodeCodState);
+      dom.chkPincode.addEventListener("blur", syncPincodeCodState);
+    }
     dom.chkApplyCouponBtn.addEventListener("click", applyCouponInput);
     document.querySelectorAll('input[name="payMode"]').forEach(function (rad) {
       rad.addEventListener("change", function () {
+        if (rad.value === "COD" && !STORE_SETTINGS.cod_enabled) {
+          var pin = (dom.chkPincode && dom.chkPincode.value || "").replace(/\D/g, "");
+          if (pin.length === 6) {
+            syncPincodeCodState();
+            return;
+          }
+        }
         state.paymentMode = rad.value === "COD" ? "COD" : "UPI";
         updateCheckoutTotals();
       });
@@ -3399,6 +4665,7 @@
         if (state.cartOpen) closeCartDrawer(false, false);
         else if (state.infoOpen) closeInfoSheet();
         else if (state.menuOpen || state.userOpen || state.catPopupOpen) closeAllPopups();
+        else if (state.pdpRevLightboxOpen) closeRevLightbox();
         else if (state.pdpOpen && state.pdpActiveTab) setPdpTab(null);
         else if (state.pdpOpen) closeProductPage();
       }
