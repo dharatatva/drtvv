@@ -115,8 +115,8 @@
       confirmWaBtn: "Confirm on WhatsApp",
       trackOrderBtn: "Track Order",
       continueShop: "Continue Shopping",
-      clearBag: "Clear",
-      checkout: "Checkout",
+      shopMore: "SHOP MORE",
+      checkout: "CHECKOUT",
       skipBtn: "Skip",
       emptyCart: "Your apothecary cart is currently empty.",
       addedToast: "added to cart",
@@ -203,8 +203,8 @@
       confirmWaBtn: "WhatsApp par Confirm Karein",
       trackOrderBtn: "Order Track Karein",
       continueShop: "Aur Shopping Karein",
-      clearBag: "Khaali Karein",
-      checkout: "Checkout",
+      shopMore: "SHOP MORE",
+      checkout: "CHECKOUT",
       skipBtn: "Skip",
       emptyCart: "Abhi aapke cart mein koi product nahi hai.",
       addedToast: "cart mein jud gaya",
@@ -358,6 +358,7 @@
     cartOpen: false,
     cartClosing: false,
     cartStep: "bag", // bag | checkout | success
+    lastAddedCartKey: "",
     appliedCoupon: null,
     paymentMode: "UPI",
     lastOrder: null,
@@ -3358,9 +3359,7 @@
       dom.cartDrawerPanel.style.height = fullH + "px";
     });
 
-    setTimeout(function () {
-      if (state.cartOpen && state.cartStep === "bag") observeWriteReveals("cart", dom.cartScrollBody);
-    }, 240);
+
   }
 
   function closeCartDrawer(fromScrim, immediate) {
@@ -3735,7 +3734,7 @@
     }
   }
 
-  function addToCart(prod, customSize, customPrice, qtyToAdd) {
+  function addToCart(prod, customSize, customPrice, qtyToAdd, opts) {
     if (!prod || isProductOutOfStock(prod)) {
       showToast(t("outOfStock"));
       return;
@@ -3750,9 +3749,19 @@
     else {
       state.cart.push({ key: key, id: prod.id, name: prod.name, size: size, price: price, image: prod.image, qty: qty });
     }
+    state.lastAddedCartKey = key;
     saveCart();
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
-    showToast(prod.name + " " + t("addedToast"));
+
+    var autoOpen = !(opts && opts.openDrawer === false);
+    if (state.cartOpen) {
+      renderCartDrawer();
+      showToast(prod.name + " " + t("addedToast"));
+    } else if (autoOpen) {
+      openCartDrawer();
+    } else {
+      showToast(prod.name + " " + t("addedToast"));
+    }
   }
 
   function updateCartBadge() {
@@ -3782,12 +3791,11 @@
       var card = document.createElement("div");
       card.className = "upsell-mini-card";
       card.innerHTML =
-        '<img src="' + esc(p.image) + '" alt="" loading="lazy" />' +
+        '<img src="' + esc(p.image) + '" alt="" loading="eager" />' +
         '<div class="upsell-mini-info"><strong>' + esc(p.name) + '</strong><small>' + esc(fmtPrice(p.price)) + '</small></div>' +
-        '<button type="button" class="related-add-mini">+</button>';
+        '<button type="button" class="related-add-mini" aria-label="Add ' + esc(p.name) + '">+</button>';
       card.querySelector(".related-add-mini").addEventListener("click", function () {
-        addToCart(p);
-        renderCartDrawer();
+        addToCart(p, null, null, 1, { openDrawer: false });
       });
       dom.cartUpsellStrip.appendChild(card);
     });
@@ -3799,27 +3807,38 @@
     updateCartBadge();
 
     if (!state.cart.length) {
-      wrap.innerHTML = '<div class="cart-empty-msg dt-write-line">' + esc(t("emptyCart")) + '</div>';
+      wrap.innerHTML = '<div class="cart-empty-msg">' + esc(t("emptyCart")) + '</div>';
       dom.cartFooter.hidden = true;
       dom.cartUpsellBlock.hidden = true;
-      dom.cartPromiseNotes.querySelectorAll(".cart-promise-line").forEach(function (el) { el.classList.add("dt-write-line"); });
+      state.lastAddedCartKey = "";
       return;
     }
+
     var sub = 0;
+    var justKey = state.lastAddedCartKey;
+    state.lastAddedCartKey = "";
+
     state.cart.forEach(function (item, idx) {
-      sub += item.price * item.qty;
+      var unitP = Number(item.price) || 0;
+      var q = Number(item.qty) || 1;
+      var lineTotal = unitP * q;
+      sub += lineTotal;
+
       var row = document.createElement("div");
-      row.className = "cart-row dt-write-block";
+      row.className = "cart-row" + (justKey && item.key === justKey ? " is-just-added" : "");
+      var metaLine = (item.size ? (esc(item.size) + " · ") : "") + esc(fmtPrice(unitP)) +
+        (q > 1 ? (' · <span class="cart-row-line-total">' + esc(fmtPrice(lineTotal)) + '</span>') : "");
       row.innerHTML =
-        '<img src="' + esc(item.image) + '" alt="" />' +
-        '<div class="cart-row-info"><strong>' + esc(item.name) + '</strong><small>' + esc(item.size) + ' · ' + esc(fmtPrice(item.price)) + '</small></div>' +
+        '<img src="' + esc(item.image) + '" alt="' + esc(item.name) + '" loading="eager" />' +
+        '<div class="cart-row-info"><strong>' + esc(item.name) + '</strong><div class="cart-row-meta">' + metaLine + '</div></div>' +
         '<div class="cart-row-qty">' +
           '<button type="button" data-dec="' + idx + '" aria-label="Decrease">−</button>' +
-          '<span>' + esc(item.qty) + '</span>' +
+          '<span>' + esc(q) + '</span>' +
           '<button type="button" data-inc="' + idx + '" aria-label="Increase">+</button>' +
         '</div>';
       wrap.appendChild(row);
     });
+
     wrap.querySelectorAll("[data-dec]").forEach(function (b) {
       b.addEventListener("click", function () {
         var i = Number(b.getAttribute("data-dec"));
@@ -3827,7 +3846,6 @@
         if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
         saveCart();
         renderCartDrawer();
-        observeWriteReveals("cart", dom.cartScrollBody);
       });
     });
     wrap.querySelectorAll("[data-inc]").forEach(function (b) {
@@ -3836,7 +3854,6 @@
         state.cart[i].qty = Math.min(20, state.cart[i].qty + 1);
         saveCart();
         renderCartDrawer();
-        observeWriteReveals("cart", dom.cartScrollBody);
       });
     });
 
@@ -3845,7 +3862,6 @@
     dom.cartShipHint.textContent = remFree <= 0 ? "FREE" : ("Add " + fmtPrice(remFree) + " for FREE");
     dom.cartFooter.hidden = state.cartStep !== "bag";
     renderCartUpsell();
-    dom.cartPromiseNotes.querySelectorAll(".cart-promise-line").forEach(function (el) { el.classList.add("dt-write-line"); });
   }
 
   /* ==================== INFO SHEET: STORY, FAQ, LIVE TRACKING & LEGAL POLICIES ==================== */
@@ -4491,7 +4507,7 @@
       "chkOptToggle", "chkOptionalWrap", "chkCouponSection", "chkCouponToggleBtn", "chkCouponToggleTxt", "chkCouponExpand", "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payUpiBadge", "payUpiHint", "payCardCod", "payCodHint", "payCodNotice",
       "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn",
       "cartSuccessBody", "successOrderIdLine", "successSummaryBox", "successWaBtn", "successTrackBtn", "successContinueBtn",
-      "cartFooter", "cartSubtotalVal", "cartShipHint", "cartClearBtn", "cartCheckoutBtn",
+      "cartFooter", "cartSubtotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
       "dtToast",
       "loaderOverlay", "loaderWash", "loaderPortalOuter", "loaderPortalInner", "skipBtn",
@@ -4668,7 +4684,10 @@
       if (!state.pdpProduct) return;
       var info = getActivePdpPrice();
       if (info.stockQty <= 0) { showToast(t("outOfStock")); return; }
-      addToCart(state.pdpProduct, info.size, info.price, state.pdpQty);
+      var q = state.pdpQty;
+      state.pdpQty = 1;
+      syncPdpCardValues();
+      addToCart(state.pdpProduct, info.size, info.price, q);
     }
     dom.pdpAddCartBtn.addEventListener("click", handlePdpAddCurrent);
     dom.pdpPillAddBtn.addEventListener("click", handlePdpAddCurrent);
@@ -4682,12 +4701,8 @@
     dom.cartScrim.addEventListener("click", function () { closeCartDrawer(true, false); });
     dom.cartCloseBtn.addEventListener("click", function () { closeCartDrawer(false, false); });
     dom.cartBackToBagBtn.addEventListener("click", function () { setCartStep("bag"); });
-    dom.cartClearBtn.addEventListener("click", function () {
-      state.cart = [];
-      state.appliedCoupon = null;
-      saveCart();
-      renderCartDrawer();
-      observeWriteReveals("cart", dom.cartScrollBody);
+    dom.cartShopMoreBtn.addEventListener("click", function () {
+      closeCartDrawer(false, false);
     });
     dom.cartCheckoutBtn.addEventListener("click", function () {
       if (!state.cart.length) return;
