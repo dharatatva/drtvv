@@ -1,34 +1,59 @@
 /**
- * Dharatatva — One-Screen Admin Command Controller (v33 Full-Stack)
- * - Live Cloudflare D1 + R2 integration + Local Preview fallback
- * - Auto-WebP Browser Image Converter (any JPG/PNG/HEIC -> <=1080px WebP)
- * - Zero-R2 Hybrid Export Mode (auto-downloads optimized file + fills assets/ path!)
- * - Per-Product Voiceover Upload + Built-In Mic Recorder + Global Home Ambient Sound
- * - Inline Product Quick Edit (Price/Stock/Active) + 1-Click Clone + Visual FAQ & Review Builders
- * - One-Screen Order Command Centre (4-Step Flow · WA Confirm · WA Dispatch · COD->UPI · 4x6 Label · GST Invoice)
- * - CMS Pages Editor (About & 5 Policies) + CSV/JSON Backups
+ * Dharatatva — Apothecary Command Controller (v34 Reference-Inspired Redesign)
+ * - Strict Zero Pull-to-Refresh + Mobile Single-Hand Ergonomics
+ * - Tap Top-Left Brand -> Store & Settings Sheet (COD & Coupon ON/OFF Switches + Custom COD Notice!)
+ * - 2-Tier Floating Capsule Bottom Navigation (SHOP: Data/Products | ORDERS: New/Shipped/All | SALES: Overview/Customers/Expenses)
+ * - Today's Tasks & Reminders (Type or Voice Speech-to-Text) + Daily Expenses (D1 + Local Sync)
+ * - 3-Column Visual Product Grid -> Quick Action Sheet (Stock +/-, Price, Live Toggle, Clone, Slide-to-Delete)
+ * - Full Product Modal (50/50 Bottom-Line Inputs, Auto-WebP, Zero-R2 Export, Mic Voiceover, Variants, FAQs, Reviews)
+ * - One-Screen Order Command (4-Step Flow, 50/50 Courier+AWB, WA Confirm/Dispatch, COD->UPI, 4x6 Label, GST Invoice, Slide-to-Cancel)
  */
 (function () {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
 
+  const SUB_TABS = {
+    shop: [
+      { id: "data", label: "Data" },
+      { id: "products", label: "Products" }
+    ],
+    orders: [
+      { id: "new", label: "New" },
+      { id: "shipped", label: "Shipped" },
+      { id: "all", label: "All" }
+    ],
+    sales: [
+      { id: "overview", label: "Overview" },
+      { id: "customers", label: "Customers" },
+      { id: "expenses", label: "Expenses" }
+    ]
+  };
+
   const state = {
     demoMode: false,
     noR2Mode: false,
-    activeTab: "dashboard",
+    mainTab: "shop",
+    subTab: { shop: "data", orders: "new", sales: "overview" },
     prodCatFilter: "all",
-    ordStatusFilter: "all",
+    salesRange: "7d",
+    salesMode: "all",
+    taskTag: "Today",
+    quickProdId: "",
     products: [],
     orders: [],
     customers: [],
     coupons: [],
+    tasks: [],
+    expenses: [],
+    pages: {},
     settings: {
       brand_name: "Dharatatva",
       whatsapp_phone: "919800000000",
       care_email: "care@dharatatva.com",
       sanctum_hours: "Mon–Sat · 9:30 AM – 6:30 PM",
       cod_enabled: "1",
+      cod_unavail_msg: "",
       show_coupon_on_checkout: "1",
       online_discount: "0",
       cod_fee: "40",
@@ -39,13 +64,20 @@
       ambient_audio_url: "",
       pages_json: "{}"
     },
-    pages: {},
+    kpi: {},
+    lowStock: [],
+    refillDue: [],
     toastTimer: null,
     mediaRecorder: null,
     recChunks: [],
     recTimer: null,
-    recSecs: 0
+    recSecs: 0,
+    speechRec: null
   };
+
+  function haptic(ms = 10) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+  }
 
   function esc(str) {
     return String(str === null || str === undefined ? "" : str)
@@ -74,13 +106,17 @@
       .slice(0, 32) || "asset";
   }
 
+  function todayIso() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
   function showToast(msg) {
     const el = $("adminToast");
     if (!el) return;
     el.textContent = msg;
     el.classList.add("is-show");
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => el.classList.remove("is-show"), 2600);
+    state.toastTimer = setTimeout(() => el.classList.remove("is-show"), 2400);
   }
 
   function triggerLocalDownload(blob, filename) {
@@ -109,6 +145,29 @@
     return data;
   }
 
+  function saveLocal(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  function loadLocal(key, fallback) {
+    try {
+      const r = localStorage.getItem(key);
+      return r ? JSON.parse(r) : fallback;
+    } catch { return fallback; }
+  }
+
+  async function syncSettingPatch(patchObj) {
+    Object.assign(state.settings, patchObj);
+    if (state.demoMode) return;
+    try {
+      await api("/api/admin/coupons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settings: patchObj })
+      });
+    } catch {}
+  }
+
   /* ==================== AUTO-WEBP CONVERTER & ZERO-R2 HYBRID MEDIA ENGINE ==================== */
   function convertImageToWebP(file, maxW = 1080, quality = 0.82) {
     return new Promise((resolve, reject) => {
@@ -118,31 +177,20 @@
         try {
           let w = img.naturalWidth || 800;
           let h = img.naturalHeight || 800;
-          if (w > maxW) {
-            h = Math.round(h * (maxW / w));
-            w = maxW;
-          }
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
           const canvas = document.createElement("canvas");
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           canvas.toBlob((blob) => {
             URL.revokeObjectURL(objUrl);
             if (!blob) return reject(new Error("WebP conversion failed"));
             const base = slugify(($("pfName") && $("pfName").value) || file.name.replace(/\.[^.]+$/, ""));
-            const outName = `${base}-${Date.now().toString(36).slice(-3)}.webp`;
-            resolve(new File([blob], outName, { type: "image/webp" }));
+            resolve(new File([blob], `${base}-${Date.now().toString(36).slice(-3)}.webp`, { type: "image/webp" }));
           }, "image/webp", quality);
-        } catch (err) {
-          URL.revokeObjectURL(objUrl);
-          reject(err);
-        }
+        } catch (err) { URL.revokeObjectURL(objUrl); reject(err); }
       };
-      img.onerror = () => {
-        URL.revokeObjectURL(objUrl);
-        reject(new Error("Image load nahi ho payi"));
-      };
+      img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error("Image load failed")); };
       img.src = objUrl;
     });
   }
@@ -152,13 +200,11 @@
     let finalFile = file;
 
     if (isImage) {
-      if (statusEl) statusEl.textContent = `Converting ${file.name} (${fmtSize(file.size)}) -> WebP...`;
+      if (statusEl) statusEl.textContent = `Converting -> WebP...`;
       try {
         finalFile = await convertImageToWebP(file, 1080, 0.82);
-        if (statusEl) statusEl.textContent = `WebP Ready: ${fmtSize(file.size)} -> ${fmtSize(finalFile.size)}`;
-      } catch {
-        finalFile = file;
-      }
+        if (statusEl) statusEl.textContent = `WebP: ${fmtSize(finalFile.size)}`;
+      } catch { finalFile = file; }
     }
 
     const localFolder = folder === "audio" ? "assets/audio" : folder === "reels" ? "assets/videos" : "assets/images";
@@ -168,29 +214,26 @@
     const exportLocally = (reason) => {
       triggerLocalDownload(finalFile, cleanName);
       const relPath = `${localFolder}/${cleanName}`;
-      if (statusEl) statusEl.textContent = `${reason} -> Saved ${cleanName} (${fmtSize(finalFile.size)})`;
-      showToast(`Converted & downloaded ${cleanName} — drop into ${localFolder}/`);
+      if (statusEl) statusEl.textContent = `${reason}: ${cleanName}`;
+      showToast(`Saved ${cleanName} — drop into ${localFolder}/`);
       return relPath;
     };
 
-    if (state.demoMode || state.noR2Mode) {
-      return exportLocally("Zero-R2 Mode");
-    }
+    if (state.demoMode || state.noR2Mode) return exportLocally("Zero-R2");
 
     const fd = new FormData();
     fd.append("file", finalFile);
     fd.append("folder", folder);
-
     try {
       const res = await api("/api/admin/upload", { method: "POST", body: fd });
-      if (statusEl) statusEl.textContent = `Uploaded to R2: ${res.key} (${fmtSize(finalFile.size)})`;
+      if (statusEl) statusEl.textContent = `R2: ${fmtSize(finalFile.size)}`;
       showToast(`Uploaded to R2 (${fmtSize(finalFile.size)})`);
       return res.url;
     } catch (err) {
       if (err.payload && err.payload.r2_missing) {
         state.noR2Mode = true;
         if ($("noR2ModeToggle")) $("noR2ModeToggle").checked = true;
-        return exportLocally("R2 Off -> Exported");
+        return exportLocally("R2 Off");
       }
       if (statusEl) statusEl.textContent = err.message;
       showToast(err.message);
@@ -198,26 +241,23 @@
     }
   }
 
-  /* ==================== BUILT-IN MIC VOICEOVER RECORDER ==================== */
   async function toggleMicRecording() {
     const btn = $("micRecordBtn");
     if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
       state.mediaRecorder.stop();
       clearInterval(state.recTimer);
-      btn.textContent = "🎙 Record Voice";
+      btn.textContent = "🎙 Record";
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-      showToast("Mic recording is browser mein supported nahi hai — MP3/M4A file upload karein.");
+      showToast("Mic recording unsupported — MP3/M4A upload karein.");
       return;
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       const mime = MediaRecorder.isTypeSupported("audio/mp4")
         ? "audio/mp4"
-        : MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-          ? "audio/webm;codecs=opus"
-          : "";
+        : MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
       const mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 48000 }) : new MediaRecorder(stream);
       state.mediaRecorder = mr;
       state.recChunks = [];
@@ -230,26 +270,22 @@
         const blob = new Blob(state.recChunks, { type: mr.mimeType || "audio/webm" });
         const base = slugify(($("pfName") && $("pfName").value) || "product");
         const recFile = new File([blob], `${base}-voice.${ext}`, { type: blob.type });
-        const preview = $("pfAudioPreview");
-        preview.src = URL.createObjectURL(blob);
-        preview.hidden = false;
+        $("pfAudioPreview").src = URL.createObjectURL(blob);
+        $("pfAudioPreview").hidden = false;
         const url = await processAndStoreMedia(recFile, "audio", false);
         if (url) $("pfAudio").value = url;
       };
-
       mr.start();
-      btn.innerHTML = '<span class="rec-dot"></span> Stop (0s)';
+      btn.textContent = "■ Stop (0s)";
       state.recTimer = setInterval(() => {
         state.recSecs += 1;
-        btn.innerHTML = `<span class="rec-dot"></span> Stop (${state.recSecs}s)`;
+        btn.textContent = `■ Stop (${state.recSecs}s)`;
         if (state.recSecs >= 60 && mr.state === "recording") mr.stop();
       }, 1000);
-    } catch {
-      showToast("Microphone permission denied.");
-    }
+    } catch { showToast("Mic permission denied."); }
   }
 
-  /* ==================== AUTH & NAVIGATION ==================== */
+  /* ==================== 2-TIER FLOATING NAVIGATION ==================== */
   function showLoginGate() {
     $("loginGate").hidden = false;
     $("adminShell").hidden = true;
@@ -258,123 +294,305 @@
   function showAdminShell() {
     $("loginGate").hidden = true;
     $("adminShell").hidden = false;
-    $("modeBadge").textContent = state.demoMode ? "Local Preview Mode" : "Cloudflare D1 Live";
     $("topModePill").textContent = state.demoMode ? "PREVIEW" : "LIVE";
     $("topModePill").classList.toggle("is-demo", state.demoMode);
   }
 
-  function updatePendingBadges() {
-    const cnt = state.orders.filter((o) => o.order_status === "pending" || o.order_status === "confirmed").length;
-    ["sidePendingBadge", "mobPendingBadge"].forEach((id) => {
-      const el = $(id);
-      if (!el) return;
-      el.hidden = cnt <= 0;
-      el.textContent = String(cnt);
-    });
-    const banner = $("dashPendingBanner");
-    if (banner) {
-      banner.hidden = cnt <= 0;
-      $("dashPendingTxt").textContent = `${cnt} order${cnt === 1 ? "" : "s"} awaiting packing / dispatch`;
-    }
-  }
-
-  function setTab(tabName) {
-    state.activeTab = tabName;
-    const titles = {
-      dashboard: "Dashboard",
-      products: "Products & Media",
-      orders: "Order Command",
-      customers: "Customers & Refill",
-      store: "Store, Audio & Pages"
-    };
-    $("pageTitle").textContent = titles[tabName] || "Admin";
-    document.querySelectorAll(".tab-panel").forEach((p) => { p.hidden = p.id !== `tab-${tabName}`; });
-    document.querySelectorAll("[data-tab]").forEach((b) => {
-      b.classList.toggle("is-active", b.getAttribute("data-tab") === tabName);
-    });
-    loadActiveTab();
-  }
-
-  async function loadActiveTab() {
-    if (state.demoMode) {
-      renderAll();
-      return;
-    }
-    try {
-      if (state.activeTab === "dashboard") {
-        await Promise.all([loadDashboard(), loadOrders()]);
-      } else if (state.activeTab === "products") {
-        await loadProducts();
-      } else if (state.activeTab === "orders") {
-        await loadOrders();
-      } else if (state.activeTab === "customers") {
-        await loadCustomers();
-      } else if (state.activeTab === "store") {
-        await loadCouponsAndSettings();
-      }
-    } catch (err) {
-      showToast(err.message || "Data load error");
-    }
-  }
-
-  /* ==================== DASHBOARD ==================== */
-  async function loadDashboard() {
-    const res = await api("/api/admin/dashboard");
-    renderDashboard(res.kpi || {}, res.lowStock || [], res.refillDue || [], res.recentOrders || []);
-  }
-
-  function renderDashboard(kpi, lowStock, refillDue, recentOrders) {
-    $("kpiTodayRev").textContent = fmtMoney(kpi.todayRevenue || 0);
-    $("kpiTodayCnt").textContent = `${kpi.todayOrders || 0} orders today`;
-    $("kpiMonthRev").textContent = fmtMoney(kpi.monthRevenue || 0);
-    $("kpiMonthCnt").textContent = `${kpi.monthOrders || 0} orders`;
-    $("kpiProdCnt").textContent = String(kpi.activeProducts ?? state.products.filter((p) => p.is_active).length);
-    $("kpiLowStockSub").textContent = `${lowStock.length} low stock`;
-    $("kpiRefillCnt").textContent = String(refillDue.length);
-
-    $("dashLowStockList").innerHTML = lowStock.length
-      ? lowStock.map((p) => `
-          <div class="simple-row">
-            <div><strong>${esc(p.name)}</strong><small>Batch ${esc(p.batch_no || "—")} · Only ${esc(p.stock_qty)} left</small></div>
-            <button type="button" class="btn-secondary btn-xs" data-jump-prod="${esc(p.id)}">Restock</button>
-          </div>`).join("")
-      : '<div class="empty-msg">Sabhi products mein stock healthy hai.</div>';
-
-    $("dashRefillList").innerHTML = refillDue.length
-      ? refillDue.map((c) => `
-          <div class="simple-row">
-            <div><strong>${esc(c.name || "Customer")}</strong><small>+91 ${esc(c.phone)} · ${esc(c.last_city || "India")} · ${esc(c.total_orders)} orders</small></div>
-            <button type="button" class="btn-wa btn-xs" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name || "")}">WhatsApp Refill</button>
-          </div>`).join("")
-      : '<div class="empty-msg">Abhi koi refill due customer nahi hai.</div>';
-
-    $("dashRecentOrders").innerHTML = recentOrders.length
-      ? recentOrders.map((o) => `
-          <div class="simple-row">
-            <div><strong>${esc(o.id)}</strong> · ${esc(o.customer_name)}<small>${esc(o.payment_mode)} · ${fmtMoney(o.total_amount)}</small></div>
-            <span class="st-pill st-${esc(o.order_status)}">${esc(o.order_status)}</span>
-          </div>`).join("")
-      : '<div class="empty-msg">Abhi tak koi order nahi aaya hai.</div>';
-
-    $("dashLowStockList").querySelectorAll("[data-jump-prod]").forEach((b) => {
-      b.addEventListener("click", () => {
-        setTab("products");
-        const prod = state.products.find((p) => p.id === b.getAttribute("data-jump-prod"));
-        if (prod) openProductModal(prod);
+  function renderSubNav() {
+    const subs = SUB_TABS[state.mainTab] || [];
+    const curSub = state.subTab[state.mainTab];
+    const pill = $("subNavPill");
+    pill.innerHTML = subs.map((s) =>
+      `<button type="button" class="sub-nav-btn ${s.id === curSub ? "is-active" : ""}" data-sub="${s.id}">${esc(s.label)}</button>`
+    ).join("");
+    pill.querySelectorAll("[data-sub]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic(8);
+        state.subTab[state.mainTab] = btn.getAttribute("data-sub");
+        syncVisibleView();
       });
     });
-    bindWaRefillButtons($("dashRefillList"));
-    updatePendingBadges();
   }
 
-  /* ==================== PRODUCTS + INLINE QUICK EDIT + CLONE ==================== */
-  async function loadProducts() {
-    const res = await api("/api/admin/products");
-    state.products = res.products || [];
-    renderProducts();
+  function syncVisibleView() {
+    const mt = state.mainTab;
+    const st = state.subTab[mt];
+
+    document.querySelectorAll("[data-main-tab]").forEach((b) => {
+      b.classList.toggle("is-active", b.getAttribute("data-main-tab") === mt);
+    });
+    renderSubNav();
+
+    const activeViewId = mt === "orders" ? "view-orders" : `view-${mt}-${st}`;
+    document.querySelectorAll(".view-panel").forEach((v) => {
+      v.hidden = v.id !== activeViewId;
+    });
+    $("fabAddProduct").hidden = !(mt === "shop" && st === "products");
+    $("adminScrollStage").scrollTop = 0;
+
+    if (mt === "shop" && st === "data") renderShopData();
+    else if (mt === "shop" && st === "products") renderProductsGrid();
+    else if (mt === "orders") renderOrders();
+    else if (mt === "sales" && st === "overview") renderSalesOverview();
+    else if (mt === "sales" && st === "customers") renderCustomers();
+    else if (mt === "sales" && st === "expenses") renderExpenses();
   }
 
-  function renderProducts() {
+  async function refreshAllLiveData(showFeedback = false) {
+    if (state.demoMode) {
+      syncVisibleView();
+      if (showFeedback) showToast("Refreshed (Preview)");
+      return;
+    }
+    const rbtn = $("refreshBtn");
+    rbtn.classList.add("is-spinning");
+    try {
+      const [dashRes, prodRes, ordRes, custRes, setRes] = await Promise.all([
+        api("/api/admin/dashboard").catch(() => ({ kpi: {}, lowStock: [], refillDue: [] })),
+        api("/api/admin/products").catch(() => ({ products: [] })),
+        api("/api/admin/orders?status=all").catch(() => ({ orders: [] })),
+        api("/api/admin/customers").catch(() => ({ customers: [] })),
+        api("/api/admin/coupons").catch(() => ({ coupons: [], settings: {} }))
+      ]);
+
+      state.kpi = dashRes.kpi || {};
+      state.lowStock = dashRes.lowStock || [];
+      state.refillDue = dashRes.refillDue || [];
+      state.products = prodRes.products || [];
+      state.orders = ordRes.orders || [];
+      state.customers = custRes.customers || [];
+      state.coupons = setRes.coupons || [];
+      state.settings = Object.assign({}, state.settings, setRes.settings || {});
+
+      try { state.pages = JSON.parse(state.settings.pages_json || "{}") || {}; } catch { state.pages = {}; }
+      try {
+        const remoteTasks = JSON.parse(state.settings.admin_tasks_json || "[]");
+        if (Array.isArray(remoteTasks)) state.tasks = remoteTasks;
+      } catch {}
+      try {
+        const remoteExps = JSON.parse(state.settings.admin_expenses_json || "[]");
+        if (Array.isArray(remoteExps)) state.expenses = remoteExps;
+      } catch {}
+
+      updatePendingCounts();
+      syncVisibleView();
+      if (showFeedback) showToast("Live data refreshed!");
+    } catch (err) {
+      showToast(err.message || "Refresh failed");
+    } finally {
+      rbtn.classList.remove("is-spinning");
+    }
+  }
+
+  function updatePendingCounts() {
+    const pend = state.orders.filter((o) => o.order_status === "pending" || o.order_status === "confirmed").length;
+    const b = $("navPendingBadge");
+    if (b) { b.hidden = pend <= 0; b.textContent = String(pend); }
+    const pill = $("dashPendingPill");
+    if (pill) pill.textContent = `${pend} pending →`;
+  }
+
+  /* ==================== VIEW A: SHOP -> DATA (DASHBOARD + TASKS + EXPENSES) ==================== */
+  function renderShopData() {
+    updatePendingCounts();
+    const todayStr = todayIso();
+    const validOrders = state.orders.filter((o) => o.order_status !== "cancelled");
+    const todayOrders = validOrders.filter((o) => String(o.created_at || "").slice(0, 10) === todayStr);
+    const todayRev = todayOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+
+    const upiTotal = validOrders.filter((o) => o.payment_mode === "UPI").reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    const codTotal = validOrders.filter((o) => o.payment_mode === "COD").reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    const sumPay = Math.max(1, upiTotal + codTotal);
+
+    const monthRev = state.kpi.monthRevenue ?? validOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    const activeProdCnt = state.products.filter((p) => p.is_active).length;
+    const lowStockList = state.products.filter((p) => Number(p.stock_qty) <= 10);
+
+    $("kpiTodayRev").textContent = fmtMoney(state.kpi.todayRevenue ?? todayRev);
+    $("kpiTodayCnt").textContent = `${state.kpi.todayOrders ?? todayOrders.length} orders`;
+    $("kpiUpiTotal").textContent = fmtMoney(upiTotal);
+    $("kpiCodTotal").textContent = fmtMoney(codTotal);
+    $("splitUpiBar").style.width = `${Math.round((upiTotal / sumPay) * 100)}%`;
+    $("splitCodBar").style.width = `${Math.round((codTotal / sumPay) * 100)}%`;
+    $("kpiMonthRev").textContent = fmtMoney(monthRev);
+    $("kpiProdCnt").textContent = String(activeProdCnt);
+    $("kpiLowStockCnt").textContent = String(lowStockList.length);
+
+    // Today's Expenses sum
+    const todayExpSum = state.expenses
+      .filter((e) => e.date === todayStr)
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    $("todayExpTotal").textContent = fmtMoney(todayExpSum);
+
+    // Tasks
+    renderTasksList();
+
+    // Combined Low Stock + Refill Alerts
+    const refills = state.refillDue.length ? state.refillDue : state.customers.slice(0, 3);
+    $("kpiRefillCnt").textContent = `${refills.length} due`;
+    const alertsHtml = [];
+    lowStockList.slice(0, 4).forEach((p) => {
+      alertsHtml.push(`
+        <div class="simple-row">
+          <div><strong>Low Stock: ${esc(p.name)}</strong><small>Only ${esc(p.stock_qty)} left · Batch ${esc(p.batch_no || "—")}</small></div>
+          <button type="button" class="btn-secondary btn-xs" data-open-qp="${esc(p.id)}">Restock</button>
+        </div>`);
+    });
+    refills.slice(0, 4).forEach((c) => {
+      alertsHtml.push(`
+        <div class="simple-row">
+          <div><strong>Refill: ${esc(c.name || "Customer")}</strong><small>+91 ${esc(c.phone)} · ${esc(c.last_city || "India")}</small></div>
+          <button type="button" class="btn-wa btn-xs" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name || "")}">WA Refill</button>
+        </div>`);
+    });
+
+    const alWrap = $("dashAlertsList");
+    alWrap.innerHTML = alertsHtml.length ? alertsHtml.join("") : '<div class="empty-msg">Sabhi stock healthy hai aur koi urgent alert nahi hai.</div>';
+    alWrap.querySelectorAll("[data-open-qp]").forEach((b) => {
+      b.addEventListener("click", () => openQuickProdSheet(b.getAttribute("data-open-qp")));
+    });
+    bindWaRefillButtons(alWrap);
+  }
+
+  /* ==================== TODAY'S TASKS & VOICE SPEECH-TO-TEXT ==================== */
+  function saveTasks() {
+    saveLocal("dt_admin_tasks", state.tasks);
+    syncSettingPatch({ admin_tasks_json: JSON.stringify(state.tasks.slice(0, 60)) });
+  }
+
+  function addTask(txt) {
+    const clean = String(txt || "").trim();
+    if (!clean) return;
+    haptic(8);
+    state.tasks.unshift({ id: Date.now().toString(36), text: clean, tag: state.taskTag || "Today", done: false, date: todayIso() });
+    $("taskInput").value = "";
+    saveTasks();
+    renderTasksList();
+  }
+
+  function renderTasksList() {
+    const openCnt = state.tasks.filter((t) => !t.done).length;
+    $("taskCountBadge").textContent = `${openCnt} open`;
+    const wrap = $("tasksList");
+    if (!state.tasks.length) {
+      wrap.innerHTML = '<div class="empty-msg" style="padding:10px 0;">Aaj ka koi pending task nahi — upar likhein ya mic par bolein.</div>';
+      return;
+    }
+    wrap.innerHTML = state.tasks.slice(0, 12).map((tk) => `
+      <div class="task-item ${tk.done ? "is-done" : ""}" data-tid="${esc(tk.id)}">
+        <button type="button" class="task-check" aria-label="Toggle done">✓</button>
+        <span class="task-text">${esc(tk.text)}</span>
+        <span class="task-tag">${esc(tk.tag || "Today")}</span>
+        <button type="button" class="task-del" aria-label="Remove">×</button>
+      </div>`).join("");
+
+    wrap.querySelectorAll(".task-item").forEach((row) => {
+      const id = row.getAttribute("data-tid");
+      row.querySelector(".task-check").addEventListener("click", () => {
+        haptic(8);
+        const item = state.tasks.find((x) => x.id === id);
+        if (item) item.done = !item.done;
+        saveTasks();
+        renderTasksList();
+      });
+      row.querySelector(".task-del").addEventListener("click", () => {
+        haptic(10);
+        state.tasks = state.tasks.filter((x) => x.id !== id);
+        saveTasks();
+        renderTasksList();
+      });
+    });
+  }
+
+  function toggleTaskVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = $("taskVoiceBtn");
+    if (!SR) {
+      showToast("Voice typing is browser mein available nahi — keyboard mic use karein.");
+      return;
+    }
+    if (state.speechRec) {
+      try { state.speechRec.stop(); } catch {}
+      state.speechRec = null;
+      btn.classList.remove("is-listening");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    state.speechRec = rec;
+    btn.classList.add("is-listening");
+    showToast("Listening... apna task bolein");
+
+    rec.onresult = (ev) => {
+      const spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+      if (spoken) {
+        $("taskInput").value = spoken;
+        addTask(spoken);
+        showToast("Task added via voice!");
+      }
+    };
+    rec.onerror = () => { showToast("Voice samajh nahi aayi — dobara try karein."); };
+    rec.onend = () => {
+      state.speechRec = null;
+      btn.classList.remove("is-listening");
+    };
+    rec.start();
+  }
+
+  /* ==================== DAILY EXPENSES (DATA + SALES -> EXPENSES) ==================== */
+  function saveExpenses() {
+    saveLocal("dt_admin_expenses", state.expenses);
+    syncSettingPatch({ admin_expenses_json: JSON.stringify(state.expenses.slice(0, 120)) });
+  }
+
+  function addExpenseRecord(title, amount, category = "Packaging") {
+    const amt = Math.max(1, Number.parseInt(amount, 10) || 0);
+    if (!title.trim() || !amt) return;
+    haptic(8);
+    state.expenses.unshift({
+      id: Date.now().toString(36),
+      title: title.trim(),
+      amount: amt,
+      category,
+      date: todayIso()
+    });
+    saveExpenses();
+    renderShopData();
+    renderExpenses();
+    showToast(`Expense ${fmtMoney(amt)} saved`);
+  }
+
+  function renderExpenses() {
+    const total = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    $("expGrandTotal").textContent = fmtMoney(total);
+    const wrap = $("expensesList");
+    if (!state.expenses.length) {
+      wrap.innerHTML = '<div class="empty-msg">Abhi koi expense record nahi hai.</div>';
+      return;
+    }
+    wrap.innerHTML = state.expenses.map((e) => `
+      <div class="simple-row">
+        <div><strong>${esc(e.title)}</strong><small>${esc(e.category || "General")} · ${esc(e.date || "")}</small></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong style="font-family:var(--font-serif);">${fmtMoney(e.amount)}</strong>
+          <button type="button" class="task-del" data-del-exp="${esc(e.id)}" aria-label="Delete">×</button>
+        </div>
+      </div>`).join("");
+    wrap.querySelectorAll("[data-del-exp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic(10);
+        const id = btn.getAttribute("data-del-exp");
+        state.expenses = state.expenses.filter((x) => x.id !== id);
+        saveExpenses();
+        renderExpenses();
+      });
+    });
+  }
+
+  /* ==================== VIEW B: SHOP -> 3-COLUMN PRODUCT GRID & QUICK SHEET ==================== */
+  function renderProductsGrid() {
     const q = ($("prodSearchInput").value || "").trim().toLowerCase();
     const list = state.products.filter((p) => {
       if (state.prodCatFilter !== "all" && p.category_id !== state.prodCatFilter) return false;
@@ -382,107 +600,114 @@
       return true;
     });
 
-    const wrap = $("productsList");
+    const wrap = $("productsGrid");
     if (!list.length) {
-      wrap.innerHTML = '<div class="empty-msg">Koi product nahi mila. Upar "+ Product" dabayein.</div>';
+      wrap.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">Koi product nahi mila. Neeche "+" se add karein.</div>';
       return;
     }
 
     wrap.innerHTML = list.map((p) => {
-      const hasVoice = Boolean(p.audio_url);
-      const hasVid = Boolean(p.video_url);
       const low = Number(p.stock_qty) <= 10;
+      const dots = (p.audio_url ? "<span>🎙</span>" : "") + (p.video_url ? "<span>🎬</span>" : "");
       return `
-        <article class="prod-card ${p.is_active ? "" : "is-hidden"}" data-pid="${esc(p.id)}">
-          <div class="prod-top">
-            <img class="prod-thumb" src="${esc(p.image || "../assets/logo.svg")}" alt="" />
-            <div class="prod-meta">
-              <strong>${esc(p.name)}</strong>
-              <div class="prod-badges">
-                <span class="micro-tag">${esc((p.category_id || "men").toUpperCase())}</span>
-                <span class="micro-tag">${esc(p.size_label || "")}</span>
-                ${low ? `<span class="micro-tag is-warn">Low: ${esc(p.stock_qty)}</span>` : `<span class="micro-tag is-green">Stock: ${esc(p.stock_qty)}</span>`}
-                ${hasVoice ? '<span class="micro-tag is-brass">🎙 Voice</span>' : ""}
-                ${hasVid ? '<span class="micro-tag is-brass">🎬 Reel</span>' : ""}
-                ${!p.is_active ? '<span class="micro-tag is-warn">Hidden</span>' : ""}
-              </div>
-            </div>
+        <button type="button" class="prod-tile ${p.is_active ? "" : "is-hidden"}" data-tile-pid="${esc(p.id)}">
+          <div class="prod-tile-img-wrap">
+            <img src="${esc(p.image || "../assets/logo.svg")}" alt="${esc(p.name)}" loading="lazy" />
+            <span class="tile-stock-badge ${low ? "is-low" : ""}">${esc(p.stock_qty)}</span>
+            ${dots ? `<div class="tile-media-dots">${dots}</div>` : ""}
           </div>
-
-          <div class="prod-inline-bar">
-            <div class="inline-mini-field">
-              <label>Price ₹</label>
-              <input type="number" class="in-price" value="${esc(p.price)}" min="1" />
-            </div>
-            <div class="inline-mini-field">
-              <label>Stock</label>
-              <input type="number" class="in-stock" value="${esc(p.stock_qty)}" min="0" />
-            </div>
-            <button type="button" class="btn-primary btn-xs in-save-btn">Save</button>
+          <div class="prod-tile-body">
+            <span class="prod-tile-name">${esc(p.name)}</span>
+            <span class="prod-tile-price">${fmtMoney(p.price)}</span>
           </div>
-
-          <div class="prod-actions-row">
-            <label style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-              <input type="checkbox" class="in-active" ${p.is_active ? "checked" : ""} style="accent-color:var(--forest);" /> Live
-            </label>
-            <div class="upload-btn-row">
-              <button type="button" class="btn-ghost btn-xs act-clone">Clone</button>
-              <button type="button" class="btn-secondary btn-xs act-edit">Edit All</button>
-            </div>
-          </div>
-        </article>`;
+        </button>`;
     }).join("");
 
-    wrap.querySelectorAll(".prod-card").forEach((card) => {
-      const pid = card.getAttribute("data-pid");
-      const prod = state.products.find((x) => x.id === pid);
-      if (!prod) return;
-
-      const saveQuick = async () => {
-        const nextPrice = Number.parseInt(card.querySelector(".in-price").value, 10) || prod.price;
-        const nextStock = Math.max(0, Number.parseInt(card.querySelector(".in-stock").value, 10) || 0);
-        const nextActive = card.querySelector(".in-active").checked;
-        if (state.demoMode) {
-          prod.price = nextPrice;
-          prod.stock_qty = nextStock;
-          prod.is_active = nextActive ? 1 : 0;
-          renderProducts();
-          showToast("Quick-saved (Local Preview)");
-          return;
-        }
-        try {
-          await api("/api/admin/products", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: pid, price: nextPrice, stock_qty: nextStock, is_active: nextActive })
-          });
-          prod.price = nextPrice;
-          prod.stock_qty = nextStock;
-          prod.is_active = nextActive ? 1 : 0;
-          renderProducts();
-          showToast("Updated live!");
-        } catch (err) {
-          showToast(err.message);
-        }
-      };
-
-      card.querySelector(".in-save-btn").addEventListener("click", saveQuick);
-      card.querySelector(".in-active").addEventListener("change", saveQuick);
-      card.querySelector(".act-edit").addEventListener("click", () => openProductModal(prod, false));
-      card.querySelector(".act-clone").addEventListener("click", () => openProductModal(prod, true));
+    wrap.querySelectorAll("[data-tile-pid]").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        haptic(8);
+        openQuickProdSheet(tile.getAttribute("data-tile-pid"));
+      });
     });
   }
 
-  /* ==================== PRODUCT MODAL BUILDERS (VARIANTS · FAQS · REVIEWS) ==================== */
+  function openQuickProdSheet(pid) {
+    const p = state.products.find((x) => x.id === pid);
+    if (!p) return;
+    state.quickProdId = pid;
+    $("qpImg").src = p.image || "../assets/logo.svg";
+    $("qpName").textContent = p.name;
+    $("qpMeta").textContent = `${(p.category_id || "men").toUpperCase()} · ${p.size_label || ""} · Batch ${p.batch_no || "—"}`;
+    $("qpPrice").value = p.price;
+    $("qpStock").value = p.stock_qty;
+    $("qpActive").checked = Boolean(p.is_active);
+    $("qpDeleteSlider").value = "0";
+    $("quickProdBackdrop").hidden = false;
+  }
+
+  function closeQuickProdSheet() {
+    $("quickProdBackdrop").hidden = true;
+    state.quickProdId = "";
+  }
+
+  async function saveQuickProdChanges() {
+    const p = state.products.find((x) => x.id === state.quickProdId);
+    if (!p) return;
+    const price = Math.max(1, Number.parseInt($("qpPrice").value, 10) || p.price);
+    const stock_qty = Math.max(0, Number.parseInt($("qpStock").value, 10) || 0);
+    const is_active = $("qpActive").checked;
+
+    if (state.demoMode) {
+      p.price = price; p.stock_qty = stock_qty; p.is_active = is_active ? 1 : 0;
+      closeQuickProdSheet();
+      renderProductsGrid();
+      renderShopData();
+      showToast("Quick-saved (Preview)");
+      return;
+    }
+    try {
+      await api("/api/admin/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: p.id, price, stock_qty, is_active })
+      });
+      p.price = price; p.stock_qty = stock_qty; p.is_active = is_active ? 1 : 0;
+      closeQuickProdSheet();
+      renderProductsGrid();
+      renderShopData();
+      showToast("Product updated live!");
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function deleteProductById(pid) {
+    if (!pid) return;
+    haptic(20);
+    if (state.demoMode) {
+      state.products = state.products.filter((x) => x.id !== pid);
+      closeQuickProdSheet();
+      renderProductsGrid();
+      showToast("Deleted (Preview)");
+      return;
+    }
+    try {
+      await api(`/api/admin/products?id=${encodeURIComponent(pid)}`, { method: "DELETE" });
+      state.products = state.products.filter((x) => x.id !== pid);
+      closeQuickProdSheet();
+      renderProductsGrid();
+      showToast("Product deleted");
+    } catch (err) { showToast(err.message); }
+  }
+
+  /* ==================== FULL PRODUCT EDITOR MODAL ==================== */
   function addVariantRow(v = {}) {
     const row = document.createElement("div");
     row.className = "var-row";
     row.innerHTML = `
-      <input type="text" class="input-ctrl v-label" placeholder="100 ml" value="${esc(v.label || "")}" />
-      <input type="number" class="input-ctrl v-price" placeholder="Price" value="${esc(v.price || "")}" />
-      <input type="number" class="input-ctrl v-mrp" placeholder="MRP" value="${esc(v.mrp || "")}" />
-      <input type="number" class="input-ctrl v-stock" placeholder="Stock" value="${esc(v.stock_qty ?? 40)}" />
-      <button type="button" class="btn-danger btn-xs">×</button>`;
+      <div class="ln-field"><input type="text" class="ln-input v-label" placeholder="100 ml" value="${esc(v.label || "")}" /><span class="ln-bar"></span></div>
+      <div class="ln-field"><input type="number" class="ln-input v-price" placeholder="₹ Price" value="${esc(v.price || "")}" /><span class="ln-bar"></span></div>
+      <div class="ln-field"><input type="number" class="ln-input v-mrp" placeholder="₹ MRP" value="${esc(v.mrp || "")}" /><span class="ln-bar"></span></div>
+      <div class="ln-field"><input type="number" class="ln-input v-stock" placeholder="Qty" value="${esc(v.stock_qty ?? 40)}" /><span class="ln-bar"></span></div>
+      <button type="button" class="task-del" aria-label="Remove">×</button>`;
     row.querySelector("button").addEventListener("click", () => row.remove());
     $("variantsEditorList").appendChild(row);
   }
@@ -491,11 +716,11 @@
     const row = document.createElement("div");
     row.className = "builder-row";
     row.innerHTML = `
-      <div class="builder-fields">
-        <input type="text" class="input-ctrl f-q" placeholder="Question (e.g. Roz use kar sakte hain?)" value="${esc(f.q || "")}" />
-        <textarea class="input-ctrl f-a" rows="2" placeholder="Clear answer...">${esc(f.a || "")}</textarea>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <div class="ln-field"><input type="text" class="ln-input f-q" placeholder="Question..." value="${esc(f.q || "")}" /><span class="ln-bar"></span></div>
+        <div class="ln-field is-textarea"><textarea class="ln-input f-a" rows="2" placeholder="Answer...">${esc(f.a || "")}</textarea><span class="ln-bar"></span></div>
       </div>
-      <button type="button" class="btn-danger btn-xs">×</button>`;
+      <button type="button" class="task-del" aria-label="Remove">×</button>`;
     row.querySelector("button").addEventListener("click", () => row.remove());
     $("faqsEditorList").appendChild(row);
   }
@@ -505,16 +730,16 @@
     row.className = "builder-row";
     const img0 = Array.isArray(r.images) && r.images[0] ? r.images[0] : (r.image || "");
     row.innerHTML = `
-      <div class="builder-fields">
-        <div class="form-grid-3">
-          <input type="text" class="input-ctrl r-author" placeholder="Name (e.g. Ananya R.)" value="${esc(r.author || "")}" />
-          <input type="text" class="input-ctrl r-city" placeholder="City (Indore)" value="${esc(r.city || "Indore")}" />
-          <input type="number" class="input-ctrl r-rating" min="1" max="5" value="${esc(r.rating || 5)}" />
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <div class="pair-grid-3">
+          <div class="ln-field"><input type="text" class="ln-input r-author" placeholder="Name" value="${esc(r.author || "")}" /><span class="ln-bar"></span></div>
+          <div class="ln-field"><input type="text" class="ln-input r-city" placeholder="City" value="${esc(r.city || "Indore")}" /><span class="ln-bar"></span></div>
+          <div class="ln-field"><input type="number" class="ln-input r-rating" min="1" max="5" value="${esc(r.rating || 5)}" /><span class="ln-bar"></span></div>
         </div>
-        <textarea class="input-ctrl r-text" rows="2" placeholder="Customer review text...">${esc(r.text || "")}</textarea>
-        <input type="text" class="input-ctrl r-img" placeholder="Optional customer photo path (assets/images/...)" value="${esc(img0)}" />
+        <div class="ln-field is-textarea"><textarea class="ln-input r-text" rows="2" placeholder="Customer review...">${esc(r.text || "")}</textarea><span class="ln-bar"></span></div>
+        <div class="ln-field"><input type="text" class="ln-input r-img" placeholder="Optional photo path" value="${esc(img0)}" /><span class="ln-bar"></span></div>
       </div>
-      <button type="button" class="btn-danger btn-xs">×</button>`;
+      <button type="button" class="task-del" aria-label="Remove">×</button>`;
     row.querySelector("button").addEventListener("click", () => row.remove());
     $("reviewsEditorList").appendChild(row);
   }
@@ -526,7 +751,8 @@
   }
 
   function openProductModal(prod = null, isClone = false) {
-    $("prodModalTitle").textContent = !prod ? "Add New Product" : isClone ? "Clone Product" : "Edit Product";
+    closeQuickProdSheet();
+    $("prodModalTitle").textContent = !prod ? "Add Product" : isClone ? "Clone Product" : "Edit Product";
     $("pfId").value = (prod && !isClone) ? (prod.id || "") : "";
     $("pfCat").value = (prod && prod.category_id) || "men";
     $("pfName").value = prod ? (isClone ? `${prod.name} (Copy)` : prod.name) : "";
@@ -544,12 +770,8 @@
     $("pfGallery").value = (prod && Array.isArray(prod.gallery) ? prod.gallery : []).join("\n");
     $("pfVideo").value = (prod && prod.video_url) || "";
     $("pfAudio").value = (prod && prod.audio_url) || "";
-    if ($("pfAudio").value) {
-      $("pfAudioPreview").src = $("pfAudio").value;
-      $("pfAudioPreview").hidden = false;
-    } else {
-      $("pfAudioPreview").hidden = true;
-    }
+    $("pfAudioPreview").hidden = !$("pfAudio").value;
+    if ($("pfAudio").value) $("pfAudioPreview").src = $("pfAudio").value;
     $("pfStory").value = (prod && prod.story) || "";
     $("pfHerbs").value = (prod && Array.isArray(prod.herbs) ? prod.herbs : []).join(", ");
     $("pfActive").checked = prod ? Boolean(prod.is_active) : true;
@@ -563,15 +785,12 @@
 
     $("variantsEditorList").innerHTML = "";
     (prod && Array.isArray(prod.variants) ? prod.variants : []).forEach(addVariantRow);
-
     $("faqsEditorList").innerHTML = "";
     (prod && Array.isArray(prod.faqs) ? prod.faqs : []).forEach(addFaqRow);
-
     $("reviewsEditorList").innerHTML = "";
     (prod && Array.isArray(prod.reviews) ? prod.reviews : []).forEach(addReviewRow);
 
-    $("deleteProdBtn").hidden = !prod || isClone;
-    $("uploadStatusTxt").textContent = "Auto-converts photos to WebP";
+    $("uploadStatusTxt").textContent = "Auto WebP";
     $("prodModalBackdrop").hidden = false;
   }
 
@@ -652,11 +871,10 @@
       const id = payload.id || `${slugify(payload.name)}-${Date.now().toString(36).slice(-3)}`;
       const rec = { ...payload, id, is_active: payload.is_active ? 1 : 0, featured: payload.featured ? 1 : 0 };
       const idx = state.products.findIndex((x) => x.id === id);
-      if (idx >= 0) state.products[idx] = rec;
-      else state.products.unshift(rec);
+      if (idx >= 0) state.products[idx] = rec; else state.products.unshift(rec);
       closeProductModal();
-      renderProducts();
-      showToast("Product saved (Local Preview)");
+      renderProductsGrid();
+      showToast("Product saved (Preview)");
       return;
     }
 
@@ -667,53 +885,18 @@
         body: JSON.stringify(payload)
       });
       closeProductModal();
-      await loadProducts();
-      showToast("Product saved & live on storefront!");
-    } catch (err) {
-      showToast(err.message);
-    }
+      await refreshAllLiveData(false);
+      showToast("Product live on storefront!");
+    } catch (err) { showToast(err.message); }
   }
 
-  async function handleDeleteProduct() {
-    const id = $("pfId").value.trim();
-    if (!id || !confirm("Is product ko permanently delete karein?")) return;
-    if (state.demoMode) {
-      state.products = state.products.filter((p) => p.id !== id);
-      closeProductModal();
-      renderProducts();
-      showToast("Deleted (Local Preview)");
-      return;
-    }
-    try {
-      await api(`/api/admin/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      closeProductModal();
-      await loadProducts();
-      showToast("Product deleted");
-    } catch (err) {
-      showToast(err.message);
-    }
-  }
-
-  /* ==================== ONE-SCREEN ORDER COMMAND CENTRE ==================== */
-  async function loadOrders() {
-    const st = state.ordStatusFilter;
-    const q = ($("ordSearchInput").value || "").trim();
-    const res = await api(`/api/admin/orders?status=${encodeURIComponent(st)}&q=${encodeURIComponent(q)}`);
-    state.orders = res.orders || [];
-    updatePendingBadges();
-    renderOrders();
-  }
-
+  /* ==================== VIEW C: ORDERS (NEW / SHIPPED / ALL) ==================== */
   function nextOrderStep(cur) {
-    if (cur === "pending") return { next: "confirmed", label: "✓ Confirm Order" };
-    if (cur === "confirmed") return { next: "packed", label: "📦 Mark Packed" };
-    if (cur === "packed") return { next: "dispatched", label: "🚚 Mark Dispatched" };
-    if (cur === "dispatched") return { next: "delivered", label: "✅ Mark Delivered" };
+    if (cur === "pending") return { next: "confirmed", label: "✓ Confirm" };
+    if (cur === "confirmed") return { next: "packed", label: "📦 Packed" };
+    if (cur === "packed") return { next: "dispatched", label: "🚚 Dispatched" };
+    if (cur === "dispatched") return { next: "delivered", label: "✅ Delivered" };
     return null;
-  }
-
-  function buildTrackUrl(orderId) {
-    return `${window.location.origin}/#info-track`;
   }
 
   function openWaMessage(phone, msg) {
@@ -722,83 +905,81 @@
   }
 
   function renderOrders() {
-    const wrap = $("ordersList");
+    const sub = state.subTab.orders;
     const q = ($("ordSearchInput").value || "").trim().toLowerCase();
-    const filtered = state.orders.filter((o) => {
-      if (state.ordStatusFilter !== "all" && o.order_status !== state.ordStatusFilter) return false;
+    const list = state.orders.filter((o) => {
+      if (sub === "new" && !(o.order_status === "pending" || o.order_status === "confirmed")) return false;
+      if (sub === "shipped" && !(o.order_status === "packed" || o.order_status === "dispatched")) return false;
       if (q && !`${o.id} ${o.customer_name} ${o.customer_phone} ${o.city} ${o.pincode} ${o.awb_number || ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
-    if (!filtered.length) {
-      wrap.innerHTML = '<div class="empty-msg">Is filter mein koi order nahi hai.</div>';
+    const wrap = $("ordersList");
+    if (!list.length) {
+      wrap.innerHTML = `<div class="empty-msg">Is section (${esc(sub.toUpperCase())}) mein abhi koi order nahi hai.</div>`;
       return;
     }
 
     const flowSteps = ["confirmed", "packed", "dispatched", "delivered"];
-    const statuses = ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled"];
-
-    wrap.innerHTML = filtered.map((o) => {
-      const itemsHtml = (o.items || [])
-        .map((it) => `• ${esc(it.product_name)} (${esc(it.variant_label)}) × ${esc(it.qty)} — <strong>${fmtMoney(it.line_total)}</strong>`)
-        .join("<br>");
+    wrap.innerHTML = list.map((o) => {
+      const itemsHtml = (o.items || []).map((it) => `• ${esc(it.product_name)} (${esc(it.variant_label)}) ×${esc(it.qty)} — <strong>${fmtMoney(it.line_total)}</strong>`).join("<br>");
       const curIdx = flowSteps.indexOf(o.order_status);
-      const nextAction = nextOrderStep(o.order_status);
-
+      const nextAct = nextOrderStep(o.order_status);
       return `
         <article class="order-card" data-oid="${esc(o.id)}">
           <div class="order-top">
             <div>
               <span class="order-id">${esc(o.id)}</span>
-              <small style="display:block;color:var(--ink-muted);">${esc(o.created_at || "")}</small>
+              <small style="display:block;font-size:10.5px;color:var(--ink-muted);">${esc(o.created_at || "")}</small>
             </div>
             <div class="order-badges">
               <span class="st-pill st-${esc(o.payment_status)}">${esc(o.payment_mode)} · ${esc(o.payment_status)}</span>
               <span class="st-pill st-${esc(o.order_status)}">${esc(o.order_status)}</span>
-              <strong style="font-family:var(--font-serif);font-size:17px;">${fmtMoney(o.total_amount)}</strong>
+              <strong style="font-family:var(--font-serif);font-size:16.5px;">${fmtMoney(o.total_amount)}</strong>
             </div>
           </div>
 
           <div class="order-stepper">
-            ${flowSteps.map((st, idx) => `<span class="order-step-pill ${idx <= curIdx ? "is-done" : ""}">${esc(st)}</span>`).join("")}
+            ${flowSteps.map((s, idx) => `<span class="order-step-pill ${idx <= curIdx ? "is-done" : ""}">${esc(s)}</span>`).join("")}
           </div>
 
           <div class="order-body">
             <div><strong>${esc(o.customer_name)}</strong> · +91 ${esc(o.customer_phone)}</div>
-            <div>${esc(o.address_line)}, ${esc(o.city)}, ${esc(o.state || "")} - <strong>${esc(o.pincode)}</strong></div>
-            <div class="order-items-box">${itemsHtml || "No line items"}</div>
+            <div>${esc(o.address_line)}, ${esc(o.city)} - <strong>${esc(o.pincode)}</strong></div>
+            <div class="order-items-box">${itemsHtml || "No items"}</div>
           </div>
 
-          <div class="order-controls-grid">
-            <select class="input-ctrl ord-status">
-              ${statuses.map((s) => `<option value="${s}" ${o.order_status === s ? "selected" : ""}>Status: ${s.toUpperCase()}</option>`).join("")}
-            </select>
-            <select class="input-ctrl ord-pay">
-              ${["pending", "paid", "failed", "refunded"].map((s) => `<option value="${s}" ${o.payment_status === s ? "selected" : ""}>Pay: ${s.toUpperCase()}</option>`).join("")}
-            </select>
-            <input type="text" class="input-ctrl ord-courier" list="courierDatalist" placeholder="Courier (Delhivery...)" value="${esc(o.courier_name || "")}" />
-            <input type="text" class="input-ctrl ord-awb" placeholder="AWB / Tracking No." value="${esc(o.awb_number || "")}" />
+          <div class="pair-grid">
+            <div class="ln-field">
+              <input type="text" class="ln-input ord-courier" list="courierDatalist" placeholder="Courier (Delhivery)" value="${esc(o.courier_name || "")}" />
+              <span class="ln-bar"></span>
+            </div>
+            <div class="ln-field">
+              <input type="text" class="ln-input ord-awb" placeholder="AWB / Tracking No." value="${esc(o.awb_number || "")}" />
+              <span class="ln-bar"></span>
+            </div>
           </div>
 
           <div class="order-action-strip">
-            ${nextAction ? `<button type="button" class="btn-primary btn-xs act-next" data-next="${nextAction.next}">${nextAction.label}</button>` : ""}
-            <button type="button" class="btn-secondary btn-xs act-save">Save Changes</button>
+            ${nextAct ? `<button type="button" class="btn-primary btn-xs act-next" data-next="${nextAct.next}">${nextAct.label}</button>` : ""}
+            <button type="button" class="btn-secondary btn-xs act-save">Save AWB</button>
             <button type="button" class="btn-wa btn-xs act-wa-confirm">WA Confirm</button>
-            <button type="button" class="btn-wa btn-xs act-wa-dispatch">WA Dispatch</button>
+            <button type="button" class="btn-wa btn-xs act-wa-dispatch">WA Track</button>
             ${o.payment_mode === "COD" && o.order_status !== "delivered" && o.order_status !== "cancelled"
-              ? '<button type="button" class="btn-secondary btn-xs act-cod-upi">Offer UPI Disc</button>'
-              : ""}
+              ? '<button type="button" class="btn-secondary btn-xs act-cod-upi">Offer UPI</button>' : ""}
             <button type="button" class="btn-ghost btn-xs act-label">4×6 Label</button>
-            <button type="button" class="btn-ghost btn-xs act-invoice">GST Invoice</button>
+            <button type="button" class="btn-ghost btn-xs act-invoice">Invoice</button>
           </div>
+
+          ${o.order_status !== "cancelled" && o.order_status !== "delivered" ? `
+            <div class="slide-danger-wrap" style="height:32px;">
+              <span class="slide-danger-label" style="font-size:10px;">Slide Right to Cancel &amp; Restore Stock →</span>
+              <input type="range" class="slide-danger-range act-cancel-slider" min="0" max="100" value="0" />
+            </div>` : ""}
         </article>`;
     }).join("") + `
       <datalist id="courierDatalist">
-        <option value="Delhivery"></option>
-        <option value="DTDC"></option>
-        <option value="India Post"></option>
-        <option value="BlueDart"></option>
-        <option value="Shiprocket"></option>
+        <option value="Delhivery"></option><option value="DTDC"></option><option value="India Post"></option><option value="BlueDart"></option><option value="Shiprocket"></option>
       </datalist>`;
 
     wrap.querySelectorAll(".order-card").forEach((card) => {
@@ -806,19 +987,19 @@
       const o = state.orders.find((x) => x.id === oid);
       if (!o) return;
 
-      const patchOrder = async (overrideStatus) => {
+      const patchOrd = async (overrideStatus) => {
         const payload = {
           id: oid,
-          order_status: overrideStatus || card.querySelector(".ord-status").value,
-          payment_status: card.querySelector(".ord-pay").value,
+          order_status: overrideStatus || o.order_status,
           courier_name: card.querySelector(".ord-courier").value.trim(),
           awb_number: card.querySelector(".ord-awb").value.trim()
         };
+        haptic(10);
         if (state.demoMode) {
           Object.assign(o, payload);
-          updatePendingBadges();
+          updatePendingCounts();
           renderOrders();
-          showToast(`Order ${oid} -> ${payload.order_status.toUpperCase()} (Preview)`);
+          showToast(`${oid} -> ${payload.order_status.toUpperCase()} (Preview)`);
           return;
         }
         try {
@@ -828,48 +1009,210 @@
             body: JSON.stringify(payload)
           });
           Object.assign(o, payload);
-          updatePendingBadges();
+          updatePendingCounts();
           renderOrders();
-          showToast(`Order ${oid} updated -> ${payload.order_status.toUpperCase()}`);
-        } catch (err) {
-          showToast(err.message);
-        }
+          showToast(`${oid} updated -> ${payload.order_status.toUpperCase()}`);
+        } catch (err) { showToast(err.message); }
       };
 
-      const nextBtn = card.querySelector(".act-next");
-      if (nextBtn) nextBtn.addEventListener("click", () => patchOrder(nextBtn.getAttribute("data-next")));
-      card.querySelector(".act-save").addEventListener("click", () => patchOrder(null));
+      const nb = card.querySelector(".act-next");
+      if (nb) nb.addEventListener("click", () => patchOrd(nb.getAttribute("data-next")));
+      card.querySelector(".act-save").addEventListener("click", () => patchOrd(null));
 
+      const trackLink = `${window.location.origin}/#info-track`;
       card.querySelector(".act-wa-confirm").addEventListener("click", () => {
-        const itemLines = (o.items || []).map((i) => `• ${i.product_name} (${i.variant_label}) ×${i.qty}`).join("\n");
-        openWaMessage(o.customer_phone,
-          `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* confirm ho gaya hai!\n\n${itemLines}\nTotal: *${fmtMoney(o.total_amount)}* (${o.payment_mode})\n\nFresh small-batch dispatch 1–2 working days mein hoga.\nLive Track: ${buildTrackUrl(o.id)}`
-        );
+        const lines = (o.items || []).map((i) => `• ${i.product_name} (${i.variant_label}) ×${i.qty}`).join("\n");
+        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* confirm ho gaya hai!\n\n${lines}\nTotal: *${fmtMoney(o.total_amount)}* (${o.payment_mode})\n\nLive Track: ${trackLink}`);
       });
-
       card.querySelector(".act-wa-dispatch").addEventListener("click", () => {
         const cour = card.querySelector(".ord-courier").value.trim() || o.courier_name || "Courier Partner";
         const awb = card.querySelector(".ord-awb").value.trim() || o.awb_number || "Updating soon";
-        openWaMessage(o.customer_phone,
-          `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* dispatch ho gaya hai!\n\nCourier: *${cour}*\nAWB / Tracking No: *${awb}*\nLive Status: ${buildTrackUrl(o.id)}`
-        );
+        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* dispatch ho gaya hai!\n\nCourier: *${cour}*\nAWB: *${awb}*\nTrack: ${trackLink}`);
       });
-
       const codBtn = card.querySelector(".act-cod-upi");
       if (codBtn) {
         codBtn.addEventListener("click", () => {
           const saveAmt = Number(state.settings.online_discount) || 30;
-          openWaMessage(o.customer_phone,
-            `Namaste ${o.customer_name} ji 🌿\nAapke COD order *${o.id}* (${fmtMoney(o.total_amount)}) par agar aap UPI prepaid karna chahein toh aapko turant *₹${saveAmt} extra savings* + priority dispatch milega. Reply karein UPI QR ke liye!`
-          );
+          openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapke COD order *${o.id}* (${fmtMoney(o.total_amount)}) ko UPI prepaid karne par aapko turant *₹${saveAmt} savings* + fast dispatch milega. UPI QR ke liye reply karein!`);
         });
       }
-
       card.querySelector(".act-label").addEventListener("click", () => printShippingLabel(o));
       card.querySelector(".act-invoice").addEventListener("click", () => printInvoice(o));
+
+      const cs = card.querySelector(".act-cancel-slider");
+      if (cs) {
+        cs.addEventListener("change", () => {
+          if (Number(cs.value) >= 90) patchOrd("cancelled");
+          else cs.value = "0";
+        });
+      }
     });
   }
 
+  /* ==================== VIEW D: SALES -> OVERVIEW (7-DAY CHART + INVOICE REGISTER) ==================== */
+  function renderSalesOverview() {
+    const now = Date.now();
+    const todayStr = todayIso();
+    const filtered = state.orders.filter((o) => {
+      if (o.order_status === "cancelled") return false;
+      if (state.salesMode !== "all" && o.payment_mode !== state.salesMode) return false;
+      const dStr = String(o.created_at || "").slice(0, 10);
+      if (state.salesRange === "today") return dStr === todayStr;
+      if (state.salesRange === "7d" || state.salesRange === "30d") {
+        const dt = new Date(dStr).getTime();
+        if (!dt) return true;
+        const days = state.salesRange === "7d" ? 7 : 30;
+        return (now - dt) <= days * 86400000;
+      }
+      return true;
+    });
+
+    const totalSum = filtered.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    $("salesRangeTotal").textContent = fmtMoney(totalSum);
+    $("salesInvCount").textContent = `${filtered.length} bills`;
+
+    // Build 7-day trend buckets
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      const iso = d.toISOString().slice(0, 10);
+      const lbl = d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 3);
+      const val = state.orders
+        .filter((o) => o.order_status !== "cancelled" && String(o.created_at || "").slice(0, 10) === iso && (state.salesMode === "all" || o.payment_mode === state.salesMode))
+        .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+      days.push({ lbl, val });
+    }
+    const maxV = Math.max(100, ...days.map((d) => d.val));
+    $("salesTrendChart").innerHTML = days.map((d) => {
+      const pct = Math.max(6, Math.round((d.val / maxV) * 80));
+      return `
+        <div class="trend-col">
+          <span class="trend-val">${d.val > 0 ? "₹" + d.val : ""}</span>
+          <span class="trend-bar" style="height:${pct}%"></span>
+          <span class="trend-day">${esc(d.lbl)}</span>
+        </div>`;
+    }).join("");
+
+    const invWrap = $("salesInvoiceList");
+    invWrap.innerHTML = filtered.length
+      ? filtered.slice(0, 40).map((o) => `
+          <div class="simple-row">
+            <div>
+              <strong>${esc(o.id)}</strong> · ${esc(o.customer_name)}
+              <small>${esc(o.payment_mode)} · ${esc(o.city || "")} · ${esc(String(o.created_at || "").slice(0, 10))}</small>
+            </div>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <strong style="font-family:var(--font-serif);">${fmtMoney(o.total_amount)}</strong>
+              <button type="button" class="btn-ghost btn-xs" data-print-inv="${esc(o.id)}">PDF</button>
+            </div>
+          </div>`).join("")
+      : '<div class="empty-msg">Is filter mein koi invoice nahi hai.</div>';
+
+    invWrap.querySelectorAll("[data-print-inv]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const ord = state.orders.find((x) => x.id === b.getAttribute("data-print-inv"));
+        if (ord) printInvoice(ord);
+      });
+    });
+  }
+
+  /* ==================== CUSTOMERS & REFILL ==================== */
+  function bindWaRefillButtons(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-wa-refill]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ph = btn.getAttribute("data-wa-refill");
+        const nm = btn.getAttribute("data-wa-name") || "";
+        openWaMessage(ph, `Namaste ${nm ? nm + " ji " : ""}🌿\nUmeed hai aapka pichhla Dharatatva batch pasand aaya hoga! Naya fresh small-batch ready hai — refill ke liye yahan dekhein: ${window.location.origin}`);
+      });
+    });
+  }
+
+  function renderCustomers() {
+    const q = ($("custSearchInput").value || "").trim().toLowerCase();
+    const list = state.customers.filter((c) => !q || `${c.name} ${c.phone} ${c.last_city}`.toLowerCase().includes(q));
+    $("custTotalPill").textContent = String(list.length);
+    const wrap = $("customersList");
+    wrap.innerHTML = list.length
+      ? list.map((c) => `
+          <div class="simple-row">
+            <div><strong>${esc(c.name || "Customer")}</strong> · +91 ${esc(c.phone)}<small>${esc(c.last_city || "India")} · ${esc(c.total_orders || 1)} orders · ${fmtMoney(c.total_spent || 0)}</small></div>
+            <button type="button" class="btn-wa btn-xs" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name || "")}">WA Refill</button>
+          </div>`).join("")
+      : '<div class="empty-msg">Koi customer record nahi mila.</div>';
+    bindWaRefillButtons(wrap);
+  }
+
+  /* ==================== STORE & SETTINGS SHEET (HEADER TAP) ==================== */
+  function openSettingsSheet() {
+    haptic(8);
+    const s = state.settings;
+    $("setCodEnabled").checked = String(s.cod_enabled ?? "1") !== "0";
+    $("setShowCoupon").checked = String(s.show_coupon_on_checkout ?? "1") !== "0";
+    $("setCodMsg").value = s.cod_unavail_msg || "";
+    $("codMsgWrap").hidden = $("setCodEnabled").checked;
+    $("setCodFee").value = s.cod_fee || "40";
+    $("setOnlineDisc").value = s.online_discount || "0";
+    $("setFreeShip").value = s.free_shipping_min || "499";
+    $("setShipFee").value = s.shipping_fee || "50";
+    $("setWa").value = s.whatsapp_phone || "";
+    $("setCareEmail").value = s.care_email || "care@dharatatva.com";
+    $("setSanctumHours").value = s.sanctum_hours || "Mon–Sat · 9:30 AM – 6:30 PM";
+    $("setGstin").value = s.gstin || "URP";
+    $("setAddr").value = s.sender_address || "";
+    $("setAmbientAudio").value = s.ambient_audio_url || "";
+    $("ambientAudioPreview").hidden = !$("setAmbientAudio").value;
+    if ($("setAmbientAudio").value) $("ambientAudioPreview").src = $("setAmbientAudio").value;
+
+    renderCouponsList();
+    fillCmsEditorForKey($("cmsPageSelect").value || "about");
+    $("settingsBackdrop").hidden = false;
+  }
+
+  function closeSettingsSheet() {
+    haptic(8);
+    $("settingsBackdrop").hidden = true;
+  }
+
+  function renderCouponsList() {
+    const wrap = $("couponsList");
+    wrap.innerHTML = state.coupons.length
+      ? state.coupons.map((c) => `
+          <div class="simple-row">
+            <div><strong>${esc(c.code)}</strong> · ${c.type === "percent" ? `${esc(c.value)}% OFF` : `${fmtMoney(c.value)} OFF`}<small>Min ${fmtMoney(c.min_order || 0)} · Max ${fmtMoney(c.max_discount || 0)}</small></div>
+            <button type="button" class="btn-danger btn-xs" data-del-cp="${esc(c.code)}">Del</button>
+          </div>`).join("")
+      : '<div class="empty-msg">Abhi koi coupon nahi bana hai.</div>';
+
+    wrap.querySelectorAll("[data-del-cp]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const code = btn.getAttribute("data-del-cp");
+        if (state.demoMode) {
+          state.coupons = state.coupons.filter((x) => x.code !== code);
+          renderCouponsList();
+          showToast(`Deleted ${code}`);
+          return;
+        }
+        try {
+          await api(`/api/admin/coupons?code=${encodeURIComponent(code)}`, { method: "DELETE" });
+          state.coupons = state.coupons.filter((x) => x.code !== code);
+          renderCouponsList();
+          showToast(`Coupon ${code} deleted`);
+        } catch (err) { showToast(err.message); }
+      });
+    });
+  }
+
+  function fillCmsEditorForKey(key) {
+    const pg = state.pages[key] || {};
+    $("cmsHeroTitle").value = pg.heroTitle || "";
+    $("cmsChips").value = Array.isArray(pg.chips) ? pg.chips.join(", ") : "";
+    $("cmsHeroBody").value = pg.heroBody || "";
+    $("cmsCalloutTitle").value = pg.calloutTitle || "";
+    $("cmsCalloutText").value = pg.calloutText || "";
+  }
+
+  /* ==================== PRINT 4x6 LABEL, GST INVOICE & CSV ==================== */
   function printShippingLabel(o) {
     const w = window.open("", "_blank", "width=460,height=680");
     if (!w) return;
@@ -880,7 +1223,7 @@
       .box { border: 2px solid #111; padding: 12px; }
       .top { display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #111; padding-bottom: 8px; }
       .brand { font-family: Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: 2px; }
-      .cod { font-size: 16px; font-weight: 800; padding: 4px 10px; border: 2px solid #111; }
+      .cod { font-size: 15px; font-weight: 800; padding: 4px 10px; border: 2px solid #111; }
       .sec { padding: 10px 0; border-bottom: 1px dashed #666; font-size: 13px; line-height: 1.45; }
       .pin { font-size: 22px; font-weight: 800; letter-spacing: 2px; margin-top: 4px; }
     </style></head><body>
@@ -900,15 +1243,7 @@
     const w = window.open("", "_blank", "width=780,height=920");
     if (!w) return;
     const rows = (o.items || []).map((i, idx) => `
-      <tr>
-        <td>${idx + 1}</td>
-        <td>${esc(i.product_name)} (${esc(i.variant_label)})</td>
-        <td>${esc(i.hsn_code || "30049011")}</td>
-        <td>${esc(i.gst_rate || 12)}%</td>
-        <td>${esc(i.qty)}</td>
-        <td>${fmtMoney(i.unit_price)}</td>
-        <td>${fmtMoney(i.line_total)}</td>
-      </tr>`).join("");
+      <tr><td>${idx + 1}</td><td>${esc(i.product_name)} (${esc(i.variant_label)})</td><td>${esc(i.hsn_code || "30049011")}</td><td>${esc(i.gst_rate || 12)}%</td><td>${esc(i.qty)}</td><td>${fmtMoney(i.unit_price)}</td><td>${fmtMoney(i.line_total)}</td></tr>`).join("");
     w.document.write(`<!doctype html><html><head><title>Invoice ${esc(o.id)}</title><style>
       body { font-family: Arial, sans-serif; padding: 28px; color: #1C140C; }
       h1 { margin: 0 0 4px 0; font-family: Georgia, serif; letter-spacing: 2px; }
@@ -921,7 +1256,7 @@
       <div>${esc(state.settings.sender_address)} | GST / Tax: ${esc(state.settings.gstin || "URP")}</div>
       <hr style="margin:14px 0;" />
       <div style="display:flex;justify-content:space-between;font-size:13px;">
-        <div><strong>Bill To:</strong><br>${esc(o.customer_name)}<br>${esc(o.address_line)}, ${esc(o.city)}, ${esc(o.state || "")} - ${esc(o.pincode)}<br>+91 ${esc(o.customer_phone)}</div>
+        <div><strong>Bill To:</strong><br>${esc(o.customer_name)}<br>${esc(o.address_line)}, ${esc(o.city)} - ${esc(o.pincode)}<br>+91 ${esc(o.customer_phone)}</div>
         <div style="text-align:right;"><strong>Invoice #:</strong> ${esc(o.id)}<br><strong>Date:</strong> ${esc(o.created_at || "")}<br><strong>Payment:</strong> ${esc(o.payment_mode)} (${esc(o.payment_status)})</div>
       </div>
       <table><thead><tr><th>#</th><th>Product</th><th>HSN</th><th>GST</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
@@ -936,115 +1271,6 @@
     w.document.close();
   }
 
-  /* ==================== CUSTOMERS & REFILL ==================== */
-  async function loadCustomers() {
-    const res = await api("/api/admin/customers");
-    state.customers = res.customers || [];
-    renderCustomers();
-  }
-
-  function bindWaRefillButtons(root) {
-    if (!root) return;
-    root.querySelectorAll("[data-wa-refill]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const ph = btn.getAttribute("data-wa-refill");
-        const nm = btn.getAttribute("data-wa-name") || "";
-        openWaMessage(ph,
-          `Namaste ${nm ? nm + " ji " : ""}🌿\nUmeed hai aapka pichhla Dharatatva batch aapko pasand aaya hoga! Naya fresh small-batch ready hai — refill order ke liye yahan dekhein: ${window.location.origin}`
-        );
-      });
-    });
-  }
-
-  function renderCustomers() {
-    const q = ($("custSearchInput").value || "").trim().toLowerCase();
-    const list = state.customers.filter((c) => !q || `${c.name} ${c.phone} ${c.last_city}`.toLowerCase().includes(q));
-    const wrap = $("customersList");
-    wrap.innerHTML = list.length
-      ? list.map((c) => `
-          <div class="simple-row">
-            <div>
-              <strong>${esc(c.name || "Customer")}</strong> · +91 ${esc(c.phone)}
-              <small>${esc(c.last_city || "India")} · ${esc(c.total_orders || 1)} orders · Total ${fmtMoney(c.total_spent || 0)}</small>
-            </div>
-            <button type="button" class="btn-wa btn-xs" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name || "")}">WhatsApp Refill</button>
-          </div>`).join("")
-      : '<div class="empty-msg">Koi customer record nahi mila.</div>';
-    bindWaRefillButtons(wrap);
-  }
-
-  /* ==================== STORE SETTINGS, COUPONS, GLOBAL SOUND & CMS PAGES ==================== */
-  async function loadCouponsAndSettings() {
-    const res = await api("/api/admin/coupons");
-    state.coupons = res.coupons || [];
-    state.settings = Object.assign({}, state.settings, res.settings || {});
-    try { state.pages = JSON.parse(state.settings.pages_json || "{}") || {}; } catch { state.pages = {}; }
-    renderStoreAndPages();
-  }
-
-  function fillCmsEditorForKey(key) {
-    const pg = state.pages[key] || {};
-    $("cmsHeroTitle").value = pg.heroTitle || "";
-    $("cmsChips").value = Array.isArray(pg.chips) ? pg.chips.join(", ") : "";
-    $("cmsHeroBody").value = pg.heroBody || "";
-    $("cmsCalloutTitle").value = pg.calloutTitle || "";
-    $("cmsCalloutText").value = pg.calloutText || "";
-  }
-
-  function renderStoreAndPages() {
-    const s = state.settings;
-    $("setWa").value = s.whatsapp_phone || "";
-    $("setCareEmail").value = s.care_email || "care@dharatatva.com";
-    $("setSanctumHours").value = s.sanctum_hours || "Mon–Sat · 9:30 AM – 6:30 PM";
-    $("setGstin").value = s.gstin || "URP";
-    $("setCodEnabled").value = String(s.cod_enabled ?? "1") === "0" ? "0" : "1";
-    $("setShowCoupon").value = String(s.show_coupon_on_checkout ?? "1") === "0" ? "0" : "1";
-    $("setOnlineDisc").value = s.online_discount || "0";
-    $("setCodFee").value = s.cod_fee || "40";
-    $("setFreeShip").value = s.free_shipping_min || "499";
-    $("setShipFee").value = s.shipping_fee || "50";
-    $("setAddr").value = s.sender_address || "";
-    $("setAmbientAudio").value = s.ambient_audio_url || "";
-    if ($("setAmbientAudio").value) {
-      $("ambientAudioPreview").src = $("setAmbientAudio").value;
-      $("ambientAudioPreview").hidden = false;
-    } else {
-      $("ambientAudioPreview").hidden = true;
-    }
-
-    const cpWrap = $("couponsList");
-    cpWrap.innerHTML = state.coupons.length
-      ? state.coupons.map((c) => `
-          <div class="simple-row">
-            <div>
-              <strong>${esc(c.code)}</strong> · ${c.type === "percent" ? `${esc(c.value)}% OFF` : `${fmtMoney(c.value)} OFF`}
-              <small>Min order ${fmtMoney(c.min_order || 0)} · Max discount ${fmtMoney(c.max_discount || 0)}</small>
-            </div>
-            <button type="button" class="btn-danger btn-xs" data-del-cp="${esc(c.code)}">Delete</button>
-          </div>`).join("")
-      : '<div class="empty-msg">Abhi koi coupon nahi bana hai.</div>';
-
-    cpWrap.querySelectorAll("[data-del-cp]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const code = btn.getAttribute("data-del-cp");
-        if (state.demoMode) {
-          state.coupons = state.coupons.filter((x) => x.code !== code);
-          renderStoreAndPages();
-          showToast(`Deleted ${code} (Preview)`);
-          return;
-        }
-        try {
-          await api(`/api/admin/coupons?code=${encodeURIComponent(code)}`, { method: "DELETE" });
-          await loadCouponsAndSettings();
-          showToast(`Coupon ${code} deleted`);
-        } catch (err) { showToast(err.message); }
-      });
-    });
-
-    fillCmsEditorForKey($("cmsPageSelect").value || "about");
-  }
-
-  /* ==================== CSV & FULL JSON BACKUP EXPORTS ==================== */
   function exportCsv(filename, headers, rows) {
     const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const lines = [headers.map(escCsv).join(",")].concat(rows.map((r) => r.map(escCsv).join(",")));
@@ -1052,186 +1278,224 @@
     showToast(`Exported ${filename}`);
   }
 
-  /* ==================== LOCAL PREVIEW / DEMO DATA ==================== */
+  /* ==================== DEMO DATA ==================== */
   function initDemoData() {
     state.products = [
-      { id: "men-neem-fw", category_id: "men", name: "Neem & Vetiver Face Wash", price: 349, mrp: 420, size_label: "100 ml", stock_qty: 42, batch_no: "DT26-01", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/neem-facewash.webp", gallery: [], video_url: "", audio_url: "", story: "Clarifying neem & cooling khus root cleanser.", herbs: ["Neem Leaf", "Vetiver Root", "Aloe Pulp"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] },
-      { id: "men-kokum-moist", category_id: "men", name: "Kokum & Sandalwood Moisturizer", price: 449, mrp: 540, size_label: "100 g", stock_qty: 8, batch_no: "DT26-02", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/kokum-moisturizer.webp", gallery: [], video_url: "", audio_url: "", story: "Raw cold-pressed kokum butter & sandalwood hydrosol.", herbs: ["Kokum Butter", "Sandalwood", "Ashwagandha"], is_active: 1, featured: 1, variants: [{ label: "100 g", price: 449, mrp: 540, stock_qty: 8 }, { label: "200 g", price: 799, mrp: 980, stock_qty: 14 }], faqs: [], reviews: [] },
-      { id: "health-herbocare", category_id: "health", name: "Herb-O-Care Granules", price: 549, mrp: 650, size_label: "200 g", stock_qty: 28, batch_no: "DT26-03", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/herbocare.webp", gallery: [], video_url: "", audio_url: "", story: "23-herb dark granular Ayurvedic wellness churna.", herbs: ["Ashwagandha", "Triphala", "Tulsi"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] }
+      { id: "men-neem-fw", category_id: "men", name: "Neem & Vetiver Face Wash", price: 349, mrp: 420, size_label: "100 ml", stock_qty: 42, batch_no: "DT26-01", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/neem-facewash.webp", gallery: [], video_url: "", audio_url: "", story: "Clarifying neem & cooling khus root.", herbs: ["Neem Leaf", "Vetiver Root"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] },
+      { id: "men-kokum-moist", category_id: "men", name: "Kokum & Sandalwood Moisturizer", price: 449, mrp: 540, size_label: "100 g", stock_qty: 8, batch_no: "DT26-02", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/kokum-moisturizer.webp", gallery: [], video_url: "", audio_url: "", story: "Raw cold-pressed kokum butter.", herbs: ["Kokum Butter", "Sandalwood"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] },
+      { id: "health-herbocare", category_id: "health", name: "Herb-O-Care Granules", price: 549, mrp: 650, size_label: "200 g", stock_qty: 28, batch_no: "DT26-03", gst_rate: 12, hsn_code: "30049011", image: "../assets/images/herbocare.webp", gallery: [], video_url: "", audio_url: "", story: "23-herb dark granular wellness churna.", herbs: ["Ashwagandha", "Triphala"], is_active: 1, featured: 1, variants: [], faqs: [], reviews: [] }
     ];
     state.orders = [
-      { id: "DT-261220-4821", customer_name: "Ananya Verma", customer_phone: "9826012345", address_line: "42 Vijay Nagar", city: "Indore", state: "MP", pincode: "452010", subtotal: 848, discount: 0, shipping_fee: 0, total_amount: 848, payment_mode: "UPI", payment_status: "paid", order_status: "pending", courier_name: "", awb_number: "", created_at: "2026-12-20 14:15", items: [{ product_name: "Kokum & Sandalwood Moisturizer", variant_label: "100 g", unit_price: 449, qty: 1, line_total: 449 }, { product_name: "Neem & Vetiver Face Wash", variant_label: "100 ml", unit_price: 399, qty: 1, line_total: 399 }] },
-      { id: "DT-261219-3109", customer_name: "Rakesh Mehta", customer_phone: "9893098765", address_line: "18 Arera Colony", city: "Bhopal", state: "MP", pincode: "462016", subtotal: 549, discount: 0, shipping_fee: 40, total_amount: 589, payment_mode: "COD", payment_status: "pending", order_status: "confirmed", courier_name: "Delhivery", awb_number: "", created_at: "2026-12-19 18:40", items: [{ product_name: "Herb-O-Care Granules", variant_label: "200 g", unit_price: 549, qty: 1, line_total: 549 }] }
+      { id: "DT-261220-4821", customer_name: "Ananya Verma", customer_phone: "9826012345", address_line: "42 Vijay Nagar", city: "Indore", state: "MP", pincode: "452010", subtotal: 848, discount: 0, shipping_fee: 0, total_amount: 848, payment_mode: "UPI", payment_status: "paid", order_status: "pending", courier_name: "", awb_number: "", created_at: `${todayIso()} 14:15`, items: [{ product_name: "Kokum & Sandalwood Moisturizer", variant_label: "100 g", unit_price: 449, qty: 1, line_total: 449 }, { product_name: "Neem & Vetiver Face Wash", variant_label: "100 ml", unit_price: 399, qty: 1, line_total: 399 }] },
+      { id: "DT-261219-3109", customer_name: "Rakesh Mehta", customer_phone: "9893098765", address_line: "18 Arera Colony", city: "Bhopal", state: "MP", pincode: "462016", subtotal: 549, discount: 0, shipping_fee: 40, total_amount: 589, payment_mode: "COD", payment_status: "pending", order_status: "confirmed", courier_name: "Delhivery", awb_number: "", created_at: `${todayIso()} 11:10`, items: [{ product_name: "Herb-O-Care Granules", variant_label: "200 g", unit_price: 549, qty: 1, line_total: 549 }] }
     ];
     state.customers = [
       { name: "Ananya Verma", phone: "9826012345", last_city: "Indore", total_orders: 3, total_spent: 2490 },
       { name: "Rakesh Mehta", phone: "9893098765", last_city: "Bhopal", total_orders: 2, total_spent: 1138 }
     ];
-    state.coupons = [
-      { code: "EARTH10", type: "percent", value: 10, min_order: 499, max_discount: 200 },
-      { code: "UPI50", type: "flat", value: 50, min_order: 399, max_discount: 50 }
-    ];
+    state.coupons = [{ code: "EARTH10", type: "percent", value: 10, min_order: 499, max_discount: 200 }];
+    state.tasks = loadLocal("dt_admin_tasks", [
+      { id: "t1", text: "Pack Indore UPI order before 5 PM", tag: "Order", done: false, date: todayIso() },
+      { id: "t2", text: "Check Kokum Butter batch stock", tag: "Stock", done: false, date: todayIso() }
+    ]);
+    state.expenses = loadLocal("dt_admin_expenses", [
+      { id: "e1", title: "Corrugated courier boxes (50 pcs)", amount: 420, category: "Packaging", date: todayIso() }
+    ]);
   }
 
-  function renderAll() {
-    renderDashboard(
-      { todayRevenue: 848, todayOrders: 1, monthRevenue: 1437, monthOrders: 2, activeProducts: state.products.filter((p) => p.is_active).length },
-      state.products.filter((p) => Number(p.stock_qty) <= 10),
-      state.customers,
-      state.orders.slice(0, 5)
-    );
-    renderProducts();
-    renderOrders();
-    renderCustomers();
-    renderStoreAndPages();
-  }
-
-  /* ==================== BOOT & EVENTS ==================== */
+  /* ==================== BOOT & EVENT BINDING ==================== */
   async function boot() {
-    // Nav tabs
-    document.querySelectorAll("[data-tab]").forEach((b) => {
-      b.addEventListener("click", () => setTab(b.getAttribute("data-tab")));
+    state.tasks = loadLocal("dt_admin_tasks", []);
+    state.expenses = loadLocal("dt_admin_expenses", []);
+
+    // Main 3-Tab Floating Pill
+    document.querySelectorAll("[data-main-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic(8);
+        state.mainTab = btn.getAttribute("data-main-tab");
+        syncVisibleView();
+      });
     });
-    $("dashJumpOrdersBtn").addEventListener("click", () => setTab("orders"));
-    $("refreshBtn").addEventListener("click", () => { loadActiveTab(); showToast("Refreshed!"); });
-    $("quickAddProdBtn").addEventListener("click", () => {
-      if (state.activeTab !== "products") setTab("products");
-      openProductModal(null, false);
+
+    // Header Controls
+    $("openSettingsTrigger").addEventListener("click", openSettingsSheet);
+    $("closeSettingsBtn").addEventListener("click", closeSettingsSheet);
+    $("settingsBackdrop").addEventListener("click", (e) => { if (e.target === $("settingsBackdrop")) closeSettingsSheet(); });
+    $("refreshBtn").addEventListener("click", () => { haptic(8); refreshAllLiveData(true); });
+    $("dashPendingPill").addEventListener("click", () => {
+      haptic(8);
+      state.mainTab = "orders";
+      state.subTab.orders = "new";
+      syncVisibleView();
     });
+
+    // Tasks & Voice
+    $("taskAddBtn").addEventListener("click", () => addTask($("taskInput").value));
+    $("taskInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addTask($("taskInput").value); } });
+    $("taskVoiceBtn").addEventListener("click", toggleTaskVoice);
+    $("taskTagRow").querySelectorAll("[data-ttag]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.taskTag = b.getAttribute("data-ttag");
+        $("taskTagRow").querySelectorAll("[data-ttag]").forEach((x) => x.classList.toggle("is-active", x === b));
+      });
+    });
+
+    // Quick & Full Expenses
+    $("quickExpForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addExpenseRecord($("qExpTitle").value, $("qExpAmt").value, "Daily");
+      $("qExpTitle").value = ""; $("qExpAmt").value = "";
+    });
+    $("fullExpForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addExpenseRecord($("expTitle").value, $("expAmount").value, $("expCat").value);
+      $("expTitle").value = ""; $("expAmount").value = "";
+    });
+
+    // Products Grid & Filters
+    $("prodSearchInput").addEventListener("input", renderProductsGrid);
     $("noR2ModeToggle").addEventListener("change", () => {
       state.noR2Mode = $("noR2ModeToggle").checked;
-      showToast(state.noR2Mode ? "Zero-R2 Export Mode ON" : "Cloudflare R2 Upload Mode ON");
+      showToast(state.noR2Mode ? "Zero-R2 Export Mode ON" : "Cloudflare R2 Mode ON");
     });
-
-    // Filters & search
-    $("prodSearchInput").addEventListener("input", renderProducts);
     $("prodCatFilter").querySelectorAll("[data-pcat]").forEach((b) => {
       b.addEventListener("click", () => {
         state.prodCatFilter = b.getAttribute("data-pcat");
         $("prodCatFilter").querySelectorAll("[data-pcat]").forEach((x) => x.classList.toggle("is-active", x === b));
-        renderProducts();
+        renderProductsGrid();
       });
     });
+    $("fabAddProduct").addEventListener("click", () => { haptic(10); openProductModal(null, false); });
 
-    $("ordSearchInput").addEventListener("input", renderOrders);
-    $("ordStatusFilter").querySelectorAll("[data-ost]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.ordStatusFilter = b.getAttribute("data-ost");
-        $("ordStatusFilter").querySelectorAll("[data-ost]").forEach((x) => x.classList.toggle("is-active", x === b));
-        if (state.demoMode) renderOrders();
-        else loadOrders();
-      });
+    // Quick Product Sheet
+    $("closeQuickProdBtn").addEventListener("click", closeQuickProdSheet);
+    $("quickProdBackdrop").addEventListener("click", (e) => { if (e.target === $("quickProdBackdrop")) closeQuickProdSheet(); });
+    $("qpStockDec").addEventListener("click", () => { $("qpStock").value = Math.max(0, (Number($("qpStock").value) || 0) - 1); });
+    $("qpStockInc").addEventListener("click", () => { $("qpStock").value = (Number($("qpStock").value) || 0) + 1; });
+    $("qpSaveBtn").addEventListener("click", saveQuickProdChanges);
+    $("qpFullEditBtn").addEventListener("click", () => {
+      const p = state.products.find((x) => x.id === state.quickProdId);
+      if (p) openProductModal(p, false);
     });
-    $("custSearchInput").addEventListener("input", renderCustomers);
+    $("qpCloneBtn").addEventListener("click", () => {
+      const p = state.products.find((x) => x.id === state.quickProdId);
+      if (p) openProductModal(p, true);
+    });
+    $("qpDeleteSlider").addEventListener("change", () => {
+      if (Number($("qpDeleteSlider").value) >= 90) deleteProductById(state.quickProdId);
+      else $("qpDeleteSlider").value = "0";
+    });
 
-    // Product modal controls
+    // Full Product Editor Modal
     $("closeProdModalBtn").addEventListener("click", closeProductModal);
     $("cancelProdBtn").addEventListener("click", closeProductModal);
+    $("prodModalBackdrop").addEventListener("click", (e) => { if (e.target === $("prodModalBackdrop")) closeProductModal(); });
     $("prodForm").addEventListener("submit", handleSaveProduct);
-    $("deleteProdBtn").addEventListener("click", handleDeleteProduct);
     $("pfImage").addEventListener("input", () => updateImgPreview($("pfImage").value.trim()));
     $("pfAudio").addEventListener("input", () => {
       const u = $("pfAudio").value.trim();
       $("pfAudioPreview").hidden = !u;
       if (u) $("pfAudioPreview").src = u;
     });
-
     $("uploadMainFile").addEventListener("change", async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+      const f = e.target.files && e.target.files[0]; if (!f) return;
       const url = await processAndStoreMedia(f, "products", true);
       if (url) { $("pfImage").value = url; updateImgPreview(url); }
       e.target.value = "";
     });
     $("uploadGalFile").addEventListener("change", async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+      const f = e.target.files && e.target.files[0]; if (!f) return;
       const url = await processAndStoreMedia(f, "gallery", true);
-      if (url) {
-        const cur = $("pfGallery").value.trim();
-        $("pfGallery").value = cur ? `${cur}\n${url}` : url;
-      }
+      if (url) { const cur = $("pfGallery").value.trim(); $("pfGallery").value = cur ? `${cur}\n${url}` : url; }
       e.target.value = "";
     });
     $("uploadVideoFile").addEventListener("change", async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+      const f = e.target.files && e.target.files[0]; if (!f) return;
       const url = await processAndStoreMedia(f, "reels", false);
       if (url) $("pfVideo").value = url;
       e.target.value = "";
     });
     $("uploadAudioFile").addEventListener("change", async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+      const f = e.target.files && e.target.files[0]; if (!f) return;
       const url = await processAndStoreMedia(f, "audio", false);
-      if (url) {
-        $("pfAudio").value = url;
-        $("pfAudioPreview").src = URL.createObjectURL(f);
-        $("pfAudioPreview").hidden = false;
-      }
+      if (url) { $("pfAudio").value = url; $("pfAudioPreview").src = URL.createObjectURL(f); $("pfAudioPreview").hidden = false; }
       e.target.value = "";
     });
     $("micRecordBtn").addEventListener("click", toggleMicRecording);
-
     $("addVariantRowBtn").addEventListener("click", () => addVariantRow({}));
     $("presetLiquidBtn").addEventListener("click", () => {
-      const base = Number.parseInt($("pfPrice").value, 10) || 349;
-      const mrp = Number.parseInt($("pfMrp").value, 10) || Math.round(base * 1.2);
-      addVariantRow({ label: "100 ml", price: base, mrp, stock_qty: 40 });
-      addVariantRow({ label: "200 ml", price: Math.round(base * 1.8), mrp: Math.round(mrp * 1.85), stock_qty: 30 });
+      const b = Number($("pfPrice").value) || 349; const m = Number($("pfMrp").value) || Math.round(b * 1.2);
+      addVariantRow({ label: "100 ml", price: b, mrp: m, stock_qty: 40 });
+      addVariantRow({ label: "200 ml", price: Math.round(b * 1.8), mrp: Math.round(m * 1.85), stock_qty: 30 });
     });
     $("presetJarBtn").addEventListener("click", () => {
-      const base = Number.parseInt($("pfPrice").value, 10) || 449;
-      const mrp = Number.parseInt($("pfMrp").value, 10) || Math.round(base * 1.2);
-      addVariantRow({ label: "100 g", price: base, mrp, stock_qty: 40 });
-      addVariantRow({ label: "200 g", price: Math.round(base * 1.78), mrp: Math.round(mrp * 1.82), stock_qty: 30 });
+      const b = Number($("pfPrice").value) || 449; const m = Number($("pfMrp").value) || Math.round(b * 1.2);
+      addVariantRow({ label: "100 g", price: b, mrp: m, stock_qty: 40 });
+      addVariantRow({ label: "200 g", price: Math.round(b * 1.78), mrp: Math.round(m * 1.82), stock_qty: 30 });
     });
     $("addFaqRowBtn").addEventListener("click", () => addFaqRow({}));
     $("addRevRowBtn").addEventListener("click", () => addReviewRow({}));
 
-    // Global Ambient Sound Upload
+    // Orders & Sales Filters
+    $("ordSearchInput").addEventListener("input", renderOrders);
+    $("custSearchInput").addEventListener("input", renderCustomers);
+    $("salesRangeChips").querySelectorAll("[data-srange]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.salesRange = b.getAttribute("data-srange");
+        $("salesRangeChips").querySelectorAll("[data-srange]").forEach((x) => x.classList.toggle("is-active", x === b));
+        renderSalesOverview();
+      });
+    });
+    $("salesRangeChips").querySelectorAll("[data-smode]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.salesMode = b.getAttribute("data-smode");
+        $("salesRangeChips").querySelectorAll("[data-smode]").forEach((x) => x.classList.toggle("is-active", x === b));
+        renderSalesOverview();
+      });
+    });
+
+    // Settings Sheet Switches & Forms
+    $("setCodEnabled").addEventListener("change", () => {
+      haptic(8);
+      $("codMsgWrap").hidden = $("setCodEnabled").checked;
+    });
     $("uploadAmbientAudio").addEventListener("change", async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+      const f = e.target.files && e.target.files[0]; if (!f) return;
       const url = await processAndStoreMedia(f, "audio", false);
-      if (url) {
-        $("setAmbientAudio").value = url;
-        $("ambientAudioPreview").src = URL.createObjectURL(f);
-        $("ambientAudioPreview").hidden = false;
-      }
+      if (url) { $("setAmbientAudio").value = url; $("ambientAudioPreview").src = URL.createObjectURL(f); $("ambientAudioPreview").hidden = false; }
       e.target.value = "";
     });
 
-    // Save Store Settings
     $("settingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      haptic(10);
       const settings = {
+        cod_enabled: $("setCodEnabled").checked ? "1" : "0",
+        cod_unavail_msg: $("setCodMsg").value.trim(),
+        show_coupon_on_checkout: $("setShowCoupon").checked ? "1" : "0",
+        cod_fee: $("setCodFee").value,
+        online_discount: $("setOnlineDisc").value,
+        free_shipping_min: $("setFreeShip").value,
+        shipping_fee: $("setShipFee").value,
         whatsapp_phone: $("setWa").value.trim().replace(/\D/g, ""),
         care_email: $("setCareEmail").value.trim(),
         sanctum_hours: $("setSanctumHours").value.trim(),
         gstin: $("setGstin").value.trim(),
-        cod_enabled: $("setCodEnabled").value,
-        show_coupon_on_checkout: $("setShowCoupon").value,
-        online_discount: $("setOnlineDisc").value,
-        cod_fee: $("setCodFee").value,
-        free_shipping_min: $("setFreeShip").value,
-        shipping_fee: $("setShipFee").value,
         sender_address: $("setAddr").value.trim(),
         ambient_audio_url: $("setAmbientAudio").value.trim()
       };
       Object.assign(state.settings, settings);
-      if (state.demoMode) { showToast("Settings saved (Local Preview)"); return; }
+      if (state.demoMode) { showToast("Settings saved (Preview)"); return; }
       try {
         await api("/api/admin/coupons", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ settings })
         });
-        showToast("Storefront settings live!");
+        showToast("Store settings live on frontend!");
       } catch (err) { showToast(err.message); }
     });
 
-    // Coupons Form
     $("couponForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = {
@@ -1245,23 +1509,20 @@
         state.coupons = state.coupons.filter((c) => c.code !== payload.code);
         state.coupons.unshift(payload);
         $("cpCode").value = "";
-        renderStoreAndPages();
-        showToast(`Coupon ${payload.code} saved (Preview)`);
+        renderCouponsList();
+        showToast(`Coupon ${payload.code} saved`);
         return;
       }
       try {
-        await api("/api/admin/coupons", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        await api("/api/admin/coupons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         $("cpCode").value = "";
-        await loadCouponsAndSettings();
+        const res = await api("/api/admin/coupons");
+        state.coupons = res.coupons || [];
+        renderCouponsList();
         showToast(`Coupon ${payload.code} active!`);
       } catch (err) { showToast(err.message); }
     });
 
-    // CMS Pages Editor
     $("cmsPageSelect").addEventListener("change", () => fillCmsEditorForKey($("cmsPageSelect").value));
     $("cmsPageForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1273,40 +1534,26 @@
       if (chips.length) entry.chips = chips;
       if ($("cmsCalloutTitle").value.trim()) entry.calloutTitle = $("cmsCalloutTitle").value.trim();
       if ($("cmsCalloutText").value.trim()) entry.calloutText = $("cmsCalloutText").value.trim();
-
       state.pages[key] = entry;
       const pagesJson = JSON.stringify(state.pages);
-      state.settings.pages_json = pagesJson;
-
-      if (state.demoMode) { showToast(`Saved "${key}" page (Local Preview)`); return; }
-      try {
-        await api("/api/admin/coupons", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ settings: { pages_json: pagesJson } })
-        });
-        showToast(`"${key}" page updated live on storefront!`);
-      } catch (err) { showToast(err.message); }
+      await syncSettingPatch({ pages_json: pagesJson });
+      showToast(`"${key}" page updated live!`);
     });
 
-    // Exports & Backups
+    // Exports & Backup
     $("exportOrdersCsvBtn").addEventListener("click", () => {
-      exportCsv(
-        `dharatatva-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+      exportCsv(`dharatatva-orders-${todayIso()}.csv`,
         ["Order ID", "Date", "Customer", "Phone", "City", "Pincode", "Payment", "Pay Status", "Order Status", "Total", "Courier", "AWB"],
-        state.orders.map((o) => [o.id, o.created_at, o.customer_name, o.customer_phone, o.city, o.pincode, o.payment_mode, o.payment_status, o.order_status, o.total_amount, o.courier_name, o.awb_number])
-      );
+        state.orders.map((o) => [o.id, o.created_at, o.customer_name, o.customer_phone, o.city, o.pincode, o.payment_mode, o.payment_status, o.order_status, o.total_amount, o.courier_name, o.awb_number]));
     });
     $("exportCustCsvBtn").addEventListener("click", () => {
-      exportCsv(
-        `dharatatva-customers-${new Date().toISOString().slice(0, 10)}.csv`,
+      exportCsv(`dharatatva-customers-${todayIso()}.csv`,
         ["Name", "Phone", "City", "Total Orders", "Total Spent"],
-        state.customers.map((c) => [c.name, c.phone, c.last_city, c.total_orders, c.total_spent])
-      );
+        state.customers.map((c) => [c.name, c.phone, c.last_city, c.total_orders, c.total_spent]));
     });
     $("backupJsonBtn").addEventListener("click", () => {
-      const dump = { exportedAt: new Date().toISOString(), settings: state.settings, products: state.products, orders: state.orders, customers: state.customers, coupons: state.coupons };
-      triggerLocalDownload(new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" }), `dharatatva-backup-${new Date().toISOString().slice(0, 10)}.json`);
+      const dump = { exportedAt: new Date().toISOString(), settings: state.settings, products: state.products, orders: state.orders, customers: state.customers, coupons: state.coupons, tasks: state.tasks, expenses: state.expenses };
+      triggerLocalDownload(new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" }), `dharatatva-backup-${todayIso()}.json`);
       showToast("Full JSON backup downloaded!");
     });
 
@@ -1315,14 +1562,10 @@
       e.preventDefault();
       $("loginError").hidden = true;
       try {
-        await api("/api/admin/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password: $("adminPassInput").value })
-        });
+        await api("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("adminPassInput").value }) });
         state.demoMode = false;
         showAdminShell();
-        setTab("dashboard");
+        await refreshAllLiveData(false);
       } catch (err) {
         $("loginError").textContent = err.message || "Invalid password";
         $("loginError").hidden = false;
@@ -1335,14 +1578,13 @@
       $("noR2ModeToggle").checked = true;
       initDemoData();
       showAdminShell();
-      setTab("dashboard");
-      showToast("Local Preview open — Auto-WebP, Mic Voice & Order Flow test karein!");
+      syncVisibleView();
+      showToast("Local Preview open!");
     });
 
     $("logoutBtn").addEventListener("click", async () => {
-      if (!state.demoMode) {
-        try { await api("/api/admin/logout", { method: "POST" }); } catch {}
-      }
+      haptic(10);
+      if (!state.demoMode) { try { await api("/api/admin/logout", { method: "POST" }); } catch {} }
       state.demoMode = false;
       showLoginGate();
     });
@@ -1354,15 +1596,13 @@
         const d = await res.json();
         if (d && d.authenticated) {
           showAdminShell();
-          setTab("dashboard");
+          await refreshAllLiveData(false);
           return;
         }
       } else if (res.status === 404 || res.status === 405) {
         $("demoNoticeBox").hidden = false;
       }
-    } catch {
-      $("demoNoticeBox").hidden = false;
-    }
+    } catch { $("demoNoticeBox").hidden = false; }
     showLoginGate();
   }
 

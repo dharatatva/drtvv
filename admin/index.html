@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#EAE0CC" />
-  <title>Dharatatva Admin Command — v33</title>
+  <meta name="theme-color" content="#E8DCC5" />
+  <title>Dharatatva Command — v34</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
-  <link rel="stylesheet" href="admin.css?v=33" />
+  <link rel="stylesheet" href="admin.css?v=34" />
 </head>
-<body>
+<body class="paper-bg">
 
   <!-- ==================== 1. SECURE LOGIN GATE ==================== -->
-  <main id="loginGate" class="login-gate">
+  <main id="loginGate" class="login-gate paper-bg">
     <div class="login-card">
       <div class="login-brand">
         <div class="login-logo-ring" aria-hidden="true">
@@ -23,512 +23,774 @@
           </svg>
         </div>
         <h1>DHARATATVA</h1>
-        <p>One-Screen Apothecary Admin · v33</p>
+        <p>Apothecary Command · v34</p>
       </div>
 
       <form id="loginForm" class="login-form">
-        <label class="field-label" for="adminPassInput">Admin Password</label>
-        <input type="password" id="adminPassInput" class="input-ctrl" placeholder="Enter Cloudflare ADMIN_PASSWORD" autocomplete="current-password" required />
+        <div class="ln-wrap">
+          <label class="ln-label" for="adminPassInput">Admin Password</label>
+          <div class="ln-field">
+            <svg class="ln-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <input type="password" id="adminPassInput" class="ln-input" placeholder="Enter Cloudflare ADMIN_PASSWORD" autocomplete="current-password" required />
+            <span class="ln-bar" aria-hidden="true"></span>
+          </div>
+        </div>
         <button type="submit" id="loginSubmitBtn" class="btn-primary btn-full">Sign In</button>
         <p id="loginError" class="form-error" hidden></p>
       </form>
 
       <div id="demoNoticeBox" class="demo-notice" hidden>
-        <p><strong>Cloudflare D1 abhi connected nahi hai</strong> (ya GitHub preview par hain). Saare features, Auto-WebP converter, Mic recorder &amp; Order workflow test karne ke liye Local Preview kholein:</p>
+        <p><strong>Cloudflare D1 abhi connected nahi hai.</strong> Naya v34 UI, COD/Coupon switches, Voice Tasks aur Auto-WebP test karne ke liye Local Preview kholein:</p>
         <button type="button" id="enterDemoBtn" class="btn-secondary btn-full">Open Local Preview</button>
       </div>
     </div>
   </main>
 
-  <!-- ==================== 2. RESPONSIVE ADMIN SHELL ==================== -->
-  <div id="adminShell" class="admin-shell" hidden>
-    <aside class="sidebar" aria-label="Admin Navigation">
-      <div class="sidebar-brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <div>
-          <strong>DHARATATVA</strong>
-          <small id="modeBadge">Cloudflare D1 Live</small>
-        </div>
+  <!-- ==================== 2. LOCKED SINGLE-COLUMN APP SHELL ==================== -->
+  <div id="adminShell" class="admin-shell paper-bg" hidden>
+    <!-- COMPACT TOP HEADER (Tap Left Brand -> Opens Store & Settings Sheet!) -->
+    <header class="app-header">
+      <button type="button" id="openSettingsTrigger" class="brand-trigger" aria-label="Open Store and Settings">
+        <span class="brand-emblem"><img src="../assets/logo.svg" alt="" /></span>
+        <span class="brand-copy">
+          <strong>Dharatatva</strong>
+          <span>Store &amp; Settings ▾</span>
+        </span>
+      </button>
+
+      <div class="header-right">
+        <span id="topModePill" class="mode-dot-pill">LIVE</span>
+        <button type="button" id="refreshBtn" class="hdr-icon-btn" title="Refresh live data" aria-label="Refresh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+        </button>
+        <button type="button" id="logoutBtn" class="hdr-icon-btn" title="Log out" aria-label="Log out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </button>
       </div>
+    </header>
 
-      <nav class="side-nav">
-        <button type="button" class="nav-btn is-active" data-tab="dashboard"><span>Dashboard</span></button>
-        <button type="button" class="nav-btn" data-tab="products"><span>Products &amp; Media</span></button>
-        <button type="button" class="nav-btn" data-tab="orders"><span>Orders</span><span id="sidePendingBadge" class="nav-badge" hidden>0</span></button>
-        <button type="button" class="nav-btn" data-tab="customers"><span>Customers &amp; Refill</span></button>
-        <button type="button" class="nav-btn" data-tab="store"><span>Store, Audio &amp; Pages</span></button>
-      </nav>
+    <!-- DEDICATED INTERNAL SCROLL STAGE (Zero Browser Pull-to-Refresh!) -->
+    <main id="adminScrollStage" class="admin-scroll-stage">
 
-      <a href="../index.html" target="_blank" rel="noopener" class="btn-secondary btn-full" style="text-decoration:none;">View Storefront ↗</a>
-      <button type="button" id="logoutBtn" class="btn-ghost btn-full">Log Out</button>
-    </aside>
+      <!-- ==================== VIEW A: SHOP -> DATA (DASHBOARD + TASKS + EXPENSES) ==================== -->
+      <section id="view-shop-data" class="view-panel">
+        <!-- Hero Sales Card -->
+        <div class="hero-sales-card">
+          <div class="hero-top-row">
+            <div class="hero-amount-col">
+              <small>Today's Sales</small>
+              <div id="kpiTodayRev" class="hero-amount">₹0</div>
+            </div>
+            <div class="hero-side-pills">
+              <span id="kpiTodayCnt" class="mini-pill">0 orders</span>
+              <button type="button" id="dashPendingPill" class="mini-pill is-warn">0 pending →</button>
+            </div>
+          </div>
 
-    <div class="admin-main">
-      <header class="topbar">
-        <div class="topbar-title-wrap">
-          <h2 id="pageTitle">Dashboard</h2>
-          <span id="topModePill" class="mode-pill">LIVE</span>
-        </div>
-        <div class="topbar-actions">
-          <button type="button" id="refreshBtn" class="btn-ghost btn-sm" title="Refresh">↻ Refresh</button>
-          <button type="button" id="quickAddProdBtn" class="btn-primary btn-sm">+ Product</button>
-        </div>
-      </header>
+          <div class="split-bar-wrap">
+            <div class="split-bar-track">
+              <span id="splitUpiBar" class="split-upi" style="width:60%"></span>
+              <span id="splitCodBar" class="split-cod" style="width:40%"></span>
+            </div>
+            <div class="split-bar-legend">
+              <span><i class="dot-swatch" style="background:var(--forest);"></i>UPI <strong id="kpiUpiTotal">₹0</strong></span>
+              <span><i class="dot-swatch" style="background:#C28636;"></i>COD <strong id="kpiCodTotal">₹0</strong></span>
+            </div>
+          </div>
 
-      <!-- TAB 1: DASHBOARD -->
-      <section id="tab-dashboard" class="tab-panel">
-        <div id="dashPendingBanner" class="alert-banner" hidden>
-          <strong id="dashPendingTxt">0 orders awaiting action</strong>
-          <button type="button" id="dashJumpOrdersBtn" class="btn-primary btn-sm">Process Orders →</button>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card"><small>Today Revenue</small><strong id="kpiTodayRev">₹0</strong><div class="kpi-sub" id="kpiTodayCnt">0 orders</div></div>
-          <div class="kpi-card"><small>30-Day Revenue</small><strong id="kpiMonthRev">₹0</strong><div class="kpi-sub" id="kpiMonthCnt">0 orders</div></div>
-          <div class="kpi-card"><small>Active Products</small><strong id="kpiProdCnt">0</strong><div class="kpi-sub" id="kpiLowStockSub">0 low stock</div></div>
-          <div class="kpi-card"><small>Refill Due (25d+)</small><strong id="kpiRefillCnt">0</strong><div class="kpi-sub">1-tap WhatsApp</div></div>
-        </div>
-
-        <div class="panel-card">
-          <div class="panel-head"><h3>Low Stock Alerts</h3></div>
-          <div id="dashLowStockList" class="simple-list"></div>
+          <div class="hero-sub-grid">
+            <div class="hero-sub-stat"><small>30-Day Sales</small><strong id="kpiMonthRev">₹0</strong></div>
+            <div class="hero-sub-stat"><small>Active Items</small><strong id="kpiProdCnt">0</strong></div>
+            <div class="hero-sub-stat"><small>Low Stock</small><strong id="kpiLowStockCnt">0</strong></div>
+          </div>
         </div>
 
-        <div class="panel-card">
-          <div class="panel-head"><h3>Repeat Order / Refill Due</h3></div>
-          <div id="dashRefillList" class="simple-list"></div>
+        <!-- Today's Tasks & Voice Reminders (Reference Inspired!) -->
+        <div class="dt-card">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Today's Tasks &amp; Reminders</span>
+            <span id="taskCountBadge" class="mini-pill">0 open</span>
+          </div>
+          <div class="task-input-row">
+            <div class="ln-field">
+              <input type="text" id="taskInput" class="ln-input" placeholder="Write or speak a task (e.g. Pack Indore order)..." />
+              <span class="ln-bar" aria-hidden="true"></span>
+            </div>
+            <button type="button" id="taskVoiceBtn" class="mic-circle-btn" aria-label="Speak task" title="Speak task">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+            </button>
+            <button type="button" id="taskAddBtn" class="btn-primary btn-xs">Add</button>
+          </div>
+          <div id="taskTagRow" class="chip-row">
+            <button type="button" class="tag-chip is-active" data-ttag="Today">Today</button>
+            <button type="button" class="tag-chip" data-ttag="Order">Order</button>
+            <button type="button" class="tag-chip" data-ttag="Stock">Stock</button>
+            <button type="button" class="tag-chip" data-ttag="Urgent">Urgent</button>
+          </div>
+          <div id="tasksList" class="task-list"></div>
         </div>
 
-        <div class="panel-card">
-          <div class="panel-head"><h3>Recent Orders</h3></div>
-          <div id="dashRecentOrders" class="simple-list"></div>
+        <!-- Quick Daily Expense Note -->
+        <div class="dt-card">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Today's Expenses</span>
+            <strong id="todayExpTotal" style="font-family:var(--font-serif);font-size:15px;">₹0</strong>
+          </div>
+          <form id="quickExpForm" class="pair-grid" style="align-items:end;">
+            <div class="ln-field">
+              <input type="text" id="qExpTitle" class="ln-input" placeholder="Box / Tape / Courier..." required />
+              <span class="ln-bar" aria-hidden="true"></span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:end;">
+              <div class="ln-field" style="flex:1;">
+                <input type="number" id="qExpAmt" class="ln-input" placeholder="₹ Amount" min="1" required />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+              <button type="submit" class="btn-secondary btn-xs">+ Add</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Low Stock & Refill Alerts -->
+        <div class="dt-card">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Low Stock &amp; Refill Alerts</span>
+            <span id="kpiRefillCnt" class="mini-pill">0 due</span>
+          </div>
+          <div id="dashAlertsList" class="simple-list"></div>
         </div>
       </section>
 
-      <!-- TAB 2: PRODUCTS & MEDIA -->
-      <section id="tab-products" class="tab-panel" hidden>
-        <div class="toolbar-row">
-          <input type="search" id="prodSearchInput" class="input-ctrl" placeholder="Search product name, batch, ID..." />
-          <label class="btn-secondary btn-sm" style="cursor:pointer;">
-            <input type="checkbox" id="noR2ModeToggle" style="accent-color:var(--forest);" /> Zero-R2 Export Mode
-          </label>
+      <!-- ==================== VIEW B: SHOP -> PRODUCTS (3-COLUMN GRID) ==================== -->
+      <section id="view-shop-products" class="view-panel" hidden>
+        <div class="pair-grid" style="align-items:center;">
+          <div class="ln-field">
+            <svg class="ln-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+            <input type="search" id="prodSearchInput" class="ln-input" placeholder="Search product..." />
+            <span class="ln-bar" aria-hidden="true"></span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:7px;">
+            <span style="font-size:10.5px;font-weight:800;color:var(--ink-soft);">Zero-R2</span>
+            <label class="dt-switch" style="width:40px;height:22px;">
+              <input type="checkbox" id="noR2ModeToggle" />
+              <span class="dt-switch-track"></span>
+            </label>
+          </div>
         </div>
-        <div id="prodCatFilter" class="chip-strip">
-          <button type="button" class="filter-chip is-active" data-pcat="all">All</button>
-          <button type="button" class="filter-chip" data-pcat="men">Men</button>
-          <button type="button" class="filter-chip" data-pcat="women">Women</button>
-          <button type="button" class="filter-chip" data-pcat="kids">Kids</button>
-          <button type="button" class="filter-chip" data-pcat="health">Health</button>
+
+        <div id="prodCatFilter" class="chip-row">
+          <button type="button" class="tag-chip is-active" data-pcat="all">All</button>
+          <button type="button" class="tag-chip" data-pcat="men">Men</button>
+          <button type="button" class="tag-chip" data-pcat="women">Women</button>
+          <button type="button" class="tag-chip" data-pcat="kids">Kids</button>
+          <button type="button" class="tag-chip" data-pcat="health">Health</button>
         </div>
-        <div id="productsList" class="prod-grid"></div>
+
+        <div id="productsGrid" class="prod-grid-3"></div>
       </section>
 
-      <!-- TAB 3: ONE-SCREEN ORDER COMMAND CENTRE -->
-      <section id="tab-orders" class="tab-panel" hidden>
-        <div class="toolbar-row">
-          <input type="search" id="ordSearchInput" class="input-ctrl" placeholder="Search Order ID, mobile, customer, AWB..." />
-          <button type="button" id="exportOrdersCsvBtn" class="btn-secondary btn-sm">Export CSV</button>
+      <!-- ==================== VIEW C: ORDERS (NEW / SHIPPED / ALL) ==================== -->
+      <section id="view-orders" class="view-panel" hidden>
+        <div style="display:flex;align-items:end;gap:10px;">
+          <div class="ln-field" style="flex:1;">
+            <svg class="ln-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+            <input type="search" id="ordSearchInput" class="ln-input" placeholder="Search Order ID, mobile, AWB..." />
+            <span class="ln-bar" aria-hidden="true"></span>
+          </div>
+          <button type="button" id="exportOrdersCsvBtn" class="btn-secondary btn-xs">CSV</button>
         </div>
-        <div id="ordStatusFilter" class="chip-strip">
-          <button type="button" class="filter-chip is-active" data-ost="all">All</button>
-          <button type="button" class="filter-chip" data-ost="pending">Pending</button>
-          <button type="button" class="filter-chip" data-ost="confirmed">Confirmed</button>
-          <button type="button" class="filter-chip" data-ost="packed">Packed</button>
-          <button type="button" class="filter-chip" data-ost="dispatched">Dispatched</button>
-          <button type="button" class="filter-chip" data-ost="delivered">Delivered</button>
-          <button type="button" class="filter-chip" data-ost="cancelled">Cancelled</button>
-        </div>
+
         <div id="ordersList" class="orders-list"></div>
       </section>
 
-      <!-- TAB 4: CUSTOMERS & REFILL -->
-      <section id="tab-customers" class="tab-panel" hidden>
-        <div class="toolbar-row">
-          <input type="search" id="custSearchInput" class="input-ctrl" placeholder="Search customer name, mobile, city..." />
-          <button type="button" id="exportCustCsvBtn" class="btn-secondary btn-sm">Export CSV</button>
+      <!-- ==================== VIEW D: SALES -> OVERVIEW (7-DAY CHART + INVOICE REGISTER) ==================== -->
+      <section id="view-sales-overview" class="view-panel" hidden>
+        <div class="dt-card">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Sales Trend (7 Days)</span>
+            <strong id="salesRangeTotal" style="font-family:var(--font-serif);font-size:17px;">₹0</strong>
+          </div>
+          <div id="salesRangeChips" class="chip-row">
+            <button type="button" class="tag-chip is-active" data-srange="7d">7 Days</button>
+            <button type="button" class="tag-chip" data-srange="today">Today</button>
+            <button type="button" class="tag-chip" data-srange="30d">30 Days</button>
+            <button type="button" class="tag-chip" data-srange="all">All Time</button>
+            <span style="width:1px;height:16px;background:var(--rule);margin:0 2px;"></span>
+            <button type="button" class="tag-chip is-active" data-smode="all">All</button>
+            <button type="button" class="tag-chip" data-smode="UPI">UPI</button>
+            <button type="button" class="tag-chip" data-smode="COD">COD</button>
+          </div>
+          <div id="salesTrendChart" class="trend-chart"></div>
         </div>
-        <div id="customersList" class="simple-list"></div>
+
+        <div class="dt-card">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Invoice Register</span>
+            <span id="salesInvCount" class="mini-pill">0 bills</span>
+          </div>
+          <div id="salesInvoiceList" class="simple-list"></div>
+        </div>
       </section>
 
-      <!-- TAB 5: STORE SETTINGS, GLOBAL SOUND, COUPONS & CMS PAGES -->
-      <section id="tab-store" class="tab-panel" hidden>
-        <!-- A. Checkout, Support & Global Ambient Audio -->
-        <div class="panel-card">
-          <div class="panel-head">
-            <h3>Storefront Controls &amp; Global Sound</h3>
-            <button type="button" id="backupJsonBtn" class="btn-secondary btn-sm">Download Full Backup</button>
+      <!-- ==================== VIEW E: SALES -> CUSTOMERS & REFILL ==================== -->
+      <section id="view-sales-customers" class="view-panel" hidden>
+        <div style="display:flex;align-items:end;gap:10px;">
+          <div class="ln-field" style="flex:1;">
+            <svg class="ln-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+            <input type="search" id="custSearchInput" class="ln-input" placeholder="Search customer name, mobile, city..." />
+            <span class="ln-bar" aria-hidden="true"></span>
           </div>
-          <form id="settingsForm" class="modal-body" style="padding:0;overflow:visible;">
-            <div class="form-grid">
-              <div>
-                <label class="field-label" for="setWa">WhatsApp Support Number (91...)</label>
-                <input type="text" id="setWa" class="input-ctrl" placeholder="9198XXXXXXXX" />
-              </div>
-              <div>
-                <label class="field-label" for="setCareEmail">Care Desk Email (Menu Drawer)</label>
-                <input type="email" id="setCareEmail" class="input-ctrl" placeholder="care@dharatatva.com" />
-              </div>
-            </div>
-
-            <div class="form-grid">
-              <div>
-                <label class="field-label" for="setSanctumHours">Sanctum Hours (Menu Drawer)</label>
-                <input type="text" id="setSanctumHours" class="input-ctrl" placeholder="Mon–Sat · 9:30 AM – 6:30 PM" />
-              </div>
-              <div>
-                <label class="field-label" for="setGstin">GSTIN / Tax Label (Invoice)</label>
-                <input type="text" id="setGstin" class="input-ctrl" placeholder="URP / 23XXXXX..." />
-              </div>
-            </div>
-
-            <div class="form-grid-3">
-              <div>
-                <label class="field-label" for="setCodEnabled">COD Availability</label>
-                <select id="setCodEnabled" class="input-ctrl">
-                  <option value="1">Enabled (UPI + COD)</option>
-                  <option value="0">Disabled (Pincode Notice)</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label" for="setShowCoupon">Coupon on Checkout</label>
-                <select id="setShowCoupon" class="input-ctrl">
-                  <option value="1">Visible</option>
-                  <option value="0">Hidden</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label" for="setOnlineDisc">UPI Instant Savings (₹)</label>
-                <input type="number" id="setOnlineDisc" class="input-ctrl" min="0" value="0" />
-              </div>
-              <div>
-                <label class="field-label" for="setCodFee">COD Extra Fee (₹)</label>
-                <input type="number" id="setCodFee" class="input-ctrl" min="0" value="40" />
-              </div>
-              <div>
-                <label class="field-label" for="setFreeShip">Free Shipping Above (₹)</label>
-                <input type="number" id="setFreeShip" class="input-ctrl" min="0" value="499" />
-              </div>
-              <div>
-                <label class="field-label" for="setShipFee">Standard Shipping (₹)</label>
-                <input type="number" id="setShipFee" class="input-ctrl" min="0" value="50" />
-              </div>
-            </div>
-
-            <!-- Global Home Ambient Sound -->
-            <div class="audio-studio-box">
-              <div class="sub-head">
-                <strong>Global Home Ambient Sound (Grid &amp; List View)</strong>
-                <label class="btn-secondary btn-xs" style="cursor:pointer;">
-                  Upload MP3/M4A
-                  <input type="file" id="uploadAmbientAudio" accept="audio/*" hidden />
-                </label>
-              </div>
-              <input type="text" id="setAmbientAudio" class="input-ctrl" placeholder="Leave blank for built-in Indian tanpura, or path: assets/audio/ambient.mp3" />
-              <audio id="ambientAudioPreview" controls hidden></audio>
-              <p class="hint-note">Recommended: <strong>MP3 / M4A Mono 48–64 kbps</strong> (~150 KB). Har product ka apna voiceover product modal se attach karein!</p>
-            </div>
-
-            <div>
-              <label class="field-label" for="setAddr">Sender / Apothecary Address (Invoice &amp; 4×6 Label)</label>
-              <textarea id="setAddr" class="input-ctrl" rows="2"></textarea>
-            </div>
-
-            <button type="submit" class="btn-primary">Save Storefront Settings</button>
-          </form>
+          <button type="button" id="exportCustCsvBtn" class="btn-secondary btn-xs">CSV</button>
         </div>
 
-        <!-- B. Coupons Manager -->
-        <div class="panel-card">
-          <div class="panel-head"><h3>Coupons</h3></div>
-          <form id="couponForm" class="form-grid-3" style="margin-bottom:10px;">
-            <div>
-              <label class="field-label" for="cpCode">Code</label>
-              <input type="text" id="cpCode" class="input-ctrl" placeholder="EARTH10" required />
-            </div>
-            <div>
-              <label class="field-label" for="cpType">Type</label>
-              <select id="cpType" class="input-ctrl">
-                <option value="percent">% Percent</option>
-                <option value="flat">₹ Flat Off</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label" for="cpVal">Value</label>
-              <input type="number" id="cpVal" class="input-ctrl" min="1" value="10" required />
-            </div>
-            <div>
-              <label class="field-label" for="cpMin">Min Order (₹)</label>
-              <input type="number" id="cpMin" class="input-ctrl" min="0" value="499" />
-            </div>
-            <div>
-              <label class="field-label" for="cpMax">Max Discount (₹)</label>
-              <input type="number" id="cpMax" class="input-ctrl" min="0" value="200" />
-            </div>
-            <div style="display:flex;align-items:flex-end;">
-              <button type="submit" class="btn-primary btn-full">+ Save Coupon</button>
-            </div>
-          </form>
-          <div id="couponsList" class="simple-list"></div>
-        </div>
-
-        <!-- C. CMS Pages Editor (Menu About + Policies) -->
-        <div class="panel-card">
-          <div class="panel-head">
-            <h3>Menu Pages Content (About &amp; Policies)</h3>
-            <select id="cmsPageSelect" class="input-ctrl" style="width:auto;min-width:190px;">
-              <option value="about">About Dharatatva</option>
-              <option value="shipping">Shipping Policy</option>
-              <option value="refund">Returns and Refunds</option>
-              <option value="cancellation">Cancellation Policy</option>
-              <option value="privacy">Privacy Policy</option>
-              <option value="terms">Terms and Conditions</option>
-            </select>
+        <div class="dt-card">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Customer Directory &amp; Refill</span>
+            <span id="custTotalPill" class="mini-pill">0</span>
           </div>
-          <form id="cmsPageForm" class="modal-body" style="padding:0;overflow:visible;">
-            <div class="form-grid">
-              <div>
-                <label class="field-label" for="cmsHeroTitle">Page Headline</label>
-                <input type="text" id="cmsHeroTitle" class="input-ctrl" placeholder="Leave blank for default headline" />
-              </div>
-              <div>
-                <label class="field-label" for="cmsChips">Highlight Chips (comma separated)</label>
-                <input type="text" id="cmsChips" class="input-ctrl" placeholder="100% Natural, Zero Preservatives..." />
-              </div>
-            </div>
-            <div>
-              <label class="field-label" for="cmsHeroBody">Intro Paragraph</label>
-              <textarea id="cmsHeroBody" class="input-ctrl" rows="3"></textarea>
-            </div>
-            <div class="form-grid">
-              <div>
-                <label class="field-label" for="cmsCalloutTitle">Bottom Note Title</label>
-                <input type="text" id="cmsCalloutTitle" class="input-ctrl" />
-              </div>
-              <div>
-                <label class="field-label" for="cmsCalloutText">Bottom Note Text</label>
-                <input type="text" id="cmsCalloutText" class="input-ctrl" />
-              </div>
-            </div>
-            <button type="submit" class="btn-primary">Save Page Content</button>
-          </form>
+          <div id="customersList" class="simple-list"></div>
         </div>
       </section>
-    </div>
 
-    <!-- Mobile Bottom Navigation -->
-    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-      <button type="button" class="m-nav-btn is-active" data-tab="dashboard"><span>Home</span></button>
-      <button type="button" class="m-nav-btn" data-tab="products"><span>Products</span></button>
-      <button type="button" class="m-nav-btn" data-tab="orders"><span>Orders</span><span id="mobPendingBadge" class="m-nav-dot" hidden>0</span></button>
-      <button type="button" class="m-nav-btn" data-tab="customers"><span>Refill</span></button>
-      <button type="button" class="m-nav-btn" data-tab="store"><span>Store</span></button>
+      <!-- ==================== VIEW F: SALES -> EXPENSES ==================== -->
+      <section id="view-sales-expenses" class="view-panel" hidden>
+        <div class="dt-card">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Log Daily Expense</span>
+            <strong id="expGrandTotal" style="font-family:var(--font-serif);font-size:17px;">₹0</strong>
+          </div>
+          <form id="fullExpForm" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="pair-grid">
+              <div class="ln-wrap">
+                <label class="ln-label" for="expTitle">Expense Note *</label>
+                <div class="ln-field">
+                  <input type="text" id="expTitle" class="ln-input" placeholder="Packaging boxes / Herbs" required />
+                  <span class="ln-bar" aria-hidden="true"></span>
+                </div>
+              </div>
+              <div class="ln-wrap">
+                <label class="ln-label" for="expAmount">Amount (₹) *</label>
+                <div class="ln-field">
+                  <input type="number" id="expAmount" class="ln-input" min="1" placeholder="250" required />
+                  <span class="ln-bar" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+            <div class="pair-grid" style="align-items:end;">
+              <div class="ln-wrap">
+                <label class="ln-label" for="expCat">Category</label>
+                <div class="ln-field">
+                  <select id="expCat" class="ln-input">
+                    <option value="Packaging">Packaging</option>
+                    <option value="Courier">Courier</option>
+                    <option value="Raw Herbs">Raw Herbs</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="ln-bar" aria-hidden="true"></span>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary btn-sm">+ Add Expense</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="dt-card">
+          <div class="dt-card-head"><span class="dt-card-title">Expense Ledger</span></div>
+          <div id="expensesList" class="simple-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING + ADD PRODUCT BUTTON (Visible in SHOP -> Products) -->
+    <button type="button" id="fabAddProduct" class="fab-add-btn" aria-label="Add new product" hidden>+</button>
+
+    <!-- 2-TIER FLOATING CAPSULE BOTTOM NAVIGATION (Exact Reference Style!) -->
+    <nav class="float-nav-dock" aria-label="Admin Navigation">
+      <div id="subNavPill" class="sub-nav-pill" role="tablist"></div>
+
+      <div class="main-nav-pill" role="tablist">
+        <button type="button" class="main-nav-btn is-active" data-main-tab="shop" role="tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5"></path><path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path></svg>
+          <span>Shop</span>
+        </button>
+        <button type="button" class="main-nav-btn" data-main-tab="orders" role="tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+          <span>Orders</span>
+          <span id="navPendingBadge" class="main-nav-badge" hidden>0</span>
+        </button>
+        <button type="button" class="main-nav-btn" data-main-tab="sales" role="tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Sales</span>
+        </button>
+      </div>
     </nav>
   </div>
 
-  <!-- ==================== 3. ONE-PLACE PRODUCT EDITOR MODAL ==================== -->
-  <div id="prodModalBackdrop" class="modal-backdrop" hidden>
-    <section id="prodModal" class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
-      <div class="modal-head">
-        <h3 id="prodModalTitle">Add Product</h3>
-        <button type="button" id="closeProdModalBtn" class="icon-close-btn" aria-label="Close">×</button>
+  <!-- ==================== 3. HEADER TAP -> STORE & SETTINGS SHEET ==================== -->
+  <div id="settingsBackdrop" class="sheet-backdrop" hidden>
+    <section class="sheet-panel paper-bg" role="dialog" aria-modal="true" aria-label="Store Settings">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3>Store &amp; Checkout Settings</h3>
+        <button type="button" id="closeSettingsBtn" class="sheet-close" aria-label="Close">×</button>
       </div>
 
-      <form id="prodForm" class="modal-body">
+      <div class="sheet-body">
+        <!-- LIVE CHECKOUT SWITCHES (COD ON/OFF & COUPON ON/OFF!) -->
+        <form id="settingsForm" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="dt-card" style="padding:8px 13px;gap:2px;">
+            <div class="switch-row">
+              <div class="switch-copy">
+                <strong>Cash on Delivery (COD)</strong>
+                <small>OFF karne par customer pincode daalte hi COD dull hokar unserviceable notice dikhayega</small>
+              </div>
+              <label class="dt-switch">
+                <input type="checkbox" id="setCodEnabled" checked />
+                <span class="dt-switch-track"></span>
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-copy">
+                <strong>Coupon Option on Checkout</strong>
+                <small>ON par "Have a coupon code?" dikhega; OFF par frontend se hide rahega</small>
+              </div>
+              <label class="dt-switch">
+                <input type="checkbox" id="setShowCoupon" checked />
+                <span class="dt-switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Custom COD Unserviceable Message (Optional) -->
+          <div id="codMsgWrap" class="ln-wrap">
+            <label class="ln-label" for="setCodMsg">Custom COD Notice when OFF (use {pincode})</label>
+            <div class="ln-field">
+              <input type="text" id="setCodMsg" class="ln-input" placeholder="Pincode {pincode} is currently not serviceable for COD. Please pay via UPI." />
+              <span class="ln-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <!-- 50/50 Bottom-Line Pairs -->
+          <div class="pair-grid">
+            <div class="ln-wrap">
+              <label class="ln-label" for="setCodFee">COD Extra Fee (₹)</label>
+              <div class="ln-field">
+                <input type="number" id="setCodFee" class="ln-input" min="0" value="40" />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="ln-wrap">
+              <label class="ln-label" for="setOnlineDisc">UPI Instant Savings (₹)</label>
+              <div class="ln-field">
+                <input type="number" id="setOnlineDisc" class="ln-input" min="0" value="0" />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="ln-wrap">
+              <label class="ln-label" for="setFreeShip">Free Shipping Above (₹)</label>
+              <div class="ln-field">
+                <input type="number" id="setFreeShip" class="ln-input" min="0" value="499" />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="ln-wrap">
+              <label class="ln-label" for="setShipFee">Standard Shipping (₹)</label>
+              <div class="ln-field">
+                <input type="number" id="setShipFee" class="ln-input" min="0" value="50" />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="ln-wrap">
+              <label class="ln-label" for="setWa">WhatsApp Support (91...)</label>
+              <div class="ln-field">
+                <input type="text" id="setWa" class="ln-input" placeholder="9198XXXXXXXX" />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="ln-wrap">
+              <label class="ln-label" for="setCareEmail">Care Desk Email</label>
+              <div class="ln-field">
+                <input type="email" id="setCareEmail" class="ln-input" placeholder="care@dharatatva.com" />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="ln-wrap">
+              <label class="ln-label" for="setSanctumHours">Sanctum Hours</label>
+              <div class="ln-field">
+                <input type="text" id="setSanctumHours" class="ln-input" placeholder="Mon–Sat · 9:30 AM – 6:30 PM" />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="ln-wrap">
+              <label class="ln-label" for="setGstin">GSTIN / Tax Label</label>
+              <div class="ln-field">
+                <input type="text" id="setGstin" class="ln-input" placeholder="URP" />
+                <span class="ln-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ln-wrap">
+            <label class="ln-label" for="setAddr">Sender / Apothecary Address (Invoice &amp; 4×6 Label)</label>
+            <div class="ln-field is-textarea">
+              <textarea id="setAddr" class="ln-input" rows="2"></textarea>
+              <span class="ln-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <!-- Global Home Ambient Sound -->
+          <div class="sub-box">
+            <div class="dt-card-head">
+              <span class="dt-card-title">Global Home Sound (Grid/List)</span>
+              <label class="btn-secondary btn-xs" style="cursor:pointer;">
+                Upload MP3/M4A
+                <input type="file" id="uploadAmbientAudio" accept="audio/*" hidden />
+              </label>
+            </div>
+            <div class="ln-field">
+              <input type="text" id="setAmbientAudio" class="ln-input" placeholder="Blank = built-in Indian tanpura, or assets/audio/ambient.mp3" />
+              <span class="ln-bar" aria-hidden="true"></span>
+            </div>
+            <audio id="ambientAudioPreview" class="audio-preview-el" controls hidden></audio>
+          </div>
+
+          <button type="submit" class="btn-primary btn-full">Save Store Settings Live</button>
+        </form>
+
+        <!-- Coupons Collapsible -->
+        <details class="adv-acc">
+          <summary>Coupons Manager</summary>
+          <div class="adv-body">
+            <form id="couponForm" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="pair-grid">
+                <div class="ln-wrap">
+                  <label class="ln-label" for="cpCode">Code *</label>
+                  <div class="ln-field"><input type="text" id="cpCode" class="ln-input" placeholder="EARTH10" required /><span class="ln-bar"></span></div>
+                </div>
+                <div class="ln-wrap">
+                  <label class="ln-label" for="cpType">Type</label>
+                  <div class="ln-field"><select id="cpType" class="ln-input"><option value="percent">% Percent</option><option value="flat">₹ Flat Off</option></select><span class="ln-bar"></span></div>
+                </div>
+                <div class="ln-wrap">
+                  <label class="ln-label" for="cpVal">Value *</label>
+                  <div class="ln-field"><input type="number" id="cpVal" class="ln-input" min="1" value="10" required /><span class="ln-bar"></span></div>
+                </div>
+                <div class="ln-wrap">
+                  <label class="ln-label" for="cpMin">Min Order (₹)</label>
+                  <div class="ln-field"><input type="number" id="cpMin" class="ln-input" min="0" value="499" /><span class="ln-bar"></span></div>
+                </div>
+              </div>
+              <div class="pair-grid" style="align-items:end;">
+                <div class="ln-wrap">
+                  <label class="ln-label" for="cpMax">Max Discount (₹)</label>
+                  <div class="ln-field"><input type="number" id="cpMax" class="ln-input" min="0" value="200" /><span class="ln-bar"></span></div>
+                </div>
+                <button type="submit" class="btn-primary btn-sm">+ Save Coupon</button>
+              </div>
+            </form>
+            <div id="couponsList" class="simple-list"></div>
+          </div>
+        </details>
+
+        <!-- Menu Pages CMS Collapsible -->
+        <details class="adv-acc">
+          <summary>Menu Pages Content (About &amp; Policies)</summary>
+          <div class="adv-body">
+            <div class="ln-wrap">
+              <label class="ln-label" for="cmsPageSelect">Select Page</label>
+              <div class="ln-field">
+                <select id="cmsPageSelect" class="ln-input">
+                  <option value="about">About Dharatatva</option>
+                  <option value="shipping">Shipping Policy</option>
+                  <option value="refund">Returns and Refunds</option>
+                  <option value="cancellation">Cancellation Policy</option>
+                  <option value="privacy">Privacy Policy</option>
+                  <option value="terms">Terms and Conditions</option>
+                </select>
+                <span class="ln-bar"></span>
+              </div>
+            </div>
+            <form id="cmsPageForm" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="ln-wrap">
+                <label class="ln-label" for="cmsHeroTitle">Headline</label>
+                <div class="ln-field"><input type="text" id="cmsHeroTitle" class="ln-input" placeholder="Default headline" /><span class="ln-bar"></span></div>
+              </div>
+              <div class="ln-wrap">
+                <label class="ln-label" for="cmsHeroBody">Intro Paragraph</label>
+                <div class="ln-field is-textarea"><textarea id="cmsHeroBody" class="ln-input" rows="2"></textarea><span class="ln-bar"></span></div>
+              </div>
+              <div class="pair-grid">
+                <div class="ln-wrap">
+                  <label class="ln-label" for="cmsChips">Chips (comma)</label>
+                  <div class="ln-field"><input type="text" id="cmsChips" class="ln-input" /><span class="ln-bar"></span></div>
+                </div>
+                <div class="ln-wrap">
+                  <label class="ln-label" for="cmsCalloutTitle">Note Title</label>
+                  <div class="ln-field"><input type="text" id="cmsCalloutTitle" class="ln-input" /><span class="ln-bar"></span></div>
+                </div>
+              </div>
+              <div class="ln-wrap">
+                <label class="ln-label" for="cmsCalloutText">Note Text</label>
+                <div class="ln-field"><input type="text" id="cmsCalloutText" class="ln-input" /><span class="ln-bar"></span></div>
+              </div>
+              <button type="submit" class="btn-secondary btn-sm">Save Page Content</button>
+            </form>
+          </div>
+        </details>
+
+        <div class="pair-grid">
+          <a href="../index.html" target="_blank" rel="noopener" class="btn-secondary btn-sm" style="text-decoration:none;">View Storefront ↗</a>
+          <button type="button" id="backupJsonBtn" class="btn-ghost btn-sm">Download Backup</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 4. QUICK PRODUCT SHEET (TAP ANY TILE IN 3-COL GRID!) ==================== -->
+  <div id="quickProdBackdrop" class="sheet-backdrop" hidden>
+    <section class="sheet-panel paper-bg" role="dialog" aria-modal="true" aria-label="Quick Product Edit">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3 id="qpTitle">Product Quick Control</h3>
+        <button type="button" id="closeQuickProdBtn" class="sheet-close" aria-label="Close">×</button>
+      </div>
+      <div class="sheet-body">
+        <div class="quick-prod-head">
+          <img id="qpImg" src="" alt="" />
+          <div style="flex:1;min-width:0;">
+            <strong id="qpName" style="font-family:var(--font-serif);font-size:17px;display:block;"></strong>
+            <small id="qpMeta" style="color:var(--ink-muted);font-size:11.5px;"></small>
+          </div>
+        </div>
+
+        <div class="pair-grid" style="align-items:end;">
+          <div class="ln-wrap">
+            <label class="ln-label" for="qpPrice">Sale Price (₹)</label>
+            <div class="ln-field">
+              <input type="number" id="qpPrice" class="ln-input" min="1" />
+              <span class="ln-bar"></span>
+            </div>
+          </div>
+          <div class="ln-wrap">
+            <label class="ln-label">Stock Qty</label>
+            <div class="qty-stepper-lg">
+              <button type="button" id="qpStockDec" aria-label="Decrease stock">−</button>
+              <input type="number" id="qpStock" class="ln-input" min="0" style="text-align:center;width:54px;padding:0;" />
+              <button type="button" id="qpStockInc" aria-label="Increase stock">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="switch-row" style="border-bottom:none;padding:4px 0;">
+          <div class="switch-copy">
+            <strong>Live on Storefront</strong>
+            <small>OFF karne par product hide ho jaayega</small>
+          </div>
+          <label class="dt-switch">
+            <input type="checkbox" id="qpActive" checked />
+            <span class="dt-switch-track"></span>
+          </label>
+        </div>
+
+        <div class="pair-grid">
+          <button type="button" id="qpSaveBtn" class="btn-primary btn-sm">Save Quick</button>
+          <button type="button" id="qpFullEditBtn" class="btn-secondary btn-sm">Full Edit →</button>
+        </div>
+        <button type="button" id="qpCloneBtn" class="btn-ghost btn-sm btn-full">Clone as New Product</button>
+
+        <!-- Slide-to-Delete Safety Control -->
+        <div class="slide-danger-wrap">
+          <span class="slide-danger-label">Slide Right to Delete Product →</span>
+          <input type="range" id="qpDeleteSlider" class="slide-danger-range" min="0" max="100" value="0" aria-label="Slide right to delete product" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 5. FULL PRODUCT EDITOR MODAL (50/50 LINING INPUTS) ==================== -->
+  <div id="prodModalBackdrop" class="sheet-backdrop" hidden>
+    <section id="prodModal" class="sheet-panel paper-bg" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3 id="prodModalTitle">Add Product</h3>
+        <button type="button" id="closeProdModalBtn" class="sheet-close" aria-label="Close">×</button>
+      </div>
+
+      <form id="prodForm" class="sheet-body">
         <input type="hidden" id="pfId" />
 
-        <!-- STEP 1: ESSENTIAL 6 FIELDS (Baaki sab auto-fill ho jaata hai!) -->
-        <div class="form-grid">
-          <div>
-            <label class="field-label" for="pfCat">Category *</label>
-            <select id="pfCat" class="input-ctrl">
-              <option value="men">MEN</option>
-              <option value="women">WOMEN</option>
-              <option value="kids">KIDS</option>
-              <option value="health">HEALTH</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label" for="pfName">Product Name *</label>
-            <input type="text" id="pfName" class="input-ctrl" placeholder="e.g. Neem &amp; Vetiver Face Wash" required />
-          </div>
-        </div>
-
-        <div class="form-grid-3">
-          <div>
-            <label class="field-label" for="pfPrice">Sale Price (₹) *</label>
-            <input type="number" id="pfPrice" class="input-ctrl" min="1" required />
-          </div>
-          <div>
-            <label class="field-label" for="pfMrp">MRP (₹) *</label>
-            <input type="number" id="pfMrp" class="input-ctrl" min="1" required />
-          </div>
-          <div>
-            <label class="field-label" for="pfSize">Default Size *</label>
-            <input type="text" id="pfSize" class="input-ctrl" placeholder="100 ml / 200 g" value="100 ml" />
-          </div>
-          <div>
-            <label class="field-label" for="pfStock">Stock Qty</label>
-            <input type="number" id="pfStock" class="input-ctrl" min="0" value="50" />
-          </div>
-          <div>
-            <label class="field-label" for="pfBatch">Batch No</label>
-            <input type="text" id="pfBatch" class="input-ctrl" placeholder="DT26-01" value="DT26-01" />
-          </div>
-          <div>
-            <label class="field-label" for="pfGst">GST % / HSN</label>
-            <div style="display:flex;gap:4px;">
-              <input type="number" id="pfGst" class="input-ctrl" min="0" max="28" value="12" style="width:62px;" />
-              <input type="text" id="pfHsn" class="input-ctrl" value="30049011" />
+        <div class="pair-grid">
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfCat">Category *</label>
+            <div class="ln-field">
+              <select id="pfCat" class="ln-input">
+                <option value="men">MEN</option>
+                <option value="women">WOMEN</option>
+                <option value="kids">KIDS</option>
+                <option value="health">HEALTH</option>
+              </select>
+              <span class="ln-bar"></span>
             </div>
           </div>
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfSize">Default Size *</label>
+            <div class="ln-field"><input type="text" id="pfSize" class="ln-input" value="100 ml" placeholder="100 ml / 200 g" /><span class="ln-bar"></span></div>
+          </div>
         </div>
 
-        <!-- STEP 2: SMART MEDIA STUDIO (Auto-WebP + Product Voiceover + Video Reel!) -->
-        <div class="sub-section">
-          <div class="sub-head">
-            <strong>Media Studio (Auto-WebP + Voiceover + Reel)</strong>
-            <span id="uploadStatusTxt" class="hint-note">Auto-converts photos to WebP</span>
-          </div>
+        <div class="ln-wrap">
+          <label class="ln-label" for="pfName">Product Name *</label>
+          <div class="ln-field"><input type="text" id="pfName" class="ln-input" placeholder="e.g. Neem &amp; Vetiver Face Wash" required /><span class="ln-bar"></span></div>
+        </div>
 
+        <div class="pair-grid">
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfPrice">Sale Price (₹) *</label>
+            <div class="ln-field"><input type="number" id="pfPrice" class="ln-input" min="1" required /><span class="ln-bar"></span></div>
+          </div>
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfMrp">MRP (₹) *</label>
+            <div class="ln-field"><input type="number" id="pfMrp" class="ln-input" min="1" required /><span class="ln-bar"></span></div>
+          </div>
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfStock">Stock Qty</label>
+            <div class="ln-field"><input type="number" id="pfStock" class="ln-input" min="0" value="50" /><span class="ln-bar"></span></div>
+          </div>
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfBatch">Batch No</label>
+            <div class="ln-field"><input type="text" id="pfBatch" class="ln-input" value="DT26-01" /><span class="ln-bar"></span></div>
+          </div>
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfGst">GST %</label>
+            <div class="ln-field"><input type="number" id="pfGst" class="ln-input" min="0" max="28" value="12" /><span class="ln-bar"></span></div>
+          </div>
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfHsn">HSN Code</label>
+            <div class="ln-field"><input type="text" id="pfHsn" class="ln-input" value="30049011" /><span class="ln-bar"></span></div>
+          </div>
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfMfg">Mfg (YYYY-MM)</label>
+            <div class="ln-field"><input type="text" id="pfMfg" class="ln-input" placeholder="2026-12" /><span class="ln-bar"></span></div>
+          </div>
+          <div class="ln-wrap">
+            <label class="ln-label" for="pfExp">Exp (YYYY-MM)</label>
+            <div class="ln-field"><input type="text" id="pfExp" class="ln-input" placeholder="2028-05" /><span class="ln-bar"></span></div>
+          </div>
+        </div>
+
+        <!-- SMART MEDIA STUDIO -->
+        <div class="sub-box">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Media Studio (Auto-WebP + Voice + Reel)</span>
+            <span id="uploadStatusTxt" class="hint-note">Auto WebP</span>
+          </div>
           <div class="media-row">
-            <div id="pfImgPreview" class="media-preview-box">No photo</div>
-            <div class="media-controls">
-              <input type="text" id="pfImage" class="input-ctrl" placeholder="assets/images/... or /api/media/..." />
-              <div class="upload-btn-row">
-                <label class="btn-primary btn-xs" style="cursor:pointer;">
-                  Main Photo (Auto WebP)
-                  <input type="file" id="uploadMainFile" accept="image/*" hidden />
-                </label>
-                <label class="btn-secondary btn-xs" style="cursor:pointer;">
-                  + Gallery Photo (Auto WebP)
-                  <input type="file" id="uploadGalFile" accept="image/*" hidden />
-                </label>
-                <label class="btn-secondary btn-xs" style="cursor:pointer;">
-                  Video Reel (MP4)
-                  <input type="file" id="uploadVideoFile" accept="video/mp4,video/webm" hidden />
-                </label>
+            <div id="pfImgPreview" class="media-thumb">No photo</div>
+            <div class="media-side">
+              <div class="ln-field"><input type="text" id="pfImage" class="ln-input" placeholder="assets/images/... or /api/media/..." /><span class="ln-bar"></span></div>
+              <div class="btn-row-wrap">
+                <label class="btn-primary btn-xs" style="cursor:pointer;">Main Photo<input type="file" id="uploadMainFile" accept="image/*" hidden /></label>
+                <label class="btn-secondary btn-xs" style="cursor:pointer;">+ Gallery<input type="file" id="uploadGalFile" accept="image/*" hidden /></label>
+                <label class="btn-secondary btn-xs" style="cursor:pointer;">Video MP4<input type="file" id="uploadVideoFile" accept="video/mp4,video/webm" hidden /></label>
               </div>
-              <p class="hint-note"><strong>Zero-R2 Tip:</strong> R2 off hone par image khud <strong>WebP</strong> ban kar download ho jaayegi aur exact path auto-fill ho jaayega!</p>
             </div>
           </div>
 
-          <div class="form-grid">
-            <div>
-              <label class="field-label" for="pfGallery">Gallery URLs (1 per line — also creates 0 KB Photo Reel!)</label>
-              <textarea id="pfGallery" class="input-ctrl" rows="2"></textarea>
+          <div class="pair-grid">
+            <div class="ln-wrap">
+              <label class="ln-label" for="pfGallery">Gallery URLs (1/line)</label>
+              <div class="ln-field is-textarea"><textarea id="pfGallery" class="ln-input" rows="2"></textarea><span class="ln-bar"></span></div>
             </div>
-            <div>
-              <label class="field-label" for="pfVideo">Video Reel URL (Optional · MP4 H.264 720p &lt; 1.5 MB)</label>
-              <input type="text" id="pfVideo" class="input-ctrl" placeholder="Leave blank for 0 KB Photo-to-Reel" />
+            <div class="ln-wrap">
+              <label class="ln-label" for="pfVideo">Video Reel URL (Optional)</label>
+              <div class="ln-field"><input type="text" id="pfVideo" class="ln-input" placeholder="Blank = 0 KB Photo Reel" /><span class="ln-bar"></span></div>
             </div>
           </div>
 
-          <!-- PER-PRODUCT VOICE / SOUND -->
-          <div class="audio-studio-box">
-            <div class="sub-head">
-              <strong>Product Voice / Sound (PDP khulne par bajega)</strong>
-              <div class="upload-btn-row">
-                <label class="btn-secondary btn-xs" style="cursor:pointer;">
-                  Upload MP3/M4A
-                  <input type="file" id="uploadAudioFile" accept="audio/*" hidden />
-                </label>
-                <button type="button" id="micRecordBtn" class="btn-secondary btn-xs">🎙 Record Voice</button>
+          <!-- PER-PRODUCT VOICEOVER -->
+          <div style="border-top:1px dashed var(--rule);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="dt-card-head">
+              <span class="dt-card-title">Product Voice / Sound (PDP)</span>
+              <div class="btn-row-wrap">
+                <label class="btn-secondary btn-xs" style="cursor:pointer;">Upload MP3<input type="file" id="uploadAudioFile" accept="audio/*" hidden /></label>
+                <button type="button" id="micRecordBtn" class="btn-secondary btn-xs">🎙 Record</button>
               </div>
             </div>
-            <input type="text" id="pfAudio" class="input-ctrl" placeholder="Leave blank to continue Home ambient sound (e.g. assets/audio/prod-neem.mp3)" />
-            <audio id="pfAudioPreview" controls hidden></audio>
+            <div class="ln-field"><input type="text" id="pfAudio" class="ln-input" placeholder="Blank = Home ambient sound" /><span class="ln-bar"></span></div>
+            <audio id="pfAudioPreview" class="audio-preview-el" controls hidden></audio>
           </div>
         </div>
 
-        <!-- STEP 3: QUICK VARIANTS + STORY + HERBS -->
-        <div class="sub-section">
-          <div class="sub-head">
-            <strong>Size Variants (Optional)</strong>
-            <div class="upload-btn-row">
-              <button type="button" id="presetLiquidBtn" class="btn-ghost btn-xs">+ 100ml / 200ml</button>
-              <button type="button" id="presetJarBtn" class="btn-ghost btn-xs">+ 100g / 200g</button>
-              <button type="button" id="addVariantRowBtn" class="btn-secondary btn-xs">+ Custom</button>
+        <!-- VARIANTS -->
+        <div class="sub-box">
+          <div class="dt-card-head">
+            <span class="dt-card-title">Size Variants (Optional)</span>
+            <div class="btn-row-wrap">
+              <button type="button" id="presetLiquidBtn" class="btn-ghost btn-xs">100/200ml</button>
+              <button type="button" id="presetJarBtn" class="btn-ghost btn-xs">100/200g</button>
+              <button type="button" id="addVariantRowBtn" class="btn-secondary btn-xs">+ Row</button>
             </div>
           </div>
           <div id="variantsEditorList" class="simple-list"></div>
         </div>
 
-        <div>
-          <label class="field-label" for="pfStory">Short Product Story</label>
-          <textarea id="pfStory" class="input-ctrl" rows="2" placeholder="Crafted in small batches with whole roots &amp; cold-pressed oils..."></textarea>
+        <div class="ln-wrap">
+          <label class="ln-label" for="pfStory">Short Product Story</label>
+          <div class="ln-field is-textarea"><textarea id="pfStory" class="ln-input" rows="2" placeholder="Crafted in small batches..."></textarea><span class="ln-bar"></span></div>
         </div>
 
-        <div class="form-grid">
-          <div>
-            <label class="field-label" for="pfHerbs">Key Herbs (comma separated — powers Ingredients tab)</label>
-            <input type="text" id="pfHerbs" class="input-ctrl" placeholder="Neem Leaf, Vetiver Root, Aloe Pulp" />
-          </div>
-          <div class="form-grid" style="gap:6px;">
-            <div>
-              <label class="field-label" for="pfMfg">Mfg (YYYY-MM)</label>
-              <input type="text" id="pfMfg" class="input-ctrl" placeholder="2026-12" />
-            </div>
-            <div>
-              <label class="field-label" for="pfExp">Exp (YYYY-MM)</label>
-              <input type="text" id="pfExp" class="input-ctrl" placeholder="2028-05" />
-            </div>
-          </div>
+        <div class="ln-wrap">
+          <label class="ln-label" for="pfHerbs">Key Herbs (comma separated)</label>
+          <div class="ln-field"><input type="text" id="pfHerbs" class="ln-input" placeholder="Neem Leaf, Vetiver Root, Aloe Pulp" /><span class="ln-bar"></span></div>
         </div>
 
-        <!-- STEP 4: COLLAPSIBLE ADVANCED PDP CONTENT (DETAILS, FAQs, REVIEWS) -->
-        <details class="adv-accordion">
-          <summary>Advanced PDP Content (Custom Details · FAQs · Customer Reviews) — Optional</summary>
+        <!-- ADVANCED PDP OVERRIDES -->
+        <details class="adv-acc">
+          <summary>Advanced PDP Content (Details · FAQs · Reviews)</summary>
           <div class="adv-body">
-            <p class="hint-note">Khaali chhodne par Dharatatva smart defaults khud fill kar deta hai. Sirf tab bharein jab is product ka alag custom content chahiye.</p>
-
-            <div class="form-grid">
-              <div>
-                <label class="field-label" for="pfSolWord">{SOLUTION} Keyword</label>
-                <input type="text" id="pfSolWord" class="input-ctrl" placeholder="e.g. HYDRATE / NOURISH / BALANCE" />
+            <div class="pair-grid">
+              <div class="ln-wrap">
+                <label class="ln-label" for="pfSolWord">{SOLUTION} Word</label>
+                <div class="ln-field"><input type="text" id="pfSolWord" class="ln-input" placeholder="HYDRATE / BALANCE" /><span class="ln-bar"></span></div>
               </div>
-              <div>
-                <label class="field-label" for="pfRitualSteps">5 Ritual Steps (comma separated)</label>
-                <input type="text" id="pfRitualSteps" class="input-ctrl" placeholder="Damp skin, Pea-size scoop, Warm palms, Press gently, AM &amp; PM lock" />
+              <div class="ln-wrap">
+                <label class="ln-label" for="pfRitualTip">Ritual Tip</label>
+                <div class="ln-field"><input type="text" id="pfRitualTip" class="ln-input" placeholder="Apply on damp skin..." /><span class="ln-bar"></span></div>
               </div>
             </div>
-
-            <div>
-              <label class="field-label" for="pfBenefits">5 "What It Does For You" Points (1 per line)</label>
-              <textarea id="pfBenefits" class="input-ctrl" rows="3" placeholder="Locks deep plant-butter moisture..."></textarea>
+            <div class="ln-wrap">
+              <label class="ln-label" for="pfRitualSteps">5 Ritual Steps (comma separated)</label>
+              <div class="ln-field"><input type="text" id="pfRitualSteps" class="ln-input" placeholder="Damp skin, Pea-size scoop, Warm palms..." /><span class="ln-bar"></span></div>
+            </div>
+            <div class="ln-wrap">
+              <label class="ln-label" for="pfBenefits">5 "What It Does" Points (1 per line)</label>
+              <div class="ln-field is-textarea"><textarea id="pfBenefits" class="ln-input" rows="2"></textarea><span class="ln-bar"></span></div>
             </div>
 
-            <div>
-              <label class="field-label" for="pfRitualTip">Ritual Tip Line</label>
-              <input type="text" id="pfRitualTip" class="input-ctrl" placeholder="Apply onto slightly damp skin..." />
-            </div>
-
-            <!-- Visual FAQ Builder -->
-            <div class="sub-head" style="margin-top:4px;">
-              <strong>Product FAQs</strong>
-              <button type="button" id="addFaqRowBtn" class="btn-secondary btn-xs">+ Add FAQ</button>
-            </div>
+            <div class="dt-card-head"><span class="dt-card-title">FAQs</span><button type="button" id="addFaqRowBtn" class="btn-secondary btn-xs">+ FAQ</button></div>
             <div id="faqsEditorList" class="simple-list"></div>
 
-            <!-- Visual Customer Reviews Builder -->
-            <div class="sub-head" style="margin-top:4px;">
-              <strong>Customer Reviews (WhatsApp feedback publish karein)</strong>
-              <button type="button" id="addRevRowBtn" class="btn-secondary btn-xs">+ Add Review</button>
-            </div>
+            <div class="dt-card-head"><span class="dt-card-title">Customer Reviews</span><button type="button" id="addRevRowBtn" class="btn-secondary btn-xs">+ Review</button></div>
             <div id="reviewsEditorList" class="simple-list"></div>
           </div>
         </details>
 
-        <div class="check-row">
-          <label><input type="checkbox" id="pfActive" checked /> Active (Storefront par live)</label>
-          <label><input type="checkbox" id="pfFeatured" /> Featured (Cart Upsell mein dikhe)</label>
+        <div class="pair-grid">
+          <div class="switch-row" style="border:none;padding:4px 0;">
+            <div class="switch-copy"><strong style="font-size:12px;">Live</strong></div>
+            <label class="dt-switch"><input type="checkbox" id="pfActive" checked /><span class="dt-switch-track"></span></label>
+          </div>
+          <div class="switch-row" style="border:none;padding:4px 0;">
+            <div class="switch-copy"><strong style="font-size:12px;">Featured</strong></div>
+            <label class="dt-switch"><input type="checkbox" id="pfFeatured" /><span class="dt-switch-track"></span></label>
+          </div>
         </div>
 
-        <div class="modal-foot" style="margin:0 -16px -14px -16px;">
-          <button type="button" id="deleteProdBtn" class="btn-danger btn-sm" hidden>Delete</button>
-          <div class="modal-foot-right">
-            <button type="button" id="cancelProdBtn" class="btn-secondary btn-sm">Cancel</button>
-            <button type="submit" id="saveProdBtn" class="btn-primary btn-sm">Save Product</button>
-          </div>
+        <div class="sheet-foot" style="margin:6px -16px -24px -16px;">
+          <button type="button" id="cancelProdBtn" class="btn-secondary btn-sm">Cancel</button>
+          <button type="submit" id="saveProdBtn" class="btn-primary btn-sm">Save Product</button>
         </div>
       </form>
     </section>
@@ -536,6 +798,6 @@
 
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="admin.js?v=33"></script>
+  <script defer src="admin.js?v=34"></script>
 </body>
 </html>
