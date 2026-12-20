@@ -6561,3 +6561,466 @@ html, body {
 .cat-popup-opt.is-active {
   background: rgba(45, 64, 48, 0.14);
 }
+/* ==========================================================================
+   V31 60FPS PURE-GPU DRAWERS · HIGH-CONTRAST INK · PARALLEL WA ICON · BOXLESS PDP PAPER
+   ========================================================================== */
+
+/* 1. GLOBAL HIGH-CONTRAST ANTIQUE INK PALETTE (100% Crisp Readability on Embossed Paper!) */
+:root {
+  --ink: #1C140C;
+  --ink-soft: #3D3022;
+  --ink-muted: #5C4A36;
+  --brass: #845526;
+  --rule: rgba(66, 46, 24, 0.22);
+  --rule-strong: rgba(66, 46, 24, 0.36);
+}
+
+/* Loader, Header, Caption & Utility Crisp Readability */
+.loader-label {
+  color: #463626;
+  font-weight: 800;
+}
+.loader-sub {
+  color: #7A4E20;
+}
+.skip-btn {
+  background: rgba(244, 234, 214, 0.88);
+  color: #2B2014;
+  border-color: rgba(66, 46, 24, 0.34);
+}
+.caption-mrp,
+.pdp-price-mrp {
+  color: #5E4C38;
+}
+.pdp-rev-cnt {
+  color: #554330;
+}
+.cart-header-meta,
+.cart-shipping-row,
+.cart-row-meta {
+  color: #4E3E2C;
+}
+.account-meta small,
+.cat-popup-meta small {
+  color: #544330;
+}
+.menu-nav-chev {
+  color: #5C4934;
+  opacity: 0.85;
+}
+.lang-opt {
+  color: #5E4C38;
+}
+.lang-opt.is-active {
+  color: #181008;
+}
+
+/* 2. CRITICAL FIX: Restore Crisp Top-Left Menu Close `×` Icon (Remove Blink-Breaking SVG Filter!) */
+.corner-menu-top .morph-close-btn {
+  margin-left: -2px;
+  color: #1A120A;
+}
+.corner-menu-top .morph-close-btn svg {
+  filter: none !important;
+  display: block;
+}
+
+/* 3. ZERO-LAG 60FPS PURE-GPU DRAWER ANIMATIONS (Replaces Laggy Width/Height Re-Rasterization!) */
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel {
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+  transform-origin: top left;
+  transform: translate3d(0, 0, 0) scale(0.08);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+  contain: layout paint;
+  transition:
+    transform 0.30s var(--ease-pull),
+    opacity 0.20s ease,
+    visibility 0s linear 0.30s !important;
+}
+.user-menu-panel,
+.cart-drawer-panel {
+  transform-origin: top right;
+}
+.cart-drawer-panel {
+  height: 100%;
+}
+
+.corner-menu-panel.is-open,
+.user-menu-panel.is-open,
+.cart-drawer-panel.is-open {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 0.34s var(--ease-silk),
+    opacity 0.18s ease,
+    visibility 0s linear 0s !important;
+}
+
+.corner-menu-panel.is-closing,
+.user-menu-panel.is-closing,
+.cart-drawer-panel.is-closing {
+  transform: translate3d(0, 0, 0) scale(0.10);
+  opacity: 0;
+  transition:
+    transform 0.24s var(--ease-pull),
+    opacity 0.18s ease,
+    visibility 0s linear 0.24s !important;
+}
+
+/* Instant crisp inner content inside GPU-scaled drawers (zero staggered lag!) */
+.corner-menu-panel.is-open .morph-close-btn,
+.user-menu-panel.is-open .morph-close-btn,
+.cart-drawer-panel.is-open .morph-close-btn {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  transition-delay: 0.06s;
+}
+.corner-menu-panel.is-open .corner-menu-kicker,
+.user-menu-panel.is-open .corner-menu-kicker,
+.cart-drawer-panel.is-open .corner-menu-kicker,
+.corner-menu-panel.is-open .menu-top-lang,
+.corner-menu-panel.is-open .corner-menu-scroll,
+.corner-menu-panel.is-open .corner-menu-footer,
+.user-menu-panel.is-open .user-morph-body,
+.cart-drawer-panel.is-open .cart-drawer-inner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0.06s;
+}
+
+/* 4. MENU DRAWER: PARALLEL CUSTOMER SERVICE + CIRCULAR WHATSAPP ICON BUTTON */
+.menu-care-parallel {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px 4px 4px !important;
+}
+.menu-care-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.menu-care-left .menu-care-head {
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0;
+}
+.menu-care-left .menu-care-meta {
+  padding: 0;
+  font-size: 11px;
+  line-height: 1.42;
+  color: #362A1D;
+}
+.menu-wa-icon-btn {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #23A35D 0%, #157542 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 20px -6px rgba(21, 117, 66, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.14s ease, filter 0.16s ease;
+}
+.menu-wa-icon-btn:active {
+  transform: scale(0.90);
+  filter: brightness(0.94);
+}
+.menu-ayurveda-bg img {
+  opacity: 0.28;
+}
+
+/* 5. CART & CHECKOUT: HIGH-CONTRAST FONTS + MINIMAL TRANSPARENT UPSELL CARDS */
+.upsell-mini-card {
+  background: rgba(252, 247, 237, 0.24) !important;
+  border: 1px solid rgba(72, 50, 26, 0.22) !important;
+  box-shadow: none;
+}
+.upsell-mini-info strong {
+  color: #1C140C;
+}
+.upsell-mini-info small {
+  color: var(--forest-deep);
+}
+
+/* Checkout Inputs, Placeholders, Icons & Payment Cards — Super Legible on Antique Paper! */
+.chk-line-field {
+  border-bottom: 1.25px solid rgba(62, 44, 24, 0.36);
+}
+.chk-lf-ico {
+  color: #4D3B28;
+  opacity: 0.94;
+}
+.chk-line-input {
+  color: #1A120A;
+  font-weight: 600;
+}
+.chk-line-input::placeholder {
+  color: #594734;
+  font-weight: 600;
+  opacity: 0.92;
+}
+.chk-opt-link {
+  color: #7B4D1E;
+}
+.chk-coupon-text-trigger {
+  color: #1A2F1D;
+  border-bottom-color: rgba(26, 47, 29, 0.55);
+}
+.chk-pay-card {
+  background: rgba(252, 247, 237, 0.36) !important;
+  border: 1.3px solid rgba(68, 48, 26, 0.28) !important;
+}
+.chk-pay-card.is-selected {
+  background: rgba(45, 64, 48, 0.13) !important;
+  border-color: var(--forest-deep) !important;
+}
+.chk-pay-card strong {
+  color: #1A120A;
+}
+.chk-pay-card small {
+  color: #4D3C2A;
+  font-weight: 600;
+}
+.chk-foot-line {
+  color: #3D3022;
+  font-weight: 600;
+}
+.chk-legal-note {
+  color: #544330;
+}
+.sheet-input {
+  color: #1A120A;
+  background: rgba(252, 247, 237, 0.42) !important;
+  border-color: rgba(68, 48, 26, 0.30) !important;
+}
+.sheet-input::placeholder {
+  color: #594734;
+  opacity: 0.92;
+}
+.account-card,
+.acc-order-pill,
+.success-summary-box {
+  background: rgba(252, 247, 237, 0.36) !important;
+  border-color: rgba(68, 48, 26, 0.24) !important;
+}
+
+/* 6. PDP: TEXTURED FLOATING TAB CAPSULE + BOXLESS / BORDERLESS INTERIOR ON EMBOSSED PAPER */
+/* Clearly visible inactive photo dots even on bright product photography */
+.pdp-slide-dot {
+  background: rgba(36, 28, 20, 0.38);
+  border: 1px solid rgba(250, 246, 237, 0.72);
+  box-shadow: 0 1px 4px rgba(24, 18, 10, 0.30);
+}
+.pdp-slide-dot.is-active {
+  background: var(--forest-deep);
+  border-color: rgba(250, 246, 237, 0.85);
+}
+
+/* Floating Tab Capsule + Close × Matched Directly to Embossed Antique Paper! */
+.pdp-overlay-tabs,
+.pdp-ov-close {
+  background-color: #EAE0CC !important;
+  background-image:
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle) !important;
+  background-size: 240px 240px, 180px 180px, 260px 260px, 380px 380px !important;
+  background-repeat: repeat !important;
+  border: 1px solid rgba(84, 58, 30, 0.28) !important;
+  box-shadow: 0 10px 24px -10px rgba(34, 24, 12, 0.30), inset 0 1px 0 rgba(255, 250, 240, 0.55) !important;
+}
+.dt-ov-curved-notch svg path:first-child {
+  fill: #E7DCC5;
+}
+.dt-ov-curved-notch svg path:last-child {
+  stroke: rgba(84, 58, 30, 0.30);
+}
+
+/* Crisp High-Visibility PDP Tabs (Inactive never looks washed out!) */
+.pdp-ov-tab {
+  color: #463727 !important;
+  opacity: 0.76 !important;
+}
+.pdp-ov-tab.is-active {
+  opacity: 1 !important;
+  color: #181008 !important;
+  background: rgba(112, 78, 42, 0.16) !important;
+  border-color: rgba(84, 58, 30, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 240, 0.45) !important;
+}
+.pdp-swipe-hint {
+  color: #544330;
+  opacity: 0.88;
+}
+.pdp-white-pill {
+  background-color: #EFE5D1;
+  background-image: var(--paper-grain), var(--paper-mottle);
+  background-size: 180px 180px, 380px 380px;
+  border-color: rgba(84, 58, 30, 0.26);
+}
+
+/* BOXLESS / BORDERLESS PDP SECTIONS (Typography, Icons & Hairlines Printed Directly on Embossed Paper!) */
+.dt-det-masthead,
+.dt-hairline-32-grid,
+.dt-arch-card,
+.dt-journey-card,
+.dt-specs-sheet,
+.dt-ing-deep-card,
+.pdp-ing-note-card {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+.dt-det-masthead {
+  padding-top: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(66, 46, 24, 0.22) !important;
+}
+.dt-hairline-32-grid {
+  padding: 6px 0 12px 0;
+  border-top: 1px solid rgba(66, 46, 24, 0.24) !important;
+  border-bottom: 1px solid rgba(66, 46, 24, 0.24) !important;
+}
+.dt-arch-card,
+.dt-journey-card,
+.dt-specs-sheet,
+.dt-ing-deep-card,
+.pdp-ing-note-card {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-top: 1px dashed rgba(66, 46, 24, 0.24) !important;
+}
+.dt-ms-num {
+  background: #EAE0CC;
+}
+
+/* Fix "Do this" Curved Arch Node Spacing (Zero overlap between "Pea-size scoop" & dotted arch line!) */
+.dt-ritual-arch {
+  height: 208px;
+}
+.dt-arch-node.is-n0 { left: 11%; top: 77%; }
+.dt-arch-node.is-n1 { left: 23%; top: 34%; }
+.dt-arch-node.is-n2 { left: 50%; top: 17%; }
+.dt-arch-node.is-n3 { left: 77%; top: 34%; }
+.dt-arch-node.is-n4 { left: 89%; top: 77%; }
+.dt-arch-circle {
+  background: rgba(245, 237, 221, 0.86);
+  border-color: rgba(45, 64, 48, 0.65);
+}
+.dt-arch-core {
+  background: #EFE5D2;
+  border-color: rgba(66, 46, 24, 0.30);
+}
+.dt-arch-label {
+  color: #1A120A;
+  text-shadow: 0 1px 8px rgba(234, 224, 204, 0.96);
+}
+
+/* Ingredients Monograph & Herb Pills: Transparent Warm Paper Integration */
+.dt-ing-pill {
+  background: rgba(252, 247, 237, 0.34);
+  border-color: rgba(66, 46, 24, 0.30);
+  color: #362A1D;
+}
+.dt-monograph-sheet {
+  background: rgba(252, 247, 237, 0.32) !important;
+  border: 1px solid rgba(66, 46, 24, 0.26) !important;
+  box-shadow: none !important;
+}
+.dt-mono-wave-bg {
+  opacity: 0.45;
+}
+
+/* Reviews Header: Boxless Direct-on-Paper Hairline Bar; Swipeable Cards Subtle Translucent Parchment */
+.dt-rev-hero-row {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  border-top: 1px solid rgba(66, 46, 24, 0.26) !important;
+  border-bottom: 1px solid rgba(66, 46, 24, 0.26) !important;
+  box-shadow: none !important;
+}
+.dt-rev-score-col {
+  background: transparent !important;
+  border-right-color: rgba(66, 46, 24, 0.22);
+}
+.dt-rev-param-cell {
+  border-right-color: rgba(66, 46, 24, 0.14);
+}
+.dt-rev-param-label {
+  color: #4D3D2B;
+}
+.dt-rev-sort-select {
+  background: rgba(252, 247, 237, 0.40);
+  border-color: rgba(66, 46, 24, 0.30);
+  color: #1C140C;
+}
+.dt-rev-card {
+  background: rgba(252, 247, 237, 0.54) !important;
+  border: 1px solid rgba(68, 48, 26, 0.22) !important;
+  box-shadow: 0 14px 28px -16px rgba(34, 24, 12, 0.26) !important;
+}
+.dt-rev-card.is-text-only {
+  background: rgba(252, 247, 237, 0.50) !important;
+}
+.dt-rc-author-pill {
+  background: #EFE5D1;
+  border-color: rgba(68, 48, 26, 0.22);
+}
+
+/* FAQ Cards & Related Rituals: Translucent Parchment so Embossed Texture Shines Through */
+.dt-qa-body,
+.dt-qa-card.is-tone-forest .dt-qa-body {
+  background: rgba(252, 247, 237, 0.44) !important;
+  border: 1px solid rgba(68, 48, 26, 0.22) !important;
+  box-shadow: none !important;
+}
+.dt-qa-tab {
+  background: rgba(235, 224, 202, 0.72);
+  border-color: rgba(68, 48, 26, 0.22);
+}
+.dt-qa-card.is-tone-forest .dt-qa-tab {
+  background: rgba(220, 228, 214, 0.68);
+}
+.dt-qa-ans-icons {
+  background: rgba(112, 78, 42, 0.08) !important;
+  border-color: rgba(68, 48, 26, 0.16) !important;
+}
+.related-card {
+  background: rgba(252, 247, 237, 0.28) !important;
+  border: 1px solid rgba(68, 48, 26, 0.22) !important;
+}
+
+/* Policy / About Pages: Minimal Translucent Sections Directly on Antique Paper */
+.dt-page-hero {
+  background: rgba(252, 247, 237, 0.36) !important;
+  border-color: rgba(68, 48, 26, 0.22) !important;
+  box-shadow: none !important;
+}
+.dt-page-sec {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  border-top: 1px dashed rgba(68, 48, 26, 0.24) !important;
+  padding: 12px 2px 4px 2px;
+}
