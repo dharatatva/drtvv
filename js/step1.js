@@ -46,7 +46,7 @@
       menuFaq: "Help & FAQ",
       menuSupport: "WhatsApp Support",
       menuCareTitle: "Customer Service",
-      menuLiveBadge: "LIVE ASSISTANCE",
+      menuLiveBadge: "LIVE",
       menuChatWa: "Chat on WhatsApp",
       menuReplay: "Replay Intro",
       menuInstall: "Install App",
@@ -147,7 +147,7 @@
       menuFaq: "Sawaal-Jawaab (FAQ)",
       menuSupport: "WhatsApp Madad",
       menuCareTitle: "Customer Service",
-      menuLiveBadge: "LIVE ASSISTANCE",
+      menuLiveBadge: "LIVE",
       menuChatWa: "WhatsApp par Baat Karein",
       menuReplay: "Intro Dobara Dekhein",
       menuInstall: "App Install Karein",
@@ -869,7 +869,7 @@
     var rect = dom.ribbonViewport ? dom.ribbonViewport.getBoundingClientRect() : null;
     var sw = Math.max(320, (rect && rect.width) || window.innerWidth || 390);
     var vh = (rect && rect.height) || window.innerHeight || 844;
-    var cw = Math.round(Math.min(138, Math.max(108, sw * 0.305)));
+    var cw = Math.round(Math.min(130, Math.max(102, sw * 0.282)));
     var ch = Math.round(cw * 1.333);
 
     var yLogo = 22;
@@ -883,9 +883,9 @@
     metrics.yLogo = yLogo;
     metrics.cardW = cw;
     metrics.cardH = ch;
-    metrics.ampX = Math.min(156, sw * 0.325);
-    metrics.stepY = Math.max(ch * 1.12, vh * 0.195);
-    metrics.omega = 2.28 * Math.PI;
+    metrics.ampX = Math.min(152, sw * 0.318);
+    metrics.stepY = Math.max(ch * 0.94, vh * 0.158);
+    metrics.omega = 2.52 * Math.PI;
 
     nodes.forEach(function (n) {
       n.el.style.width = cw + "px";
@@ -894,32 +894,26 @@
       n.el.style.marginTop = (-ch / 2) + "px";
     });
 
-    // Dynamically resize ALL anchors AND currently-open corner-morph drawers (fixes orientation freeze!)
+    // Keep GPU-scaled corner drawers sized cleanly on resize/orientation (zero layout animation!)
     if (dom.cornerMenuAnchor && dom.cornerMenuInner) {
       var mw = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || (sw - 16));
       dom.cornerMenuInner.style.width = mw + "px";
-      if (state.menuOpen) {
-        dom.cornerMenuPanel.style.width = mw + "px";
-        dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
-      }
+      dom.cornerMenuPanel.style.width = mw + "px";
+      dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
     }
     if (dom.userMenuAnchor && dom.userMenuInner) {
       var uw = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (sw - 16));
       dom.userMenuInner.style.width = uw + "px";
-      if (state.userOpen) {
-        dom.userMenuPanel.style.width = uw + "px";
-        dom.userMenuPanel.style.height = (Math.ceil(dom.userMenuInner.scrollHeight) + 2) + "px";
-      }
+      dom.userMenuPanel.style.width = uw + "px";
+      dom.userMenuPanel.style.height = Math.min(vh - 24, Math.ceil(dom.userMenuInner.scrollHeight) + 2) + "px";
     }
     if (dom.cartDrawerAnchor && dom.cartDrawerInner) {
       var cRect = dom.cartDrawerAnchor.getBoundingClientRect();
       if (cRect.width > 10) {
         dom.cartDrawerInner.style.width = Math.round(cRect.width) + "px";
         dom.cartDrawerInner.style.height = Math.round(cRect.height) + "px";
-        if (state.cartOpen) {
-          dom.cartDrawerPanel.style.width = Math.round(cRect.width) + "px";
-          dom.cartDrawerPanel.style.height = Math.round(cRect.height) + "px";
-        }
+        dom.cartDrawerPanel.style.width = Math.round(cRect.width) + "px";
+        dom.cartDrawerPanel.style.height = Math.round(cRect.height) + "px";
       }
     }
   }
@@ -1260,14 +1254,14 @@
       var cardOp = 1;
       var depthVeil = (1 - pt.depth01) * 0.34;
 
-      if (pt.u < 0.15) {
-        var topFade = Math.max(0, (pt.u - 0.02) / 0.13);
+      if (pt.u < 0.12) {
+        var topFade = Math.max(0, (pt.u - 0.02) / 0.10);
         cardOp *= topFade;
-        cardScale *= (0.76 + 0.24 * topFade);
+        cardScale *= (0.78 + 0.22 * topFade);
       }
-      /* Emerge cleanly from soft mist ABOVE the product title & ADD pill (zero ghost peek behind caption!) */
-      if (pt.u > 0.67) {
-        var botFade = Math.max(0, 1 - (pt.u - 0.67) / 0.10);
+      /* 4 full cards visible cleanly ABOVE product title & ADD pill (zero ghost peek behind caption!) */
+      if (pt.u > 0.69) {
+        var botFade = Math.max(0, 1 - (pt.u - 0.69) / 0.09);
         cardOp *= botFade;
         cardScale *= (0.86 + 0.14 * botFade);
       }
@@ -3606,11 +3600,10 @@
 
     var fullW = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
     dom.cornerMenuInner.style.width = fullW + "px";
-    var fullH = measureCornerMenuHeight();
+    dom.cornerMenuPanel.style.width = fullW + "px";
+    dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
 
     dom.cornerMenuPanel.classList.remove("is-closing");
-    dom.cornerMenuPanel.style.width = "38px";
-    dom.cornerMenuPanel.style.height = "38px";
     void dom.cornerMenuPanel.offsetWidth;
 
     document.body.classList.add("is-menu-open");
@@ -3618,16 +3611,11 @@
     dom.cornerMenuPanel.classList.add("is-open");
     dom.cornerMenuPanel.setAttribute("aria-hidden", "false");
     dom.menuToggleBtn.setAttribute("aria-expanded", "true");
-
-    requestAnimationFrame(function () {
-      dom.cornerMenuPanel.style.width = fullW + "px";
-      dom.cornerMenuPanel.style.height = fullH + "px";
-    });
   }
 
   function closeMenu(fromScrim, immediate) {
     if (!state.menuOpen && !state.menuClosing) return;
-    if (fromScrim === true && performance.now() - menuOpenedAt < 280) return;
+    if (fromScrim === true && performance.now() - menuOpenedAt < 240) return;
 
     clearListTimers(menuCloseTimers);
     state.menuOpen = false;
@@ -3639,28 +3627,21 @@
       document.body.classList.remove("is-menu-open");
       dom.cornerMenuScrim.classList.remove("is-open");
       dom.cornerMenuPanel.classList.remove("is-open", "is-closing");
-      dom.cornerMenuPanel.style.width = "38px";
-      dom.cornerMenuPanel.style.height = "38px";
       dom.cornerMenuPanel.setAttribute("aria-hidden", "true");
       return;
     }
 
     state.menuClosing = true;
     dom.cornerMenuPanel.classList.add("is-closing");
+    dom.cornerMenuPanel.classList.remove("is-open");
     dom.cornerMenuScrim.classList.remove("is-open");
-
-    menuCloseTimers.push(setTimeout(function () {
-      dom.cornerMenuPanel.classList.remove("is-open");
-      dom.cornerMenuPanel.style.width = "38px";
-      dom.cornerMenuPanel.style.height = "38px";
-      dom.cornerMenuPanel.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("is-menu-open");
-    }, 115));
+    dom.cornerMenuPanel.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("is-menu-open");
 
     menuCloseTimers.push(setTimeout(function () {
       dom.cornerMenuPanel.classList.remove("is-closing");
       state.menuClosing = false;
-    }, 500));
+    }, 260));
   }
 
   function openUserMenu() {
@@ -3677,11 +3658,10 @@
 
     var fullW = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
     dom.userMenuInner.style.width = fullW + "px";
-    var fullH = Math.min(metrics.vh - 24, Math.ceil(dom.userMenuInner.scrollHeight) + 2);
+    dom.userMenuPanel.style.width = fullW + "px";
+    dom.userMenuPanel.style.height = Math.min(metrics.vh - 24, Math.ceil(dom.userMenuInner.scrollHeight) + 2) + "px";
 
     dom.userMenuPanel.classList.remove("is-closing");
-    dom.userMenuPanel.style.width = "38px";
-    dom.userMenuPanel.style.height = "38px";
     void dom.userMenuPanel.offsetWidth;
 
     document.body.classList.add("is-user-open");
@@ -3689,16 +3669,11 @@
     dom.userMenuPanel.classList.add("is-open");
     dom.userMenuPanel.setAttribute("aria-hidden", "false");
     dom.userToggleBtn.setAttribute("aria-expanded", "true");
-
-    requestAnimationFrame(function () {
-      dom.userMenuPanel.style.width = fullW + "px";
-      dom.userMenuPanel.style.height = fullH + "px";
-    });
   }
 
   function closeUserMenu(fromScrim, immediate) {
     if (!state.userOpen && !state.userClosing) return;
-    if (fromScrim === true && performance.now() - userOpenedAt < 280) return;
+    if (fromScrim === true && performance.now() - userOpenedAt < 240) return;
 
     clearListTimers(userCloseTimers);
     state.userOpen = false;
@@ -3710,28 +3685,21 @@
       document.body.classList.remove("is-user-open");
       dom.userMenuScrim.classList.remove("is-open");
       dom.userMenuPanel.classList.remove("is-open", "is-closing");
-      dom.userMenuPanel.style.width = "38px";
-      dom.userMenuPanel.style.height = "38px";
       dom.userMenuPanel.setAttribute("aria-hidden", "true");
       return;
     }
 
     state.userClosing = true;
     dom.userMenuPanel.classList.add("is-closing");
+    dom.userMenuPanel.classList.remove("is-open");
     dom.userMenuScrim.classList.remove("is-open");
-
-    userCloseTimers.push(setTimeout(function () {
-      dom.userMenuPanel.classList.remove("is-open");
-      dom.userMenuPanel.style.width = "38px";
-      dom.userMenuPanel.style.height = "38px";
-      dom.userMenuPanel.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("is-user-open");
-    }, 115));
+    dom.userMenuPanel.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("is-user-open");
 
     userCloseTimers.push(setTimeout(function () {
       dom.userMenuPanel.classList.remove("is-closing");
       state.userClosing = false;
-    }, 500));
+    }, 260));
   }
 
   /* ==================== 7. FULL-SCREEN CART + LIVE CHECKOUT FLOW (/api/orders + RAZORPAY) ==================== */
@@ -3794,10 +3762,10 @@
     var fullH = Math.round(aRect.height || (metrics.vh - 16));
     dom.cartDrawerInner.style.width = fullW + "px";
     dom.cartDrawerInner.style.height = fullH + "px";
+    dom.cartDrawerPanel.style.width = fullW + "px";
+    dom.cartDrawerPanel.style.height = fullH + "px";
 
     dom.cartDrawerPanel.classList.remove("is-closing");
-    dom.cartDrawerPanel.style.width = "38px";
-    dom.cartDrawerPanel.style.height = "38px";
     void dom.cartDrawerPanel.offsetWidth;
 
     document.body.classList.add("is-cart-open");
@@ -3805,18 +3773,11 @@
     dom.cartDrawerPanel.classList.add("is-open");
     dom.cartDrawerPanel.setAttribute("aria-hidden", "false");
     dom.cartToggleBtn.setAttribute("aria-expanded", "true");
-
-    requestAnimationFrame(function () {
-      dom.cartDrawerPanel.style.width = fullW + "px";
-      dom.cartDrawerPanel.style.height = fullH + "px";
-    });
-
-
   }
 
   function closeCartDrawer(fromScrim, immediate) {
     if (!state.cartOpen && !state.cartClosing) return;
-    if (fromScrim === true && performance.now() - cartOpenedAt < 280) return;
+    if (fromScrim === true && performance.now() - cartOpenedAt < 240) return;
 
     clearListTimers(cartCloseTimers);
     state.cartOpen = false;
@@ -3828,28 +3789,21 @@
       document.body.classList.remove("is-cart-open");
       dom.cartScrim.classList.remove("is-open");
       dom.cartDrawerPanel.classList.remove("is-open", "is-closing");
-      dom.cartDrawerPanel.style.width = "38px";
-      dom.cartDrawerPanel.style.height = "38px";
       dom.cartDrawerPanel.setAttribute("aria-hidden", "true");
       return;
     }
 
     state.cartClosing = true;
     dom.cartDrawerPanel.classList.add("is-closing");
+    dom.cartDrawerPanel.classList.remove("is-open");
     dom.cartScrim.classList.remove("is-open");
-
-    cartCloseTimers.push(setTimeout(function () {
-      dom.cartDrawerPanel.classList.remove("is-open");
-      dom.cartDrawerPanel.style.width = "38px";
-      dom.cartDrawerPanel.style.height = "38px";
-      dom.cartDrawerPanel.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("is-cart-open");
-    }, 115));
+    dom.cartDrawerPanel.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("is-cart-open");
 
     cartCloseTimers.push(setTimeout(function () {
       dom.cartDrawerPanel.classList.remove("is-closing");
       state.cartClosing = false;
-    }, 510));
+    }, 260));
   }
 
   function getCartSubtotal() {
