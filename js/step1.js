@@ -441,6 +441,7 @@
     cod_fee: 40,
     online_discount: 0,
     cod_enabled: true,
+    cod_unavail_msg: "",
     show_coupon_on_checkout: true,
     free_shipping_min: 499,
     shipping_fee: 50,
@@ -547,6 +548,7 @@
     if (s.cod_fee !== undefined) STORE_SETTINGS.cod_fee = Math.max(0, Number(s.cod_fee) || 0);
     if (s.online_discount !== undefined) STORE_SETTINGS.online_discount = Math.max(0, Number(s.online_discount) || 0);
     if (s.cod_enabled !== undefined) STORE_SETTINGS.cod_enabled = parseBoolSetting(s.cod_enabled, true);
+    if (s.cod_unavail_msg !== undefined) STORE_SETTINGS.cod_unavail_msg = String(s.cod_unavail_msg || "").trim();
     if (s.show_coupon_on_checkout !== undefined) STORE_SETTINGS.show_coupon_on_checkout = parseBoolSetting(s.show_coupon_on_checkout, true);
     if (s.free_shipping_min !== undefined) STORE_SETTINGS.free_shipping_min = Math.max(0, Number(s.free_shipping_min) || 0);
     if (s.shipping_fee !== undefined) STORE_SETTINGS.shipping_fee = Math.max(0, Number(s.shipping_fee) || 0);
@@ -3939,8 +3941,13 @@
         var saveExtra = STORE_SETTINGS.online_discount > 0
           ? (" Pay via UPI / Online & save " + fmtPrice(STORE_SETTINGS.online_discount) + " instantly.")
           : " Please continue with instant UPI / Online payment.";
-        dom.payCodNotice.innerHTML =
-          "<strong>Pincode " + esc(pin) + ":</strong> We are currently facing a temporary courier partner issue for Cash on Delivery in this area, so COD is unavailable right now." + esc(saveExtra);
+        if (STORE_SETTINGS.cod_unavail_msg) {
+          var customTxt = STORE_SETTINGS.cod_unavail_msg.replace(/\{pincode\}/gi, pin);
+          dom.payCodNotice.innerHTML = "<strong>Pincode " + esc(pin) + ":</strong> " + esc(customTxt);
+        } else {
+          dom.payCodNotice.innerHTML =
+            "<strong>Pincode " + esc(pin) + ":</strong> Cash on Delivery is temporarily unavailable for this pincode due to courier partner limits." + esc(saveExtra);
+        }
         dom.payCodNotice.hidden = false;
       }
     } else {
