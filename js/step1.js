@@ -525,20 +525,7 @@
     if (window.DT_AUDIO && typeof window.DT_AUDIO.setAmbientUrl === "function") {
       window.DT_AUDIO.setAmbientUrl(STORE_SETTINGS.ambient_audio_url || "");
     }
-    if (STORE_SETTINGS.pages_json) {
-      try {
-        var customPages = typeof STORE_SETTINGS.pages_json === "string"
-          ? JSON.parse(STORE_SETTINGS.pages_json)
-          : STORE_SETTINGS.pages_json;
-        if (customPages && typeof customPages === "object") {
-          Object.keys(customPages).forEach(function (k) {
-            if (SITE_PAGES[k] && customPages[k] && typeof customPages[k] === "object") {
-              SITE_PAGES[k] = Object.assign({}, SITE_PAGES[k], customPages[k]);
-            }
-          });
-        }
-      } catch (e) {}
-    }
+    /* Frontend pages are curated directly in SITE_PAGES with live settings interpolation */
   }
 
   function applyServerSettings(s) {
@@ -4299,31 +4286,42 @@
 
     if (SITE_PAGES[pageKey]) {
       var pg = SITE_PAGES[pageKey];
+      var liveMail = STORE_SETTINGS.care_email || "care@dharatatva.in";
+      var liveHrs = STORE_SETTINGS.sanctum_hours || "Mon–Sat · 9:30 AM – 6:30 PM";
+      var liveFree = fmtPrice(STORE_SETTINGS.free_shipping_min || 499);
+      var liveShip = fmtPrice(STORE_SETTINGS.shipping_fee || 50);
+      function fillLiveCopy(s) {
+        return String(s || "")
+          .replace(/care@dharatatva\.com/gi, liveMail)
+          .replace(/₹499/g, liveFree)
+          .replace(/₹50/g, liveShip)
+          .replace(/Mon\s*[–-]\s*Sat,\s*9:30 AM\s*[–-]\s*6:30 PM/gi, liveHrs);
+      }
       if (dom.infoSheetKicker) dom.infoSheetKicker.textContent = pg.kicker || "DHARATATVA";
       dom.infoSheetTitle.textContent = pg.title;
 
       var chipsHtml = (pg.chips || []).map(function (ch) {
-        return '<span class="dt-page-chip">' + esc(ch) + '</span>';
+        return '<span class="dt-page-chip">' + esc(fillLiveCopy(ch)) + '</span>';
       }).join("");
 
       var outHtml =
         '<div class="dt-page-hero">' +
-          '<h4>' + esc(pg.heroTitle) + '</h4>' +
-          '<p>' + esc(pg.heroBody) + '</p>' +
+          '<h4>' + esc(fillLiveCopy(pg.heroTitle)) + '</h4>' +
+          '<p>' + esc(fillLiveCopy(pg.heroBody)) + '</p>' +
           (chipsHtml ? '<div class="dt-page-meta-row">' + chipsHtml + '</div>' : '') +
         '</div>';
 
       (pg.sections || []).forEach(function (sec, sIdx) {
         var bulletsHtml = (sec.bullets && sec.bullets.length)
-          ? '<ul class="dt-page-bullets">' + sec.bullets.map(function (b) { return '<li><span>' + esc(b) + '</span></li>'; }).join("") + '</ul>'
+          ? '<ul class="dt-page-bullets">' + sec.bullets.map(function (b) { return '<li><span>' + esc(fillLiveCopy(b)) + '</span></li>'; }).join("") + '</ul>'
           : '';
         outHtml +=
           '<section class="dt-page-sec">' +
             '<div class="dt-page-sec-head">' +
               '<span class="dt-page-sec-num">' + String(sIdx + 1).padStart(2, "0") + '</span>' +
-              '<h5>' + esc(sec.heading) + '</h5>' +
+              '<h5>' + esc(fillLiveCopy(sec.heading)) + '</h5>' +
             '</div>' +
-            (sec.body ? '<p>' + esc(sec.body) + '</p>' : '') +
+            (sec.body ? '<p>' + esc(fillLiveCopy(sec.body)) + '</p>' : '') +
             bulletsHtml +
           '</section>';
       });
@@ -4331,8 +4329,8 @@
       if (pg.calloutTitle) {
         outHtml +=
           '<div class="dt-page-callout">' +
-            '<strong>' + esc(pg.calloutTitle) + '</strong>' +
-            '<p>' + esc(pg.calloutText || "") + '</p>' +
+            '<strong>' + esc(fillLiveCopy(pg.calloutTitle)) + '</strong>' +
+            '<p>' + esc(fillLiveCopy(pg.calloutText || "")) + '</p>' +
           '</div>';
       }
 
