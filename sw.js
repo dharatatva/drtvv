@@ -1,11 +1,11 @@
 /**
- * Dharatatva PWA Service Worker (v24)
+ * Dharatatva PWA Service Worker (v25)
  * - Bypass /api/admin/*, /api/orders, /api/razorpay-webhook, and all non-GET requests
  * - Network-First with cache fallback for HTML & /api/catalog (fresh prices + offline resilience)
  * - Cache-First for static assets (css/, js/, assets/, /api/media/) for 0 KB repeat loads
  */
-const CACHE_STATIC = "dt-static-v24";
-const CACHE_RUNTIME = "dt-runtime-v24";
+const CACHE_STATIC = "dt-static-v25";
+const CACHE_RUNTIME = "dt-runtime-v25";
 
 const PRECACHE_URLS = [
   "/",
@@ -17,7 +17,8 @@ const PRECACHE_URLS = [
   "/js/step1.js?v=24",
   "/assets/logo.svg",
   "/assets/icons/icon-192.png",
-  "/assets/images/parchment-bg.webp"
+  "/assets/images/parchment-bg.webp",
+  "/assets/images/ayurveda-roots-bg.webp"
 ];
 
 self.addEventListener("install", (event) => {
