@@ -213,8 +213,26 @@
                 </div>
                 <div class="form-grid">
                   <div>
-                    <label class="field-label" for="setCodFee">COD Fee (₹)</label>
-                    <input type="number" id="setCodFee" class="input-ctrl" min="0" />
+                    <label class="field-label" for="setShowCoupon">Show Coupon on Checkout</label>
+                    <select id="setShowCoupon" class="input-ctrl">
+                      <option value="1">ON — Show on Checkout</option>
+                      <option value="0">OFF — Hide on Checkout</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="setCodEnabled">Cash on Delivery (COD)</label>
+                    <select id="setCodEnabled" class="input-ctrl">
+                      <option value="1">YES — COD Active</option>
+                      <option value="0">NO — Unavailable on Pincode</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="setOnlineDisc">Online / UPI Discount (₹ Off)</label>
+                    <input type="number" id="setOnlineDisc" class="input-ctrl" min="0" placeholder="e.g. 30" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="setCodFee">COD Extra Charge (₹)</label>
+                    <input type="number" id="setCodFee" class="input-ctrl" min="0" placeholder="e.g. 40" />
                   </div>
                   <div>
                     <label class="field-label" for="setFreeShip">Free Ship Above (₹)</label>

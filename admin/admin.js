@@ -22,6 +22,9 @@
       brand_name: "Dharatatva",
       whatsapp_phone: "919800000000",
       cod_fee: "40",
+      online_discount: "0",
+      cod_enabled: "1",
+      show_coupon_on_checkout: "1",
       free_shipping_min: "499",
       shipping_fee: "50",
       sender_address: "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016",
@@ -653,6 +656,9 @@
     });
 
     $("setWa").value = state.settings.whatsapp_phone || "";
+    $("setShowCoupon").value = String(state.settings.show_coupon_on_checkout ?? "1") === "0" ? "0" : "1";
+    $("setCodEnabled").value = String(state.settings.cod_enabled ?? "1") === "0" ? "0" : "1";
+    $("setOnlineDisc").value = state.settings.online_discount || "0";
     $("setCodFee").value = state.settings.cod_fee || "40";
     $("setFreeShip").value = state.settings.free_shipping_min || "499";
     $("setShipFee").value = state.settings.shipping_fee || "50";
@@ -838,7 +844,10 @@
       ev.preventDefault();
       const settings = {
         whatsapp_phone: $("setWa").value.trim(),
-        cod_fee: $("setCodFee").value.trim(),
+        show_coupon_on_checkout: $("setShowCoupon").value,
+        cod_enabled: $("setCodEnabled").value,
+        online_discount: $("setOnlineDisc").value.trim() || "0",
+        cod_fee: $("setCodFee").value.trim() || "0",
         free_shipping_min: $("setFreeShip").value.trim(),
         shipping_fee: $("setShipFee").value.trim(),
         gstin: $("setGstin").value.trim(),
