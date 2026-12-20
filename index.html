@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dharatatva" />
 
-  <link rel="stylesheet" href="css/step1.css?v=25" />
+  <link rel="stylesheet" href="css/step1.css?v=26" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -102,7 +102,7 @@
       <!-- Bottom Ayurvedic Roots Scene (Rishi Muni under Banyan + Stone Khalbatta & Herbs) -->
       <div id="ayurvedaSceneLayer" class="ayurveda-scene-layer" aria-hidden="true">
         <img id="ayurvedaSceneImg" class="ayurveda-scene-img" src="assets/images/ayurveda-roots-bg.webp" alt="" decoding="async" fetchpriority="high" />
-        <svg id="ayurvedaSceneFallbackSvg" class="ayurveda-scene-fallback" viewBox="0 0 640 360" preserveAspectRatio="xMidYMax slice">
+        <svg id="ayurvedaSceneFallbackSvg" class="ayurveda-scene-fallback" viewBox="0 0 640 360" preserveAspectRatio="xMidYMax meet">
           <g opacity="0.52" stroke="#5A4229" stroke-linecap="round" stroke-linejoin="round" fill="none">
             <path d="M-12 138 C16 92 78 72 138 88 C184 96 218 124 226 156 C188 164 148 158 118 166 C66 174 18 172 -12 162 Z" fill="#647856" fill-opacity="0.24" stroke="#4D6044" stroke-width="1.2"></path>
             <path d="M6 112 C42 74 106 66 156 84 C192 98 208 122 194 142 C152 146 112 134 72 142 C36 148 12 136 6 112 Z" fill="#778C65" fill-opacity="0.20" stroke="#536847" stroke-width="1"></path>
@@ -148,25 +148,25 @@
       <svg id="ribbonRopeSvg" class="ribbon-rope-svg" aria-hidden="true" preserveAspectRatio="none">
         <defs>
           <linearGradient id="vineGlowGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#5B7351" stop-opacity="0"></stop>
-            <stop offset="8%" stop-color="#5B7351" stop-opacity="0.06"></stop>
-            <stop offset="56%" stop-color="#7D623F" stop-opacity="0.11"></stop>
-            <stop offset="92%" stop-color="#6B4D2F" stop-opacity="0.15"></stop>
-            <stop offset="100%" stop-color="#6B4D2F" stop-opacity="0.03"></stop>
+            <stop offset="0%" stop-color="#6E8264" stop-opacity="0"></stop>
+            <stop offset="10%" stop-color="#6E8264" stop-opacity="0.04"></stop>
+            <stop offset="56%" stop-color="#8A7152" stop-opacity="0.07"></stop>
+            <stop offset="92%" stop-color="#7A5E40" stop-opacity="0.10"></stop>
+            <stop offset="100%" stop-color="#7A5E40" stop-opacity="0.02"></stop>
           </linearGradient>
           <linearGradient id="vineTrunkGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#4A6847" stop-opacity="0.12"></stop>
-            <stop offset="8%" stop-color="#4A6847" stop-opacity="0.62"></stop>
-            <stop offset="44%" stop-color="#616C45" stop-opacity="0.68"></stop>
-            <stop offset="78%" stop-color="#765938" stop-opacity="0.74"></stop>
-            <stop offset="96%" stop-color="#604328" stop-opacity="0.68"></stop>
-            <stop offset="100%" stop-color="#604328" stop-opacity="0.18"></stop>
+            <stop offset="0%" stop-color="#5A7556" stop-opacity="0.06"></stop>
+            <stop offset="9%" stop-color="#5A7556" stop-opacity="0.38"></stop>
+            <stop offset="46%" stop-color="#707855" stop-opacity="0.44"></stop>
+            <stop offset="78%" stop-color="#846A4B" stop-opacity="0.48"></stop>
+            <stop offset="95%" stop-color="#72573B" stop-opacity="0.42"></stop>
+            <stop offset="100%" stop-color="#72573B" stop-opacity="0.08"></stop>
           </linearGradient>
           <linearGradient id="vineTendrilGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#52704D" stop-opacity="0"></stop>
-            <stop offset="10%" stop-color="#52704D" stop-opacity="0.46"></stop>
-            <stop offset="85%" stop-color="#6E653E" stop-opacity="0.48"></stop>
-            <stop offset="100%" stop-color="#6E5233" stop-opacity="0.12"></stop>
+            <stop offset="0%" stop-color="#5D7858" stop-opacity="0"></stop>
+            <stop offset="12%" stop-color="#5D7858" stop-opacity="0.32"></stop>
+            <stop offset="85%" stop-color="#7A704C" stop-opacity="0.34"></stop>
+            <stop offset="100%" stop-color="#7A5E40" stop-opacity="0.06"></stop>
           </linearGradient>
         </defs>
         <path id="ropePathGlow" class="vine-path-glow" d=""></path>
@@ -234,6 +234,12 @@
 
         <div class="list-top-scrim" aria-hidden="true"></div>
         <div class="list-bottom-scrim" aria-hidden="true"></div>
+      </div>
+
+      <!-- Subtle Ayurvedic Roots Watermark in List View (reuses cached 66 KB WebP) -->
+      <div id="listAyurvedaSceneLayer" class="list-ayurveda-scene-layer" aria-hidden="true">
+        <img id="listAyurvedaSceneImg" class="list-ayurveda-scene-img" src="assets/images/ayurveda-roots-bg.webp" alt="" decoding="async" />
+        <div class="list-ayurveda-center-veil"></div>
       </div>
 
       <div class="list-bottom-stack">
@@ -1102,6 +1108,6 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=14"></script>
-  <script defer src="js/step1.js?v=25"></script>
+  <script defer src="js/step1.js?v=26"></script>
 </body>
 </html>
