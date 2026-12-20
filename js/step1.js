@@ -19,7 +19,7 @@
     fullHoldShineMs: 380,
     textFadeMs: 200,
     logoGlideMs: 920,
-    ribbonDelayAfterGlideMs: 260,
+    ribbonDelayAfterGlideMs: 120,
     ribbonRiseMs: 1380,
     chromeRevealAfterRiseMs: 120,
     autoDrift: true,
@@ -837,7 +837,8 @@
         prevScrollPos = scrollPos;
         activeProdIdx = -1;
         renderCatPopup();
-        if (state.view === "grid" && !riseActive) renderRibbon(null);
+        if (state.view === "grid" && !riseActive && !loaderActive) renderRibbon(null);
+        else if (state.view === "grid" && loaderActive && !riseActive) renderRibbon(0);
         else if (state.view === "list") renderListView();
 
         if (state.pdpOpen && state.pdpProduct) {
@@ -2489,11 +2490,7 @@
     if (dom.pdpRevIndexPill) {
       dom.pdpRevIndexPill.textContent = (bestIdx + 1) + " / " + cards.length;
     }
-    if (dom.pdpRevDots) {
-      dom.pdpRevDots.querySelectorAll(".dt-rev-dot").forEach(function (d, i) {
-        d.classList.toggle("is-active", i === bestIdx);
-      });
-    }
+
   }
 
   function renderPdpReviewsSection(prod) {
@@ -2570,7 +2567,6 @@
 
     // 4. Build Center-Focused Peek-Edge Review Cards (with In-Card Tap-to-Slide Multi-Image!)
     dom.pdpReviewsList.innerHTML = "";
-    dom.pdpRevDots.innerHTML = "";
 
     sorted.forEach(function (r, idx) {
       var initials = (r.author || "DT").split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
@@ -2592,7 +2588,8 @@
         mediaWrap.setAttribute("data-slide-idx", "0");
 
         var slidesHtml = r.images.map(function (src) {
-          return '<div class="dt-rc-media-slide"><img src="' + esc(src) + '" alt="" loading="lazy" /></div>';
+          var cls = isEditorialSlide(src) ? "dt-rc-media-slide is-editorial-slide" : "dt-rc-media-slide";
+          return '<div class="' + cls + '"><img src="' + esc(src) + '" alt="" loading="lazy" /></div>';
         }).join("");
 
         var barsHtml = r.images.length > 1
@@ -2666,20 +2663,11 @@
 
       dom.pdpReviewsList.appendChild(card);
 
-      // Carousel dot indicator
-      var dot = document.createElement("button");
-      dot.type = "button";
-      dot.className = "dt-rev-dot" + (idx === 0 ? " is-active" : "");
-      dot.setAttribute("aria-label", "Review " + (idx + 1));
-      dot.addEventListener("click", function () {
-        card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      });
-      dom.pdpRevDots.appendChild(dot);
+
     });
 
     dom.pdpReviewsList.scrollLeft = 0;
     if (dom.pdpRevIndexPill) dom.pdpRevIndexPill.textContent = sorted.length ? ("1 / " + sorted.length) : "0";
-    dom.pdpRevDots.hidden = sorted.length <= 1;
     requestAnimationFrame(syncCenteredReviewCard);
   }
 
@@ -3483,7 +3471,7 @@
     dom.pdpPillAddBtn.classList.toggle("is-oos", oos);
   }
 
-  /* 60fps PURE-GPU OPEN INTO THE 4-CORNER ROUNDED MEDIA FRAME */
+  /* OPTION A: SINGLE-MOTION 60FPS EDITORIAL DEPTH-LIFT PDP OPEN & CLOSE (ZERO JUMP, ZERO GHOST!) */
   function openProductPage(prod, sourceRect, originView) {
     if (loaderActive || !prod || state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
@@ -3501,78 +3489,20 @@
     }
     state.pdpOpen = true;
     state.pdpOriginView = originView || state.view;
+    state.pdpSourceRect = null;
     document.title = prod.name + " — Dharatatva";
     pushOverlayHistory("pdp", "#product/" + encodeURIComponent(prod.id));
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
 
-    var vpEl = (state.pdpOriginView === "list" && dom.listViewport && !dom.listViewport.hidden)
-      ? dom.listViewport
-      : dom.ribbonViewport;
-    var vpRect = vpEl.getBoundingClientRect();
-    var targetLeft = Math.round(vpRect.left || 0);
-    var targetW = Math.round(vpRect.width || window.innerWidth);
-    var vpH = Math.round(vpRect.height || window.innerHeight);
-    var targetTop = 0;
-    var targetH = Math.round(vpH * 0.72);
-
-    var sr;
-    if (sourceRect && sourceRect.width > 12) {
-      sr = { top: Math.round(sourceRect.top), left: Math.round(sourceRect.left), width: Math.round(sourceRect.width), height: Math.round(sourceRect.height) };
-    } else if (state.pdpOriginView === "list") {
-      var lw = Math.round(Math.min(220, targetW * 0.56));
-      var lh = Math.round(lw * 1.333);
-      sr = { top: Math.round((vpRect.top || 0) + vpH * 0.14), left: Math.round(targetLeft + (targetW - lw) * 0.5), width: lw, height: lh };
-    } else {
-      sr = { top: Math.round(targetH * 0.32), left: Math.round(targetLeft + targetW * 0.25), width: Math.round(metrics.cardW), height: Math.round(metrics.cardH) };
-    }
-    state.pdpSourceRect = sr;
-
-    var sx = sr.width / Math.max(1, targetW);
-    var sy = sr.height / Math.max(1, targetH);
-    var dx = sr.left - targetLeft;
-    var dy = sr.top - targetTop;
-
-    dom.pdpPage.classList.remove("is-closing-slide", "is-dock-in", "is-open", "is-tab-open");
-    dom.pdpZoomBackdrop.classList.add("is-open");
-
-    var ghost = dom.pdpZoomGhost;
-    dom.pdpZoomGhostImg.src = prod.image;
-    ghost.style.transition = "none";
-    ghost.style.left = targetLeft + "px";
-    ghost.style.top = targetTop + "px";
-    ghost.style.width = targetW + "px";
-    ghost.style.height = targetH + "px";
-    ghost.style.borderRadius = "18px";
-    ghost.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
-    ghost.style.opacity = "1";
-    ghost.style.visibility = "visible";
-    void ghost.offsetWidth;
-
-    ghost.style.transition =
-      "transform " + TIMING.pdpGridZoomMs + "ms cubic-bezier(0.22, 1, 0.36, 1), " +
-      "border-radius " + Math.round(TIMING.pdpGridZoomMs * 0.85) + "ms cubic-bezier(0.22, 1, 0.36, 1)";
+    dom.pdpPage.classList.remove("is-closing-slide", "is-instant", "is-tab-open");
+    dom.pdpPage.setAttribute("aria-hidden", "false");
+    void dom.pdpPage.offsetWidth;
 
     requestAnimationFrame(function () {
-      ghost.style.transform = "translate3d(0,0,0) scale(1,1)";
-      ghost.style.borderRadius = "0px 0px 24px 24px";
-    });
-
-    pdpAnimTimers.push(setTimeout(function () {
       if (!state.pdpOpen) return;
       document.body.classList.add("is-pdp-open");
-      dom.pdpPage.classList.add("is-instant", "is-open");
-      dom.pdpPage.setAttribute("aria-hidden", "false");
-      void dom.pdpPage.offsetWidth;
-      dom.pdpPage.classList.remove("is-instant");
-
-      ghost.style.opacity = "0";
-      ghost.style.visibility = "hidden";
-      dom.pdpZoomBackdrop.classList.remove("is-open");
-    }, TIMING.pdpGridZoomMs));
-
-    pdpAnimTimers.push(setTimeout(function () {
-      if (state.pdpOpen) dom.pdpPage.classList.add("is-dock-in");
-    }, TIMING.pdpGridZoomMs + 70));
+      dom.pdpPage.classList.add("is-open", "is-dock-in");
+    });
   }
 
   function closeProductPage() {
@@ -3582,69 +3512,23 @@
     if (window.DT_AUDIO && typeof window.DT_AUDIO.clearProductAudio === "function") {
       window.DT_AUDIO.clearProductAudio();
     }
-    var wasCleanPhoto = !state.pdpActiveTab;
     state.pdpActiveTab = null;
     state.pdpOpen = false;
     document.title = baseDocTitle;
     clearOverlayHashIfMatches("#product/");
-    dom.pdpZoomBackdrop.classList.remove("is-open");
-    dom.pdpPage.classList.remove("is-tab-open");
 
-    var orig = state.pdpSourceRect;
+    // Keep ribbon anchored cleanly on the viewed product for 2.6s after returning
+    velocity = 0;
+    pauseUntil = performance.now() + TIMING.idleResumeMs;
 
-    if (wasCleanPhoto && orig && state.pdpProduct) {
-      var mRect = dom.pdpMediaFrame.getBoundingClientRect();
-      var targetLeft = Math.round(mRect.left || 0);
-      var targetTop = Math.round(mRect.top || 0);
-      var targetW = Math.round(mRect.width || window.innerWidth);
-      var targetH = Math.round(mRect.height || (window.innerHeight * 0.72));
+    dom.pdpPage.classList.remove("is-tab-open", "is-open", "is-dock-in");
+    dom.pdpPage.classList.add("is-closing-slide");
+    document.body.classList.remove("is-pdp-open");
 
-      var sx = orig.width / Math.max(1, targetW);
-      var sy = orig.height / Math.max(1, targetH);
-      var dx = orig.left - targetLeft;
-      var dy = orig.top - targetTop;
-
-      var ghost = dom.pdpZoomGhost;
-      dom.pdpZoomGhostImg.src = state.pdpProduct.image;
-      ghost.style.transition = "none";
-      ghost.style.left = targetLeft + "px";
-      ghost.style.top = targetTop + "px";
-      ghost.style.width = targetW + "px";
-      ghost.style.height = targetH + "px";
-      ghost.style.borderRadius = "0px 0px 24px 24px";
-      ghost.style.transform = "translate3d(0,0,0) scale(1,1)";
-      ghost.style.opacity = "1";
-      ghost.style.visibility = "visible";
-      void ghost.offsetWidth;
-
-      dom.pdpPage.classList.add("is-instant");
-      dom.pdpPage.classList.remove("is-dock-in", "is-open");
+    pdpAnimTimers.push(setTimeout(function () {
+      dom.pdpPage.classList.remove("is-closing-slide");
       dom.pdpPage.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("is-pdp-open");
-      void dom.pdpPage.offsetWidth;
-      dom.pdpPage.classList.remove("is-instant");
-
-      ghost.style.transition =
-        "transform 0.40s cubic-bezier(0.32, 0, 0.2, 1), " +
-        "border-radius 0.34s cubic-bezier(0.32, 0, 0.2, 1), " +
-        "opacity 0.18s ease 0.22s";
-
-      requestAnimationFrame(function () {
-        ghost.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
-        ghost.style.borderRadius = "18px";
-        ghost.style.opacity = "0";
-      });
-
-      pdpAnimTimers.push(setTimeout(function () { ghost.style.visibility = "hidden"; }, 420));
-    } else {
-      dom.pdpPage.classList.remove("is-dock-in");
-      dom.pdpPage.classList.add("is-closing-slide");
-      document.body.classList.remove("is-pdp-open");
-      pdpAnimTimers.push(setTimeout(function () {
-        dom.pdpPage.classList.remove("is-open", "is-closing-slide");
-        dom.pdpPage.setAttribute("aria-hidden", "true");
-      }, 300));
-    }
+    }, 280));
   }
 
   /* ==================== 6. CORNER-MORPH DRAWERS (MENU, SEARCH, USER, CART) ==================== */
@@ -3938,16 +3822,19 @@
       if (codRadio) codRadio.checked = false;
       if (dom.payCodHint) dom.payCodHint.textContent = "Unavailable on " + pin;
       if (dom.payCodNotice) {
+        var pinHash = 0;
+        for (var pi = 0; pi < pin.length; pi++) pinHash += pin.charCodeAt(pi);
+        var codNotices = [
+          "is currently not serviceable for Cash on Delivery. Please continue with instant UPI / Online payment.",
+          "COD service is temporarily unavailable at this pincode due to courier partner limits. Pay via UPI / Online for priority dispatch.",
+          "Cash on Delivery is paused for this pincode right now. Instant UPI / Online delivery is available."
+        ];
+        var chosenMsg = codNotices[pinHash % codNotices.length];
         var saveExtra = STORE_SETTINGS.online_discount > 0
-          ? (" Pay via UPI / Online & save " + fmtPrice(STORE_SETTINGS.online_discount) + " instantly.")
-          : " Please continue with instant UPI / Online payment.";
-        if (STORE_SETTINGS.cod_unavail_msg) {
-          var customTxt = STORE_SETTINGS.cod_unavail_msg.replace(/\{pincode\}/gi, pin);
-          dom.payCodNotice.innerHTML = "<strong>Pincode " + esc(pin) + ":</strong> " + esc(customTxt);
-        } else {
-          dom.payCodNotice.innerHTML =
-            "<strong>Pincode " + esc(pin) + ":</strong> Cash on Delivery is temporarily unavailable for this pincode due to courier partner limits." + esc(saveExtra);
-        }
+          ? (" Save " + fmtPrice(STORE_SETTINGS.online_discount) + " instantly on UPI!")
+          : "";
+        dom.payCodNotice.innerHTML =
+          "<span><strong>Pincode " + esc(pin) + ":</strong> " + esc(chosenMsg + saveExtra) + "</span>";
         dom.payCodNotice.hidden = false;
       }
     } else {
@@ -5055,7 +4942,7 @@
       "pdpTabOverlay", "pdpOverlayHeader", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",
       "pdpCatKicker", "pdpStockTag", "pdpDetSolutionWord", "pdpDetFormulaBar", "pdpStoryText", "pdpDetBenefitsGrid", "pdpDetArchSub", "pdpDetRitualArch", "pdpDetRitualTip", "pdpDetJourneyTitle", "pdpDetMilestoneArc", "pdpMetaGrid", "pdpDetNotesBlock", "pdpRelatedBlock", "pdpRelatedStrip",
-      "pdpIngTapHint", "pdpHerbsRow", "pdpIngMonograph", "pdpMonoTitle", "pdpMonoSubtitle", "pdpMonoBenefits", "pdpMonoCautionHead", "pdpMonoCautionRow", "pdpMonoSynergyGrid", "pdpMonoBestUsed", "pdpIngDeepKicker", "pdpIngDeepPara", "pdpIngPointersList", "pdpRevBigScore", "pdpRevBadgeSub", "pdpRevParamsTrack", "pdpRevPhotoRow", "pdpRevPhotoStack", "pdpRatingPill", "pdpRevIndexPill", "pdpRevSortSelect", "pdpReviewsList", "pdpRevDots", "pdpRevLightbox", "pdpRevLbTitle", "pdpRevLbClose", "pdpRevLbHero", "pdpRevLbHeroImg", "pdpRevLbCaption", "pdpRevLbGrid", "pdpFaqCountPill", "pdpFaqsList", "pdpSwipeHint",
+      "pdpIngTapHint", "pdpHerbsRow", "pdpIngMonograph", "pdpMonoTitle", "pdpMonoSubtitle", "pdpMonoBenefits", "pdpMonoCautionHead", "pdpMonoCautionRow", "pdpMonoSynergyGrid", "pdpMonoBestUsed", "pdpIngDeepKicker", "pdpIngDeepPara", "pdpIngPointersList", "pdpRevBigScore", "pdpRevBadgeSub", "pdpRevParamsTrack", "pdpRevPhotoRow", "pdpRevPhotoStack", "pdpRatingPill", "pdpRevIndexPill", "pdpRevSortSelect", "pdpReviewsList", "pdpRevLightbox", "pdpRevLbTitle", "pdpRevLbClose", "pdpRevLbHero", "pdpRevLbHeroImg", "pdpRevLbCaption", "pdpRevLbGrid", "pdpFaqCountPill", "pdpFaqsList", "pdpSwipeHint",
       "pdpWhitePill", "pdpPillRestoreBtn", "pdpPillThumb", "pdpPillName", "pdpPillPrice", "pdpPillAddBtn", "pdpSoundBtn",
       "catPopupScrim", "bottomDock", "btnViewGrid", "btnViewList", "catPopup", "catPillBtn", "catPillLabel", "soundToggleBtn",
       "cartScrim", "cartDrawerAnchor", "cartDrawerPanel", "cartDrawerInner", "cartBackToBagBtn", "cartDrawerKicker", "cartHeaderMeta", "cartCloseBtn",
