@@ -7265,3 +7265,150 @@ html, body {
   background-position: left bottom;
   background-size: 16px 9px;
 }
+/* ==========================================================================
+   V35 STOREFRONT POLISH:
+   1. Zero Premature Card Flash During Loader (Bel & Cards Rise Together)
+   2. Option A: Single-Motion 60fps Editorial Depth-Lift PDP Open & Close
+   3. Clean In-Card Review Author Pill (No Bottom Overflow/Clipping) + No Carousel Dots
+   4. Uncropped Editorial Review Slides (object-fit: contain on Parchment)
+   ========================================================================== */
+
+/* 1. Prevent any card flash before loader handoff completes */
+body.is-loading .ribbon-layer {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+body.is-rising .ribbon-layer,
+body.is-chrome-ready .ribbon-layer {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 2. OPTION A: SINGLE-MOTION 60FPS EDITORIAL DEPTH-LIFT FOR PDP OPEN & CLOSE */
+.pdp-zoom-backdrop,
+.pdp-zoom-ghost {
+  display: none !important;
+}
+
+/* Subtle receding depth on active Home stage when PDP lifts over it */
+.ribbon-viewport,
+.list-viewport {
+  transition: transform 0.38s var(--ease-silk), opacity 0.34s ease;
+}
+body.is-pdp-open .ribbon-viewport,
+body.is-pdp-open .list-viewport {
+  transform: scale(0.955);
+  opacity: 0.28;
+  pointer-events: none !important;
+}
+body.is-pdp-open .grid-caption,
+body.is-pdp-open .list-caption {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.14s ease !important;
+}
+
+/* Real PDP Page lifts cleanly as ONE unified layer (Media + Info Dock + Top Chrome together!) */
+.pdp-page {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 28px, 0) scale(0.96);
+  will-change: transform, opacity;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.38s !important;
+}
+.pdp-page.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease,
+    visibility 0s linear 0s !important;
+}
+.pdp-page.is-closing-slide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 22px, 0) scale(0.965);
+  transition:
+    transform 0.26s cubic-bezier(0.32, 0, 0.2, 1),
+    opacity 0.22s ease,
+    visibility 0s linear 0.26s !important;
+}
+
+/* Unified dock & sound button visibility inside PDP (zero choppy delayed second-pop!) */
+.pdp-info-dock {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.26s var(--ease-silk), transform 0.28s var(--ease-silk);
+}
+.pdp-page.is-open .pdp-sound-btn {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+/* 3. REVIEWS POLISH: CLEAN IN-CARD AUTHOR PILL + ZERO BOTTOM DOTS + UNCROPPED EDITORIAL PHOTOS */
+.dt-rev-dots {
+  display: none !important;
+}
+.dt-rev-carousel {
+  padding: 4px 8.5% 10px 8.5% !important;
+}
+.dt-rev-card {
+  min-height: clamp(305px, 43dvh, 390px);
+  padding: 13px 14px 14px 14px !important;
+  gap: 11px;
+}
+.dt-rev-card.is-text-only {
+  padding: 18px 16px 15px 16px !important;
+}
+.dt-rc-author-pill {
+  margin-top: auto !important;
+  margin-bottom: 0 !important;
+  align-self: flex-end;
+  box-shadow: 0 6px 16px -8px rgba(34, 24, 12, 0.22);
+}
+
+/* Uncropped Editorial Study / Ritual Slides Inside Review Cards */
+.dt-rc-media-slide.is-editorial-slide {
+  background-color: #EFE5D1;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dt-rc-media-slide.is-editorial-slide img {
+  object-fit: contain !important;
+  border-radius: 10px;
+}
+/* ==========================================================================
+   V36 STOREFRONT CHECKOUT COD ALERT POLISH (Crisp Red Unserviceable Notice)
+   ========================================================================== */
+.chk-cod-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(196, 40, 32, 0.08);
+  border: 1px solid rgba(196, 40, 32, 0.24);
+  border-left: 3px solid #C62828;
+  font-size: 11.4px;
+  line-height: 1.45;
+  color: #9E1F1A;
+  font-weight: 600;
+}
+.chk-cod-notice strong {
+  color: #8A1612;
+  font-weight: 800;
+}
+.chk-pay-card.is-cod-unavail small {
+  color: #B42318 !important;
+  font-weight: 700;
+}
