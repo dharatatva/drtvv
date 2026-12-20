@@ -443,7 +443,11 @@
     cod_enabled: true,
     show_coupon_on_checkout: true,
     free_shipping_min: 499,
-    shipping_fee: 50
+    shipping_fee: 50,
+    ambient_audio_url: "",
+    sanctum_hours: "Mon–Sat · 9:30 AM – 6:30 PM",
+    care_email: "care@dharatatva.com",
+    pages_json: ""
   };
 
   var LIVE_COUPONS = [
@@ -510,6 +514,32 @@
     return !(s === "0" || s === "false" || s === "no" || s === "off");
   }
 
+  function syncLiveCareAndCmsUI() {
+    if (dom.menuCareHours && STORE_SETTINGS.sanctum_hours) {
+      dom.menuCareHours.textContent = STORE_SETTINGS.sanctum_hours;
+    }
+    if (dom.menuCareEmail && STORE_SETTINGS.care_email) {
+      dom.menuCareEmail.textContent = STORE_SETTINGS.care_email;
+    }
+    if (window.DT_AUDIO && typeof window.DT_AUDIO.setAmbientUrl === "function") {
+      window.DT_AUDIO.setAmbientUrl(STORE_SETTINGS.ambient_audio_url || "");
+    }
+    if (STORE_SETTINGS.pages_json) {
+      try {
+        var customPages = typeof STORE_SETTINGS.pages_json === "string"
+          ? JSON.parse(STORE_SETTINGS.pages_json)
+          : STORE_SETTINGS.pages_json;
+        if (customPages && typeof customPages === "object") {
+          Object.keys(customPages).forEach(function (k) {
+            if (SITE_PAGES[k] && customPages[k] && typeof customPages[k] === "object") {
+              SITE_PAGES[k] = Object.assign({}, SITE_PAGES[k], customPages[k]);
+            }
+          });
+        }
+      } catch (e) {}
+    }
+  }
+
   function applyServerSettings(s) {
     if (!s || typeof s !== "object") return;
     if (s.brand_name) STORE_SETTINGS.brand_name = String(s.brand_name);
@@ -520,6 +550,11 @@
     if (s.show_coupon_on_checkout !== undefined) STORE_SETTINGS.show_coupon_on_checkout = parseBoolSetting(s.show_coupon_on_checkout, true);
     if (s.free_shipping_min !== undefined) STORE_SETTINGS.free_shipping_min = Math.max(0, Number(s.free_shipping_min) || 0);
     if (s.shipping_fee !== undefined) STORE_SETTINGS.shipping_fee = Math.max(0, Number(s.shipping_fee) || 0);
+    if (s.ambient_audio_url !== undefined) STORE_SETTINGS.ambient_audio_url = String(s.ambient_audio_url || "").trim();
+    if (s.sanctum_hours) STORE_SETTINGS.sanctum_hours = String(s.sanctum_hours);
+    if (s.care_email) STORE_SETTINGS.care_email = String(s.care_email);
+    if (s.pages_json !== undefined) STORE_SETTINGS.pages_json = s.pages_json;
+    syncLiveCareAndCmsUI();
   }
 
   var state = {
@@ -641,6 +676,10 @@
 
   function saveMyOrders() {
     try { localStorage.setItem("dt_my_orders", JSON.stringify(state.myOrders.slice(0, 15))); } catch (e) {}
+  }
+
+  function hapticClose() {
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
   }
 
   function showToast(msg) {
@@ -1259,11 +1298,11 @@
         cardOp *= topFade;
         cardScale *= (0.78 + 0.22 * topFade);
       }
-      /* 4 full cards visible cleanly ABOVE product title & ADD pill (zero ghost peek behind caption!) */
-      if (pt.u > 0.69) {
-        var botFade = Math.max(0, 1 - (pt.u - 0.69) / 0.09);
+      /* Rise cleanly right out of the 5px-above-title mask with zero wasted gap */
+      if (pt.u > 0.80) {
+        var botFade = Math.max(0, 1 - (pt.u - 0.80) / 0.11);
         cardOp *= botFade;
-        cardScale *= (0.86 + 0.14 * botFade);
+        cardScale *= (0.88 + 0.12 * botFade);
       }
 
       if (typeof riseElapsed === "number") {
@@ -2006,6 +2045,9 @@
         pushOverlayHistory("pdp", "#product/" + encodeURIComponent(rp.id));
         document.title = rp.name + " — Dharatatva";
         preparePdpMedia(rp);
+        if (window.DT_AUDIO && typeof window.DT_AUDIO.setProductAudio === "function") {
+          window.DT_AUDIO.setProductAudio(rp.audioUrl || "");
+        }
       });
       card.querySelector(".related-add-mini").addEventListener("click", function (ev) {
         ev.stopPropagation();
@@ -3063,9 +3105,41 @@
     };
   }
 
+  function mergeAdminProductDetails(prod, bp) {
+    var d = prod && prod.details;
+    if (!d || typeof d !== "object") return bp;
+    var out = Object.assign({}, bp);
+    if (d.solutionWord) out.solutionWord = String(d.solutionWord).toUpperCase();
+    if (d.archSub) out.archSub = String(d.archSub);
+    if (d.ritualTip) out.ritualTip = String(d.ritualTip);
+    if (d.journeyTitle) out.journeyTitle = String(d.journeyTitle).toUpperCase();
+    if (d.notePara) out.notePara = String(d.notePara);
+    if (Array.isArray(d.benefits) && d.benefits.length >= 3) {
+      out.benefits = d.benefits.map(function (b, i) {
+        return typeof b === "string"
+          ? { icon: (bp.benefits[i] && bp.benefits[i].icon) || "leaf", text: b }
+          : { icon: b.icon || "leaf", text: b.text || "" };
+      }).filter(function (b) { return b.text; });
+    }
+    if (Array.isArray(d.steps) && d.steps.length >= 3) {
+      out.steps = d.steps.map(function (st, i) {
+        return typeof st === "string"
+          ? { icon: (bp.steps[i] && bp.steps[i].icon) || "leaf", label: st }
+          : { icon: st.icon || "leaf", label: st.label || "" };
+      }).filter(function (st) { return st.label; });
+    }
+    if (Array.isArray(d.milestones) && d.milestones.length === 3) {
+      out.milestones = d.milestones;
+    }
+    if (Array.isArray(d.pointers) && d.pointers.length) {
+      out.pointers = d.pointers.filter(Boolean);
+    }
+    return out;
+  }
+
   function renderPdpDetailsSection(prod) {
     if (!prod) return;
-    var bp = getProductDetailsBlueprint(prod);
+    var bp = mergeAdminProductDetails(prod, getProductDetailsBlueprint(prod));
     var herbs = (prod.herbs && prod.herbs.length) ? prod.herbs : ["Pure Botanicals", "Cold-Pressed Base"];
 
     if (dom.pdpDetSolutionWord) dom.pdpDetSolutionWord.textContent = bp.solutionWord;
@@ -3420,6 +3494,9 @@
 
     populatePdpContent(prod);
     preparePdpMedia(prod);
+    if (window.DT_AUDIO && typeof window.DT_AUDIO.setProductAudio === "function") {
+      window.DT_AUDIO.setProductAudio(prod.audioUrl || "");
+    }
     state.pdpOpen = true;
     state.pdpOriginView = originView || state.view;
     document.title = prod.name + " — Dharatatva";
@@ -3500,6 +3577,9 @@
     if (!state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
     stopPdpMediaCompletely();
+    if (window.DT_AUDIO && typeof window.DT_AUDIO.clearProductAudio === "function") {
+      window.DT_AUDIO.clearProductAudio();
+    }
     var wasCleanPhoto = !state.pdpActiveTab;
     state.pdpActiveTab = null;
     state.pdpOpen = false;
@@ -3631,6 +3711,7 @@
       return;
     }
 
+    hapticClose();
     state.menuClosing = true;
     dom.cornerMenuPanel.classList.add("is-closing");
     dom.cornerMenuPanel.classList.remove("is-open");
@@ -3641,7 +3722,7 @@
     menuCloseTimers.push(setTimeout(function () {
       dom.cornerMenuPanel.classList.remove("is-closing");
       state.menuClosing = false;
-    }, 260));
+    }, 350));
   }
 
   function openUserMenu() {
@@ -3689,6 +3770,7 @@
       return;
     }
 
+    hapticClose();
     state.userClosing = true;
     dom.userMenuPanel.classList.add("is-closing");
     dom.userMenuPanel.classList.remove("is-open");
@@ -3699,7 +3781,7 @@
     userCloseTimers.push(setTimeout(function () {
       dom.userMenuPanel.classList.remove("is-closing");
       state.userClosing = false;
-    }, 260));
+    }, 350));
   }
 
   /* ==================== 7. FULL-SCREEN CART + LIVE CHECKOUT FLOW (/api/orders + RAZORPAY) ==================== */
@@ -3793,6 +3875,7 @@
       return;
     }
 
+    hapticClose();
     state.cartClosing = true;
     dom.cartDrawerPanel.classList.add("is-closing");
     dom.cartDrawerPanel.classList.remove("is-open");
@@ -3803,7 +3886,7 @@
     cartCloseTimers.push(setTimeout(function () {
       dom.cartDrawerPanel.classList.remove("is-closing");
       state.cartClosing = false;
-    }, 260));
+    }, 350));
   }
 
   function getCartSubtotal() {
@@ -4954,7 +5037,7 @@
       "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
-      "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "pwaInstallRow", "pwaInstallBtn",
+      "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
       "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userCloseBtn",
       "accountNameLabel", "accountSubLabel", "accountNameInput", "accountPhoneInput", "accountLoginBtn", "accountRecentOrders", "accountOrdersList", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
@@ -5023,6 +5106,7 @@
       window.DT_AUDIO.enableAutoPlay();
       syncAudioButtons(window.DT_AUDIO.isPlaying());
     }
+    syncLiveCareAndCmsUI();
 
     dom.skipBtn.addEventListener("click", finishLoaderImmediately);
 
@@ -5113,7 +5197,7 @@
     });
 
     // PDP Chrome, Play/Pause, 4-Tab Overlay & Compact White Pill
-    dom.pdpBackBtn.addEventListener("click", closeProductPage);
+    dom.pdpBackBtn.addEventListener("click", function () { hapticClose(); closeProductPage(); });
     dom.pdpShareBtn.addEventListener("click", shareActiveProduct);
     dom.pdpCartBtn.addEventListener("click", openCartDrawer);
     dom.pdpPlayToggleBtn.addEventListener("click", function (ev) {
@@ -5124,6 +5208,7 @@
       setPdpTab("reviews");
     });
     dom.pdpOverlayCloseBtn.addEventListener("click", function () {
+      hapticClose();
       setPdpTab(null);
     });
     dom.pdpPillRestoreBtn.addEventListener("click", function () {
@@ -5142,7 +5227,7 @@
         syncCenteredReviewCard();
       });
     }, { passive: true });
-    dom.pdpRevLbClose.addEventListener("click", closeRevLightbox);
+    dom.pdpRevLbClose.addEventListener("click", function () { hapticClose(); closeRevLightbox(); });
 
 
     document.querySelectorAll("[data-pdp-tab]").forEach(function (tabBtn) {
@@ -5248,7 +5333,7 @@
     dom.successContinueBtn.addEventListener("click", function () { closeCartDrawer(false, false); });
 
     dom.infoScrim.addEventListener("click", closeInfoSheet);
-    dom.infoCloseBtn.addEventListener("click", closeInfoSheet);
+    dom.infoCloseBtn.addEventListener("click", function () { hapticClose(); closeInfoSheet(); });
 
     // Resize & Orientation Handler (including open drawers!)
     function onViewportChange() {

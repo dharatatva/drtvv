@@ -1,294 +1,232 @@
 /**
- * Dharatatva — Ambient Soundscape Engine (v13 · Battery-Safe Visibility Pause + Mobile Chrome Unlock)
- * 100% offline Web Audio: warm Raag Bhupali meditative chimes + tanpura drone + forest breeze.
- * - Creates & resumes AudioContext inside Chrome-trusted user activation events.
- * - Automatically suspends audio when tab goes hidden / phone locks (zero background battery drain)
- *   and cleanly resumes when user returns (unless manually muted).
+ * Dharatatva — Context-Aware Multi-Layer Audio Engine (v33)
+ * - Home / Grid / List: Plays Admin-configured Global Ambient Sound (MP3/M4A),
+ *   or gently synthesizes a warm Indian classical tanpura drone via Web Audio API if none is uploaded!
+ * - Product Detail Page (PDP): If the active product has an `audioUrl` (voiceover / herbal sound),
+ *   smoothly crossfades down ambient sound and plays the product's own audio.
+ * - Closing PDP (< Back): Smoothly stops product voice and resumes Home ambient sound!
  */
 (function () {
   "use strict";
 
-  var ctx = null;
-  var masterGain = null;
   var isPlaying = false;
-  var wasPlayingBeforeHide = false;
-  var userMuted = false;
-  var initialized = false;
-  var unlockBound = false;
-  var melodyTimer = null;
-  var breezeTimer = null;
-  var noteIdx = 0;
+  var autoArmAttached = false;
+  var ambientUrl = "";
+  var productUrl = "";
 
-  var SCALE = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33];
-  var PATTERN = [0, 3, 2, 4, 3, 5, 4, 2, 1, 3, 0, 2];
+  var ambientEl = null;
+  var productEl = null;
 
-  function emit() {
-    window.dispatchEvent(new CustomEvent("dt-audio-state", { detail: { playing: isPlaying } }));
-  }
+  // Built-in Web Audio API serene Indian classical tanpura fallback (0 KB)
+  var actx = null;
+  var droneGain = null;
+  var droneNodes = [];
+  var fadeTimer = null;
 
-  function playSoftChime(freq, dur) {
-    if (!ctx || !masterGain || !isPlaying || document.hidden || ctx.state !== "running") return;
+  function emitState() {
     try {
-      var now = ctx.currentTime;
-      var osc = ctx.createOscillator();
-      var overtone = ctx.createOscillator();
-      var env = ctx.createGain();
-      var ovGain = ctx.createGain();
-
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-
-      overtone.type = "triangle";
-      overtone.frequency.setValueAtTime(freq * 2, now);
-      ovGain.gain.setValueAtTime(0.11, now);
-
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.15, now + 0.14);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-      osc.connect(env);
-      overtone.connect(ovGain);
-      ovGain.connect(env);
-      env.connect(masterGain);
-
-      osc.start(now);
-      overtone.start(now);
-      osc.stop(now + dur + 0.05);
-      overtone.stop(now + dur + 0.05);
+      window.dispatchEvent(new CustomEvent("dt-audio-state", { detail: { playing: isPlaying, hasProductVoice: Boolean(productUrl) } }));
     } catch (e) {}
   }
 
-  function initSynth() {
-    if (initialized && ctx) return true;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
+  function ensureAmbientEl() {
+    if (!ambientEl) {
+      ambientEl = document.createElement("audio");
+      ambientEl.loop = true;
+      ambientEl.preload = "none";
+      ambientEl.volume = 0.28;
+      ambientEl.setAttribute("playsinline", "");
+    }
+    return ambientEl;
+  }
+
+  function ensureProductEl() {
+    if (!productEl) {
+      productEl = document.createElement("audio");
+      productEl.loop = true;
+      productEl.preload = "none";
+      productEl.volume = 0.85;
+      productEl.setAttribute("playsinline", "");
+    }
+    return productEl;
+  }
+
+  function startSynthDrone() {
     try {
-      ctx = new AC();
-      masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      masterGain.connect(ctx.destination);
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      if (!actx) actx = new AC();
+      if (actx.state === "suspended") actx.resume().catch(function () {});
 
-      ctx.onstatechange = function () {
-        if (!userMuted && !document.hidden && ctx.state === "running" && !isPlaying) {
-          rampIn();
-          removeUnlockListeners();
-        }
-      };
+      if (!droneGain) {
+        droneGain = actx.createGain();
+        droneGain.gain.setValueAtTime(0.0001, actx.currentTime);
+        var filter = actx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(420, actx.currentTime);
+        filter.connect(droneGain);
+        droneGain.connect(actx.destination);
 
-      var lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(520, ctx.currentTime);
-      lp.Q.setValueAtTime(0.65, ctx.currentTime);
-      lp.connect(masterGain);
-
-      var drones = [
-        { f: 146.83, type: "sine", g: 0.14 },
-        { f: 220.00, type: "triangle", g: 0.048 },
-        { f: 293.66, type: "sine", g: 0.048 },
-        { f: 73.42,  type: "sine", g: 0.10 }
-      ];
-      drones.forEach(function (spec, idx) {
-        var osc = ctx.createOscillator();
-        var g = ctx.createGain();
-        osc.type = spec.type;
-        osc.frequency.setValueAtTime(spec.f, ctx.currentTime);
-        g.gain.setValueAtTime(spec.g, ctx.currentTime);
-
-        var lfo = ctx.createOscillator();
-        var lfoG = ctx.createGain();
-        lfo.frequency.setValueAtTime(0.10 + idx * 0.035, ctx.currentTime);
-        lfoG.gain.setValueAtTime(spec.g * 0.28, ctx.currentTime);
-        lfo.connect(lfoG);
-        lfoG.connect(g.gain);
-        lfo.start();
-
-        osc.connect(g);
-        g.connect(lp);
-        osc.start();
-      });
-
-      var bufLen = ctx.sampleRate * 3;
-      var buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-      var data = buf.getChannelData(0);
-      var lastOut = 0.0;
-      for (var i = 0; i < bufLen; i++) {
-        var white = Math.random() * 2 - 1;
-        data[i] = (lastOut + 0.02 * white) / 1.02;
-        lastOut = data[i];
-        data[i] *= 0.85;
+        // Warm Sa-Pa-Sa tanpura triad (C3, G3, C4 — serene earthy overtone)
+        [130.81, 196.0, 261.63].forEach(function (freq, i) {
+          var osc = actx.createOscillator();
+          osc.type = i === 1 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, actx.currentTime);
+          var g = actx.createGain();
+          g.gain.setValueAtTime(i === 0 ? 0.34 : i === 1 ? 0.16 : 0.10, actx.currentTime);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start();
+          droneNodes.push(osc);
+        });
       }
-      var noise = ctx.createBufferSource();
-      noise.buffer = buf;
-      noise.loop = true;
-
-      var nFilter = ctx.createBiquadFilter();
-      nFilter.type = "bandpass";
-      nFilter.frequency.setValueAtTime(360, ctx.currentTime);
-      nFilter.Q.setValueAtTime(0.9, ctx.currentTime);
-
-      var nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.045, ctx.currentTime);
-      noise.connect(nFilter);
-      nFilter.connect(nGain);
-      nGain.connect(masterGain);
-      noise.start();
-
-      breezeTimer = setInterval(function () {
-        if (!ctx || !isPlaying || document.hidden || ctx.state !== "running") return;
-        var t = ctx.currentTime;
-        nFilter.frequency.linearRampToValueAtTime(280 + Math.random() * 240, t + 2.6);
-      }, 2800);
-
-      initialized = true;
+      droneGain.gain.cancelScheduledValues(actx.currentTime);
+      droneGain.gain.linearRampToValueAtTime(0.065, actx.currentTime + 0.55);
       return true;
     } catch (e) {
       return false;
     }
   }
 
-  function startMelody() {
-    clearInterval(melodyTimer);
-    playSoftChime(SCALE[PATTERN[noteIdx % PATTERN.length]], 2.6);
-    noteIdx += 1;
-    melodyTimer = setInterval(function () {
-      if (!isPlaying || document.hidden) return;
-      var freq = SCALE[PATTERN[noteIdx % PATTERN.length]];
-      noteIdx += 1;
-      playSoftChime(freq, 2.7);
-    }, 2200);
-  }
-
-  function stopMelody() {
-    clearInterval(melodyTimer);
-    melodyTimer = null;
-  }
-
-  function rampIn() {
-    if (!ctx || !masterGain || document.hidden) return;
-    var now = ctx.currentTime;
-    masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-    masterGain.gain.exponentialRampToValueAtTime(0.42, now + 0.45);
-    isPlaying = true;
-    startMelody();
-    emit();
-  }
-
-  function play(isAuto) {
-    if (!isAuto) userMuted = false;
-    if (isAuto && userMuted) return false;
-    if (document.hidden) return false;
-    if (!initSynth()) return false;
-
-    if (ctx.state === "running") {
-      if (!isPlaying) rampIn();
-      removeUnlockListeners();
-      return true;
-    }
-
+  function stopSynthDrone() {
     try {
-      var res = ctx.resume();
-      if (res && typeof res.then === "function") {
-        res.then(function () {
-          if (!userMuted && !document.hidden && ctx.state === "running") {
-            rampIn();
-            removeUnlockListeners();
-          }
-        }).catch(function () {});
+      if (actx && droneGain) {
+        droneGain.gain.cancelScheduledValues(actx.currentTime);
+        droneGain.gain.linearRampToValueAtTime(0.0001, actx.currentTime + 0.28);
       }
     } catch (e) {}
-
-    if (ctx.state === "running") {
-      rampIn();
-      removeUnlockListeners();
-      return true;
-    }
-
-    bindUnlockListeners();
-    return false;
   }
 
-  function pause(isManual) {
-    if (isManual) {
-      userMuted = true;
-      wasPlayingBeforeHide = false;
-      removeUnlockListeners();
+  function playAmbientTrack() {
+    if (ambientUrl) {
+      stopSynthDrone();
+      var el = ensureAmbientEl();
+      if (el.getAttribute("data-src") !== ambientUrl) {
+        el.setAttribute("data-src", ambientUrl);
+        el.src = ambientUrl;
+      }
+      el.volume = 0.30;
+      var p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () { startSynthDrone(); });
+      }
+    } else {
+      if (ambientEl) { try { ambientEl.pause(); } catch (e) {} }
+      startSynthDrone();
     }
-    stopMelody();
-    if (ctx && masterGain) {
-      var now = ctx.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+  }
+
+  function pauseAmbientTrack() {
+    if (ambientEl) { try { ambientEl.pause(); } catch (e) {} }
+    stopSynthDrone();
+  }
+
+  function playProductTrack() {
+    if (!productUrl) {
+      playAmbientTrack();
+      return;
     }
-    isPlaying = false;
-    emit();
-    return false;
+    pauseAmbientTrack();
+    var pel = ensureProductEl();
+    if (pel.getAttribute("data-src") !== productUrl) {
+      pel.setAttribute("data-src", productUrl);
+      pel.src = productUrl;
+      pel.currentTime = 0;
+    }
+    pel.volume = 0.88;
+    var p = pel.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(function () {
+        // Fallback to ambient if product audio URL fails
+        playAmbientTrack();
+      });
+    }
+  }
+
+  function pauseProductTrack(resetTime) {
+    if (productEl) {
+      try {
+        productEl.pause();
+        if (resetTime) productEl.currentTime = 0;
+      } catch (e) {}
+    }
+  }
+
+  function startCurrentContext() {
+    if (productUrl) playProductTrack();
+    else playAmbientTrack();
+  }
+
+  function stopAll() {
+    pauseProductTrack(false);
+    pauseAmbientTrack();
   }
 
   function toggle() {
-    if (isPlaying) return pause(true);
-    userMuted = false;
-    removeUnlockListeners();
-    return play(false);
+    isPlaying = !isPlaying;
+    if (isPlaying) startCurrentContext();
+    else stopAll();
+    emitState();
+    return isPlaying;
   }
 
-  function onFirstTrustedGesture(e) {
-    if (userMuted || isPlaying) {
-      removeUnlockListeners();
+  function setAmbientUrl(url) {
+    var clean = String(url || "").trim();
+    if (clean === ambientUrl) return;
+    ambientUrl = clean;
+    if (isPlaying && !productUrl) {
+      playAmbientTrack();
+    }
+  }
+
+  function setProductAudio(url) {
+    var clean = String(url || "").trim();
+    clearTimeout(fadeTimer);
+    if (clean === productUrl) {
+      if (isPlaying && productUrl) playProductTrack();
       return;
     }
-    if (e && e.target && e.target.closest && (e.target.closest("#soundToggleBtn") || e.target.closest("#pdpSoundBtn"))) {
-      return;
+    pauseProductTrack(true);
+    productUrl = clean;
+    if (isPlaying) {
+      if (productUrl) playProductTrack();
+      else playAmbientTrack();
     }
-    play(true);
+    emitState();
   }
 
-  function bindUnlockListeners() {
-    if (unlockBound) return;
-    unlockBound = true;
-    ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) {
-      document.addEventListener(ev, onFirstTrustedGesture, { passive: true, capture: true });
-    });
-  }
-
-  function removeUnlockListeners() {
-    if (!unlockBound) return;
-    unlockBound = false;
-    ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) {
-      document.removeEventListener(ev, onFirstTrustedGesture, { capture: true });
-    });
-  }
-
-  // Zero-battery-drain visibility lifecycle: suspend on tab hide / phone lock!
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) {
-      if (isPlaying) {
-        wasPlayingBeforeHide = true;
-        pause(false);
-        if (ctx && ctx.state === "running" && typeof ctx.suspend === "function") {
-          try { ctx.suspend(); } catch (e) {}
-        }
-      }
-    } else if (wasPlayingBeforeHide && !userMuted) {
-      wasPlayingBeforeHide = false;
-      play(true);
+  function clearProductAudio() {
+    if (!productUrl) return;
+    pauseProductTrack(true);
+    productUrl = "";
+    if (isPlaying) {
+      fadeTimer = setTimeout(function () {
+        if (isPlaying && !productUrl) playAmbientTrack();
+      }, 120);
     }
-  });
+    emitState();
+  }
 
   function enableAutoPlay() {
-    bindUnlockListeners();
-    var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
-    if (!isTouch && !document.hidden) {
-      play(true);
-    }
+    if (autoArmAttached) return;
+    autoArmAttached = true;
+    // Pause gracefully when user switches app / locks phone, resume when back!
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        if (isPlaying) stopAll();
+      } else if (isPlaying) {
+        startCurrentContext();
+      }
+    });
   }
 
   window.DT_AUDIO = {
-    play: function () { return play(false); },
-    pause: function () { return pause(true); },
     toggle: toggle,
+    isPlaying: function () { return isPlaying; },
     enableAutoPlay: enableAutoPlay,
-    isPlaying: function () { return isPlaying; }
+    setAmbientUrl: setAmbientUrl,
+    setProductAudio: setProductAudio,
+    clearProductAudio: clearProductAudio,
+    stopAll: function () { isPlaying = false; stopAll(); emitState(); }
   };
 })();
