@@ -25,14 +25,15 @@ export async function onRequestPost({ request, env }) {
   if (b.settings && typeof b.settings === "object") {
     const allowed = [
       "brand_name", "whatsapp_phone", "cod_fee", "online_discount",
-      "cod_enabled", "show_coupon_on_checkout", "free_shipping_min", "shipping_fee",
+      "cod_enabled", "cod_unavail_msg", "show_coupon_on_checkout", "free_shipping_min", "shipping_fee",
       "sender_address", "gstin", "ambient_audio_url", "sanctum_hours", "care_email", "pages_json",
+      "admin_tasks_json", "admin_expenses_json",
     ];
     const stmts = [];
     for (const k of allowed) {
       if (b.settings[k] !== undefined) {
         let val;
-        if (k === "pages_json") {
+        if (k === "pages_json" || k === "admin_tasks_json" || k === "admin_expenses_json") {
           val = typeof b.settings[k] === "string"
             ? b.settings[k].slice(0, 45000)
             : JSON.stringify(b.settings[k]).slice(0, 45000);
