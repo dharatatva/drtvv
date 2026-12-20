@@ -4882,15 +4882,13 @@
     startMainLoop();
 
     dom.loaderOverlay.style.display = "flex";
-    dom.loaderOverlay.classList.remove("is-ready", "is-full", "is-clearing", "is-revealing", "is-done");
+    dom.loaderOverlay.classList.remove("is-ready", "is-full", "is-clearing", "is-revealing", "is-done", "is-replay-instant");
     dom.emblemWrap.style.transition = "none";
     dom.emblemWrap.style.transform = "translate3d(0,0,0) scale(1)";
     dom.counterText.textContent = "000%";
     dom.progressFill.style.transform = "scaleX(0)";
 
-    var settle = isReplay ? 60 : TIMING.splashSettleMs;
-    timers.push(setTimeout(function () {
-      dom.loaderOverlay.classList.add("is-ready");
+    function startLoaderCounter() {
       var c0 = performance.now();
       function tickCounter(now) {
         var p = Math.min(1, (now - c0) / TIMING.counterMs);
@@ -4907,7 +4905,19 @@
         }
       }
       counterRafId = requestAnimationFrame(tickCounter);
-    }, settle));
+    }
+
+    if (isReplay) {
+      dom.loaderOverlay.classList.add("is-replay-instant", "is-ready");
+      void dom.loaderOverlay.offsetWidth;
+      dom.loaderOverlay.classList.remove("is-replay-instant");
+      startLoaderCounter();
+    } else {
+      timers.push(setTimeout(function () {
+        dom.loaderOverlay.classList.add("is-ready");
+        startLoaderCounter();
+      }, TIMING.splashSettleMs));
+    }
 
     function holdAndShine() {
       dom.loaderOverlay.classList.add("is-full");
