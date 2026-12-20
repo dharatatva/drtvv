@@ -5153,3 +5153,132 @@ body.is-cart-open .dt-toast.is-show {
     opacity 0.34s ease,
     transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* ==========================================================================
+   V26 AYURVEDIC GRID & LIST POLISH:
+   1. 100% Solid Opaque Product Cards + Soft Inner Depth Veil (Zero Vine Bleed!)
+   2. Thicker, Richer, Softer Botanical Vine & Leaves (Product Cards Stay Hero)
+   3. Uncropped Full-Width Rishi Muni + Stone Khalbatta on Mobile (Zero Side Crop)
+   4. Clean Bottom Card Emergence Above Title + Grounded Rootlets
+   5. Cohesive Subtle Ayurvedic Roots Watermark in List View
+   ========================================================================== */
+
+/* 1. Uncropped Edge-to-Edge 3:2 Ayurvedic Roots Scene in Grid View */
+.ayurveda-scene-layer {
+  left: -4px;
+  right: -4px;
+  bottom: 0;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  max-height: 39vh;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.90) 58%, rgba(0, 0, 0, 0.36) 82%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.90) 58%, rgba(0, 0, 0, 0.36) 82%, rgba(0, 0, 0, 0) 100%);
+}
+.ayurveda-scene-img {
+  object-fit: contain;
+  object-position: center bottom;
+  filter: sepia(0.08) contrast(0.95) saturate(0.86);
+}
+.ayurveda-scene-layer.has-art .ayurveda-scene-img {
+  opacity: 0.50;
+}
+
+/* 2. Softer, Faded Yet Fuller Botanical Vine & Leaves (Never Outshines Product Cards!) */
+body.is-rising .ribbon-rope-svg,
+body.is-chrome-ready .ribbon-rope-svg {
+  opacity: 0.74;
+}
+.vine-rootlet {
+  opacity: 0.24;
+}
+.vine-twin-tendril {
+  stroke-width: 1.05;
+}
+.vine-leaf-main {
+  fill-opacity: 0.44;
+  stroke-width: 0.60;
+  stroke-opacity: 0.38;
+}
+.vine-leaf-sec {
+  fill-opacity: 0.34;
+  stroke-width: 0.50;
+  stroke-opacity: 0.30;
+}
+.vine-leaf-vein {
+  stroke-width: 0.50;
+  opacity: 0.72;
+}
+.vine-leaf-curl {
+  stroke-width: 0.85;
+  stroke-opacity: 0.38;
+}
+.vine-bud {
+  fill-opacity: 0.52;
+  stroke-opacity: 0.32;
+}
+
+/* 3. Solid Opaque Ribbon Cards with Soft Inner Parchment Depth Veil (Fixes Vine Bleeding Through!) */
+.ribbon-card {
+  background-color: #EFE6D5;
+  isolation: isolate;
+}
+.ribbon-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(244, 237, 223, var(--card-veil, 0));
+  pointer-events: none;
+  z-index: 2;
+  transition: background-color 0.14s linear;
+}
+.ribbon-card.is-focus::after {
+  background: rgba(244, 237, 223, 0);
+}
+
+/* 4. Tighter Center Readability Halo (Keeps Left Rishi & Right Khalbatta Crisp, Title 100% Legible!) */
+.edge-fade-bottom {
+  height: calc(188px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse 56% 74% at 50% 68%, rgba(244, 237, 223, 0.90) 0%, rgba(244, 237, 223, 0.56) 46%, rgba(244, 237, 223, 0) 82%),
+    linear-gradient(0deg, rgba(244, 237, 223, 0.52) 0%, rgba(244, 237, 223, 0.14) 30%, rgba(244, 237, 223, 0) 100%);
+}
+
+/* 5. Subtle Cohesive Ayurvedic Roots Watermark in List View */
+.list-ayurveda-scene-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  aspect-ratio: 3 / 2;
+  max-height: 36vh;
+  z-index: 14;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.78) 48%, rgba(0, 0, 0, 0.22) 74%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.78) 48%, rgba(0, 0, 0, 0.22) 74%, rgba(0, 0, 0, 0) 100%);
+  transition: opacity 0.42s var(--ease-silk);
+}
+.list-ayurveda-scene-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  filter: sepia(0.14) contrast(0.92) saturate(0.78);
+  transition: opacity 0.55s ease;
+}
+.list-ayurveda-scene-layer.has-art .list-ayurveda-scene-img {
+  opacity: 0.25;
+}
+.list-viewport.is-video-playing .list-ayurveda-scene-layer {
+  opacity: 0.30;
+}
+.list-ayurveda-center-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 68% 72% at 50% 66%, rgba(244, 237, 223, 0.78) 0%, rgba(244, 237, 223, 0.38) 54%, rgba(244, 237, 223, 0) 88%);
+  pointer-events: none;
+}
