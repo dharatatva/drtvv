@@ -23,13 +23,25 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch { return jsonResponse({ ok: false, error: "Invalid JSON" }, 400); }
 
   if (b.settings && typeof b.settings === "object") {
-    const allowed = ["brand_name", "whatsapp_phone", "cod_fee", "online_discount", "cod_enabled", "show_coupon_on_checkout", "free_shipping_min", "shipping_fee", "sender_address", "gstin"];
+    const allowed = [
+      "brand_name", "whatsapp_phone", "cod_fee", "online_discount",
+      "cod_enabled", "show_coupon_on_checkout", "free_shipping_min", "shipping_fee",
+      "sender_address", "gstin", "ambient_audio_url", "sanctum_hours", "care_email", "pages_json",
+    ];
     const stmts = [];
     for (const k of allowed) {
       if (b.settings[k] !== undefined) {
+        let val;
+        if (k === "pages_json") {
+          val = typeof b.settings[k] === "string"
+            ? b.settings[k].slice(0, 45000)
+            : JSON.stringify(b.settings[k]).slice(0, 45000);
+        } else {
+          val = cleanText(b.settings[k], 400);
+        }
         stmts.push(
           env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)")
-            .bind(k, cleanText(b.settings[k], 300))
+            .bind(k, val)
         );
       }
     }

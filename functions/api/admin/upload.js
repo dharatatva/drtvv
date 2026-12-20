@@ -1,60 +1,63 @@
-import { jsonResponse, requireAdmin } from "../../_lib/auth.js";
+import { jsonResponse, requireAdmin, cleanText } from "../../_lib/auth.js";
 
-const ALLOWED_TYPES = new Set([
-  "image/webp",
-  "image/jpeg",
-  "image/png",
-  "image/avif",
-  "video/mp4",
-  "video/webm",
-]);
+const ALLOWED_FOLDERS = new Set(["products", "gallery", "reels", "audio"]);
+const MAX_BYTES = 15 * 1024 * 1024; // 15 MB
 
-const MAX_BYTES = 12 * 1024 * 1024; // 12 MB max per file (keeps reels snappy!)
+const MIME_TO_EXT = {
+  "image/webp": "webp",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/avif": "avif",
+  "audio/mpeg": "mp3",
+  "audio/mp3": "mp3",
+  "audio/mp4": "m4a",
+  "audio/aac": "m4a",
+  "audio/wav": "wav",
+  "audio/webm": "webm",
+  "audio/ogg": "ogg",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+};
 
 export async function onRequestPost({ request, env }) {
   const denied = await requireAdmin(request, env);
   if (denied) return denied;
 
-  if (!env.MEDIA_BUCKET) {
-    return jsonResponse({ ok: false, error: "R2 binding MEDIA_BUCKET configure nahi hai." }, 500);
+  if (!env.MEDIA) {
+    return jsonResponse({
+      ok: false,
+      r2_missing: true,
+      error: "Cloudflare R2 abhi active nahi hai — Zero-R2 Export mode use karein.",
+    }, 503);
   }
 
-  let form;
-  try {
-    form = await request.formData();
-  } catch {
-    return jsonResponse({ ok: false, error: "Multipart form-data required." }, 400);
-  }
+  let fd;
+  try { fd = await request.formData(); } catch { return jsonResponse({ ok: false, error: "Invalid multipart form" }, 400); }
 
-  const file = form.get("file");
-  const folder = String(form.get("folder") || "products").replace(/[^a-z0-9_-]/gi, "") || "products";
+  const file = fd.get("file");
+  const folderRaw = cleanText(fd.get("folder"), 20).toLowerCase();
+  const folder = ALLOWED_FOLDERS.has(folderRaw) ? folderRaw : "products";
 
   if (!file || typeof file.arrayBuffer !== "function") {
-    return jsonResponse({ ok: false, error: "Koi file select nahi hui." }, 400);
+    return jsonResponse({ ok: false, error: "File missing" }, 400);
   }
-
-  const mime = file.type || "";
-  if (!ALLOWED_TYPES.has(mime)) {
-    return jsonResponse({ ok: false, error: "Sirf WebP, JPG, PNG, AVIF, MP4 ya WebM upload kar sakte hain." }, 400);
-  }
-
   if (file.size > MAX_BYTES) {
-    return jsonResponse({ ok: false, error: "File 12 MB se badi hai. Compress karke upload karein." }, 413);
+    return jsonResponse({ ok: false, error: "File 15 MB se badi hai. Compress karke upload karein." }, 413);
   }
 
-  const ext = (mime.split("/")[1] || "bin").replace("jpeg", "jpg");
-  const safeBase = (file.name || "media")
-    .replace(/\.[^.]+$/, "")
+  const contentType = (file.type || "application/octet-stream").split(";")[0].trim().toLowerCase();
+  const ext = MIME_TO_EXT[contentType] || cleanText((file.name || "").split(".").pop(), 8).toLowerCase() || "bin";
+  const safeBase = cleanText((file.name || "media").replace(/\.[^.]+$/, ""), 42)
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .slice(0, 32) || "asset";
+    .replace(/[^a-z0-9-_]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "asset";
 
-  const key = `${folder}/${Date.now()}-${safeBase}.${ext}`;
-  const bytes = await file.arrayBuffer();
+  const key = `${folder}/${safeBase}-${Date.now().toString(36)}.${ext}`;
+  const buf = await file.arrayBuffer();
 
-  await env.MEDIA_BUCKET.put(key, bytes, {
+  await env.MEDIA.put(key, buf, {
     httpMetadata: {
-      contentType: mime,
+      contentType,
       cacheControl: "public, max-age=31536000, immutable",
     },
   });
@@ -64,6 +67,6 @@ export async function onRequestPost({ request, env }) {
     key,
     url: `/api/media/${key}`,
     size: file.size,
-    type: mime,
+    contentType,
   }, 201);
 }
