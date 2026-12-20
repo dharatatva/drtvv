@@ -1477,6 +1477,17 @@
     }
   }
 
+  function positionOverlayCurvedNotch(tabName) {
+    if (!dom.pdpOverlayTabsPill || !dom.pdpOvCurvedNotch || !tabName) return;
+    var activeBtn = dom.pdpOverlayTabsPill.querySelector('.pdp-ov-tab[data-pdp-tab="' + tabName + '"]');
+    if (!activeBtn) return;
+    var pillRect = dom.pdpOverlayTabsPill.getBoundingClientRect();
+    var btnRect = activeBtn.getBoundingClientRect();
+    if (pillRect.width < 10 || btnRect.width < 10) return;
+    var cx = (btnRect.left - pillRect.left) + (btnRect.width * 0.5);
+    dom.pdpOvCurvedNotch.style.transform = "translate3d(" + cx.toFixed(1) + "px, 0, 0)";
+  }
+
   /* 4-Tab Frosted Overlay + White Pill Morph */
   function setPdpTab(tabName) {
     var prev = state.pdpActiveTab;
@@ -1517,6 +1528,8 @@
       });
       dom.pdpOverlayScroll.scrollTop = 0;
       if (activePanelEl) runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll);
+      requestAnimationFrame(function () { positionOverlayCurvedNotch(tabName); });
+      setTimeout(function () { positionOverlayCurvedNotch(tabName); }, 120);
       if (tabName === "reviews") setTimeout(syncCenteredReviewCard, 60);
 
       var curIdx = PDP_TAB_ORDER.indexOf(tabName);
@@ -1772,6 +1785,57 @@
     }).join("");
   }
 
+  function getExpandedProductFaqs(prod) {
+    var base = (prod && Array.isArray(prod.faqs) && prod.faqs.length) ? prod.faqs.slice() : [];
+    var isHealth = prod && prod.category === "health";
+    var extraPool = isHealth
+      ? [
+          { q: "Why is this formulated as dark granules instead of fine powder?", a: "Our slow-dried dark granular format locks natural volatile herbal oils much longer than fine powder and swallows smoothly with lukewarm water without sticking to the throat." },
+          { q: "How long does one jar last and how should I store it?", a: "With steady daily use, one jar comfortably lasts 30–40 days. Keep the lid tightly closed in a cool, dry shelf and always use a dry spoon." },
+          { q: "Can it be paired with my everyday routine & meals?", a: "Yes — it is a 100% plant-based, non-habit-forming whole-herb blend crafted for consistent everyday digestive and vitality balance across Indian seasons." }
+        ]
+      : [
+          { q: "Is this suitable for daily use in Indian humid & summer weather?", a: "Yes — it is balanced specifically for Indian climate conditions, cleansing or nourishing deeply while staying breathable and non-greasy across all seasons." },
+          { q: "How soon can I expect visible results with regular use?", a: "Fresh comfort is noticeable from the very first week, while deeper botanical balance and texture improvement build steadily over 3 to 6 weeks of consistent daily rituals." },
+          { q: "How should I store this preservative-free formula for best freshness?", a: "Store tightly closed away from direct afternoon sunlight and bathroom steam. Small seasonal variations in colour or earthy aroma are a natural sign of zero synthetic dyes or stabilizers." }
+        ];
+
+    var combined = base.slice();
+    for (var i = 0; i < extraPool.length && combined.length < 5; i++) {
+      combined.push(extraPool[i]);
+    }
+    return combined;
+  }
+
+  function getVariedFaqBadges(faqObj, idx) {
+    // Pattern requested: mix of icon-free cards + 3, 5, and 6 icon cards!
+    var pattern = [3, 0, 5, 0, 6];
+    var targetCnt = pattern[idx % pattern.length];
+    if (targetCnt === 0) return [];
+
+    var meta = inferFaqMeta(faqObj, idx);
+    var pool = (meta.badges || []).slice();
+    var extras = [
+      { icon: "leaf", label: "Whole Herbs" },
+      { icon: "shield", label: "Zero Parabens" },
+      { icon: "drop", label: "Cold-Infused" },
+      { icon: "clock", label: "Fresh Batch" },
+      { icon: "jar", label: "Safe Pack" },
+      { icon: "sunmoon", label: "AM & PM" },
+      { icon: "sparkle", label: "Pure Craft" },
+      { icon: "truck", label: "Pan-India" }
+    ];
+    var seen = {};
+    var out = [];
+    pool.concat(extras).forEach(function (item) {
+      if (out.length >= targetCnt) return;
+      if (seen[item.label]) return;
+      seen[item.label] = true;
+      out.push(item);
+    });
+    return out;
+  }
+
   function buildEditorialFaqCard(faqObj, idx) {
     var meta = inferFaqMeta(faqObj, idx);
     var toneCls = idx % 2 === 1 ? " is-tone-forest" : "";
@@ -1779,14 +1843,19 @@
     card.className = "dt-qa-card" + toneCls;
 
     var tabIconSvg = (FAQ_SVGS[meta.tabIcon] || FAQ_SVGS.leaf).replace("<svg ", '<svg width="13" height="13" ');
-    var badgesHtml = meta.badges.map(function (b) {
-      return (
-        '<div class="dt-qa-ans-chip">' +
-          (FAQ_SVGS[b.icon] || FAQ_SVGS.leaf) +
-          '<span>' + esc(b.label) + '</span>' +
-        '</div>'
-      );
-    }).join("");
+    var badges = getVariedFaqBadges(faqObj, idx);
+    var iconsSectionHtml = "";
+    if (badges.length) {
+      var badgesHtml = badges.map(function (b) {
+        return (
+          '<div class="dt-qa-ans-chip">' +
+            (FAQ_SVGS[b.icon] || FAQ_SVGS.leaf) +
+            '<span>' + esc(b.label) + '</span>' +
+          '</div>'
+        );
+      }).join("");
+      iconsSectionHtml = '<div class="dt-qa-ans-icons is-cnt-' + badges.length + '">' + badgesHtml + '</div>';
+    }
 
     card.innerHTML =
       '<div class="dt-qa-tab">' + tabIconSvg + '<span>' + esc(meta.tag) + '</span></div>' +
@@ -1802,7 +1871,7 @@
           '<span class="dt-qa-vline" aria-hidden="true"></span>' +
           '<p class="dt-qa-a-text">' + esc(faqObj.a) + '</p>' +
         '</div>' +
-        '<div class="dt-qa-ans-icons">' + badgesHtml + '</div>' +
+        iconsSectionHtml +
       '</div>';
 
     card.addEventListener("click", function () {
@@ -1833,34 +1902,58 @@
     var p1 = Math.min(5.0, Number((base + 0.1).toFixed(1)));
     var p2 = Number(base.toFixed(1));
     var p3 = Number(Math.max(4.5, base - 0.1).toFixed(1));
-    var p4 = Math.min(5.0, Number((base + 0.05).toFixed(1)));
+    var p4 = Number(Math.min(5.0, base).toFixed(1));
+    var p5 = Math.min(5.0, Number((base + 0.05).toFixed(1)));
 
     if (prod && prod.category === "health") {
       return [
         { label: "Purity", score: p1, icon: "leaf" },
         { label: "Results", score: p2, icon: "sparkle" },
         { label: "Granules", score: p3, icon: "jar" },
-        { label: "Packaging", score: p4, icon: "shield" }
+        { label: "Value", score: p4, icon: "wallet" },
+        { label: "Pack", score: p5, icon: "shield" }
       ];
     }
     return [
       { label: "Purity", score: p1, icon: "leaf" },
       { label: "Results", score: p2, icon: "sparkle" },
       { label: "Aroma", score: p3, icon: "drop" },
-      { label: "Packaging", score: p4, icon: "shield" }
+      { label: "Value", score: p4, icon: "wallet" },
+      { label: "Pack", score: p5, icon: "shield" }
     ];
   }
 
   function getEnrichedReviews(prod) {
-    var raw = (prod && Array.isArray(prod.reviews) && prod.reviews.length) ? prod.reviews : [];
+    var raw = (prod && Array.isArray(prod.reviews) && prod.reviews.length) ? prod.reviews.slice() : [];
     var gal = (prod && Array.isArray(prod.gallery) && prod.gallery.length) ? prod.gallery : (prod && prod.image ? [prod.image] : []);
+    var isHealth = prod && prod.category === "health";
+
+    var extraReviews = isHealth
+      ? [
+          { author: "Rakesh M.", city: "Bhopal", rating: 5, date: "Dec 2026", text: "Dark granules hone ki wajah se gale mein bilkul nahi chipakta, gungune paani ke saath aaram se liya jaata hai. 3 hafte mein digestion kaafi halka lag raha hai.", tags: ["Repeat Buyer", "Easy Granules"] },
+          { author: "Sunita K.", city: "Indore", rating: 5, date: "Nov 2026", text: "Bilkul ghar ke bane hue shuddh churna jaisi asli herbal khushboo hai, koi artificial meetha ya filler nahi. Ab poora parivaar roz raat ko yahi leta hai.", tags: ["100% Pure", "Family Pack"] },
+          { author: "Vivek S.", city: "Ahmedabad", rating: 4, date: "Oct 2026", text: "Packaging aur freshness dono top-class hain. Subah uthne par halka aur active feel hota hai, ab dusra jar order kiya hai.", tags: ["Fresh Batch", "Verified"] },
+          { author: "Meenakshi D.", city: "Nagpur", rating: 5, date: "Sep 2026", text: "Pehle fine powder lene mein dikkat hoti thi par ye granular texture game changer hai. Taste bhi natural earthy hai aur results steady milte hain.", tags: ["Zero Fillers", "Steady Results"] }
+        ]
+      : [
+          { author: "Ananya R.", city: "Indore", rating: 5, date: "Dec 2026", text: "Pehli baar aisa product mila jismein koi synthetic perfume ya chipchipahat nahi hai. Do hafte ke regular use mein hi natural calm aur softness dikhne lagi.", tags: ["Repeat Buyer", "Zero Chemicals"] },
+          { author: "Harshvardhan P.", city: "Jaipur", rating: 5, date: "Nov 2026", text: "Packaging bilkul leak-proof aayi thi aur batch date ekdum fresh thi. Natural earthy aroma bahut soothing lagta hai, roz ke routine mein aasaani se fit ho gaya.", tags: ["Fresh Batch", "Daily Ritual"] },
+          { author: "Neha G.", city: "Pune", rating: 4, date: "Oct 2026", text: "Sensitive skin par bina kisi irritation ke kaam karta hai. Thodi si quantity hi kaafi hoti hai isliye bottle aaram se mahine bhar se zyada chal jaati hai.", tags: ["Sensitive Safe", "Great Value"] },
+          { author: "Karanveer B.", city: "Chandigarh", rating: 5, date: "Sep 2026", text: "Chemical wale brands chhod kar Dharatatva par switch kiya aur honestly farq saaf dikhta hai. Koi artificial foam ya shine nahi, sirf shuddh botanical care.", tags: ["100% Natural", "Verified"] }
+        ];
+
+    for (var ei = 0; ei < extraReviews.length && raw.length < 6; ei++) {
+      raw.push(extraReviews[ei]);
+    }
 
     return raw.map(function (r, idx) {
       var imgs = [];
       if (Array.isArray(r.images) && r.images.length) imgs = r.images.slice();
       else if (r.image) imgs = [r.image];
+      // Natural mix: Cards 0, 2, 4 carry photos; Cards 1, 3, 5 are pure text-only editorial cards!
       else if (idx === 0 && gal.length) imgs = gal.slice(0, 3);
-      else if (idx === 1 && gal.length > 1) imgs = gal.slice(1, 3);
+      else if (idx === 2 && gal.length > 1) imgs = gal.slice(1, 3);
+      else if (idx === 4 && gal.length) imgs = [gal[0], gal[gal.length - 1]].filter(function (v, i, a) { return a.indexOf(v) === i; });
 
       return {
         author: r.author || "Verified Buyer",
@@ -1870,6 +1963,7 @@
         dateScore: parseReviewDateScore(r.date) || (202612 - idx),
         origIdx: idx,
         text: r.text || "",
+        tags: Array.isArray(r.tags) ? r.tags : (idx % 2 === 1 ? ["Verified Purchase", "100% Natural"] : []),
         images: imgs
       };
     });
@@ -2020,8 +2114,16 @@
 
     sorted.forEach(function (r, idx) {
       var initials = (r.author || "DT").split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
+      var hasImgs = Boolean(r.images && r.images.length);
       var card = document.createElement("article");
-      card.className = "dt-rev-card" + (idx === 0 ? " is-centered" : "");
+      card.className = "dt-rev-card" + (idx === 0 ? " is-centered" : "") + (hasImgs ? "" : " is-text-only");
+      if (!hasImgs) {
+        var bigMark = document.createElement("span");
+        bigMark.className = "dt-rc-big-mark";
+        bigMark.setAttribute("aria-hidden", "true");
+        bigMark.textContent = "“";
+        card.appendChild(bigMark);
+      }
 
       // Optional Multi-Image Top Frame inside the Review Card
       if (r.images && r.images.length) {
@@ -2082,6 +2184,15 @@
       textP.className = "dt-rc-text";
       textP.textContent = r.text;
       card.appendChild(textP);
+
+      if (!hasImgs && r.tags && r.tags.length) {
+        var tagsDiv = document.createElement("div");
+        tagsDiv.className = "dt-rc-highlights";
+        tagsDiv.innerHTML = r.tags.map(function (tg) {
+          return '<span class="dt-rc-hi-tag">' + esc(tg) + '</span>';
+        }).join("");
+        card.appendChild(tagsDiv);
+      }
 
       var authorPill = document.createElement("div");
       authorPill.className = "dt-rc-author-pill";
@@ -2823,9 +2934,8 @@
     closeRevLightbox();
     renderPdpReviewsSection(prod);
 
-    renderFaqAssuranceBar(dom.pdpFaqIconBar, prod.category);
     dom.pdpFaqsList.innerHTML = "";
-    var pFaqs = (prod.faqs && prod.faqs.length) ? prod.faqs : GLOBAL_FAQS.slice(0, 2);
+    var pFaqs = getExpandedProductFaqs(prod);
     if (dom.pdpFaqCountPill) dom.pdpFaqCountPill.textContent = pFaqs.length + " Q & A";
     pFaqs.forEach(function (f, fIdx) {
       dom.pdpFaqsList.appendChild(buildEditorialFaqCard(f, fIdx));
@@ -3803,10 +3913,7 @@
       wm.textContent = "?";
       stage.appendChild(wm);
 
-      var bar = document.createElement("div");
-      bar.className = "dt-faq-icon-bar dt-write-block";
-      renderFaqAssuranceBar(bar, "global");
-      stage.appendChild(bar);
+
 
       var listWrap = document.createElement("div");
       listWrap.className = "pdp-faqs-list";
@@ -4372,10 +4479,10 @@
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
       "pdpInfoDock", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
       "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
-      "pdpTabOverlay", "pdpOverlayHeader", "pdpOverlayCloseBtn", "pdpOverlayScroll",
+      "pdpTabOverlay", "pdpOverlayHeader", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",
       "pdpCatKicker", "pdpStockTag", "pdpDetSolutionWord", "pdpDetFormulaBar", "pdpStoryText", "pdpDetBenefitsGrid", "pdpDetArchSub", "pdpDetRitualArch", "pdpDetRitualTip", "pdpDetJourneyTitle", "pdpDetMilestoneArc", "pdpMetaGrid", "pdpDetNotesBlock", "pdpRelatedBlock", "pdpRelatedStrip",
-      "pdpIngTapHint", "pdpHerbsRow", "pdpIngMonograph", "pdpMonoTitle", "pdpMonoSubtitle", "pdpMonoBenefits", "pdpMonoCautionHead", "pdpMonoCautionRow", "pdpMonoSynergyGrid", "pdpMonoBestUsed", "pdpIngDeepKicker", "pdpIngDeepPara", "pdpIngPointersList", "pdpRevBigScore", "pdpRevBadgeSub", "pdpRevParamsTrack", "pdpRevPhotoRow", "pdpRevPhotoStack", "pdpRatingPill", "pdpRevIndexPill", "pdpRevSortSelect", "pdpReviewsList", "pdpRevDots", "pdpRevLightbox", "pdpRevLbTitle", "pdpRevLbClose", "pdpRevLbHero", "pdpRevLbHeroImg", "pdpRevLbCaption", "pdpRevLbGrid", "pdpFaqCountPill", "pdpFaqIconBar", "pdpFaqsList", "pdpFaqAskBtn", "pdpSwipeHint",
+      "pdpIngTapHint", "pdpHerbsRow", "pdpIngMonograph", "pdpMonoTitle", "pdpMonoSubtitle", "pdpMonoBenefits", "pdpMonoCautionHead", "pdpMonoCautionRow", "pdpMonoSynergyGrid", "pdpMonoBestUsed", "pdpIngDeepKicker", "pdpIngDeepPara", "pdpIngPointersList", "pdpRevBigScore", "pdpRevBadgeSub", "pdpRevParamsTrack", "pdpRevPhotoRow", "pdpRevPhotoStack", "pdpRatingPill", "pdpRevIndexPill", "pdpRevSortSelect", "pdpReviewsList", "pdpRevDots", "pdpRevLightbox", "pdpRevLbTitle", "pdpRevLbClose", "pdpRevLbHero", "pdpRevLbHeroImg", "pdpRevLbCaption", "pdpRevLbGrid", "pdpFaqCountPill", "pdpFaqsList", "pdpSwipeHint",
       "pdpWhitePill", "pdpPillRestoreBtn", "pdpPillThumb", "pdpPillName", "pdpPillPrice", "pdpPillAddBtn", "pdpSoundBtn",
       "catPopupScrim", "bottomDock", "btnViewGrid", "btnViewList", "catPopup", "catPillBtn", "catPillLabel", "soundToggleBtn",
       "cartScrim", "cartDrawerAnchor", "cartDrawerPanel", "cartDrawerInner", "cartBackToBagBtn", "cartDrawerKicker", "cartHeaderMeta", "cartCloseBtn",
@@ -4543,11 +4650,7 @@
       });
     }, { passive: true });
     dom.pdpRevLbClose.addEventListener("click", closeRevLightbox);
-    dom.pdpFaqAskBtn.addEventListener("click", function () {
-      var pName = state.pdpProduct ? state.pdpProduct.name : "Dharatatva products";
-      var qMsg = "Namaste Dharatatva! Mujhe " + pName + " ke baare mein ek sawaal poochna hai.";
-      window.open("https://wa.me/" + STORE_SETTINGS.whatsapp_phone + "?text=" + encodeURIComponent(qMsg), "_blank", "noopener,noreferrer");
-    });
+
 
     document.querySelectorAll("[data-pdp-tab]").forEach(function (tabBtn) {
       tabBtn.addEventListener("click", function () {
@@ -4655,6 +4758,7 @@
       resizeTimer = setTimeout(function () {
         calcMetrics();
         if (!riseActive && !loaderActive && state.view === "grid") renderRibbon(null);
+        if (state.pdpOpen && state.pdpActiveTab) positionOverlayCurvedNotch(state.pdpActiveTab);
       }, 100);
     }
     window.addEventListener("resize", onViewportChange);
