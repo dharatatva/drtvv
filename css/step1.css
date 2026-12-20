@@ -4776,3 +4776,210 @@ body.is-cart-open .dt-toast {
 body.is-cart-open .dt-toast.is-show {
   transform: translateY(0);
 }
+/* ==========================================================================
+   V24 UX & VISUAL POLISH:
+   1. Single-Page In-Place Cart -> Checkout + Morphing Bottom Bar (<- BACK   PLACE ORDER ->)
+   2. PDP Bottom Tabs: Borderless + Inviting Crisp Tone + Left "Explore more about this product" Cue
+   3. Soft Dreamy Blur Behind Open PDP Tab Drawer (Visible Silhouette, Zero Sharp Distraction)
+   ========================================================================== */
+
+/* ---- 1. IN-PLACE CART -> CHECKOUT + MORPHING STICKY FOOTER ---- */
+.cart-bag-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cart-checkout-inline {
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule-strong);
+  animation: dtChkInlineIn 0.28s var(--ease-silk);
+}
+@keyframes dtChkInlineIn {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.cart-chk-summary {
+  gap: 3px;
+}
+.chk-foot-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.chk-foot-total {
+  margin-top: 3px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--rule-strong);
+}
+.chk-foot-total strong {
+  font-size: 20px;
+  color: var(--forest-deep);
+}
+
+/* Spacious Checkout Footer Row: Compact <- BACK on Left, Clean Space, Compact PLACE ORDER -> on Right */
+.cart-chk-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 2px;
+}
+
+.cart-back-pill {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+.cart-back-pill:active {
+  transform: scale(0.95);
+  background: rgba(56, 42, 26, 0.07);
+}
+
+.cart-place-pill {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 19px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #FAF6ED;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: 0 10px 22px -8px rgba(26, 40, 28, 0.50);
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+.cart-place-pill:active {
+  transform: scale(0.95);
+  background: var(--forest-deep);
+}
+.cart-place-pill:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ---- 2. PDP BOTTOM TABS: BORDERLESS · INVITING CRISP TONE · LEFT EXPLORE CUE ---- */
+.pdp-tabs-bar-wrap {
+  padding-top: 5px;
+  padding-right: 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pdp-explore-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 2px;
+  color: var(--brass);
+}
+.pdp-explore-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--forest);
+  flex-shrink: 0;
+}
+.pdp-explore-txt {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pdp-explore-chev {
+  color: var(--brass);
+  opacity: 0.9;
+  animation: dtExploreBob 2.2s ease-in-out infinite;
+}
+@keyframes dtExploreBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+.pdp-tabs-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 1px 0 !important;
+  gap: 0;
+}
+
+.pdp-tab-btn {
+  height: 28px;
+  padding: 0 3px;
+  color: var(--ink) !important;
+  opacity: 0.88 !important;
+  font-weight: 700;
+  letter-spacing: 0.15px;
+}
+.pdp-tab-btn .pdp-tab-ico {
+  color: var(--forest);
+  opacity: 0.92;
+}
+.pdp-tab-btn:active {
+  opacity: 1 !important;
+  color: var(--forest-deep) !important;
+  transform: scale(0.95);
+}
+.pdp-tab-sep {
+  flex: 0 0 3.5px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: rgba(156, 107, 59, 0.56);
+  margin: 0 2px;
+}
+
+/* ---- 3. SOFT DREAMY PRODUCT BLUR BEHIND OPEN PDP DRAWER (1000134805.png FIX!) ---- */
+.pdp-media-frame {
+  transition: transform 0.42s var(--ease-silk), filter 0.36s ease, opacity 0.36s ease;
+}
+.pdp-page.is-tab-open .pdp-media-frame {
+  transform: scale(1.04);
+  filter: blur(18px) saturate(1.05);
+  opacity: 0.50;
+}
+
+.pdp-overlay-frame {
+  background: rgba(250, 245, 234, 0.91);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+}
+.pdp-page.is-tab-open .pdp-overlay-frame {
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  backdrop-filter: blur(22px) saturate(130%);
+}
+
+/* Crisp snappier unfold so monograph & cards are quickly 100% legible without mid-fade stall */
+.dt-unfold-item {
+  transition:
+    -webkit-mask-position 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    mask-position 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s ease,
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
