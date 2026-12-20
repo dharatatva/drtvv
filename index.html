@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dharatatva" />
 
-  <link rel="stylesheet" href="css/step1.css?v=22" />
+  <link rel="stylesheet" href="css/step1.css?v=23" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -758,7 +758,7 @@
             <div id="cartUpsellStrip" class="cart-upsell-strip"></div>
           </div>
 
-          <div id="cartPromiseNotes" class="cart-promise-notes dt-write-block">
+          <div id="cartPromiseNotes" class="cart-promise-notes">
             <span class="pdp-sec-label" data-i18n="promiseTitle">DHARATATVA PROMISE</span>
             <p class="cart-promise-line" data-i18n="promiseLine1">Small-batch Ayurvedic formulations crafted with whole roots, cold-pressed oils, and zero synthetic preservatives.</p>
             <p class="cart-promise-line" data-i18n="promiseLine2">Free pan-India shipping above ₹499. Dispatched fresh within 1–2 working days.</p>
@@ -915,8 +915,14 @@
             </div>
           </div>
           <div class="cart-footer-btns">
-            <button type="button" id="cartClearBtn" class="sheet-btn-secondary" data-i18n="clearBag">Clear</button>
-            <button type="button" id="cartCheckoutBtn" class="sheet-btn-primary" data-i18n="checkout">Checkout</button>
+            <button type="button" id="cartShopMoreBtn" class="sheet-btn-secondary cart-shop-more-btn" data-i18n="shopMore">SHOP MORE</button>
+            <button type="button" id="cartCheckoutBtn" class="sheet-btn-primary cart-checkout-btn">
+              <span data-i18n="checkout">CHECKOUT</span>
+              <svg class="cart-chk-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
+            </button>
           </div>
         </div>
       </div>
@@ -969,6 +975,6 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=14"></script>
-  <script defer src="js/step1.js?v=22"></script>
+  <script defer src="js/step1.js?v=23"></script>
 </body>
 </html>
