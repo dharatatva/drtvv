@@ -4141,3 +4141,413 @@ body.is-chrome-ready .bottom-dock { opacity: 1; transform: none; pointer-events:
 .chk-submit-btn {
   height: 44px;
 }
+/* ==========================================================================
+   V22 PRECISION POLISH:
+   1. Bottom 20% PDP Dock Tabs: Transparent Background, Crisp Border, Neutral Dull Tabs + Solid Dot Separators
+   2. Floating Drawer Tabs + Close × ABOVE the Frosted Drawer Frame + Smooth Curved SVG Pointer Beak
+   3. Reviews: 5 Parameters, Merged 25/75 Parallel Row, Tall Stretched Photo + Text-Only Editorial Cards
+   4. FAQ: High-Visibility Light Ivory Hairline Folder-Tab Cards (Zero dark brown/green blocks · 0/3/5/6 icon rhythm)
+   ========================================================================== */
+
+/* ---- 1. Bottom 20% Dock Tabs: Transparent + Border + Solid Dots + All Neutral ---- */
+.pdp-tabs-bar-wrap {
+  padding-top: 6px;
+  padding-right: 46px;
+}
+.pdp-tabs-bar-wrap::before { display: none !important; }
+
+.pdp-tabs-bar {
+  background: transparent !important;
+  border: 1px solid rgba(56, 42, 26, 0.24) !important;
+  box-shadow: none !important;
+  padding: 2px 5px;
+  gap: 0;
+}
+.pdp-tab-btn {
+  flex: 1 1 auto;
+  height: 28px;
+  padding: 0 3px;
+  color: var(--ink-soft);
+  opacity: 0.72;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  font-weight: 700;
+}
+.pdp-tab-btn::before { display: none !important; }
+.pdp-tab-btn:active {
+  opacity: 1;
+  color: var(--ink);
+  transform: scale(0.95);
+}
+.pdp-tab-sep {
+  flex: 0 0 3.5px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: rgba(56, 42, 26, 0.42);
+  display: inline-block;
+  margin: 0 1px;
+}
+
+/* ---- 2. Floating Tabs + × ABOVE Rounded Frosted Drawer Frame + Smooth Curved SVG Beak ---- */
+.pdp-tab-overlay {
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 2px);
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  gap: 10px;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.pdp-page.is-tab-open .pdp-tab-overlay {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.pdp-overlay-header {
+  padding: 0 2px;
+  border-bottom: none !important;
+  background: transparent;
+  gap: 0;
+  overflow: visible;
+  z-index: 6;
+}
+.pdp-overlay-tabs-row {
+  gap: 7px;
+  align-items: center;
+  overflow: visible;
+}
+
+.pdp-overlay-tabs {
+  position: relative;
+  background: #FFFDF9;
+  border: 1px solid rgba(56, 42, 26, 0.16);
+  box-shadow: 0 10px 24px -10px rgba(34, 24, 12, 0.24), inset 0 1px 0 #FFFFFF;
+  padding: 3px;
+  overflow: visible;
+}
+.pdp-ov-tab::after { display: none !important; }
+
+/* Smooth Concave Curved Speech-Bubble SVG Beak sitting seamlessly on outer bottom edge of capsule! */
+.dt-ov-curved-notch {
+  position: absolute;
+  left: 0;
+  bottom: -9.5px;
+  width: 28px;
+  height: 10px;
+  margin-left: -14px;
+  pointer-events: none;
+  z-index: 5;
+  transform: translate3d(44px, 0, 0);
+  transition: transform 0.34s var(--ease-silk), opacity 0.20s ease;
+  filter: drop-shadow(0 3px 3px rgba(34, 24, 12, 0.08));
+}
+.dt-ov-curved-notch svg {
+  display: block;
+  width: 28px;
+  height: 10px;
+}
+
+.pdp-ov-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #FFFDF9;
+  border: 1px solid rgba(56, 42, 26, 0.16);
+  box-shadow: 0 8px 18px -8px rgba(34, 24, 12, 0.22);
+  color: var(--ink);
+}
+
+/* Rounded Frosted Glass Drawer Frame (Strictly Below the Floating Tabs!) */
+.pdp-overlay-frame {
+  flex: 1 1 0%;
+  min-height: 0;
+  border-radius: 26px;
+  background: rgba(250, 245, 234, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.90);
+  box-shadow: 0 26px 56px -14px rgba(26, 20, 12, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.94);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pdp-page.is-tab-open .pdp-overlay-frame {
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+.pdp-frame-handle-bar {
+  flex: 0 0 auto;
+  padding: 8px 0 3px 0;
+  display: flex;
+  justify-content: center;
+}
+.pdp-overlay-scroll {
+  padding: 6px 15px 16px 15px;
+}
+
+/* ---- 3. REVIEWS POLISH: 5 PARAMETERS · PARALLEL 25/75 ROW · TALL STRETCHED CARDS ---- */
+.pdp-rev-stage {
+  flex: 1 0 auto;
+  min-height: calc(100% - 28px);
+  gap: 11px;
+}
+
+/* 5 Parameters neatly fitting inside Right 70% */
+.dt-rev-hero-row {
+  grid-template-columns: minmax(86px, 28%) minmax(0, 72%);
+}
+.dt-rev-score-col {
+  padding: 10px 4px 9px 4px;
+}
+.dt-rev-big-num {
+  font-size: 27px;
+}
+.dt-laurel {
+  width: 12px;
+  height: 24px;
+}
+.dt-rev-params-col {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow-x: visible;
+}
+.dt-rev-param-cell {
+  min-width: 0;
+  padding: 9px 2px 8px 2px;
+  gap: 3px;
+}
+.dt-rev-param-label {
+  font-size: 8.4px;
+  letter-spacing: -0.1px;
+}
+.dt-rev-param-val {
+  font-size: 12px;
+}
+.dt-rev-param-bar {
+  width: 22px;
+  height: 2px;
+}
+.dt-rev-param-ico {
+  width: 14px;
+  height: 14px;
+}
+.dt-rev-param-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Parallel 25/75 Row: Left (Reviews + Sort Stacked) | Right (Overlapping Photo Stack + View All) */
+.dt-rev-mid-grid {
+  display: grid;
+  grid-template-columns: minmax(92px, 27%) minmax(0, 73%);
+  align-items: center;
+  gap: 8px;
+}
+.dt-rev-meta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+.dt-rev-count-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  max-width: 100%;
+}
+.dt-rev-total-txt {
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.dt-rev-idx-pill {
+  font-size: 9px;
+  padding: 1.5px 5px;
+  white-space: nowrap;
+}
+.dt-rev-sort-select {
+  height: 26px;
+  padding: 0 22px 0 9px;
+  font-size: 10.5px;
+  max-width: 100%;
+}
+.dt-rev-sort-chev {
+  right: 7px;
+}
+.dt-rev-photo-row {
+  padding: 3px 0 4px 2px;
+}
+.dt-stack-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  margin-left: -12px;
+}
+.dt-stack-viewall {
+  height: 50px;
+  min-width: 68px;
+  padding: 0 10px;
+  border-radius: 13px;
+  margin-left: -9px;
+}
+.dt-stack-viewall strong { font-size: 9.8px; }
+.dt-stack-viewall small { font-size: 8.8px; }
+
+/* Stretched Editorial Review Carousel & Cards (Covers Bottom Empty Space Cleanly!) */
+.dt-rev-deck-wrap {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 8px;
+}
+.dt-rev-carousel {
+  padding: 4px 8.5% 20px 8.5%;
+  align-items: stretch;
+}
+.dt-rev-card {
+  flex: 0 0 83%;
+  min-height: clamp(325px, 45dvh, 410px);
+  padding: 13px 14px 26px 14px;
+  gap: 12px;
+}
+.dt-rc-media {
+  height: clamp(185px, 24dvh, 225px);
+}
+.dt-rc-text {
+  font-size: 14.5px;
+  line-height: 1.56;
+}
+
+/* Text-Only Editorial Review Card (No image — intentional luxury typography!) */
+.dt-rev-card.is-text-only {
+  padding: 20px 18px 28px 18px;
+  justify-content: space-between;
+  background: linear-gradient(160deg, #FFFDF9 0%, #F4ECDD 100%);
+  overflow: visible;
+}
+.dt-rc-big-mark {
+  position: absolute;
+  right: 14px;
+  top: 6px;
+  font-family: Georgia, serif;
+  font-size: 96px;
+  line-height: 0.85;
+  color: rgba(156, 107, 59, 0.10);
+  pointer-events: none;
+  user-select: none;
+}
+.dt-rev-card.is-text-only .dt-rc-text {
+  font-size: 17px;
+  line-height: 1.62;
+  padding-left: 13px;
+  border-left: 2.5px solid rgba(156, 107, 59, 0.48);
+  margin: auto 0;
+}
+.dt-rc-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dt-rc-hi-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--forest-deep);
+  background: rgba(45, 64, 48, 0.08);
+  border: 1px solid rgba(45, 64, 48, 0.14);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+/* ---- 4. FAQ LIGHT HIGH-VISIBILITY HAIRLINE EDITORIAL REDESIGN (Zero dark boxes!) ---- */
+.dt-qa-card {
+  gap: 0;
+}
+.dt-qa-tab {
+  background: #F4ECDD;
+  border: 1px solid rgba(56, 42, 26, 0.16);
+  border-bottom: none;
+  color: var(--brass);
+  box-shadow: none;
+}
+.dt-qa-card.is-tone-forest .dt-qa-tab {
+  background: #EDF2EC;
+  color: var(--forest-deep);
+}
+
+.dt-qa-body {
+  background: rgba(255, 253, 249, 0.96) !important;
+  border: 1px solid rgba(56, 42, 26, 0.15) !important;
+  border-bottom: 2.5px solid rgba(156, 107, 59, 0.48) !important;
+  box-shadow: 0 12px 26px -16px rgba(34, 24, 12, 0.18), inset 0 1px 0 #FFFFFF !important;
+  color: var(--ink) !important;
+  padding: 14px 14px 13px 14px;
+  gap: 11px;
+}
+.dt-qa-card.is-tone-forest .dt-qa-body {
+  background: rgba(255, 253, 249, 0.96) !important;
+  border-bottom-color: rgba(45, 64, 48, 0.50) !important;
+}
+.dt-qa-card.is-focused .dt-qa-body {
+  box-shadow: 0 16px 32px -14px rgba(34, 24, 12, 0.24), 0 0 0 1.2px rgba(45, 64, 48, 0.28) !important;
+}
+
+.dt-qa-card-mark {
+  color: rgba(156, 107, 59, 0.08) !important;
+}
+.dt-qa-letter {
+  color: var(--forest-deep) !important;
+}
+.dt-qa-vline {
+  background: rgba(45, 64, 48, 0.36) !important;
+}
+.dt-qa-q-text {
+  color: var(--ink) !important;
+  font-size: 15px;
+}
+.dt-qa-a-row {
+  padding-left: 10%;
+}
+.dt-qa-a-row .dt-qa-letter {
+  color: var(--brass) !important;
+}
+.dt-qa-a-row .dt-qa-vline {
+  background: rgba(156, 107, 59, 0.42) !important;
+}
+.dt-qa-a-text {
+  color: var(--ink-soft) !important;
+  font-size: 12.8px;
+}
+
+/* Light Hairline Answer Icon Grids supporting 3, 5, and 6 icons cleanly! */
+.dt-qa-ans-icons {
+  background: rgba(244, 237, 223, 0.52) !important;
+  border: 1px solid rgba(56, 42, 26, 0.11) !important;
+  padding: 9px 6px 8px 6px;
+  gap: 8px 4px;
+}
+.dt-qa-ans-icons.is-cnt-3 { grid-template-columns: repeat(3, 1fr); }
+.dt-qa-ans-icons.is-cnt-5 { grid-template-columns: repeat(5, 1fr); }
+.dt-qa-ans-icons.is-cnt-6 { grid-template-columns: repeat(3, 1fr); }
+
+.dt-qa-ans-chip svg {
+  width: 19px;
+  height: 19px;
+  color: var(--forest-deep) !important;
+  opacity: 0.90;
+}
+.dt-qa-ans-icons.is-cnt-5 .dt-qa-ans-chip svg {
+  width: 17px;
+  height: 17px;
+}
+.dt-qa-ans-chip span {
+  font-size: 9.2px;
+  color: var(--ink-soft) !important;
+  font-weight: 700;
+}
+.dt-qa-ans-icons.is-cnt-5 .dt-qa-ans-chip span {
+  font-size: 8.4px;
+}
