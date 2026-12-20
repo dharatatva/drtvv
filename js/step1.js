@@ -782,27 +782,225 @@
     return { x: x, yOffset: absY - metrics.vh * 0.5, u: u, scale: scale, rotY: rotY, rotZ: rotZ, opac: opac, zIdx: zIdx };
   }
 
-  function renderRopeSvg(riseFactor) {
-    if (!dom.ropePathCore || !dom.ropePathGlow) return;
-    var cx = metrics.shellW * 0.5;
-    var yStart = metrics.yLogo;
-    var yEnd = metrics.vh + 40;
-    var steps = 54;
-    var pts = [];
-    var riseShift = (1 - riseFactor) * (metrics.vh * 0.90);
+  var vineLeaves = [];
+  var VINE_SVG_NS = "http://www.w3.org/2000/svg";
 
-    for (var s = 0; s <= steps; s++) {
-      var absY = yStart + (s / steps) * (yEnd - yStart);
-      var pt = curveAtY(absY);
-      var px = cx + pt.x * (0.76 + 0.24 * riseFactor);
-      var py = absY + riseShift;
-      pts.push(px.toFixed(1) + "," + py.toFixed(1));
+  function initAyurvedaSceneArt() {
+    if (!dom.ayurvedaSceneImg || !dom.ayurvedaSceneLayer) return;
+    var candidates = [
+      "assets/images/ayurveda-roots-bg.webp",
+      "assets/images/ayurveda-roots-bg.png",
+      "assets/images/ayurveda-roots-bg.jpg"
+    ];
+    var tryIdx = 0;
+
+    function markLoaded() {
+      dom.ayurvedaSceneLayer.classList.add("has-art");
     }
 
-    var dStr = "M " + pts.join(" L ");
-    dom.ropePathGlow.setAttribute("d", dStr);
-    dom.ropePathCore.setAttribute("d", dStr);
-    dom.ropePathCore.style.strokeDashoffset = (scrollPos * metrics.stepY * 0.52).toFixed(1);
+    dom.ayurvedaSceneImg.addEventListener("load", function () {
+      if (dom.ayurvedaSceneImg.naturalWidth > 0) markLoaded();
+    });
+    dom.ayurvedaSceneImg.addEventListener("error", function () {
+      tryIdx++;
+      if (tryIdx < candidates.length) {
+        dom.ayurvedaSceneImg.src = candidates[tryIdx];
+      }
+    });
+
+    if (dom.ayurvedaSceneImg.complete && dom.ayurvedaSceneImg.naturalWidth > 0) {
+      markLoaded();
+    }
+  }
+
+  function initVineFoliage() {
+    if (!dom.vineFoliageGroup || vineLeaves.length) return;
+    var count = 18;
+    var frag = document.createDocumentFragment();
+
+    for (var i = 0; i < count; i++) {
+      var g = document.createElementNS(VINE_SVG_NS, "g");
+      var side = (i % 2 === 0) ? 1 : -1;
+      var kind = i % 3;
+
+      var leafA = document.createElementNS(VINE_SVG_NS, "path");
+      leafA.setAttribute("class", "vine-leaf-main");
+      leafA.setAttribute("d", "M 0 0 C 5.5 -5.8 14.2 -5.2 19.5 -0.8 C 14.0 4.6 5.8 4.4 0 0 Z");
+      g.appendChild(leafA);
+
+      var vein = document.createElementNS(VINE_SVG_NS, "path");
+      vein.setAttribute("class", "vine-leaf-vein");
+      vein.setAttribute("d", "M 1.4 0 C 7.2 -0.6 12.2 -0.8 16.4 -0.7");
+      g.appendChild(vein);
+
+      if (kind === 0) {
+        var leafB = document.createElementNS(VINE_SVG_NS, "path");
+        leafB.setAttribute("class", "vine-leaf-sec");
+        leafB.setAttribute("d", "M 0 0 C 3.4 4.2 9.4 6.2 13.4 4.2 C 10.6 0.4 5.2 -0.4 0 0 Z");
+        g.appendChild(leafB);
+      } else if (kind === 1) {
+        var curl = document.createElementNS(VINE_SVG_NS, "path");
+        curl.setAttribute("class", "vine-leaf-curl");
+        curl.setAttribute("d", "M 1 1 C 6 6.5 13 8.5 14.5 4.6 C 15.6 1.8 11.4 0.8 10.8 3.6 C 10.3 5.4 12.6 6.0 13.4 4.8");
+        g.appendChild(curl);
+      } else {
+        var stalk = document.createElementNS(VINE_SVG_NS, "path");
+        stalk.setAttribute("class", "vine-leaf-curl");
+        stalk.setAttribute("d", "M 0 0 C 3.2 3.8 7.5 6.2 10.5 6.8");
+        g.appendChild(stalk);
+
+        var bud = document.createElementNS(VINE_SVG_NS, "path");
+        bud.setAttribute("class", "vine-bud");
+        bud.setAttribute("d", "M 10.2 6.6 C 12.8 4.2 16.4 5.4 16.8 8.0 C 14.2 9.6 11.2 9.0 10.2 6.6 Z");
+        g.appendChild(bud);
+      }
+
+      frag.appendChild(g);
+      vineLeaves.push({
+        el: g,
+        basePhase: i / count,
+        side: side,
+        sizeMul: 0.86 + ((i * 7) % 5) * 0.08
+      });
+    }
+
+    dom.vineFoliageGroup.appendChild(frag);
+  }
+
+  function renderRopeSvg(riseFactor) {
+    if (!dom.ropePathCore || !dom.ropePathGlow) return;
+    if (!vineLeaves.length) initVineFoliage();
+
+    var cx = metrics.shellW * 0.5;
+    var yStart = metrics.yLogo + 4;
+    var yEnd = metrics.vh + 32;
+    var totalSpan = Math.max(180, yEnd - yStart);
+    var rf = Math.max(0.001, Math.min(1, riseFactor));
+
+    var yCurTop = yEnd - totalSpan * rf;
+    var steps = 58;
+    var phaseScroll = scrollPos * 0.42;
+
+    var centerPts = [];
+    var leftEdge = [];
+    var rightEdge = [];
+    var tendrilPts = [];
+
+    for (var s = 0; s <= steps; s++) {
+      var frac = s / steps;
+      var absY = yCurTop + frac * (yEnd - yCurTop);
+      var pt = curveAtY(absY);
+      var uGlob = Math.max(0, Math.min(1.08, (absY - yStart) / totalSpan));
+
+      var sway = Math.sin(uGlob * 13.5 - phaseScroll * 1.4) * (1.2 + uGlob * 1.4);
+      var px = cx + pt.x + sway;
+      var py = absY;
+      centerPts.push({ x: px, y: py, u: uGlob });
+    }
+
+    for (var k = 0; k <= steps; k++) {
+      var cur = centerPts[k];
+      var prev = centerPts[Math.max(0, k - 1)];
+      var next = centerPts[Math.min(steps, k + 1)];
+      var tx = next.x - prev.x;
+      var ty = next.y - prev.y;
+      var len = Math.sqrt(tx * tx + ty * ty) || 1;
+      var nx = -ty / len;
+      var ny = tx / len;
+
+      var u = cur.u;
+      var rootFlare = u > 0.72 ? Math.pow((u - 0.72) / 0.36, 1.85) * 3.1 : 0;
+      var organicPulse = 1 + Math.sin(u * 22 + 0.8) * 0.14;
+      var tipPinch = k === 0 ? 0.35 : (k === 1 ? 0.72 : 1);
+      var halfW = (0.68 + u * 1.18 + rootFlare) * organicPulse * tipPinch;
+
+      leftEdge.push((cur.x + nx * halfW).toFixed(1) + "," + (cur.y + ny * halfW).toFixed(1));
+      rightEdge.push((cur.x - nx * halfW).toFixed(1) + "," + (cur.y - ny * halfW).toFixed(1));
+
+      var tAmp = (1.9 + u * 3.8) * (k === 0 ? 0.25 : 1);
+      var tOff = Math.sin(u * 19.0 - phaseScroll * 2.2) * tAmp;
+      tendrilPts.push((cur.x + nx * tOff).toFixed(1) + "," + (cur.y + ny * tOff).toFixed(1));
+    }
+
+    var glowPts = [];
+    for (var g = 0; g <= steps; g++) {
+      glowPts.push(centerPts[g].x.toFixed(1) + "," + centerPts[g].y.toFixed(1));
+    }
+    dom.ropePathGlow.setAttribute("d", "M " + glowPts.join(" L "));
+
+    rightEdge.reverse();
+    dom.ropePathCore.setAttribute("d", "M " + leftEdge.join(" L ") + " L " + rightEdge.join(" L ") + " Z");
+
+    if (dom.vineTwinTendril) {
+      dom.vineTwinTendril.setAttribute("d", "M " + tendrilPts.join(" L "));
+    }
+
+    var basePt = centerPts[steps];
+    var bx = basePt.x;
+    var by = metrics.vh - 8;
+    var rSpread = Math.min(1, rf * 2.4);
+    if (dom.vineRoot1) {
+      dom.vineRoot1.setAttribute("d", "M " + bx.toFixed(1) + "," + (by - 38).toFixed(1) + " Q " + (bx - 22 * rSpread).toFixed(1) + "," + (by - 10).toFixed(1) + " " + (bx - 68 * rSpread).toFixed(1) + "," + (by + 16).toFixed(1));
+      dom.vineRoot1.setAttribute("stroke-width", "2.1");
+    }
+    if (dom.vineRoot2) {
+      dom.vineRoot2.setAttribute("d", "M " + bx.toFixed(1) + "," + (by - 34).toFixed(1) + " Q " + (bx + 24 * rSpread).toFixed(1) + "," + (by - 8).toFixed(1) + " " + (bx + 72 * rSpread).toFixed(1) + "," + (by + 18).toFixed(1));
+      dom.vineRoot2.setAttribute("stroke-width", "1.9");
+    }
+    if (dom.vineRoot3) {
+      dom.vineRoot3.setAttribute("d", "M " + (bx - 6).toFixed(1) + "," + (by - 18).toFixed(1) + " Q " + (bx - 38 * rSpread).toFixed(1) + "," + (by + 2).toFixed(1) + " " + (bx - 104 * rSpread).toFixed(1) + "," + (by + 10).toFixed(1));
+      dom.vineRoot3.setAttribute("stroke-width", "1.15");
+    }
+    if (dom.vineRoot4) {
+      dom.vineRoot4.setAttribute("d", "M " + (bx + 6).toFixed(1) + "," + (by - 16).toFixed(1) + " Q " + (bx + 42 * rSpread).toFixed(1) + "," + (by + 4).toFixed(1) + " " + (bx + 108 * rSpread).toFixed(1) + "," + (by + 12).toFixed(1));
+      dom.vineRoot4.setAttribute("stroke-width", "1.1");
+    }
+
+    if (dom.vineGrowTip) {
+      var tip = centerPts[0];
+      dom.vineGrowTip.setAttribute("cx", tip.x.toFixed(1));
+      dom.vineGrowTip.setAttribute("cy", tip.y.toFixed(1));
+      dom.vineGrowTip.style.fillOpacity = (rf > 0.04 && rf < 0.96) ? "0.78" : "0";
+    }
+
+    var leafFlow = ((scrollPos * 0.14) % 1 + 1) % 1;
+    for (var i = 0; i < vineLeaves.length; i++) {
+      var lf = vineLeaves[i];
+      var uRaw = (lf.basePhase - leafFlow + 1) % 1;
+      var uLeaf = 0.07 + uRaw * 0.91;
+      var absYLeaf = yStart + uLeaf * totalSpan;
+
+      var growClearance = (absYLeaf - yCurTop) / 56;
+      if (growClearance <= 0.02) {
+        lf.el.setAttribute("opacity", "0");
+        continue;
+      }
+      var bloom = Math.min(1, growClearance);
+      var bloomEase = 1 - Math.pow(1 - bloom, 3);
+
+      var ptL = curveAtY(absYLeaf);
+      var ptL2 = curveAtY(absYLeaf - 8);
+      var swayL = Math.sin(uLeaf * 13.5 - phaseScroll * 1.4) * (1.2 + uLeaf * 1.4);
+      var lx = cx + ptL.x + swayL;
+      var ly = absYLeaf;
+
+      var dxL = ptL2.x - ptL.x;
+      var dyL = -8;
+      var tangentDeg = Math.atan2(dyL, dxL) * 57.2958;
+      var angleDeg = tangentDeg + lf.side * 42;
+
+      var sc = (0.64 + uLeaf * 0.44) * lf.sizeMul * bloomEase;
+      var edgeFade = 1;
+      if (uLeaf < 0.16) edgeFade = Math.max(0, (uLeaf - 0.06) / 0.10);
+      else if (uLeaf > 0.90) edgeFade = Math.max(0, (1.0 - uLeaf) / 0.10);
+
+      var flipY = lf.side < 0 ? -sc : sc;
+      lf.el.setAttribute(
+        "transform",
+        "translate(" + lx.toFixed(1) + "," + ly.toFixed(1) + ") rotate(" + angleDeg.toFixed(1) + ") scale(" + sc.toFixed(2) + "," + flipY.toFixed(2) + ")"
+      );
+      lf.el.setAttribute("opacity", (edgeFade * bloomEase * 0.92).toFixed(2));
+    }
   }
 
   function renderRibbon(riseElapsed) {
@@ -823,6 +1021,15 @@
     if (dom.bgCategoryStage) {
       var bgParallaxY = (Math.sin(scrollPos * 0.7) * 7).toFixed(1);
       dom.bgCategoryStage.style.transform = "translate3d(0," + bgParallaxY + "px,0)";
+    }
+    if (dom.ayurvedaSceneLayer && globalRiseP >= 0.99) {
+      var scPx = (Math.sin(scrollPos * 0.55) * -5.2).toFixed(1);
+      var scPy = (Math.cos(scrollPos * 0.45) * 3.2).toFixed(1);
+      dom.ayurvedaSceneLayer.style.transform = "translate3d(" + scPx + "px," + scPy + "px,0)";
+    }
+    if (dom.ayurvedaScriptLayer) {
+      var lipiPy = (Math.sin(scrollPos * 0.35) * -6.0).toFixed(1);
+      dom.ayurvedaScriptLayer.style.transform = "translate3d(0," + lipiPy + "px,0)";
     }
 
     for (var i = 0; i < totalCount; i++) {
@@ -4506,7 +4713,9 @@
   /* ==================== 11. INIT & EVENT BINDING ==================== */
   function init() {
     [
-      "ribbonViewport", "paperTintLayer", "ribbonRopeSvg", "ropePathGlow", "ropePathCore",
+      "ribbonViewport", "paperTintLayer", "ayurvedaScriptLayer", "ayurvedaSceneLayer", "ayurvedaSceneImg",
+      "ribbonRopeSvg", "ropePathGlow", "ropePathCore", "vineTwinTendril", "vineFoliageGroup", "vineGrowTip",
+      "vineRoot1", "vineRoot2", "vineRoot3", "vineRoot4",
       "bgCategoryStage", "bgWordA", "bgWordB", "ribbonLayer",
       "gridProductCaption", "gridCaptionTitleBtn", "gridProdTitle", "gridProdPrice", "gridProdMrp", "gridQuickAddBtn", "gridAddTxt",
       "listViewport", "listStoryBar", "listStoryFill", "listHeroStage", "listHeroImg", "listHeroVideo",
@@ -4571,6 +4780,8 @@
     // Android Hardware Back Button + Deep Links
     window.addEventListener("popstate", handlePopState);
 
+    initAyurvedaSceneArt();
+    initVineFoliage();
     buildRibbon();
     attachControls();
     renderCatPopup();
