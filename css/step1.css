@@ -6236,3 +6236,328 @@ body[data-active-cat="health"] .paper-tint-layer { background-color: rgba(94, 86
 .loader-overlay.is-replay-instant .skip-btn {
   transition: none !important;
 }
+/* ==========================================================================
+   V30 SEAMLESS HEADER · BACKGROUND-FREE MENU SUPPORT · UNIFIED PDP, CART, CHECKOUT & ACCOUNT PAPER
+   ========================================================================== */
+
+:root {
+  --paper: #E8DCC5;
+  --paper-surface: #EAE0CC;
+  --paper-deep: #DDD0B5;
+  --paper-soft: #F7F0E2;
+}
+
+html, body {
+  background-color: #E8DCC5;
+}
+
+/* 1. SEAMLESS CHROME BAR + TEXTURED PAPER TOP EDGE (Eliminates flat light strip below phone URL bar!) */
+.ribbon-viewport,
+.list-viewport {
+  background-color: #EAE0CC;
+  background-image:
+    /* Ultra-gentle top-edge blend into #E8DCC5 Chrome status/address bar without hiding paper texture */
+    linear-gradient(180deg, rgba(232, 220, 197, 0.70) 0%, rgba(232, 220, 197, 0.18) 3.8%, rgba(232, 220, 197, 0) 8%),
+    /* Left & right aged antique edge darkness */
+    linear-gradient(90deg, rgba(112, 72, 32, 0.25) 0%, rgba(138, 92, 44, 0.10) 8%, transparent 21%, transparent 79%, rgba(138, 92, 44, 0.10) 92%, rgba(112, 72, 32, 0.25) 100%),
+    /* Bottom edge & corner warm sepia patina */
+    linear-gradient(0deg, rgba(108, 68, 28, 0.24) 0%, rgba(136, 90, 42, 0.09) 13%, transparent 30%),
+    /* Soft aged top corners */
+    radial-gradient(ellipse 34% 16% at 0% 0%, rgba(120, 78, 34, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 16% at 100% 0%, rgba(120, 78, 34, 0.14) 0%, transparent 72%),
+    /* Sunlit parchment center so product cards & text pop */
+    radial-gradient(ellipse 72% 58% at 50% 45%, rgba(250, 245, 232, 0.44) 0%, rgba(242, 232, 212, 0.14) 60%, rgba(154, 108, 56, 0.14) 100%),
+    /* Multi-layer tactile embossed paper fibres, grain, relief & tea patina */
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid);
+  background-size: auto, auto, auto, auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat;
+  background-position: top center, center, bottom center, top left, top right, center, 0 0, 0 0, 0 0, 0 0, 0 0;
+}
+
+.loader-overlay {
+  background-color: #E8DCC5;
+}
+.loader-wash {
+  background-color: #EAE0CC;
+  background-image:
+    linear-gradient(180deg, rgba(232, 220, 197, 0.68) 0%, rgba(232, 220, 197, 0) 8%),
+    linear-gradient(90deg, rgba(112, 72, 32, 0.24) 0%, rgba(138, 92, 44, 0.08) 9%, transparent 22%, transparent 78%, rgba(138, 92, 44, 0.08) 91%, rgba(112, 72, 32, 0.24) 100%),
+    linear-gradient(0deg, rgba(108, 68, 28, 0.22) 0%, transparent 28%),
+    radial-gradient(circle at 50% 46%, rgba(250, 245, 232, 0.48) 0%, rgba(164, 118, 62, 0.15) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid);
+  background-size: auto, auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat;
+}
+
+.edge-fade-top {
+  background: linear-gradient(180deg, rgba(232, 220, 197, 0.62) 0%, rgba(232, 220, 197, 0.22) 48%, rgba(232, 220, 197, 0) 100%);
+}
+.list-top-scrim {
+  background: linear-gradient(180deg, rgba(232, 220, 197, 0.72) 0%, rgba(232, 220, 197, 0.28) 52%, rgba(232, 220, 197, 0) 100%);
+}
+
+/* 2. MENU DRAWER: BACKGROUND-FREE CUSTOMER SERVICE & WHATSAPP SECTION + CRISP CLOSE × */
+.corner-menu-top .morph-close-btn {
+  margin-left: -2px;
+  color: #1C140C;
+}
+.corner-menu-top .morph-close-btn svg {
+  filter: drop-shadow(0 1px 4px rgba(244, 235, 217, 0.85));
+}
+
+.menu-care-card {
+  padding: 10px 4px 2px 4px;
+  margin-top: 2px;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px dashed rgba(56, 42, 26, 0.24) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  gap: 7px;
+}
+.menu-care-head {
+  padding: 0 2px;
+}
+.menu-care-head strong {
+  font-size: 15.5px;
+  color: var(--ink);
+  text-shadow: 0 1px 8px rgba(242, 233, 215, 0.92);
+}
+.menu-live-badge {
+  background: rgba(31, 122, 76, 0.14);
+  border: 1px solid rgba(31, 122, 76, 0.20);
+  text-shadow: none;
+}
+.menu-care-meta {
+  padding: 0 2px;
+  gap: 2px;
+  font-size: 11.5px;
+  color: #3E3224;
+  text-shadow: 0 1px 8px rgba(242, 233, 215, 0.96), 0 0 14px rgba(242, 233, 215, 0.88);
+}
+.menu-care-meta span {
+  color: #1D150D;
+}
+.menu-wa-cta {
+  margin-top: 3px;
+  height: 39px;
+  box-shadow: 0 10px 22px -8px rgba(20, 96, 56, 0.56), 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+}
+.menu-utility-row {
+  padding-top: 4px;
+}
+.menu-util-btn {
+  color: #4D3E2E;
+  text-shadow: 0 1px 8px rgba(242, 233, 215, 0.94);
+}
+.menu-ayurveda-bg img {
+  opacity: 0.27;
+}
+
+/* 3. PRODUCT DETAILS PAGE (PDP): EMBOSSED HANDMADE PAPER ON BOTTOM AREA + TAB DRAWER (NO RISHI/KHALBATTA!) */
+.pdp-page {
+  background-color: #EAE0CC;
+  background-image:
+    linear-gradient(90deg, rgba(112, 72, 32, 0.24) 0%, rgba(138, 92, 44, 0.09) 8%, transparent 21%, transparent 79%, rgba(138, 92, 44, 0.09) 92%, rgba(112, 72, 32, 0.24) 100%),
+    linear-gradient(0deg, rgba(108, 68, 28, 0.24) 0%, rgba(136, 90, 42, 0.09) 12%, transparent 28%),
+    radial-gradient(ellipse 76% 52% at 50% 82%, rgba(250, 245, 232, 0.42) 0%, rgba(242, 232, 212, 0.12) 60%, rgba(154, 108, 56, 0.14) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid);
+  background-size: auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat;
+  box-shadow:
+    inset 24px 0 44px -22px rgba(104, 66, 26, 0.34),
+    inset -24px 0 44px -22px rgba(104, 66, 26, 0.34),
+    inset 0 -28px 48px -22px rgba(104, 66, 26, 0.30);
+}
+
+/* Keep ambient product blur subtle so embossed paper texture stays 100% clear on PDP bottom info dock! */
+.pdp-ambient-img {
+  opacity: 0.10;
+  transition: opacity 0.34s ease;
+}
+.pdp-page.is-tab-open .pdp-ambient-img {
+  opacity: 0.20;
+}
+.pdp-ambient-wash {
+  background: linear-gradient(180deg, rgba(234, 224, 204, 0.26) 0%, rgba(234, 224, 204, 0.14) 64%, rgba(226, 213, 188, 0.18) 100%);
+}
+.pdp-zoom-backdrop {
+  background: rgba(234, 224, 204, 0.94);
+}
+.pdp-media-top-veil {
+  background: linear-gradient(180deg, rgba(232, 220, 197, 0.68) 0%, rgba(232, 220, 197, 0.20) 54%, rgba(232, 220, 197, 0) 100%);
+}
+
+/* PDP Floating Tab Capsule & Close Button harmonized to warm antique parchment */
+.pdp-overlay-tabs,
+.pdp-ov-close {
+  background: #F6EFE0;
+  border-color: rgba(56, 42, 26, 0.18);
+}
+.dt-ov-curved-notch svg path:first-child {
+  fill: #F6EFE0;
+}
+
+/* PDP Tab Drawer Frame (Details / Ingredients / Reviews / FAQ) & Photo Lightbox: Full Embossed Paper Texture! */
+.pdp-overlay-frame,
+.dt-rev-lightbox {
+  background-color: #EDE3CF;
+  background-image:
+    linear-gradient(90deg, rgba(112, 72, 32, 0.20) 0%, rgba(138, 92, 44, 0.07) 8%, transparent 20%, transparent 80%, rgba(138, 92, 44, 0.07) 92%, rgba(112, 72, 32, 0.20) 100%),
+    linear-gradient(0deg, rgba(108, 68, 28, 0.18) 0%, transparent 22%),
+    radial-gradient(ellipse 78% 64% at 50% 42%, rgba(252, 247, 236, 0.42) 0%, rgba(240, 230, 208, 0.10) 64%, rgba(154, 108, 56, 0.12) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid);
+  background-size: auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat;
+  border: 1px solid rgba(94, 66, 36, 0.22);
+  box-shadow:
+    0 26px 56px -14px rgba(26, 20, 12, 0.30),
+    inset 0 1px 0 rgba(255, 252, 245, 0.80),
+    inset 20px 0 36px -20px rgba(104, 66, 26, 0.28),
+    inset -20px 0 36px -20px rgba(104, 66, 26, 0.28),
+    inset 0 -22px 38px -20px rgba(104, 66, 26, 0.24);
+}
+.pdp-page.is-tab-open .pdp-overlay-frame {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Harmonize PDP Drawer Inner Cards so embossed handmade paper breathes warmly around every block */
+.dt-det-masthead,
+.dt-hairline-32-grid,
+.dt-arch-card,
+.dt-journey-card,
+.dt-specs-sheet,
+.dt-ing-deep-card,
+.pdp-ing-note-card,
+.dt-rev-hero-row,
+.related-card {
+  background: rgba(252, 247, 237, 0.66);
+  border-color: rgba(84, 58, 32, 0.16);
+}
+.dt-monograph-sheet {
+  background: linear-gradient(155deg, rgba(252, 247, 237, 0.74) 0%, rgba(238, 227, 206, 0.72) 100%);
+  border-color: rgba(84, 58, 32, 0.20);
+}
+.dt-ms-num {
+  background: rgba(248, 241, 227, 0.92);
+}
+.dt-rev-card {
+  background: linear-gradient(165deg, rgba(253, 249, 241, 0.84) 0%, rgba(244, 235, 217, 0.82) 100%);
+  border-color: rgba(92, 66, 38, 0.16);
+}
+.dt-rev-card.is-text-only {
+  background: linear-gradient(160deg, rgba(253, 249, 241, 0.86) 0%, rgba(241, 231, 211, 0.84) 100%);
+}
+.dt-qa-body {
+  background: rgba(253, 249, 241, 0.76) !important;
+  border-color: rgba(84, 58, 32, 0.16) !important;
+}
+.dt-qa-card.is-tone-forest .dt-qa-body {
+  background: rgba(253, 249, 241, 0.76) !important;
+}
+.dt-qa-tab {
+  background: rgba(244, 234, 215, 0.90);
+}
+.dt-qa-card.is-tone-forest .dt-qa-tab {
+  background: rgba(232, 238, 228, 0.90);
+}
+.pdp-white-pill {
+  background: rgba(250, 244, 232, 0.94);
+  border-color: rgba(84, 58, 32, 0.18);
+}
+
+/* Snappier unfold transition so bottom-peeking PDP drawer cards never stall washed-out */
+.dt-unfold-item {
+  transition:
+    -webkit-mask-position 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    mask-position 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 4. UNIFIED FULL-STRENGTH EMBOSSED PAPER TEXTURE ON MENU, CART, CHECKOUT, USER SIGN-UP, CAT POPUP & POLICY SHEETS */
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel,
+.info-page-sheet,
+.parchment-sheet,
+.cat-popup {
+  background-color: #EAE0CC;
+  background-image:
+    linear-gradient(90deg, rgba(112, 72, 32, 0.22) 0%, rgba(138, 92, 44, 0.08) 9%, transparent 21%, transparent 79%, rgba(138, 92, 44, 0.08) 91%, rgba(112, 72, 32, 0.22) 100%),
+    linear-gradient(0deg, rgba(108, 68, 28, 0.20) 0%, rgba(136, 90, 42, 0.07) 11%, transparent 25%),
+    radial-gradient(ellipse 76% 62% at 50% 44%, rgba(250, 245, 232, 0.42) 0%, rgba(242, 232, 212, 0.12) 62%, rgba(154, 108, 56, 0.12) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid);
+  background-size: auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat;
+  border: 1px solid rgba(90, 62, 32, 0.24);
+  box-shadow:
+    0 26px 56px -14px rgba(34, 24, 12, 0.38),
+    inset 0 1px 0 rgba(255, 252, 245, 0.72),
+    inset 22px 0 38px -20px rgba(104, 66, 26, 0.30),
+    inset -22px 0 38px -20px rgba(104, 66, 26, 0.30),
+    inset 0 -24px 40px -20px rgba(104, 66, 26, 0.26);
+}
+
+/* Seamless Textured Cart & Checkout Sticky Footer (Removes solid flat cream block at bottom!) */
+.cart-sheet-footer {
+  background: linear-gradient(180deg, rgba(235, 224, 203, 0.72) 0%, rgba(224, 210, 184, 0.86) 100%);
+  border-top: 1px solid rgba(84, 58, 32, 0.18);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Harmonize User Account / Sign-up Drawer, Cart, Checkout & Policy Cards with Embossed Paper */
+.account-card,
+.sheet-input,
+.acc-order-pill,
+.upsell-mini-card,
+.chk-pay-card,
+.success-summary-box,
+.dt-page-hero,
+.dt-page-sec {
+  background: rgba(252, 247, 237, 0.66);
+  border-color: rgba(84, 58, 32, 0.18);
+}
+.sheet-input:focus {
+  background: rgba(255, 252, 245, 0.86);
+  border-color: var(--forest);
+}
+.chk-pay-card.is-selected {
+  background: rgba(45, 64, 48, 0.10);
+  border-color: var(--forest);
+}
+.cart-row-qty {
+  background: rgba(252, 247, 237, 0.52);
+  border-color: rgba(84, 58, 32, 0.18);
+}
+.sheet-btn-secondary {
+  background: rgba(252, 247, 237, 0.56);
+  border-color: rgba(84, 58, 32, 0.26);
+}
+.cat-popup-opt.is-active {
+  background: rgba(45, 64, 48, 0.14);
+}
