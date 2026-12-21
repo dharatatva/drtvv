@@ -1317,6 +1317,20 @@
           Object.assign(o, payload);
           updatePendingCounts(); renderOrders();
           showToast(`${oid} -> ${payload.order_status.toUpperCase()}`);
+          if (overrideStatus && ["confirmed", "packed", "dispatched", "delivered"].includes(overrideStatus)) {
+            api("/api/admin/notify-order-email", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                order_id: oid,
+                stage: overrideStatus,
+                courier_name: payload.courier_name,
+                awb_number: payload.awb_number
+              })
+            }).then((em) => {
+              if (em && em.sent) showToast(`${oid} · Luxury email sent!`);
+            }).catch(() => {});
+          }
         } catch (err) { showToast(err.message); }
       };
 
@@ -1337,12 +1351,12 @@
       const waConf = card.querySelector(".act-wa-confirm");
       if (waConf) waConf.addEventListener("click", () => {
         const lines = (o.items || []).map((i) => `• ${i.product_name} (${i.variant_label}) ×${i.qty}`).join("\n");
-        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* confirm ho gaya hai!\n\n${lines}\nTotal: *${fmtMoney(o.total_amount)}* (${o.payment_mode})\n\nTrack: ${trackLink}`);
+        openWaMessage(o.customer_phone, `*DHARATATVA · Order Confirmed*\n\nNamasté, ${o.customer_name}.\n\nThank you for entrusting your daily ritual to Dharatatva. Your small-batch Ayurvedic preparation has been registered and reserved:\n\n*Order Reference:* #${o.id}\n${lines}\n*Order Value:* ${fmtMoney(o.total_amount)} (${o.payment_mode})\n*Dispatch Window:* Within 24–48 working hours via priority courier\n\nLive tracking & digital invoice:\n${trackLink}\n\n— Dharatatva · Elements of Earth`);
       });
 
       const waDisp = card.querySelector(".act-wa-dispatch");
       if (waDisp) waDisp.addEventListener("click", () => {
-        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* dispatch ho gaya hai!\n\nCourier: *${o.courier_name || "Courier Partner"}*\nAWB: *${o.awb_number || "Updating soon"}*\nTrack: ${trackLink}`);
+        openWaMessage(o.customer_phone, `*DHARATATVA · Dispatched*\n\nNamasté, ${o.customer_name}.\n\nYour freshly prepared Dharatatva parcel has left our apothecary and is on its way to you:\n\n*Order Reference:* #${o.id}\n*Courier Partner:* ${o.courier_name || "Priority Courier"}\n*Tracking / AWB:* ${o.awb_number || "Updating shortly"}\n\nFollow live journey:\n${trackLink}\n\n— Dharatatva · Elements of Earth`);
       });
 
       const waFeed = card.querySelector(".act-wa-feedback");
