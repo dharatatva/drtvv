@@ -49,6 +49,14 @@
     var d = String(v || "").replace(/\D/g, "");
     return d.length >= 10 ? d.slice(-10) : "";
   }
+  function parseJsonRes(r) {
+    return r.text().then(function (txt) {
+      var d = null;
+      try { d = txt ? JSON.parse(txt) : null; } catch (e) { d = null; }
+      return { ok: r.ok, status: r.status, d: d };
+    });
+  }
+
   function cleanEmail(v) {
     var e = String(v || "").trim().toLowerCase();
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : "";
@@ -197,7 +205,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ credential: response.credential, phone: hintPhone })
     })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(parseJsonRes)
       .then(function (res) {
         if (!res.ok || !res.d || !res.d.ok) {
           throw new Error((res.d && res.d.error) || "Google sign-in failed.");
@@ -265,13 +273,17 @@
     auth.waPollContext = context || "drawer";
     if (context === "drawer") setAuthMsg("", false);
 
+    var waBtnEl = context === "drawer" ? $("authWaBtn") : $("chkUnlockWaBtn");
+    var waBtnOrig = waBtnEl ? waBtnEl.innerHTML : "";
+    if (waBtnEl) { waBtnEl.disabled = true; waBtnEl.textContent = "Preparing..."; }
+
     fetch("/api/auth/whatsapp-init", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ phone: phone })
     })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(parseJsonRes)
       .then(function (res) {
         if (!res.ok || !res.d || !res.d.ok) {
           throw new Error((res.d && res.d.error) || "WhatsApp verification start nahi ho paya.");
@@ -324,6 +336,9 @@
       .catch(function (err) {
         if (context === "drawer") setAuthMsg(err.message || "WhatsApp verify error.", true);
         else toast(err.message || "WhatsApp verify error.");
+      })
+      .finally(function () {
+        if (waBtnEl) { waBtnEl.disabled = false; waBtnEl.innerHTML = waBtnOrig; }
       });
   }
 
@@ -379,7 +394,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: email, phone: phone })
     })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(parseJsonRes)
       .then(function (res) {
         if (!res.ok || !res.d || !res.d.ok) {
           throw new Error((res.d && res.d.error) || "OTP bhejne mein dikkat aayi.");
@@ -452,7 +467,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(parseJsonRes)
       .then(function (res) {
         if (!res.ok || !res.d || !res.d.ok) {
           throw new Error((res.d && res.d.error) || "Invalid OTP.");
@@ -1056,7 +1071,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         })
-          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(parseJsonRes)
           .then(function (res) {
             if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Save failed");
             auth.addresses = res.d.addresses || [];
@@ -1086,7 +1101,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         })
-          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(parseJsonRes)
           .then(function (res) {
             if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Update failed");
             applySessionData(res.d.account, res.d.addresses || auth.addresses);
@@ -1169,20 +1184,24 @@
     }
   }
 
+  function ensureInit() {
+    if (auth.initialized) return;
+    auth.initialized = true;
+    bindEvents();
+    renderAccountDrawer();
+    fetchSession();
+  }
+
   window.DT_AUTH = {
-    init: function () {
-      if (auth.initialized) return;
-      auth.initialized = true;
-      bindEvents();
-      renderAccountDrawer();
-      fetchSession();
-    },
+    init: ensureInit,
     onOpenUserDrawer: function () {
+      ensureInit();
       setAuthMsg("", false);
       renderAccountDrawer();
       if (auth.loggedIn && auth.activeTab === "orders") fetchAccountOrders();
     },
     onCheckoutOpen: function () {
+      ensureInit();
       auth.chkForceManual = false;
       auth.chkUnlockDismissed = false;
       if (auth.loggedIn && auth.account) {
@@ -1198,4 +1217,12 @@
     onOrderPlaced: syncOrderToCustomerAccount,
     renderAccountDrawer: renderAccountDrawer
   };
+
+  // CRITICAL FIX (v46.1): defer scripts run after readyState="interactive", so step1.js ran init()
+  // BEFORE customer-auth.js executed. Self-initialize immediately so all Auth & Checkout buttons bind!
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureInit);
+  } else {
+    ensureInit();
+  }
 })();
