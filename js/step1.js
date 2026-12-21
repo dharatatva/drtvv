@@ -20,8 +20,8 @@
     textFadeMs: 200,
     logoGlideMs: 920,
     ribbonDelayAfterGlideMs: 120,
-    ribbonRiseMs: 1380,
-    chromeRevealAfterRiseMs: 120,
+    ribbonRiseMs: 1180,
+    chromeRevealAfterRiseMs: 40,
     autoDrift: true,
     autoDriftItemsPerSec: 0.14,
     idleResumeMs: 2600,
@@ -4729,15 +4729,16 @@
         if (riseActive) {
           var elapsed = now - riseStartTs;
           renderRibbon(elapsed);
-          if (elapsed >= TIMING.ribbonRiseMs + 420) {
+          if (elapsed >= TIMING.ribbonRiseMs * 0.68 && !document.body.classList.contains("is-chrome-ready")) {
+            document.body.classList.add("is-chrome-ready");
+          }
+          if (elapsed >= TIMING.ribbonRiseMs + 140) {
             riseActive = false;
             renderRibbon(null);
-            timers.push(setTimeout(function () {
-              document.body.classList.remove("is-rising");
-              document.body.classList.add("is-chrome-ready");
-              pauseUntil = performance.now() + 900;
-              tryOpenPendingDeepLink();
-            }, TIMING.chromeRevealAfterRiseMs));
+            document.body.classList.remove("is-rising");
+            document.body.classList.add("is-chrome-ready");
+            pauseUntil = performance.now() + 900;
+            tryOpenPendingDeepLink();
           }
         } else if (!loaderActive && !dragging && !anyOverlayOpen()) {
           if (targetPos !== null) {
@@ -4900,14 +4901,14 @@
   /* ==================== BACKEND-CONTROLLED BOTANICAL PAPER THEME ENGINE (v42) ==================== */
   var DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
   var DAY_THEMES = {
-    normal: { sub: "", chrome: "#E8DCC5" },
-    mon: { sub: "Chandan Ivory", chrome: "#F0EFE8" },
-    tue: { sub: "Geru & Kumkum", chrome: "#E8C6AC" },
-    wed: { sub: "Neem & Tulsi", chrome: "#CFE0C3" },
-    thu: { sub: "Haldi Bhojpatra", chrome: "#EDD693" },
-    fri: { sub: "Gulab & Kamal", chrome: "#E9C8CE" },
-    sat: { sub: "Aparajita Slate", chrome: "#C8D5E3" },
-    sun: { sub: "Jatamansi Mist", chrome: "#DED6E7" }
+    normal: { sub: "", chrome: "#EAE0CA" },
+    mon: { sub: "Chandan Ivory", chrome: "#F2F1EB" },
+    tue: { sub: "Geru & Kumkum", chrome: "#ECD0B9" },
+    wed: { sub: "Neem & Tulsi", chrome: "#CFE0C2" },
+    thu: { sub: "Haldi Bhojpatra", chrome: "#F0DC9E" },
+    fri: { sub: "Gulab & Kamal", chrome: "#EDCDD5" },
+    sat: { sub: "Aparajita Slate", chrome: "#C9D7E7" },
+    sun: { sub: "Jatamansi Mist", chrome: "#DFD6EC" }
   };
 
   function getAdminPreviewDayParam() {
