@@ -4901,14 +4901,14 @@
   /* ==================== BACKEND-CONTROLLED BOTANICAL PAPER THEME ENGINE (v42) ==================== */
   var DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
   var DAY_THEMES = {
-    normal: { sub: "", chrome: "#EAE0CA" },
-    mon: { sub: "Chandan Ivory", chrome: "#F2F1EB" },
-    tue: { sub: "Geru & Kumkum", chrome: "#ECD0B9" },
-    wed: { sub: "Neem & Tulsi", chrome: "#CFE0C2" },
-    thu: { sub: "Haldi Bhojpatra", chrome: "#F0DC9E" },
-    fri: { sub: "Gulab & Kamal", chrome: "#EDCDD5" },
-    sat: { sub: "Aparajita Slate", chrome: "#C9D7E7" },
-    sun: { sub: "Jatamansi Mist", chrome: "#DFD6EC" }
+    normal: { sub: "", chrome: "#E5DEC9" },
+    mon: { sub: "Chandan Ash-Ivory", chrome: "#E8E7E1" },
+    tue: { sub: "Geru Muted Clay", chrome: "#E6D3C6" },
+    wed: { sub: "Neem Dusty Sage", chrome: "#D5DEC9" },
+    thu: { sub: "Haldi Matte Gold", chrome: "#E8DCB9" },
+    fri: { sub: "Gulab Rose-Ash", chrome: "#E6D5D9" },
+    sat: { sub: "Aparajita Mist Slate", chrome: "#D1DAE3" },
+    sun: { sub: "Jatamansi Ash-Mist", chrome: "#DDD7E4" }
   };
 
   function getAdminPreviewDayParam() {
