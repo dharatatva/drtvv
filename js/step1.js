@@ -48,6 +48,7 @@
       menuCareTitle: "Customer Service",
       menuLiveBadge: "LIVE",
       menuChatWa: "Chat on WhatsApp",
+      menuPaperTheme: "DAILY PAPER",
       menuReplay: "Replay Intro",
       menuInstall: "Install App",
       menuSeal: "100% Natural · Zero Preservatives",
@@ -149,6 +150,7 @@
       menuCareTitle: "Customer Service",
       menuLiveBadge: "LIVE",
       menuChatWa: "WhatsApp par Baat Karein",
+      menuPaperTheme: "AAJ KA PAPER",
       menuReplay: "Intro Dobara Dekhein",
       menuInstall: "App Install Karein",
       menuSeal: "100% Shuddh · Bina Preservative",
@@ -4892,6 +4894,88 @@
     }
   }
 
+
+  /* ==================== 7-DAY BOTANICAL PAPER THEME & PREVIEW SWITCH (v40) ==================== */
+  var DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  var DAY_THEMES = {
+    mon: { en: "Somvaar · Chandan Mist", hi: "Somvaar · Chandan Mist", sub: "Chandan Mist", chrome: "#E6E2D8" },
+    tue: { en: "Mangalvaar · Geru & Kumkum", hi: "Mangalvaar · Geru & Kumkum", sub: "Geru & Kumkum", chrome: "#EBDDD0" },
+    wed: { en: "Budhvaar · Neem & Tulsi", hi: "Budhvaar · Neem & Tulsi", sub: "Neem & Tulsi", chrome: "#DFE5D5" },
+    thu: { en: "Guruvaar · Haldi Bhojpatra", hi: "Guruvaar · Haldi Bhojpatra", sub: "Haldi Bhojpatra", chrome: "#EBE0C4" },
+    fri: { en: "Shukravaar · Gulab & Sandal", hi: "Shukravaar · Gulab & Sandal", sub: "Gulab & Sandal", chrome: "#ECDFD7" },
+    sat: { en: "Shanivaar · Khus & Bark", hi: "Shanivaar · Khus & Bark", sub: "Khus & Bark", chrome: "#E0D7C8" },
+    sun: { en: "Ravivaar · Sunlit Khadi", hi: "Ravivaar · Sunlit Khadi", sub: "Sunlit Khadi", chrome: "#EEE5D1" }
+  };
+
+  function getTodayDayKey() {
+    return DAY_KEYS[new Date().getDay()] || "thu";
+  }
+
+  function applyDayTheme(dayKey, saveOverride, showFeedback) {
+    var isAuto = !dayKey || dayKey === "auto";
+    var resolved = isAuto ? getTodayDayKey() : (DAY_THEMES[dayKey] ? dayKey : getTodayDayKey());
+    var info = DAY_THEMES[resolved] || DAY_THEMES.thu;
+
+    document.documentElement.setAttribute("data-day", resolved);
+    if (dom.dtThemeColorMeta) dom.dtThemeColorMeta.setAttribute("content", info.chrome);
+
+    if (saveOverride) {
+      try {
+        if (isAuto) localStorage.removeItem("dt_day_preview");
+        else localStorage.setItem("dt_day_preview", resolved);
+      } catch (e) {}
+    }
+
+    var isPreview = false;
+    try { isPreview = Boolean(localStorage.getItem("dt_day_preview")); } catch (e) {}
+
+    if (dom.menuDayLabel) {
+      var lbl = state.lang === "hi" ? info.hi : info.en;
+      dom.menuDayLabel.textContent = lbl + (isPreview ? " (Preview)" : "");
+    }
+    if (dom.loaderSub) {
+      dom.loaderSub.textContent = "Elements of Earth · " + info.sub;
+    }
+    if (dom.menuDayAutoBtn) {
+      dom.menuDayAutoBtn.classList.toggle("is-active", !isPreview);
+    }
+    if (dom.menuDaySwatches) {
+      dom.menuDaySwatches.querySelectorAll("[data-day-pick]").forEach(function (btn) {
+        var on = btn.getAttribute("data-day-pick") === resolved;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-checked", String(on));
+      });
+    }
+
+    if (showFeedback) {
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+      showToast(isAuto ? ("Auto: " + info.en) : info.en);
+    }
+  }
+
+  function initDayThemePreview() {
+    var saved = "";
+    try { saved = localStorage.getItem("dt_day_preview") || ""; } catch (e) {}
+    applyDayTheme(saved || "auto", false, false);
+
+    if (dom.menuDayAutoBtn) {
+      dom.menuDayAutoBtn.addEventListener("click", function () {
+        applyDayTheme("auto", true, true);
+      });
+    }
+    if (dom.menuDaySwatches) {
+      dom.menuDaySwatches.querySelectorAll("[data-day-pick]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var pick = btn.getAttribute("data-day-pick");
+          var curSaved = "";
+          try { curSaved = localStorage.getItem("dt_day_preview") || ""; } catch (e) {}
+          if (curSaved === pick) applyDayTheme("auto", true, true);
+          else applyDayTheme(pick, true, true);
+        });
+      });
+    }
+  }
+
   /* ==================== 10. PWA SERVICE WORKER + INSTALL PROMPT ==================== */
   function initPwa() {
     if ("serviceWorker" in navigator && window.location.protocol.indexOf("http") === 0) {
@@ -4930,7 +5014,7 @@
       "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
-      "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
+      "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuCareHours", "menuCareEmail", "menuDayLabel", "menuDayAutoBtn", "menuDaySwatches", "pwaInstallRow", "pwaInstallBtn",
       "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userCloseBtn",
       "accountNameLabel", "accountSubLabel", "accountNameInput", "accountPhoneInput", "accountLoginBtn", "accountRecentOrders", "accountOrdersList", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
@@ -4954,7 +5038,7 @@
       "infoScrim", "infoSheet", "infoSheetKicker", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
       "dtToast",
       "loaderOverlay", "loaderWash", "loaderPortalOuter", "loaderPortalInner", "skipBtn",
-      "loaderCenter", "emblemWrap", "progressFill", "counterText"
+      "loaderCenter", "emblemWrap", "loaderSub", "progressFill", "counterText"
     ].forEach(function (id) { dom[id] = $(id); });
 
     bootstrapCatalogFromCache();
@@ -4994,6 +5078,7 @@
     renderCatPopup();
     updateCartBadge();
     applyTranslations();
+    initDayThemePreview();
 
     if (window.DT_AUDIO && typeof window.DT_AUDIO.enableAutoPlay === "function") {
       window.DT_AUDIO.enableAutoPlay();
