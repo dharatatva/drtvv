@@ -1765,14 +1765,14 @@
 
   /* ==================== STOREFRONT PAPER THEME MANAGER (Backend D1 Sync) ==================== */
   const ADMIN_THEME_OPTIONS = [
-    { key: "normal", short: "Normal", label: "Classic Antique", color: "#EDE3CE", desc: "Original antique embossed paper (Fixed — day-wise OFF)" },
-    { key: "mon", short: "Mon", label: "Chandan Ivory", color: "#F6F5F0", desc: "Somvaar · Crisp Bright Sandalwood Ivory" },
-    { key: "tue", short: "Tue", label: "Geru Kumkum", color: "#F1D4BE", desc: "Mangalvaar · Clean Warm Terracotta-Peach" },
-    { key: "wed", short: "Wed", label: "Neem Tulsi", color: "#D5E5C8", desc: "Budhvaar · Fresh Botanical Leaf Sage" },
-    { key: "thu", short: "Thu", label: "Haldi Gold", color: "#F4E1A6", desc: "Guruvaar · Luminous Warm Haldi Bhojpatra" },
-    { key: "fri", short: "Fri", label: "Gulab Kamal", color: "#F2D5DC", desc: "Shukravaar · Clean Soft Rose-Lotus Paper" },
-    { key: "sat", short: "Sat", label: "Aparajita", color: "#CFDCEB", desc: "Shanivaar · Royal Dusty Indigo-Slate Paper" },
-    { key: "sun", short: "Sun", label: "Jatamansi", color: "#E4DCF0", desc: "Ravivaar · Serene Herbal Lavender Mist" }
+    { key: "normal", short: "Normal", label: "Classic Mineral", color: "#EAE3D5", desc: "Muted antique embossed parchment (Fixed — day-wise OFF)" },
+    { key: "mon", short: "Mon", label: "Chandan Ash", color: "#EEEDE8", desc: "Somvaar · Light Stone-Muted Chandan Ivory" },
+    { key: "tue", short: "Tue", label: "Geru Clay", color: "#EBD9CD", desc: "Mangalvaar · Light Dusty Terracotta-Ash" },
+    { key: "wed", short: "Wed", label: "Neem Sage", color: "#DBE3D4", desc: "Budhvaar · Light Muted Botanical Sage" },
+    { key: "thu", short: "Thu", label: "Haldi Sand", color: "#EEE3C3", desc: "Guruvaar · Light Dusty Haldi Parchment" },
+    { key: "fri", short: "Fri", label: "Gulab Ash", color: "#ECDCE0", desc: "Shukravaar · Light Muted Rose-Lotus Ash" },
+    { key: "sat", short: "Sat", label: "Aparajita", color: "#D8E0E8", desc: "Shanivaar · Light Dusty Mineral Indigo-Slate" },
+    { key: "sun", short: "Sun", label: "Jatamansi", color: "#E4DFEA", desc: "Ravivaar · Light Muted Herbal Lavender-Ash" }
   ];
 
   function getTodayThemeKey() {
