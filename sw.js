@@ -1,20 +1,20 @@
 /**
- * Dharatatva PWA Service Worker (v38)
+ * Dharatatva PWA Service Worker (v40)
  * - Bypass /api/admin/*, /api/orders, /api/razorpay-webhook, and all non-GET requests
  * - Network-First with cache fallback for HTML & /api/catalog (fresh prices + offline resilience)
- * - Cache-First for static assets (css/, js/, assets/, /api/media/) for 0 KB repeat loads
+ * - Cache-First for static assets (css/, js/, assets/, /api/media/) AND Google Fonts (.woff2) for 0 ms repeat loads
  */
-const CACHE_STATIC = "dt-static-v38";
-const CACHE_RUNTIME = "dt-runtime-v38";
+const CACHE_STATIC = "dt-static-v40";
+const CACHE_RUNTIME = "dt-runtime-v40";
 
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/css/step1.css?v=37",
+  "/css/step1.css?v=40",
   "/js/data.js?v=14",
   "/js/audio.js?v=33",
-  "/js/step1.js?v=37",
+  "/js/step1.js?v=40",
   "/assets/logo.svg",
   "/assets/icons/icon-192.png",
   "/assets/images/ayurveda-roots-bg.webp"
@@ -45,6 +45,24 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
+
+  // Cache-First for Philosopher & Cinzel Google Fonts (~30 KB .woff2 -> 0 ms repeat load!)
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && (res.ok || res.type === "opaque")) {
+            const copy = res.clone();
+            caches.open(CACHE_RUNTIME).then((c) => c.put(req, copy));
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   // Never cache Admin, Orders, or Webhooks

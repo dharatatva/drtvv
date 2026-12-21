@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#E8DCC5" />
+  <meta id="dtThemeColorMeta" name="theme-color" content="#EAE0CC" />
   <title>Dharatatva — Pure Ayurvedic Apothecary &amp; Elements of Earth</title>
   <meta name="description" content="100% natural, preservative-free Ayurvedic personal care, botanical oils, cleansers, and dark granular wellness churnas crafted in small batches in India." />
   <link rel="canonical" href="https://drtvv.pages.dev/" />
@@ -34,7 +34,41 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Dharatatva" />
 
-  <link rel="stylesheet" href="css/step1.css?v=38" />
+  <!-- 0-Flicker 7-Day Botanical Paper Pre-Paint Init (Runs before first paint, 0 KB network cost) -->
+  <script>
+    (function () {
+      var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+      var CHROME = {
+        mon: "#E6E2D8", tue: "#EBDDD0", wed: "#DFE5D5",
+        thu: "#EBE0C4", fri: "#ECDFD7", sat: "#E0D7C8", sun: "#EEE5D1"
+      };
+      var chosen = "";
+      try {
+        var m = /[?&]day=(sun|mon|tue|wed|thu|fri|sat|auto)/i.exec(location.search || "");
+        if (m) {
+          var q = m[1].toLowerCase();
+          if (q === "auto") localStorage.removeItem("dt_day_preview");
+          else { localStorage.setItem("dt_day_preview", q); chosen = q; }
+        }
+        if (!chosen) {
+          var saved = localStorage.getItem("dt_day_preview");
+          if (saved && CHROME[saved]) chosen = saved;
+        }
+      } catch (e) {}
+      var d = chosen || DAYS[new Date().getDay()] || "thu";
+      document.documentElement.setAttribute("data-day", d);
+      var mt = document.getElementById("dtThemeColorMeta");
+      if (mt && CHROME[d]) mt.setAttribute("content", CHROME[d]);
+    })();
+  </script>
+
+  <!-- Lightweight Ancient & Ayurvedic Display Fonts (Philosopher + Cinzel · Non-blocking + SW cached) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
+
+  <link rel="stylesheet" href="css/step1.css?v=40" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -436,6 +470,26 @@
                 <path d="M9.6 9.3c-.2-.5-.4-.5-.7-.5h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4l-1.9-.9c-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9Z" fill="currentColor" stroke="none"></path>
               </svg>
             </button>
+          </div>
+
+          <!-- Compact 7-Day Botanical Paper Theme Preview Switch (0 KB · Live Preview) -->
+          <div class="menu-day-strip" aria-label="7-Day Botanical Paper Theme">
+            <div class="menu-day-head">
+              <span class="menu-day-title">
+                <strong data-i18n="menuPaperTheme">DAILY PAPER</strong>
+                <em id="menuDayLabel">Somvaar · Chandan Mist</em>
+              </span>
+              <button type="button" id="menuDayAutoBtn" class="menu-day-auto is-active" aria-label="Reset to today's theme">Auto</button>
+            </div>
+            <div id="menuDaySwatches" class="menu-day-swatches" role="radiogroup" aria-label="Preview 7 day paper tones">
+              <button type="button" class="day-swatch" data-day-pick="mon" role="radio" aria-checked="false" aria-label="Monday Chandan Mist"><i style="background:#ECEAE2;"></i><span>Mo</span></button>
+              <button type="button" class="day-swatch" data-day-pick="tue" role="radio" aria-checked="false" aria-label="Tuesday Geru Kumkum"><i style="background:#EFE1D4;"></i><span>Tu</span></button>
+              <button type="button" class="day-swatch" data-day-pick="wed" role="radio" aria-checked="false" aria-label="Wednesday Neem Tulsi"><i style="background:#E4EADB;"></i><span>We</span></button>
+              <button type="button" class="day-swatch" data-day-pick="thu" role="radio" aria-checked="false" aria-label="Thursday Haldi Bhojpatra"><i style="background:#EFE5CC;"></i><span>Th</span></button>
+              <button type="button" class="day-swatch" data-day-pick="fri" role="radio" aria-checked="false" aria-label="Friday Gulab Sandal"><i style="background:#F1E4DD;"></i><span>Fr</span></button>
+              <button type="button" class="day-swatch" data-day-pick="sat" role="radio" aria-checked="false" aria-label="Saturday Khus Bark"><i style="background:#E6DDD0;"></i><span>Sa</span></button>
+              <button type="button" class="day-swatch" data-day-pick="sun" role="radio" aria-checked="false" aria-label="Sunday Sunlit Khadi"><i style="background:#F2EAD8;"></i><span>Su</span></button>
+            </div>
           </div>
 
           <!-- PWA Install Prompt (Shown only when browser offers app install) -->
@@ -1215,6 +1269,6 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/step1.js?v=38"></script>
+  <script defer src="js/step1.js?v=40"></script>
 </body>
 </html>
