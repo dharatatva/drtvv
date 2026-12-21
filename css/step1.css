@@ -8611,3 +8611,392 @@ html, body {
     letter-spacing: 0.2px !important;
   }
 }
+/* ==========================================================================
+   V43 CLEAN UNIFORM HANDMADE PAPER (5% EDGE TOUCH) · LOADER REVEAL FIX · BORDERED PDP TABS
+   ========================================================================== */
+
+/* ---- 1. CRITICAL LOADER FIX: Live Front-Screen Reveal (Logo Glide + Rising Bel & Cards!) ---- */
+.loader-overlay.is-revealing {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+.loader-overlay.is-revealing .loader-wash {
+  opacity: 0 !important;
+}
+
+/* ---- 2. REFINED NEUTRAL-TACTILE HANDMADE PAPER TEXTURES (Crisp Embossed Feel, Zero Brown Mud!) ---- */
+:root {
+  /* Crisp, clean embossed paper relief (neutral micro-texture that lets every day's true hue shine!) */
+  --paper-relief: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='r' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.044' numOctaves='4' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='1.65' result='l'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='matrix' values='0 0 0 0 0.24 0 0 0 0 0.20 0 0 0 0 0.16 -0.26 0 0 0 0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
+
+  /* Fine cotton-rag tooth grain */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.28 0 0 0 0 0.22 0 0 0 0 0.16 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Whisper-soft organic handmade sheet cloudiness (eliminates smoky blotches) */
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='380'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.34 0 0 0 0 0.26 0 0 0 0 0.18 0 0 0 0.075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+
+  /* Delicate handmade cotton pulp fibres & subtle specks */
+  --paper-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%235A432C' stroke-linecap='round'%3E%3Cpath d='M18 34q9-4 17 2' stroke-width='0.6' opacity='0.14'/%3E%3Cpath d='M142 22q6 7 15 5' stroke-width='0.55' opacity='0.12'/%3E%3Cpath d='M204 78q-8 5-12 13' stroke-width='0.6' opacity='0.13'/%3E%3Cpath d='M66 112q11 3 19-4' stroke-width='0.55' opacity='0.12'/%3E%3Cpath d='M168 144q-9-5-17 1' stroke-width='0.6' opacity='0.14'/%3E%3Cpath d='M34 188q10-6 18 0' stroke-width='0.55' opacity='0.13'/%3E%3Cpath d='M116 212q7-8 16-4' stroke-width='0.6' opacity='0.12'/%3E%3Cpath d='M212 198q-7-6-16-2' stroke-width='0.55' opacity='0.12'/%3E%3C/g%3E%3Cg fill='%23543E28'%3E%3Ccircle cx='44' cy='58' r='0.8' opacity='0.15'/%3E%3Ccircle cx='186' cy='42' r='0.95' opacity='0.12'/%3E%3Ccircle cx='122' cy='96' r='0.75' opacity='0.14'/%3E%3Ccircle cx='28' cy='148' r='1.0' opacity='0.13'/%3E%3Ccircle cx='198' cy='132' r='0.8' opacity='0.14'/%3E%3Ccircle cx='88' cy='176' r='0.85' opacity='0.13'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---- 3. CLEAN, PROMINENT, TRUE-TO-HUE 7-DAY + NORMAL HANDMADE PAPER PALETTE ---- */
+:root[data-day="normal"] {
+  --day-paper: #EDE3CE;
+  --day-chrome: #EAE0CA;
+  --day-rgb: 237, 227, 206;
+  --day-deep: #E0D3B8;
+  --day-drawer: #F1E8D5;
+  --day-capsule-base: #DFD0B2;
+  --day-capsule-hi: #E8DBBF;
+  --day-capsule-lo: #D4C3A0;
+  --day-footer-hi: #E3D5B9;
+  --day-footer-lo: #D8C7A5;
+  --day-edge-rgb: 108, 72, 34;
+}
+
+/* Somvaar (Monday) — Crisp Chandan & Mogra Ivory (Cleanest Bright Pearl-Ivory) */
+:root[data-day="mon"] {
+  --day-paper: #F6F5F0;
+  --day-chrome: #F2F1EB;
+  --day-rgb: 246, 245, 240;
+  --day-deep: #E8E6DE;
+  --day-drawer: #F9F8F4;
+  --day-capsule-base: #E6E4DC;
+  --day-capsule-hi: #EEEDE7;
+  --day-capsule-lo: #DCD9CF;
+  --day-footer-hi: #ECEAE3;
+  --day-footer-lo: #E1DFD6;
+  --day-edge-rgb: 82, 86, 92;
+}
+
+/* Mangalvaar (Tuesday) — Geru & Kumkum Clay (Clean Warm Terracotta-Peach) */
+:root[data-day="tue"] {
+  --day-paper: #F1D4BE;
+  --day-chrome: #ECD0B9;
+  --day-rgb: 241, 212, 190;
+  --day-deep: #E4C2A8;
+  --day-drawer: #F5DEC9;
+  --day-capsule-base: #E2BEA2;
+  --day-capsule-hi: #ECCBB2;
+  --day-capsule-lo: #D5AC8D;
+  --day-footer-hi: #E8C7AE;
+  --day-footer-lo: #DCB699;
+  --day-edge-rgb: 140, 68, 30;
+}
+
+/* Budhvaar (Wednesday) — Neem & Tulsi Sage (Fresh Botanical Leaf Green) */
+:root[data-day="wed"] {
+  --day-paper: #D5E5C8;
+  --day-chrome: #CFE0C2;
+  --day-rgb: 213, 229, 200;
+  --day-deep: #C4D8B4;
+  --day-drawer: #DFEDD4;
+  --day-capsule-base: #BFD4AE;
+  --day-capsule-hi: #CDE0BE;
+  --day-capsule-lo: #AFC79C;
+  --day-footer-hi: #C9DCB9;
+  --day-footer-lo: #B9CFA7;
+  --day-edge-rgb: 48, 82, 40;
+}
+
+/* Guruvaar (Thursday) — Haldi & Bhojpatra Gold (Luminous Warm Haldi-Gold) */
+:root[data-day="thu"] {
+  --day-paper: #F4E1A6;
+  --day-chrome: #F0DC9E;
+  --day-rgb: 244, 225, 166;
+  --day-deep: #E8D18D;
+  --day-drawer: #F7E8B9;
+  --day-capsule-base: #E5CD84;
+  --day-capsule-hi: #EFDA9A;
+  --day-capsule-lo: #D8BC6C;
+  --day-footer-hi: #EBD592;
+  --day-footer-lo: #DFC478;
+  --day-edge-rgb: 138, 90, 18;
+}
+
+/* Shukravaar (Friday) — Gulab & Kamal Blush (Clean Soft Rose-Lotus Paper) */
+:root[data-day="fri"] {
+  --day-paper: #F2D5DC;
+  --day-chrome: #EDCDD5;
+  --day-rgb: 242, 213, 220;
+  --day-deep: #E4C1CA;
+  --day-drawer: #F6DFE5;
+  --day-capsule-base: #E2BCC5;
+  --day-capsule-hi: #ECCAD3;
+  --day-capsule-lo: #D5ABB6;
+  --day-footer-hi: #E8C5CE;
+  --day-footer-lo: #DCB3BE;
+  --day-edge-rgb: 132, 54, 68;
+}
+
+/* Shanivaar (Saturday) — Aparajita Indigo-Slate (Clean Royal Dusty Blue-Slate) */
+:root[data-day="sat"] {
+  --day-paper: #CFDCEB;
+  --day-chrome: #C9D7E7;
+  --day-rgb: 207, 220, 235;
+  --day-deep: #BDCEE2;
+  --day-drawer: #DBE6F2;
+  --day-capsule-base: #B7C8DD;
+  --day-capsule-hi: #C6D5E7;
+  --day-capsule-lo: #A5B9D1;
+  --day-footer-hi: #C1D1E4;
+  --day-footer-lo: #B0C3DA;
+  --day-edge-rgb: 44, 66, 104;
+}
+
+/* Ravivaar (Sunday) — Jatamansi & Lotus Mist (Clean Herbal Lavender-Parchment) */
+:root[data-day="sun"] {
+  --day-paper: #E4DCF0;
+  --day-chrome: #DFD6EC;
+  --day-rgb: 228, 220, 240;
+  --day-deep: #D5C9E6;
+  --day-drawer: #ECE6F5;
+  --day-capsule-base: #D0C4E2;
+  --day-capsule-hi: #DDD3EC;
+  --day-capsule-lo: #C2B3D7;
+  --day-footer-hi: #D9CEE9;
+  --day-footer-lo: #CBBCE0;
+  --day-edge-rgb: 88, 62, 118;
+}
+
+/* ---- 4. CLEAN UNIFORM HANDMADE PAPER WITH WHISPER-SOFT ~5% EDGE TOUCH (ZERO MURKY SHADOW!) ---- */
+.ribbon-viewport,
+.list-viewport {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.55) 0%, rgba(var(--day-rgb), 0) 6%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.055) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.055) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  background-size: auto, auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat !important;
+  box-shadow:
+    inset 12px 0 24px -16px rgba(var(--day-edge-rgb), 0.10),
+    inset -12px 0 24px -16px rgba(var(--day-edge-rgb), 0.10),
+    inset 0 -14px 26px -16px rgba(var(--day-edge-rgb), 0.08) !important;
+}
+
+.loader-wash {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.55) 0%, rgba(var(--day-rgb), 0) 6%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.055) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.055) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  box-shadow: none !important;
+}
+
+/* PDP Page, Drawer, Menu, Cart, Account & Policy Sheets — Clean Uniform Paper + 5% Edge Touch */
+.pdp-page {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.05) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.045) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  background-size: auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto !important;
+  box-shadow:
+    inset 10px 0 20px -15px rgba(var(--day-edge-rgb), 0.09),
+    inset -10px 0 20px -15px rgba(var(--day-edge-rgb), 0.09),
+    inset 0 -12px 22px -15px rgba(var(--day-edge-rgb), 0.07) !important;
+}
+
+.pdp-ambient-img {
+  opacity: 0 !important;
+}
+.pdp-page.is-tab-open .pdp-ambient-img {
+  opacity: 0.14 !important;
+}
+.pdp-ambient-wash {
+  background: transparent !important;
+}
+
+.pdp-overlay-frame,
+.dt-rev-lightbox,
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel,
+.info-page-sheet,
+.parchment-sheet,
+.cat-popup {
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.05) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.045) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  background-size: auto, auto, 240px 240px, 180px 180px, 260px 260px, 380px 380px, auto !important;
+  box-shadow:
+    0 24px 52px -16px rgba(24, 18, 10, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 10px 0 20px -15px rgba(var(--day-edge-rgb), 0.08),
+    inset -10px 0 20px -15px rgba(var(--day-edge-rgb), 0.08) !important;
+}
+
+/* ---- 5. ZERO MIST / FOG HALO ON DOCK ICONS, BUTTONS, CAPTIONS & BOTTOM ARTWORK ---- */
+.dock-bare-btn,
+.dock-bare-cat,
+.dock-sound-btn {
+  filter: none !important;
+  text-shadow: none !important;
+}
+.grid-caption .caption-title,
+.grid-caption .caption-sale,
+.grid-caption .caption-mrp,
+.caption-title,
+.caption-price-row {
+  text-shadow: 0 1px 2px rgba(var(--day-rgb), 0.65) !important;
+}
+
+/* Ultra-clean minimal top & bottom feathers (eliminates milky cloudy mist!) */
+.edge-fade-top {
+  background: linear-gradient(180deg, rgba(var(--day-rgb), 0.42) 0%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.edge-fade-bottom {
+  height: calc(148px + env(safe-area-inset-bottom, 0px)) !important;
+  background: linear-gradient(0deg, rgba(var(--day-rgb), 0.34) 0%, rgba(var(--day-rgb), 0.10) 45%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.list-top-scrim {
+  background: linear-gradient(180deg, rgba(var(--day-rgb), 0.42) 0%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.list-bottom-scrim {
+  background: linear-gradient(0deg, rgba(var(--day-rgb), 0.56) 0%, rgba(var(--day-rgb), 0.18) 46%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.list-ayurveda-center-veil {
+  background: none !important;
+}
+/* Crisp, balanced Rishi Muni & Khalbatta so text & icons stay 100% legible without foggy halos */
+.ayurveda-scene-layer.has-art .ayurveda-scene-img {
+  opacity: 0.40 !important;
+}
+.list-ayurveda-scene-layer.has-art .list-ayurveda-scene-img {
+  opacity: 0.26 !important;
+}
+/* Clean card emergence right above product title with zero cloudy band */
+.paper-tint-layer {
+  opacity: 0.45;
+}
+
+/* ---- 6. PDP BOTTOM TABS: NO PROGRESS BAR · LOWER BALANCED SPACING · UNFILLED BORDERS -> FILLED ACTIVE ---- */
+.pdp-tabs-pulse-bar {
+  display: none !important;
+}
+
+.pdp-stage-shell {
+  padding: 0 0 calc(8px + env(safe-area-inset-bottom, 0px)) 0 !important;
+}
+
+.pdp-info-dock {
+  padding: 12px 15px 4px 15px !important;
+  gap: 8px !important;
+}
+
+.pdp-explore-cue {
+  padding-top: 4px !important;
+  padding-bottom: 2px !important;
+  margin-bottom: 0 !important;
+  padding-left: 1px !important;
+}
+
+.pdp-bottom-tab-dock {
+  padding: 2px 12px 2px 12px !important;
+}
+
+.pdp-bottom-tab-dock .pdp-overlay-tabs-row {
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 42px) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 5.5px !important;
+  padding: 0 !important;
+}
+
+/* Unfilled Clean Bordered Pill Tabs (Balanced Width & Crisp Clickable Look in Closed State) */
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  flex: 0 1 auto !important;
+  height: 29px !important;
+  padding: 0 8.5px !important;
+  gap: 3.5px !important;
+  border-radius: 999px !important;
+  font-size: 10.2px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.4px !important;
+  text-transform: uppercase !important;
+  color: #1F160E !important;
+  opacity: 0.94 !important;
+  background: transparent !important;
+  border: 1.15px solid rgba(42, 30, 19, 0.36) !important;
+  box-shadow: none !important;
+  transition: background-color 0.20s ease, color 0.20s ease, border-color 0.20s ease, opacity 0.20s ease, transform 0.12s ease !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico {
+  width: 11px !important;
+  height: 11px !important;
+  color: var(--forest-deep) !important;
+}
+
+/* Solid Filled Highlight on Clicked Active Tab (Exact Same Size & Border Box!) */
+.pdp-bottom-tab-dock .pdp-ov-tab.is-active {
+  opacity: 1 !important;
+  background: var(--forest-deep) !important;
+  border-color: var(--forest-deep) !important;
+  color: #FAF3E3 !important;
+  box-shadow: 0 5px 14px -4px rgba(18, 30, 20, 0.52) !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab.is-active .pdp-tab-ico {
+  color: #FAF3E3 !important;
+}
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-ov-tab:not(.is-active) {
+  opacity: 0.62 !important;
+  border-color: rgba(42, 30, 19, 0.26) !important;
+}
+
+@media (max-width: 390px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 4px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    height: 28px !important;
+    padding: 0 6.5px !important;
+    font-size: 9.6px !important;
+    letter-spacing: 0.3px !important;
+  }
+}
+@media (max-width: 355px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 3px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 5px !important;
+    font-size: 9px !important;
+    letter-spacing: 0.15px !important;
+  }
+}
+
+/* Keep upward pointer beak cleanly perched above active filled pill */
+.dt-ov-curved-notch.is-upward {
+  top: -8px !important;
+}
+.pdp-tab-overlay {
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+}
