@@ -90,6 +90,13 @@ export async function onRequestGet({ env }) {
   for (const row of setRes.results || []) {
     if (PUBLIC_SETTING_KEYS.has(row.key)) settings[row.key] = row.value;
   }
+  // Allow setting GOOGLE_CLIENT_ID or WHATSAPP_BUSINESS_PHONE via Cloudflare Env Vars OR Admin Profile!
+  if (!settings.google_client_id && env.GOOGLE_CLIENT_ID) {
+    settings.google_client_id = String(env.GOOGLE_CLIENT_ID).trim();
+  }
+  if (!settings.whatsapp_auth_number && env.WHATSAPP_BUSINESS_PHONE) {
+    settings.whatsapp_auth_number = String(env.WHATSAPP_BUSINESS_PHONE).replace(/\D/g, "");
+  }
 
   const now = new Date();
   const coupons = (cpRes.results || [])
