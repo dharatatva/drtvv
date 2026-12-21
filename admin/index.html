@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#DCE2C8" />
-  <title>Dharatatva Admin — v39</title>
+  <title>Dharatatva Admin — v42</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
-  <link rel="stylesheet" href="admin.css?v=39" />
+  <link rel="stylesheet" href="admin.css?v=42" />
 </head>
 <body>
 
@@ -16,7 +16,7 @@
       <div class="login-brand">
         <div class="login-logo-box"><img src="../assets/logo.svg" alt="Dharatatva" /></div>
         <h1>DHARATATVA</h1>
-        <p>Apothecary Command · v39</p>
+        <p>Apothecary Command · v42</p>
       </div>
 
       <form id="loginForm" class="login-form">
@@ -543,9 +543,10 @@
           </button>
         </div>
 
-        <div id="settingsSegTabs" class="seg-tabs-bar is-2col" role="tablist">
+        <div id="settingsSegTabs" class="seg-tabs-bar" role="tablist">
           <button type="button" class="seg-tab-btn is-active" data-stab="checkout" role="tab">Checkout</button>
           <button type="button" class="seg-tab-btn" data-stab="coupons" role="tab">Coupons</button>
+          <button type="button" class="seg-tab-btn" data-stab="theme" role="tab">Theme</button>
         </div>
 
         <div id="stab-checkout" style="display:flex;flex-direction:column;gap:12px;">
@@ -668,6 +669,47 @@
 
               <div id="couponsList" class="simple-list" style="border-top:1px solid var(--rule);padding-top:4px;"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: STOREFRONT PAPER THEME CONTROL (Normal Classic | 7-Day Auto | Lock/Preview Any Day) -->
+        <div id="stab-theme" hidden style="display:flex;flex-direction:column;gap:12px;">
+          <div class="toggle-card">
+            <div class="toggle-card-head">
+              <span class="set-row-ico" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 8h8"></path><path d="M12 16h8"></path></svg>
+              </span>
+              <div class="set-row-copy">
+                <strong>7-Day Auto Paper Theme</strong>
+                <small id="themeAutoHint">ON — Roz din ke hisaab se paper colour badlega</small>
+              </div>
+              <label class="dt-switch">
+                <input type="checkbox" id="setAutoDayTheme" checked />
+                <span class="dt-switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Active Live Preview Strip -->
+          <div id="themeLivePreviewCard" class="theme-preview-banner">
+            <div class="tpb-top">
+              <span id="themeActiveBadge" class="due-pill">LIVE ON STORE</span>
+              <a id="themePreviewStoreLink" href="../index.html" target="_blank" rel="noopener" class="btn-soft btn-xs" style="text-decoration:none;">Preview Store ↗</a>
+            </div>
+            <strong id="themeActiveTitle">7-Day Auto Rotation</strong>
+            <small id="themeActiveDesc">Har din naya botanical handmade paper automatically apply hota hai.</small>
+          </div>
+
+          <!-- 8 Swatches Grid: Normal (Classic Fixed) + Mon to Sun -->
+          <div class="clean-card" style="gap:10px;">
+            <div class="card-head">
+              <strong style="font-size:12.5px;">Select or Lock Storefront Theme</strong>
+              <button type="button" id="themeResetAutoBtn" class="btn-soft btn-xs">7-Day Auto</button>
+            </div>
+            <div id="adminThemeGrid" class="admin-theme-grid"></div>
+            <small style="font-size:10.8px;color:var(--ink-muted);line-height:1.4;">
+              <strong>Normal</strong> par set karne se original antique paper hamesha fix rahega. Kisi din par click karke aap use fix apply ya upar <strong>Preview Store ↗</strong> se live check kar sakte hain.
+            </small>
           </div>
         </div>
       </div>
@@ -896,6 +938,6 @@
 
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="admin.js?v=39"></script>
+  <script defer src="admin.js?v=42"></script>
 </body>
 </html>

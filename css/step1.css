@@ -8528,3 +8528,86 @@ html, body {
     inset 18px 0 30px -18px rgba(var(--day-edge-rgb), 0.22),
     inset -18px 0 30px -18px rgba(var(--day-edge-rgb), 0.22) !important;
 }
+/* ==========================================================================
+   V42 PRECISION UPGRADE:
+   1. Classic "Normal" Antique Paper Mode (:root[data-day="normal"]) controlled from Admin
+   2. PDP Bottom Tabs: ALL CAPS, Slightly Larger Font than "Explore More",
+      Tighter Vertical Space Below "Explore More", Slightly Wider Spacing Between Tabs
+   ========================================================================== */
+
+/* 1. Classic Normal Antique Embossed Handmade Paper (Original Timeless Theme — Fixed, No Day Rotation) */
+:root[data-day="normal"] {
+  --day-paper: #EAE0CC;
+  --day-chrome: #E8DCC5;
+  --day-rgb: 234, 224, 204;
+  --day-deep: #DDD0B5;
+  --day-drawer: #EDE3CF;
+  --day-capsule-base: #DFCFAE;
+  --day-capsule-hi: #E7DBBA;
+  --day-capsule-lo: #D4C193;
+  --day-footer-hi: #DFD1B6;
+  --day-footer-lo: #D4C3A2;
+  --day-edge-rgb: 112, 72, 32;
+}
+
+/* 2. PDP BOTTOM TABS & EXPLORE CUE SPACING / TYPOGRAPHY PRECISION (1000134946.png) */
+.pdp-info-dock {
+  padding: 13px 15px 2px 15px !important;
+  gap: 8px !important;
+}
+
+.pdp-explore-cue {
+  padding-top: 2px !important;
+  padding-bottom: 0 !important;
+  margin-bottom: -1px !important;
+  padding-left: 1px !important;
+}
+.pdp-explore-txt {
+  font-size: 9px !important;
+  letter-spacing: 0.85px !important;
+}
+
+.pdp-bottom-tab-dock {
+  padding: 0 12px 4px 12px !important;
+}
+
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  gap: 7px !important;
+  padding: 1px 0 6px 0 !important;
+}
+
+/* ALL CAPS · Larger than "Explore More" (10.8px vs 9px) · Exact Same Compact Size Open & Closed */
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  height: 28px !important;
+  padding: 0 6.5px !important;
+  gap: 3.5px !important;
+  font-size: 10.8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.45px !important;
+  text-transform: uppercase !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico {
+  width: 11.5px !important;
+  height: 11.5px !important;
+}
+
+@media (max-width: 390px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 5px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 5.5px !important;
+    font-size: 10.2px !important;
+    letter-spacing: 0.35px !important;
+  }
+}
+@media (max-width: 355px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 3px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 4.5px !important;
+    font-size: 9.6px !important;
+    letter-spacing: 0.2px !important;
+  }
+}

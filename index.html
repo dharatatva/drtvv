@@ -3,941 +3,1255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#DCE2C8" />
-  <title>Dharatatva Admin — v42</title>
-  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
-  <link rel="stylesheet" href="admin.css?v=42" />
-</head>
-<body>
+  <meta id="dtThemeColorMeta" name="theme-color" content="#EAE0CC" />
+  <title>Dharatatva — Pure Ayurvedic Apothecary &amp; Elements of Earth</title>
+  <meta name="description" content="100% natural, preservative-free Ayurvedic personal care, botanical oils, cleansers, and dark granular wellness churnas crafted in small batches in India." />
+  <link rel="canonical" href="https://drtvv.pages.dev/" />
 
-  <!-- ==================== 1. SECURE LOGIN GATE ==================== -->
-  <main id="loginGate" class="login-gate">
-    <div class="login-card">
-      <div class="login-brand">
-        <div class="login-logo-box"><img src="../assets/logo.svg" alt="Dharatatva" /></div>
-        <h1>DHARATATVA</h1>
-        <p>Apothecary Command · v42</p>
+  <!-- OpenGraph & WhatsApp / Instagram Rich Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Dharatatva" />
+  <meta property="og:title" content="Dharatatva — Pure Ayurvedic Apothecary" />
+  <meta property="og:description" content="100% natural, preservative-free Ayurvedic care for Men, Women, Kids &amp; Daily Wellness. Crafted in small batches across India." />
+  <meta property="og:url" content="https://drtvv.pages.dev/" />
+  <meta property="og:image" content="https://drtvv.pages.dev/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dharatatva — Elements of Earth" />
+  <meta name="twitter:description" content="Pure, preservative-free Ayurvedic personal care &amp; granular wellness churnas." />
+  <meta name="twitter:image" content="https://drtvv.pages.dev/assets/og-cover.png" />
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Dharatatva" />
+
+  <!-- 0-Flicker Backend-Controlled Botanical Paper Pre-Paint Init (0 KB network cost) -->
+  <script>
+    (function () {
+      var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+      var CHROME = {
+        normal: "#E8DCC5",
+        mon: "#F0EFE8", tue: "#E8C6AC", wed: "#CFE0C3",
+        thu: "#EDD693", fri: "#E9C8CE", sat: "#C8D5E3", sun: "#DED6E7"
+      };
+      var mode = "auto";
+      try {
+        localStorage.removeItem("dt_day_preview");
+        var pm = /[?&]preview_day=(normal|auto|sun|mon|tue|wed|thu|fri|sat)\b/i.exec(location.search || "");
+        if (pm) {
+          mode = pm[1].toLowerCase();
+        } else {
+          var saved = (localStorage.getItem("dt_server_theme") || "").toLowerCase();
+          if (saved === "auto" || CHROME[saved]) mode = saved;
+        }
+      } catch (e) {}
+      var resolved = mode === "auto" ? (DAYS[new Date().getDay()] || "thu") : (CHROME[mode] ? mode : "normal");
+      document.documentElement.setAttribute("data-day", resolved);
+      var mt = document.getElementById("dtThemeColorMeta");
+      if (mt && CHROME[resolved]) mt.setAttribute("content", CHROME[resolved]);
+    })();
+  </script>
+
+  <!-- Lightweight Ancient & Ayurvedic Display Fonts (Philosopher + Cinzel · Non-blocking + SW cached) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
+
+  <link rel="stylesheet" href="css/step1.css?v=42" />
+
+  <!-- Structured Data (Organization & Store) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "Dharatatva",
+    "alternateName": "Dharatatva — Elements of Earth",
+    "url": "https://drtvv.pages.dev/",
+    "logo": "https://drtvv.pages.dev/assets/icons/icon-512.png",
+    "image": "https://drtvv.pages.dev/assets/og-cover.png",
+    "description": "100% natural, preservative-free Ayurvedic personal care and granular herbal churnas prepared in small batches.",
+    "priceRange": "₹279 - ₹1249",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Indore",
+      "addressRegion": "MP",
+      "postalCode": "452016",
+      "addressCountry": "IN"
+    }
+  }
+  </script>
+</head>
+<body class="is-loading" data-active-cat="men" data-view="grid">
+
+  <!-- ==================== 1. MAIN VIEWS STAGE ==================== -->
+  <main id="appMainStage" aria-label="Dharatatva Storefront">
+    <!-- A. GRID VIEW: ANCHORED CURVED RIBBON -->
+    <div id="ribbonViewport" class="ribbon-viewport" aria-label="Continuous Ayurvedic Product Showcase">
+      <div id="paperTintLayer" class="paper-tint-layer" aria-hidden="true"></div>
+
+      <!-- Subtle Ancient Ayurvedic Lipi & Sacred Mandala Parchment Layer (~6-8% opacity) -->
+      <div id="ayurvedaScriptLayer" class="ayurveda-script-layer" aria-hidden="true">
+        <svg class="ayurveda-script-svg" viewBox="0 0 440 900" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke="#6E5236" stroke-width="0.65" opacity="0.48">
+            <g transform="translate(388 158)">
+              <circle r="78" stroke-dasharray="2 5"></circle>
+              <circle r="58"></circle>
+              <circle r="38" stroke-dasharray="1.5 4"></circle>
+              <circle r="18"></circle>
+              <path d="M0-58 C12-40 12-22 0-18 C-12-22 -12-40 0-58 Z M0 58 C12 40 12 22 0 18 C-12 22 -12 40 0 58 Z M-58 0 C-40 12 -22 12 -18 0 C-22-12 -40-12 -58 0 Z M58 0 C40 12 22 12 18 0 C22-12 40-12 58 0 Z"></path>
+              <path d="M-41-41 C-22-35 -14-24 -13-13 C-24-14 -35-22 -41-41 Z M41 41 C22 35 14 24 13 13 C24 14 35 22 41 41 Z M41-41 C35-22 24-14 13-13 C14-24 22-35 41-41 Z M-41 41 C-35 22 -24 14 -13 13 C-14 24 -22 35 -41 41 Z"></path>
+            </g>
+            <g transform="translate(46 420)" opacity="0.72">
+              <circle r="66" stroke-dasharray="2 6"></circle>
+              <circle r="46"></circle>
+              <circle r="24" stroke-dasharray="1.5 3.5"></circle>
+              <path d="M0-46 C9-31 9-18 0-14 C-9-18 -9-31 0-46 Z M0 46 C9 31 9 18 0 14 C-9 18 -9 31 0 46 Z M-46 0 C-31 9 -18 9 -14 0 C-18-9 -31-9 -46 0 Z M46 0 C31 9 18 9 14 0 C18-9 31-9 46 0 Z"></path>
+            </g>
+            <line x1="22" y1="214" x2="210" y2="214" opacity="0.34"></line>
+            <line x1="22" y1="234" x2="188" y2="234" opacity="0.26"></line>
+            <line x1="240" y1="538" x2="418" y2="538" opacity="0.34"></line>
+            <line x1="256" y1="558" x2="418" y2="558" opacity="0.26"></line>
+          </g>
+          <g class="ayurveda-lipi-text" fill="#5D442B" font-family="'Noto Sans Devanagari', 'Mangal', serif" font-size="11.5" letter-spacing="1.2">
+            <text x="24" y="210" opacity="0.46">स्वस्थस्य स्वास्थ्य रक्षणम् · आयुर्वेदः</text>
+            <text x="24" y="230" opacity="0.34">प्रकृतिः · धरातत्व · वनस्पतिः · औषधिः</text>
+            <text x="244" y="534" opacity="0.44">अश्वगन्धा · त्रिफला · गिलोय · नीम</text>
+            <text x="260" y="554" opacity="0.32">तुलसी · हरिद्रा · भृङ्गराज · चन्दनम्</text>
+            <text x="26" y="646" opacity="0.30">तैलं · चूर्णम् · क्वाथः · रसायनम्</text>
+          </g>
+        </svg>
       </div>
 
-      <form id="loginForm" class="login-form">
-        <div class="ln-wrap">
-          <label class="ln-label" for="adminPassInput">Admin Password</label>
-          <div class="ln-field">
-            <svg class="ln-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <input type="password" id="adminPassInput" class="ln-input" placeholder="Enter ADMIN_PASSWORD" autocomplete="current-password" required />
-            <span class="ln-bar" aria-hidden="true"></span>
-          </div>
-        </div>
-        <button type="submit" id="loginSubmitBtn" class="btn-dark btn-full">Sign In</button>
-        <p id="loginError" class="form-error" hidden></p>
-      </form>
+      <!-- Bottom Ayurvedic Roots Scene (Rishi Muni under Banyan + Stone Khalbatta & Herbs) -->
+      <div id="ayurvedaSceneLayer" class="ayurveda-scene-layer" aria-hidden="true">
+        <img id="ayurvedaSceneImg" class="ayurveda-scene-img" src="assets/images/ayurveda-roots-bg.webp" alt="" decoding="async" fetchpriority="high" />
+        <svg id="ayurvedaSceneFallbackSvg" class="ayurveda-scene-fallback" viewBox="0 0 640 360" preserveAspectRatio="xMidYMax meet">
+          <g opacity="0.52" stroke="#5A4229" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M-12 138 C16 92 78 72 138 88 C184 96 218 124 226 156 C188 164 148 158 118 166 C66 174 18 172 -12 162 Z" fill="#647856" fill-opacity="0.24" stroke="#4D6044" stroke-width="1.2"></path>
+            <path d="M6 112 C42 74 106 66 156 84 C192 98 208 122 194 142 C152 146 112 134 72 142 C36 148 12 136 6 112 Z" fill="#778C65" fill-opacity="0.20" stroke="#536847" stroke-width="1"></path>
+            <path d="M46 152 C52 198 48 242 26 292 C14 316 -4 334 -16 346" stroke-width="4.2" stroke="#63482D"></path>
+            <path d="M68 156 C64 202 72 248 92 292 C104 318 128 334 156 344" stroke-width="3.6" stroke="#63482D"></path>
+            <path d="M58 160 C58 212 54 268 42 328" stroke-width="2.4" stroke="#6F5336"></path>
+            <path d="M126 152 C122 184 128 212 122 246 M148 154 C152 182 146 206 150 232 M174 156 C170 176 176 196 172 214" stroke-width="1.15" stroke="#7A5D3D" opacity="0.8"></path>
+            <g transform="translate(88 228)">
+              <circle cx="26" cy="14" r="9.5" fill="#EDE2CC" stroke="#5B422A" stroke-width="1.4"></circle>
+              <path d="M22 4 C24-2 30-2 31 4" stroke="#5B422A" stroke-width="1.5" fill="#7A5E42" fill-opacity="0.35"></path>
+              <path d="M19 20 C21 31 31 31 33 20" stroke="#5B422A" stroke-width="1.2" fill="#E8DCC6"></path>
+              <path d="M14 27 C8 44 4 64 2 84 C18 92 48 92 66 84 C60 66 48 52 38 30 Z" fill="#EFE5D0" stroke="#5B422A" stroke-width="1.4"></path>
+              <path d="M36 42 C46 50 54 58 64 62" stroke="#5B422A" stroke-width="1.5"></path>
+              <path d="M54 66 L94 60 L102 74 L60 80 Z" fill="#E8D8B8" stroke="#6B4F33" stroke-width="1.2"></path>
+              <line x1="62" y1="69" x2="90" y2="65" stroke="#7D6041" stroke-width="0.8"></line>
+              <line x1="64" y1="74" x2="92" y2="70" stroke="#7D6041" stroke-width="0.8"></line>
+              <path d="M-12 88 L112 88 L124 106 L-22 106 Z" fill="#C9B08A" fill-opacity="0.22" stroke="#7B5E3F" stroke-width="1"></path>
+              <ellipse cx="-6" cy="96" rx="14" ry="4.5" fill="#E6D5B6" stroke="#6B4F33" stroke-width="1.1"></ellipse>
+            </g>
+            <path d="M210 326 C244 316 266 334 294 328 C312 324 324 314 338 318" stroke="#5A7250" stroke-width="1.2" opacity="0.72"></path>
+          </g>
+          <g opacity="0.54" stroke="#5A4229" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M598 316 C604 268 594 228 608 176" stroke="#516A47" stroke-width="1.5"></path>
+            <path d="M600 248 C580 240 574 226 586 218 C598 224 602 238 600 248 Z" fill="#6F875E" fill-opacity="0.32" stroke="#4D6445" stroke-width="1"></path>
+            <path d="M604 216 C622 206 630 194 618 184 C606 192 602 206 604 216 Z" fill="#6F875E" fill-opacity="0.30" stroke="#4D6445" stroke-width="1"></path>
+            <path d="M518 268 C504 242 508 220 524 212 C532 232 530 252 518 268 Z" fill="#657D56" fill-opacity="0.34" stroke="#4A6041" stroke-width="1.1"></path>
+            <path d="M532 266 C532 236 544 214 560 212 C562 234 550 254 532 266 Z" fill="#779065" fill-opacity="0.32" stroke="#4A6041" stroke-width="1.1"></path>
+            <path d="M506 272 C484 256 476 238 490 226 C506 236 512 256 506 272 Z" fill="#5D754F" fill-opacity="0.28" stroke="#4A6041" stroke-width="1.1"></path>
+            <path d="M542 266 L568 232 C573 226 582 231 577 239 L552 272 Z" fill="#D5C7B2" stroke="#5D4731" stroke-width="1.4"></path>
+            <path d="M484 268 C484 306 504 328 534 328 C564 328 584 306 584 268 Z" fill="#CFC0AA" fill-opacity="0.52" stroke="#5A452F" stroke-width="1.6"></path>
+            <ellipse cx="534" cy="268" rx="50" ry="11" fill="#DFD2BE" stroke="#5A452F" stroke-width="1.4"></ellipse>
+            <path d="M502 326 L566 326 L572 338 L496 338 Z" fill="#C4B49C" stroke="#5A452F" stroke-width="1.3"></path>
+            <path d="M432 302 C432 318 446 326 462 326 C478 326 492 318 492 302 Z" fill="#B99262" fill-opacity="0.40" stroke="#65492B" stroke-width="1.3"></path>
+            <path d="M440 302 C448 290 476 290 484 302 Z" fill="#C9983A" fill-opacity="0.52" stroke="#8C6622" stroke-width="1"></path>
+            <path d="M402 332 L456 320 L459 328 L405 340 Z" fill="#A67449" fill-opacity="0.45" stroke="#624125" stroke-width="1.1"></path>
+            <path d="M462 338 C472 324 494 326 508 336 C514 342 504 352 492 348 C480 344 470 350 462 338 Z" fill="#C99A44" fill-opacity="0.45" stroke="#7A5820" stroke-width="1.1"></path>
+            <path d="M424 334 C394 320 368 334 340 326 C324 322 314 316 300 320" stroke="#5A7250" stroke-width="1.2" opacity="0.72"></path>
+          </g>
+        </svg>
+      </div>
 
-      <div id="demoNoticeBox" class="demo-notice" hidden>
-        <p><strong>Local Preview Mode:</strong> Cloudflare D1 abhi connected nahi hai. Naya v39 UI test karne ke liye kholein:</p>
-        <button type="button" id="enterDemoBtn" class="btn-soft btn-full">Open Local Preview</button>
+      <!-- Living Root-to-Vine Botanical Bel/Lata (Replaces Dashed Rope) -->
+      <svg id="ribbonRopeSvg" class="ribbon-rope-svg" aria-hidden="true" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="vineGlowGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6E8264" stop-opacity="0"></stop>
+            <stop offset="10%" stop-color="#6E8264" stop-opacity="0.04"></stop>
+            <stop offset="56%" stop-color="#8A7152" stop-opacity="0.07"></stop>
+            <stop offset="92%" stop-color="#7A5E40" stop-opacity="0.10"></stop>
+            <stop offset="100%" stop-color="#7A5E40" stop-opacity="0.02"></stop>
+          </linearGradient>
+          <linearGradient id="vineTrunkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5A7556" stop-opacity="0.06"></stop>
+            <stop offset="9%" stop-color="#5A7556" stop-opacity="0.38"></stop>
+            <stop offset="46%" stop-color="#707855" stop-opacity="0.44"></stop>
+            <stop offset="78%" stop-color="#846A4B" stop-opacity="0.48"></stop>
+            <stop offset="95%" stop-color="#72573B" stop-opacity="0.42"></stop>
+            <stop offset="100%" stop-color="#72573B" stop-opacity="0.08"></stop>
+          </linearGradient>
+          <linearGradient id="vineTendrilGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5D7858" stop-opacity="0"></stop>
+            <stop offset="12%" stop-color="#5D7858" stop-opacity="0.32"></stop>
+            <stop offset="85%" stop-color="#7A704C" stop-opacity="0.34"></stop>
+            <stop offset="100%" stop-color="#7A5E40" stop-opacity="0.06"></stop>
+          </linearGradient>
+        </defs>
+        <path id="ropePathGlow" class="vine-path-glow" d=""></path>
+        <g id="vineRootletsGroup" class="vine-rootlets-group">
+          <path id="vineRoot1" class="vine-rootlet" d=""></path>
+          <path id="vineRoot2" class="vine-rootlet" d=""></path>
+          <path id="vineRoot3" class="vine-rootlet" d=""></path>
+          <path id="vineRoot4" class="vine-rootlet" d=""></path>
+        </g>
+        <path id="ropePathCore" class="vine-trunk-taper" d=""></path>
+        <path id="vineTwinTendril" class="vine-twin-tendril" d=""></path>
+        <g id="vineFoliageGroup" class="vine-foliage-group"></g>
+        <circle id="vineGrowTip" class="vine-grow-tip" cx="0" cy="0" r="4.5"></circle>
+      </svg>
+
+      <div id="bgCategoryStage" class="bg-category-stage" aria-hidden="true">
+        <span id="bgWordA" class="bg-cat-word is-active">MEN</span>
+        <span id="bgWordB" class="bg-cat-word"></span>
+      </div>
+
+      <div id="ribbonLayer" class="ribbon-layer"></div>
+
+      <div class="edge-fade edge-fade-top" aria-hidden="true"></div>
+      <div class="edge-fade edge-fade-bottom" aria-hidden="true"></div>
+
+      <!-- Elevated Editorial Caption with Solid ADD + Circle Shopping Bag Pill -->
+      <div id="gridProductCaption" class="editorial-product-caption grid-caption" aria-live="polite">
+        <button type="button" id="gridCaptionTitleBtn" class="caption-title-btn">
+          <span id="gridProdTitle" class="caption-title">Neem &amp; Vetiver Face Wash</span>
+        </button>
+        <div class="caption-price-row">
+          <span id="gridProdPrice" class="caption-sale">₹349</span>
+          <span id="gridProdMrp" class="caption-mrp">₹420</span>
+          <span class="caption-dot" aria-hidden="true">·</span>
+          <button type="button" id="gridQuickAddBtn" class="solid-add-pill" aria-label="Add to Bag">
+            <span id="gridAddTxt" class="solid-pill-txt" data-i18n="addBtn">ADD</span>
+            <span class="solid-pill-circle" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+                <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+              </svg>
+            </span>
+          </button>
+        </div>
       </div>
     </div>
+
+    <!-- B. LIST VIEW: SINGLE-PLAY STORY REEL · ELEVATED UNCUT BOTTLE · SOLID ADD PILL -->
+    <section id="listViewport" class="list-viewport" aria-label="Product List Showcase" hidden>
+      <div id="listStoryBar" class="list-story-bar" aria-hidden="true">
+        <div class="story-track">
+          <span id="listStoryFill" class="story-fill"></span>
+        </div>
+      </div>
+
+      <div id="listHeroStage" class="list-hero-stage">
+        <img id="listHeroImg" class="list-hero-img" src="" alt="" />
+        <video id="listHeroVideo" class="list-hero-video" playsinline muted preload="metadata" hidden></video>
+
+        <div id="listReelLayer" class="list-reel-layer" aria-hidden="true">
+          <img id="listReelImgA" class="reel-scene-img" src="" alt="" />
+          <img id="listReelImgB" class="reel-scene-img" src="" alt="" />
+          <div class="reel-sheen"></div>
+        </div>
+
+        <div class="list-top-scrim" aria-hidden="true"></div>
+        <div class="list-bottom-scrim" aria-hidden="true"></div>
+      </div>
+
+      <!-- Subtle Ayurvedic Roots Watermark in List View (reuses cached 66 KB WebP) -->
+      <div id="listAyurvedaSceneLayer" class="list-ayurveda-scene-layer" aria-hidden="true">
+        <img id="listAyurvedaSceneImg" class="list-ayurveda-scene-img" src="assets/images/ayurveda-roots-bg.webp" alt="" decoding="async" />
+        <div class="list-ayurveda-center-veil"></div>
+      </div>
+
+      <div class="list-bottom-stack">
+        <div id="listProductCaption" class="editorial-product-caption list-caption" aria-live="polite">
+          <button type="button" id="listCaptionTitleBtn" class="caption-title-btn">
+            <span id="listHeroName" class="caption-title">Neem &amp; Vetiver Face Wash</span>
+          </button>
+          <div class="caption-price-row">
+            <span id="listHeroPrice" class="caption-sale">₹349</span>
+            <span id="listHeroMrp" class="caption-mrp">₹420</span>
+            <span class="caption-dot" aria-hidden="true">·</span>
+            <button type="button" id="listAddBagBtn" class="solid-add-pill" aria-label="Add to Bag">
+              <span id="listAddTxt" class="solid-pill-txt" data-i18n="addBtn">ADD</span>
+              <span class="solid-pill-circle" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+                  <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div id="listCirclesTrack" class="list-circles-track" aria-label="Browse products"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- ==================== 2. FULL-BLEED SINGLE-COLUMN APP SHELL ==================== -->
-  <div id="adminShell" class="admin-shell" hidden>
-    <header class="app-header">
-      <button type="button" id="openSettingsTrigger" class="brand-trigger" aria-label="Open Store Profile and Settings">
-        <span class="brand-avatar"><img src="../assets/logo.svg" alt="" /></span>
-        <span class="brand-meta">
-          <strong>Dharatatva</strong>
-          <span id="headerSubLbl">▸ My Profile</span>
-        </span>
+  <!-- ==================== 2. MINIMAL BACKGROUND-FREE FIXED HEADER ==================== -->
+  <header id="siteHeader" class="site-header" aria-label="Dharatatva Header">
+    <div class="header-left-slot">
+      <button type="button" id="menuToggleBtn" class="header-icon-btn header-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="cornerMenuPanel">
+        <span class="dot-grid-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </button>
+    </div>
 
-      <div class="header-actions">
-        <button type="button" id="hdrOrdersBtn" class="hdr-stat-btn" title="Pending Orders">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
-          <span id="hdrPendingNum">0</span>
-        </button>
-        <button type="button" id="refreshBtn" class="hdr-refresh-btn" title="Refresh" aria-label="Refresh">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
-        </button>
-        <button type="button" id="logoutBtn" class="hdr-lock-btn" title="Lock / Logout">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          <span>Lock</span>
-        </button>
-      </div>
-    </header>
+    <button type="button" id="headerLockup" class="header-lockup" aria-label="Dharatatva Home">
+      <img id="headerLogoImg" src="assets/logo.svg" alt="Dharatatva" />
+      <span id="headerWordmark" class="header-wordmark">DHARATATVA</span>
+    </button>
 
-    <main id="adminScrollStage" class="admin-scroll-stage">
+    <div class="header-right-slot">
+      <button type="button" id="userToggleBtn" class="header-icon-btn header-user-btn" aria-label="Open account" aria-expanded="false" aria-controls="userMenuPanel">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M5 20a7 7 0 0 1 14 0"></path>
+        </svg>
+      </button>
+      <button type="button" id="cartToggleBtn" class="header-icon-btn header-cart-btn" aria-label="Open cart" aria-expanded="false" aria-controls="cartDrawerPanel">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+        </svg>
+        <span id="cartCountBadge" class="cart-count-badge" hidden>0</span>
+      </button>
+    </div>
+  </header>
 
-      <!-- ==================== VIEW A: SHOP -> DATA ==================== -->
-      <section id="view-shop-data" class="view-panel">
-        <div class="hero-panel">
-          <div class="hero-top-split">
-            <button type="button" id="heroTodaySalesBtn" class="hero-sales-col hero-tap-block">
-              <small>Today's Sales</small>
-              <div id="kpiTodayRev" class="hero-big-val">₹0</div>
-            </button>
-            <div class="hero-right-metrics">
-              <button type="button" id="heroTodayOrdBtn" class="hero-metric-mini is-tap">
-                <small>Today</small>
-                <strong id="kpiTodayCnt">0</strong>
-              </button>
-              <button type="button" id="dashPendingPill" class="hero-metric-mini is-tap">
-                <small>Pending</small>
-                <strong id="kpiPendingNum">0</strong>
-              </button>
-            </div>
-          </div>
-
-          <div class="hero-split-box">
-            <div class="split-track">
-              <span id="splitUpiBar" class="split-upi" style="width:60%"></span>
-              <span id="splitCodBar" class="split-cod" style="width:40%"></span>
-            </div>
-            <div class="split-legend">
-              <button type="button" id="heroUpiBtn" class="legend-tap"><i class="dot" style="background:var(--forest);"></i>UPI <strong id="kpiUpiTotal">₹0</strong></button>
-              <button type="button" id="heroCodBtn" class="legend-tap"><i class="dot" style="background:#C88A32;"></i>COD <strong id="kpiCodTotal">₹0</strong></button>
-            </div>
-          </div>
-
-          <!-- Clickable 3x2 Hero Summary -->
-          <div class="hero-tri-row">
-            <button type="button" class="hero-tri-cell is-tap" data-jump="sales-30d">
-              <small>30-Day Sales</small>
-              <strong id="kpiMonthRev">₹0</strong>
-              <span>valid orders</span>
-            </button>
-            <button type="button" class="hero-tri-cell is-tap" data-jump="customers">
-              <small>Total Users</small>
-              <strong id="kpiUsersCnt">0</strong>
-              <span>customers</span>
-            </button>
-            <button type="button" class="hero-tri-cell is-tap" data-jump="ord-delivered">
-              <small>Fulfilled</small>
-              <strong id="kpiFulfilledCnt">0</strong>
-              <span>delivered</span>
-            </button>
-            <button type="button" class="hero-tri-cell is-tap" data-jump="products-all">
-              <small>Active Items</small>
-              <strong id="kpiProdCnt" class="inline-nowrap">0</strong>
-              <span>in catalog</span>
-            </button>
-            <button type="button" class="hero-tri-cell is-tap" data-jump="products-low">
-              <small>Low Stock</small>
-              <strong id="kpiLowStockCnt">0</strong>
-              <span>≤ 10 qty</span>
-            </button>
-            <button type="button" class="hero-tri-cell is-tap" data-jump="ord-all">
-              <small>All Orders</small>
-              <strong id="kpiAllOrdersCnt">0</strong>
-              <span>till date</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="view-pad">
-          <!-- ORDER PIPELINE CLICKABLE 3x2 GLASS GRID (New, To Pack, Ready to Ship, Shipped, Delivered, Cancelled) -->
-          <div class="pipeline-section">
-            <div class="pipeline-head">
-              <strong>Order Pipeline</strong>
-              <button type="button" class="pipeline-link" data-jump="ord-all">View All →</button>
-            </div>
-            <div class="pipeline-grid">
-              <button type="button" class="pipe-tile is-new" data-pipe-stage="pending">
-                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">New</span></div>
-                <strong id="pipePending">0</strong>
-                <small>to confirm</small>
-              </button>
-              <button type="button" class="pipe-tile is-pack" data-pipe-stage="confirmed">
-                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">To Pack</span></div>
-                <strong id="pipeConfirmed">0</strong>
-                <small>confirmed</small>
-              </button>
-              <button type="button" class="pipe-tile is-ready" data-pipe-stage="packed">
-                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">To Ship</span></div>
-                <strong id="pipePacked">0</strong>
-                <small>packed</small>
-              </button>
-              <button type="button" class="pipe-tile is-ship" data-pipe-stage="dispatched">
-                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">Shipped</span></div>
-                <strong id="pipeDispatched">0</strong>
-                <small>in transit</small>
-              </button>
-              <button type="button" class="pipe-tile is-done" data-pipe-stage="delivered">
-                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">Delivered</span></div>
-                <strong id="pipeDelivered">0</strong>
-                <small>completed</small>
-              </button>
-              <button type="button" class="pipe-tile is-cancel" data-pipe-stage="cancelled">
-                <div class="pipe-top"><span class="pipe-dot"></span><span class="pipe-lbl">Cancelled</span></div>
-                <strong id="pipeCancelled">0</strong>
-                <small>restocked</small>
-              </button>
-            </div>
-          </div>
-
-          <!-- QUICK INSIGHTS STRIP (Jump straight to Product-wise, City-wise & Customer Directory) -->
-          <div class="quick-pills-row">
-            <button type="button" class="btn-soft btn-sm quick-pill-item" data-jump="sales-products">
-              <span>📦 Product-wise</span>
-            </button>
-            <button type="button" class="btn-soft btn-sm quick-pill-item" data-jump="sales-cities">
-              <span>📍 City-wise</span>
-            </button>
-            <button type="button" class="btn-soft btn-sm quick-pill-item" data-jump="customers">
-              <span>👥 Users</span>
-            </button>
-          </div>
-
-          <!-- VOICE TASKS & REMINDERS -->
-          <div class="clean-card">
-            <div class="card-head">
-              <div class="card-head-left">
-                <span class="card-ico-badge is-soft" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><polyline points="9 14 11 16 15 12"></polyline></svg>
-                </span>
-                <div class="card-title-col">
-                  <strong>Tasks &amp; Reminders</strong>
-                  <small id="taskLiveClock">Mon, 21 Dec</small>
-                </div>
-              </div>
-              <span id="taskDueBadge" class="due-pill" hidden>0 due</span>
-            </div>
-
-            <div class="task-composer">
-              <div id="taskInputBox" class="task-input-box">
-                <input type="text" id="taskInput" class="task-text-input" placeholder="Write or speak a task (e.g. Call Sharma at 5 PM)..." autocomplete="off" />
-                <button type="button" id="taskVoiceBtn" class="task-mic-btn" aria-label="Speak task" title="Speak task">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
-                </button>
-              </div>
-
-              <div class="task-controls-row">
-                <div class="task-chips-left">
-                  <label id="taskDateChip" class="schedule-chip">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    <span id="taskDateLbl">Today</span>
-                    <input type="date" id="taskDateInput" aria-label="Pick reminder date" />
-                  </label>
-                  <label id="taskTimeChip" class="schedule-chip">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
-                    <span id="taskTimeLbl">Time</span>
-                    <input type="time" id="taskTimeInput" aria-label="Pick reminder time" />
-                  </label>
-                </div>
-
-                <button type="button" id="taskSaveBtn" class="task-save-circle" aria-label="Save task">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </button>
-              </div>
-            </div>
-
-            <div id="tasksList" class="task-list"></div>
-          </div>
-
-          <!-- Low Stock & Refill Alerts -->
-          <div id="dashAlertsCard" class="clean-card" hidden>
-            <div class="card-head">
-              <strong style="font-size:13px;">Low Stock &amp; Refill Alerts</strong>
-              <span id="kpiRefillCnt" class="due-pill">0</span>
-            </div>
-            <div id="dashAlertsList" class="simple-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW B: SHOP -> PRODUCT LIST ==================== -->
-      <section id="view-shop-products" class="view-panel" hidden>
-        <div class="view-pad" style="padding-top:4px;">
-          <div class="card-head">
-            <div style="display:inline-flex;align-items:center;gap:7px;">
-              <strong style="font-size:17px;">Product List</strong>
-              <span id="prodCountPill" class="due-pill">0</span>
-            </div>
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink-soft);">
-              <span>Zero-R2</span>
-              <span class="dt-switch" style="width:38px;height:21px;">
-                <input type="checkbox" id="noR2ModeToggle" />
-                <span class="dt-switch-track"></span>
-              </span>
-            </label>
-          </div>
-
-          <div id="prodCatFilter" class="filter-strip">
-            <button type="button" class="f-chip is-active" data-pcat="all">All</button>
-            <button type="button" class="f-chip is-low-chip" data-pcat="low" id="lowFilterChip">● Low (0)</button>
-            <button type="button" class="f-chip" data-pcat="men">Men</button>
-            <button type="button" class="f-chip" data-pcat="women">Women</button>
-            <button type="button" class="f-chip" data-pcat="kids">Kids</button>
-            <button type="button" class="f-chip" data-pcat="health">Health</button>
-          </div>
-
-          <div id="productsGrid" class="prod-grid-3"></div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW C: SEQUENTIAL ORDERS PIPELINE ==================== -->
-      <section id="view-orders" class="view-panel" hidden>
-        <div class="view-pad" style="padding-top:4px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div class="search-pill-box" style="flex:1;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-muted);"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-              <input type="search" id="ordSearchInput" placeholder="Search Order ID, customer, city, AWB..." />
-            </div>
-            <button type="button" id="exportOrdersCsvBtn" class="btn-soft btn-xs">CSV</button>
-          </div>
-
-          <!-- Fine-Grained Stage Filter Strip (Synced with Dashboard Pipeline Grid & Sub-Tabs!) -->
-          <div id="ordStageChips" class="filter-strip">
-            <button type="button" class="f-chip is-active" data-ostage="all">All</button>
-            <button type="button" class="f-chip" data-ostage="pending">New</button>
-            <button type="button" class="f-chip" data-ostage="confirmed">To Pack</button>
-            <button type="button" class="f-chip" data-ostage="packed">To Ship</button>
-            <button type="button" class="f-chip" data-ostage="dispatched">Shipped</button>
-            <button type="button" class="f-chip" data-ostage="delivered">Delivered</button>
-            <button type="button" class="f-chip" data-ostage="cancelled">Cancelled</button>
-          </div>
-
-          <div id="ordersList" class="orders-list"></div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW D: SALES -> OVERVIEW (Invoices | Product-wise | City-wise) ==================== -->
-      <section id="view-sales-overview" class="view-panel" hidden>
-        <div class="hero-panel">
-          <div id="salesRangeChips" class="filter-strip">
-            <button type="button" class="f-chip" data-srange="today">Today</button>
-            <button type="button" class="f-chip is-active" data-srange="7d">7D</button>
-            <button type="button" class="f-chip" data-srange="30d">30D</button>
-            <button type="button" class="f-chip" data-srange="all">All</button>
-          </div>
-
-          <div class="card-head">
-            <strong style="font-size:13px;">7-Day Sales Trend</strong>
-            <small id="salesRangeLabel" style="font-size:11px;color:var(--ink-soft);">Last 7 days</small>
-          </div>
-
-          <div class="trend-hero-grid">
-            <div id="salesTrendChart" class="trend-chart"></div>
-            <div class="trend-side-stats">
-              <div><small>Avg Bill</small><strong id="salesAvgBill">₹0</strong></div>
-              <div><small>Total Sales</small><strong id="salesRangeTotal">₹0</strong></div>
-              <div><small>Orders</small><strong id="salesInvCount">0</strong></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="view-pad">
-          <!-- 3-Way Analytics Switcher: Invoices | Product-wise | City-wise -->
-          <div id="salesAnalyticsTabs" class="seg-tabs-bar" role="tablist">
-            <button type="button" class="seg-tab-btn is-active" data-sview="invoices" role="tab">Invoices</button>
-            <button type="button" class="seg-tab-btn" data-sview="products" role="tab">Product-wise</button>
-            <button type="button" class="seg-tab-btn" data-sview="cities" role="tab">City-wise</button>
-          </div>
-
-          <!-- Sub-panel 1: Invoices -->
-          <div id="sview-invoices" class="sales-subpanel">
-            <div class="card-head">
-              <strong style="font-size:13.5px;">Invoice Register</strong>
-              <div id="salesModeChips" style="display:inline-flex;gap:5px;">
-                <button type="button" class="f-chip is-active" data-smode="all">All</button>
-                <button type="button" class="f-chip" data-smode="UPI">UPI</button>
-                <button type="button" class="f-chip" data-smode="COD">COD</button>
-              </div>
-            </div>
-            <div class="clean-card" style="padding:6px 14px;">
-              <div id="salesInvoiceList" class="simple-list"></div>
-            </div>
-          </div>
-
-          <!-- Sub-panel 2: Product-wise Breakdown -->
-          <div id="sview-products" class="sales-subpanel" hidden>
-            <div class="card-head">
-              <strong style="font-size:13.5px;">Product-wise Demand</strong>
-              <button type="button" id="exportProdAnalyticsBtn" class="btn-soft btn-xs">Export CSV</button>
-            </div>
-            <div class="clean-card" style="padding:8px 14px;">
-              <div id="salesProductBreakdown" class="breakdown-list"></div>
-            </div>
-          </div>
-
-          <!-- Sub-panel 3: City-wise Breakdown -->
-          <div id="sview-cities" class="sales-subpanel" hidden>
-            <div class="card-head">
-              <strong style="font-size:13.5px;">City-wise Reach</strong>
-              <button type="button" id="exportCityAnalyticsBtn" class="btn-soft btn-xs">Export CSV</button>
-            </div>
-            <div class="clean-card" style="padding:8px 14px;">
-              <div id="salesCityBreakdown" class="breakdown-list"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW E: SALES -> CUSTOMERS (Auto-Bunched by Phone!) ==================== -->
-      <section id="view-sales-customers" class="view-panel" hidden>
-        <div class="hero-panel">
-          <div class="hero-tri-row">
-            <div class="hero-tri-cell"><small>Customers</small><strong id="custTotalPill">0</strong><span>unique users</span></div>
-            <div class="hero-tri-cell"><small>Total Billed</small><strong id="custTotalBilled">₹0</strong><span>lifetime</span></div>
-            <div class="hero-tri-cell"><small>Repeat Users</small><strong id="custRepeatCnt">0</strong><span>2+ orders</span></div>
-          </div>
-        </div>
-
-        <div class="view-pad">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <div class="search-pill-box" style="flex:1;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-muted);"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-              <input type="search" id="custSearchInput" placeholder="Search name, phone, city, address, product..." />
-            </div>
-            <button type="button" id="exportCustVcfBtn" class="btn-soft btn-xs" title="Download Contacts (.vcf)">.vcf</button>
-            <button type="button" id="exportCustCsvBtn" class="btn-soft btn-xs" title="Download Full Excel/CSV">.csv</button>
-          </div>
-
-          <!-- Dynamic City Filter Strip -->
-          <div id="custCityChips" class="filter-strip"></div>
-
-          <div id="customersList" class="customer-cards-list"></div>
-        </div>
-      </section>
-    </main>
-
-    <!-- LOWERED FLOATING + ADD PRODUCT BUTTON -->
-    <button type="button" id="fabAddProduct" class="fab-add-btn" aria-label="Add product" hidden>+</button>
-
-    <!-- ENLARGED 2-TIER SLIDING & CURVED FLOATING BOTTOM NAVIGATION -->
-    <nav class="float-nav-dock" aria-label="Admin Navigation">
-      <div class="sub-nav-track">
-        <div id="subNavPill" class="sub-nav-shell" role="tablist"></div>
+  <!-- ==================== 3. TOP-LEFT CORNER-MORPH APOTHECARY MENU DRAWER (v27) ==================== -->
+  <div id="cornerMenuScrim" class="overlay-scrim menu-scrim" aria-hidden="true"></div>
+  <div id="cornerMenuAnchor" class="corner-menu-anchor">
+    <nav id="cornerMenuPanel" class="corner-menu-panel" role="dialog" aria-modal="true" aria-label="Main Menu" aria-hidden="true">
+      <!-- Subtle Rishi Muni & Botanical Watermark anchored softly at bottom of menu drawer -->
+      <div class="menu-ayurveda-bg" aria-hidden="true">
+        <img src="assets/images/ayurveda-roots-bg.webp" alt="" decoding="async" />
       </div>
 
-      <div class="main-nav-pill" role="tablist">
-        <button type="button" class="main-nav-btn is-active" data-main-tab="shop" role="tab">
-          <span class="mn-ico" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"></path><path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path></svg>
-          </span>
-          <span class="mn-lbl">Shop</span>
-        </button>
+      <div id="cornerMenuInner" class="corner-menu-inner">
+        <div class="corner-menu-top">
+          <button type="button" id="menuCloseBtn" class="morph-close-btn" aria-label="Close menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+          <span class="corner-menu-kicker" data-i18n="brandKicker">ELEMENTS OF EARTH</span>
+          <div class="menu-lang-seg menu-top-lang" role="group" aria-label="Language">
+            <button type="button" class="lang-opt is-active" data-lang="en">En</button>
+            <span class="lang-slash" aria-hidden="true">/</span>
+            <button type="button" class="lang-opt" data-lang="hi">Hi</button>
+          </div>
+        </div>
 
-        <button type="button" class="main-nav-btn" data-main-tab="orders" role="tab">
-          <span class="mn-ico" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
-          </span>
-          <span class="mn-lbl">Orders</span>
-          <span id="navPendingBadge" class="main-nav-badge" hidden>0</span>
-        </button>
+        <div class="corner-menu-scroll">
+          <!-- SECTION 1: EXPLORE -->
+          <div class="menu-group">
+            <span class="menu-sec-heading" data-i18n="menuSecExplore">EXPLORE</span>
+            <ul class="menu-nav-list">
+              <li>
+                <button type="button" class="menu-nav-item" data-menu-action="home">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="menuHome">Home / Products</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-menu-action="about">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"></circle></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="menuAbout">About Dharatatva</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-menu-action="track">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="menuTrack">Track Order</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-menu-action="faq">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.5-2.5 2.1-2.5 3.6"></path><circle cx="12" cy="17.2" r=".75" fill="currentColor" stroke="none"></circle></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="menuFaq">Help &amp; FAQ</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+            </ul>
+          </div>
 
-        <button type="button" class="main-nav-btn" data-main-tab="sales" role="tab">
-          <span class="mn-ico" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-          </span>
-          <span class="mn-lbl">Sales</span>
-        </button>
+          <!-- SECTION 2: ORDERS, FULFILLMENT & GOVERNANCE -->
+          <div class="menu-group">
+            <span class="menu-sec-heading" data-i18n="menuSecGov">ORDERS, FULFILLMENT &amp; GOVERNANCE</span>
+            <ul class="menu-nav-list">
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="shipping">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h9v12Z"></path><path d="M14 9h4l3 3v4a1 1 0 0 1-1 1h-1"></path><circle cx="7.5" cy="17.5" r="2"></circle><circle cx="16.5" cy="17.5" r="2"></circle></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polShippingFull">Shipping Policy</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="refund">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polRefundFull">Returns and Refunds</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="cancellation">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="6.3" y1="6.3" x2="17.7" y2="17.7"></line></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polCancelFull">Cancellation Policy</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="privacy">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polPrivacyFull">Privacy Policy</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="menu-nav-item" data-policy="terms">
+                  <span class="menu-nav-ico" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+                  </span>
+                  <span class="menu-nav-label" data-i18n="polTermsFull">Terms and Conditions</span>
+                  <span class="menu-nav-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- CUSTOMER SERVICE: Background-Free Parallel Layout (Info Left | Circular WhatsApp Icon Right) -->
+          <div class="menu-care-card menu-care-parallel">
+            <div class="menu-care-left">
+              <div class="menu-care-head">
+                <strong data-i18n="menuCareTitle">Customer Service</strong>
+                <span class="menu-live-badge"><i aria-hidden="true"></i><span data-i18n="menuLiveBadge">LIVE</span></span>
+              </div>
+              <div class="menu-care-meta">
+                <div><span>Hours:</span> <em id="menuCareHours" style="font-style:normal;">Mon–Sat · 9:30 AM – 6:30 PM</em></div>
+                <div><span>Desk:</span> <em id="menuCareEmail" style="font-style:normal;">care@dharatatva.com</em></div>
+              </div>
+            </div>
+            <button type="button" class="menu-wa-icon-btn" data-menu-action="support" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path>
+                <path d="M9.6 9.3c-.2-.5-.4-.5-.7-.5h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4l-1.9-.9c-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9Z" fill="currentColor" stroke="none"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- PWA Install Prompt (Shown only when browser offers app install) -->
+          <div id="pwaInstallRow" class="menu-utility-row" hidden>
+            <button type="button" id="pwaInstallBtn" class="menu-util-btn menu-install-link" data-i18n="menuInstall">Install App</button>
+          </div>
+        </div>
+
+        <!-- Brand Signature Footer -->
+        <div class="corner-menu-footer menu-brand-footer">
+          <img class="menu-brand-logo" src="assets/logo.svg" alt="" aria-hidden="true" />
+          <div class="menu-brand-copy">
+            <strong>Dharatatva</strong>
+            <span>HERBAL | AYURVEDA | MODERN SCIENCE</span>
+          </div>
+        </div>
       </div>
     </nav>
   </div>
 
-  <!-- ==================== 3. CUSTOMER BUNCH LEDGER SHEET (Video Reference Flow!) ==================== -->
-  <div id="custDetailBackdrop" class="sheet-backdrop" hidden>
-    <section id="custDetailPanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="Customer History">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <div style="min-width:0;">
-          <h3 id="cdName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Customer</h3>
-          <small id="cdPhoneSub" style="font-size:11.5px;color:var(--ink-soft);font-weight:600;">+91 —</small>
-        </div>
-        <div style="display:inline-flex;align-items:center;gap:7px;">
-          <button type="button" id="cdExportCsvBtn" class="btn-soft btn-xs" title="Download this customer's order history">CSV</button>
-          <button type="button" id="cdExportVcfBtn" class="btn-soft btn-xs" title="Save phone contact">.vcf</button>
-          <button type="button" id="closeCustDetailBtn" class="sheet-close" aria-label="Close">×</button>
-        </div>
-      </div>
-
-      <div class="sheet-body">
-        <!-- Customer Summary & Address Glass Card -->
-        <div class="glass-card cd-hero-card">
-          <div class="cd-summary-top">
-            <div>
-              <small style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">Lifetime Billed</small>
-              <div id="cdTotalSpent" style="font-size:23px;font-weight:800;color:var(--forest-deep);line-height:1.15;">₹0</div>
-            </div>
-            <div style="text-align:right;">
-              <span id="cdOrderCountBadge" class="due-pill">0 Orders</span>
-              <small id="cdLastSeen" style="display:block;margin-top:4px;font-size:10.5px;color:var(--ink-muted);"></small>
-            </div>
-          </div>
-
-          <div id="cdAddressBox" class="cd-address-box"></div>
-
-          <!-- 1-Tap Call & WhatsApp Action Buttons (Video Reference 00:13!) -->
-          <div class="cd-actions-grid">
-            <a id="cdCallLink" href="#" class="btn-soft btn-sm" style="text-decoration:none;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              <span>Call</span>
-            </a>
-            <button type="button" id="cdWaBtn" class="btn-wa btn-sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-              <span>WhatsApp</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Regular / Frequently Ordered Items Chips (Video Reference 00:13!) -->
-        <div id="cdRegularItemsWrap" class="cd-section" hidden>
-          <span class="cd-sec-kicker">REGULAR ITEMS</span>
-          <div id="cdRegularChips" class="regular-chips-wrap"></div>
-        </div>
-
-        <!-- Complete Order Bunch History -->
-        <div class="cd-section">
-          <div class="card-head">
-            <span class="cd-sec-kicker">ORDER HISTORY</span>
-            <small id="cdHistCountLbl" style="font-size:11px;color:var(--ink-muted);"></small>
-          </div>
-          <div id="cdOrdersList" class="cd-orders-list"></div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ==================== 4. IN-APP RETAIL INVOICE PREVIEW SHEET (Video Reference 00:05!) ==================== -->
-  <div id="invoiceBackdrop" class="sheet-backdrop" hidden>
-    <section id="invoicePanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="Retail Invoice">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <div style="display:inline-flex;align-items:center;gap:8px;">
-          <h3>Order Invoice</h3>
-          <span id="invPayBadge" class="st-pill st-paid">UPI</span>
-        </div>
-        <div style="display:inline-flex;align-items:center;gap:7px;">
-          <button type="button" id="invPrintBtn" class="btn-soft btn-xs">Print / PDF</button>
-          <button type="button" id="closeInvoiceBtn" class="sheet-close" aria-label="Close">×</button>
-        </div>
-      </div>
-      <div class="sheet-body">
-        <div id="invoiceReceiptBox" class="invoice-receipt-box"></div>
-        <div class="pair-grid">
-          <button type="button" id="invLabelBtn" class="btn-soft btn-sm">4×6 Shipping Label</button>
-          <button type="button" id="invWaSendBtn" class="btn-wa btn-sm">Send Bill on WA</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ==================== 5. 2-TAB SETTINGS & PROFILE SHEET ==================== -->
-  <div id="settingsBackdrop" class="sheet-backdrop" hidden>
-    <section id="settingsPanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="My Profile and Settings">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <h3>My Profile</h3>
-        <button type="button" id="closeSettingsBtn" class="sheet-close" aria-label="Close">×</button>
-      </div>
-
-      <div class="sheet-body">
-        <div class="profile-banner-card">
-          <span class="brand-avatar"><img src="../assets/logo.svg" alt="" /></span>
-          <div class="profile-banner-copy">
-            <strong>Dharatatva</strong>
-            <small id="profSummaryLine">Indore · care@dharatatva.in</small>
-          </div>
-          <button type="button" id="openProfileEditBtn" class="edit-pencil-btn" aria-label="Edit Store Profile" title="Edit Store Profile">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+  <!-- ==================== 4. TOP-RIGHT CORNER-MORPH USER DRAWER ==================== -->
+  <div id="userMenuScrim" class="overlay-scrim menu-scrim" aria-hidden="true"></div>
+  <div id="userMenuAnchor" class="user-menu-anchor">
+    <aside id="userMenuPanel" class="user-menu-panel" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
+      <div id="userMenuInner" class="user-menu-inner">
+        <div class="user-menu-top">
+          <span class="corner-menu-kicker" data-i18n="accountKicker">YOUR ACCOUNT</span>
+          <button type="button" id="userCloseBtn" class="morph-close-btn" aria-label="Close account">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
           </button>
         </div>
 
-        <div id="settingsSegTabs" class="seg-tabs-bar" role="tablist">
-          <button type="button" class="seg-tab-btn is-active" data-stab="checkout" role="tab">Checkout</button>
-          <button type="button" class="seg-tab-btn" data-stab="coupons" role="tab">Coupons</button>
-          <button type="button" class="seg-tab-btn" data-stab="theme" role="tab">Theme</button>
+        <div class="user-morph-body">
+          <div class="account-card">
+            <div class="account-avatar" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 20a7 7 0 0 1 14 0"></path>
+              </svg>
+            </div>
+            <div class="account-meta">
+              <strong id="accountNameLabel">Guest Member</strong>
+              <small id="accountSubLabel" data-i18n="accountGuestHint">Save your mobile &amp; address on this device for 1-tap checkout</small>
+            </div>
+          </div>
+
+          <div class="account-form">
+            <input type="text" id="accountNameInput" class="sheet-input" maxlength="60" placeholder="Your full name" />
+            <input type="tel" id="accountPhoneInput" class="sheet-input" maxlength="10" placeholder="10-digit mobile number" />
+            <button type="button" id="accountLoginBtn" class="sheet-btn-primary" data-i18n="saveProfile">Save Profile</button>
+          </div>
+
+          <div id="accountRecentOrders" class="account-recent-orders" hidden>
+            <span class="pdp-sec-label" data-i18n="recentDeviceOrders">YOUR ORDERS ON THIS DEVICE</span>
+            <div id="accountOrdersList" class="account-orders-list"></div>
+          </div>
+
+          <ul class="user-quick-list">
+            <li><button type="button" id="accountTrackBtn" class="user-quick-link" data-i18n="trackMyOrder">Track My Order</button></li>
+            <li><button type="button" id="accountBagBtn" class="user-quick-link" data-i18n="openMyCart">Open My Cart</button></li>
+            <li><button type="button" id="accountFaqBtn" class="user-quick-link" data-i18n="helpFaq">Help &amp; FAQ</button></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== 5. ZERO-SCROLL FLOATING GLASS-CARD PRODUCT DETAIL PAGE (v16) ==================== -->
+  <div id="pdpZoomBackdrop" class="pdp-zoom-backdrop" aria-hidden="true"></div>
+  <div id="pdpZoomGhost" class="pdp-zoom-ghost" aria-hidden="true">
+    <img id="pdpZoomGhostImg" src="" alt="" />
+  </div>
+
+  <article id="pdpPage" class="pdp-page" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Product Details">
+    <!-- Subtle Blurred Product Ambient Backdrop (makes frosted glass & white pill pop!) -->
+    <div class="pdp-ambient-wrap" aria-hidden="true">
+      <img id="pdpAmbientImg" class="pdp-ambient-img" src="" alt="" />
+      <div class="pdp-ambient-wash"></div>
+    </div>
+
+    <!-- Borderless Top Chrome: ONLY Back (left) + Share & Cart (right) — exact Grid/List spacing -->
+    <div class="pdp-top-chrome">
+      <button type="button" id="pdpBackBtn" class="pdp-back-btn" aria-label="Back to catalog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span data-i18n="backBtn">Back</span>
+      </button>
+
+      <div class="pdp-top-right-group">
+        <button type="button" id="pdpShareBtn" class="pdp-cart-btn" aria-label="Share product">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>
+            <line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>
+          </svg>
+        </button>
+        <button type="button" id="pdpCartBtn" class="pdp-cart-btn" aria-label="Open cart">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+          </svg>
+          <span id="pdpBagCount" class="cart-count-badge" hidden>0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ZERO-SCROLL SINGLE-SCREEN GLASS SHELL (100dvh locked on every phone) -->
+    <div id="pdpStageShell" class="pdp-stage-shell">
+      <!-- 1. TOP ~72% MEDIA FRAME (4 Rounded Corners · Swipeable Image Slider · In-Frame Video/Reel · Side Play/Pause) -->
+      <div id="pdpMediaFrame" class="pdp-media-frame">
+        <div id="pdpSliderTrack" class="pdp-slider-track" aria-label="Product photos"></div>
+        <video id="pdpHeroVideo" class="pdp-hero-video" playsinline muted preload="metadata" hidden></video>
+
+        <div id="pdpReelLayer" class="pdp-reel-layer" aria-hidden="true">
+          <img id="pdpReelImgA" class="reel-scene-img" src="" alt="" />
+          <img id="pdpReelImgB" class="reel-scene-img" src="" alt="" />
+          <div class="reel-sheen"></div>
         </div>
 
-        <div id="stab-checkout" style="display:flex;flex-direction:column;gap:12px;">
-          <form id="settingsForm" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="toggle-card">
-              <div class="toggle-card-head">
-                <span class="set-row-ico" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"></rect><circle cx="12" cy="12" r="2"></circle></svg>
-                </span>
-                <div class="set-row-copy">
-                  <strong>Cash on Delivery (COD)</strong>
-                  <small id="codStateHint">ON — COD settings active</small>
+        <div class="pdp-media-top-veil" aria-hidden="true"></div>
+        <div class="pdp-media-bottom-veil" aria-hidden="true"></div>
+
+        <!-- Slide Line/Dot Indicators -->
+        <div id="pdpSlideDots" class="pdp-slide-dots" role="tablist" aria-label="Product images"></div>
+
+        <!-- Side Play / Pause Toggle Button with Continuous Circular Progress Ring -->
+        <button type="button" id="pdpPlayToggleBtn" class="pdp-play-btn" aria-label="Play product video" aria-pressed="false">
+          <svg class="pdp-play-ring" viewBox="0 0 42 42" aria-hidden="true">
+            <circle class="pdp-ring-track" cx="21" cy="21" r="18.5"></circle>
+            <circle id="pdpPlayRingProg" class="pdp-ring-prog" cx="21" cy="21" r="18.5"></circle>
+          </svg>
+          <svg id="pdpPlayIcon" class="pdp-play-glyph" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="7,4 20,12 7,20"></polygon>
+          </svg>
+          <svg id="pdpPauseIcon" class="pdp-pause-glyph" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="5.5" y="4" width="4.5" height="16" rx="1.2"></rect>
+            <rect x="14" y="4" width="4.5" height="16" rx="1.2"></rect>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 2. BOTTOM ~26% FROSTED INFO & ACTION CARD (Visible in Clean Photo State) -->
+      <div id="pdpInfoDock" class="pdp-info-dock">
+        <!-- Row 1: Product Name (left) + Clickable Rating & Review Count (right) -->
+        <div class="pdp-dock-row1">
+          <h2 id="pdpInfoName" class="pdp-info-name">Neem &amp; Vetiver Face Wash</h2>
+          <button type="button" id="pdpReviewTriggerBtn" class="pdp-review-chip" aria-label="View customer reviews">
+            <span class="pdp-star-icon" aria-hidden="true">★</span>
+            <span id="pdpRatingNum">4.9</span>
+            <span id="pdpReviewCountTxt" class="pdp-rev-cnt">(18)</span>
+          </button>
+        </div>
+
+        <!-- Row 2: Price + Cut MRP + % OFF Discount (left) + Compact Size/Variant Pills (right) -->
+        <div class="pdp-dock-row2">
+          <div class="pdp-price-cluster">
+            <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
+            <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
+            <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
+          </div>
+          <div id="pdpVariantsRow" class="pdp-variants-row"></div>
+        </div>
+
+        <!-- Row 3: Quantity (left) + Add to Basket Button (right) -->
+        <div class="pdp-dock-row3">
+          <div class="pdp-qty-stepper" aria-label="Quantity">
+            <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
+            <span id="pdpQtyVal">1</span>
+            <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+          </div>
+
+          <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn" aria-label="Add to Bag">
+            <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
+            <span class="solid-pill-circle" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+                <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Subtle Explore Cue right above the persistent bottom Tab Capsule -->
+        <div class="pdp-explore-cue" aria-hidden="true">
+          <span class="pdp-explore-dot"></span>
+          <span class="pdp-explore-txt" data-i18n="pdpExploreCue">Explore more about this product</span>
+          <svg class="pdp-explore-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+      </div>
+
+      <!-- 3. FLOATING TABS ABOVE + FROSTED CONTENT DRAWER BELOW -->
+      <section id="pdpTabOverlay" class="pdp-tab-overlay" aria-hidden="true" aria-label="Product information panel">
+
+
+        <!-- Celestial 4-Corner "Prakat" Light Aura behind the opened scroll drawer -->
+        <div class="pdp-drawer-aura" aria-hidden="true"></div>
+        <!-- Rounded Frosted Glass Content Drawer Frame (Pure content inside!) -->
+        <div id="pdpOverlayFrame" class="pdp-overlay-frame">
+          <div class="pdp-frame-handle-bar" aria-hidden="true"><span class="pdp-overlay-handle"></span></div>
+          <div id="pdpOverlayScroll" class="pdp-overlay-scroll">
+          <!-- TAB 1: EDITORIAL DETAILS ({SOLUTION} Masthead · 3-Over-2 Hairline Grid · Curved Arch Ritual · Milestone Arc) -->
+          <div id="pdpPanelDetails" class="pdp-tab-panel pdp-det-stage" data-panel="details" hidden>
+            <!-- 1. Editorial Masthead + Dark Formula Bar -->
+            <div class="dt-det-masthead">
+              <div class="pdp-kicker-row">
+                <span id="pdpCatKicker" class="pdp-kicker">MEN · FOREST BOTANICALS</span>
+                <span id="pdpStockTag" class="pdp-stock-tag">IN STOCK</span>
+              </div>
+              <div class="dt-det-solution-lockup">
+                <span class="dt-det-pre" data-i18n="detWeHave">WE HAVE THE</span>
+                <h3 class="dt-det-brace-title"><span class="dt-brace">{</span><span id="pdpDetSolutionWord">SOLUTION</span><span class="dt-brace">}</span></h3>
+              </div>
+              <div id="pdpDetFormulaBar" class="dt-det-formula-bar">NEEM LEAF + VETIVER ROOT + ALOE PULP</div>
+              <p id="pdpStoryText" class="pdp-story-text dt-det-story"></p>
+            </div>
+
+            <!-- 2. "WHAT IT DOES FOR YOU" Asymmetric 3-Over-2 Editorial Hairline Grid -->
+            <div class="dt-det-section">
+              <div class="dt-det-center-head">
+                <span class="dt-det-brand-micro">DHARATATVA</span>
+                <h4 class="dt-det-sec-title" data-i18n="detWhatItDoes">WHAT IT DOES FOR YOU</h4>
+              </div>
+              <div id="pdpDetBenefitsGrid" class="dt-hairline-32-grid"></div>
+            </div>
+
+            <!-- 3. "Do this" Semi-Circular Curved Arch Ritual Timeline -->
+            <div class="dt-det-section dt-arch-card">
+              <div class="dt-det-center-head">
+                <h4 class="dt-arch-title" data-i18n="detDoThis">Do this</h4>
+                <p id="pdpDetArchSub" class="dt-arch-sub">(for a clean, calm daily ritual)</p>
+              </div>
+              <div id="pdpDetRitualArch" class="dt-ritual-arch"></div>
+              <p id="pdpDetRitualTip" class="dt-arch-tip"></p>
+            </div>
+
+            <!-- 4. Curved 3-Milestone Journey Arc (Day 1 -> Week 3 -> Week 8+) -->
+            <div class="dt-det-section dt-journey-card">
+              <div class="dt-det-center-head">
+                <span class="dt-det-brand-micro" data-i18n="detJourneyKicker">AYURVEDIC RHYTHM</span>
+                <h4 id="pdpDetJourneyTitle" class="dt-det-sec-title">VISIBLE TRANSFORMATION</h4>
+              </div>
+              <div id="pdpDetMilestoneArc" class="dt-milestone-arc"></div>
+            </div>
+
+            <!-- 5. Apothecary Specs Ledger + Rich Formulation Notes & Pointers -->
+            <div class="dt-det-section dt-specs-sheet">
+              <span class="pdp-sec-label" data-i18n="secSpecs">APOTHECARY SPECS &amp; CRAFT</span>
+              <div id="pdpMetaGrid" class="dt-specs-ledger"></div>
+              <div id="pdpDetNotesBlock" class="dt-det-notes-block"></div>
+            </div>
+
+            <!-- 6. Complete Your Ritual (Related Combos) -->
+            <div id="pdpRelatedBlock" class="pdp-sub-block">
+              <div class="pdp-sec-head-row">
+                <span class="pdp-sec-label" data-i18n="secRelated">COMPLETE YOUR RITUAL</span>
+                <span class="pdp-rating-pill" data-i18n="comboHint">Pairs well with</span>
+              </div>
+              <div id="pdpRelatedStrip" class="pdp-related-strip"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: EDITORIAL INGREDIENTS MONOGRAPH (Interactive Herb Switcher · Coreelle-Style Spec Sheet · Pointers) -->
+          <div id="pdpPanelIngredients" class="pdp-tab-panel pdp-ing-stage" data-panel="ingredients" hidden>
+            <div class="dt-ing-top-bar">
+              <span class="pdp-sec-label" data-i18n="secKeyHerbs">KEY HERBS &amp; BOTANICALS</span>
+              <span id="pdpIngTapHint" class="dt-ing-tap-hint" data-i18n="ingTapHint">Tap herb to inspect</span>
+            </div>
+
+            <!-- Interactive Herb Selector Pills -->
+            <div id="pdpHerbsRow" class="dt-ing-pill-strip" role="tablist" aria-label="Select key herb"></div>
+
+            <!-- Coreelle-Inspired Editorial Botanical Monograph Sheet -->
+            <div id="pdpIngMonograph" class="dt-monograph-sheet">
+              <div class="dt-mono-wave-bg" aria-hidden="true"></div>
+
+              <div class="dt-mono-head">
+                <h3 id="pdpMonoTitle" class="dt-mono-title">NEEM LEAF</h3>
+              </div>
+              <div class="dt-mono-sub-row">
+                <span id="pdpMonoSubtitle" class="dt-mono-sub">Azadirachta indica · Clarifying Botanical Extract</span>
+              </div>
+
+              <div class="dt-mono-block">
+                <span class="dt-mono-kicker" data-i18n="ingBenefitsKicker">BENEFITS:</span>
+                <div id="pdpMonoBenefits" class="dt-mono-benefits-grid"></div>
+              </div>
+
+              <div class="dt-mono-block dt-mono-caution-block">
+                <span id="pdpMonoCautionHead" class="dt-mono-kicker" data-i18n="ingCautionKicker">AVOID / FREE FROM:</span>
+                <div id="pdpMonoCautionRow" class="dt-mono-caution-row"></div>
+              </div>
+
+              <div class="dt-mono-split">
+                <div class="dt-mono-split-left">
+                  <span class="dt-mono-kicker" data-i18n="ingPairsKicker">SYNERGIZES BEST WITH:</span>
+                  <div id="pdpMonoSynergyGrid" class="dt-mono-synergy-grid"></div>
                 </div>
-                <label class="dt-switch">
-                  <input type="checkbox" id="setCodEnabled" checked />
-                  <span class="dt-switch-track"></span>
+                <div class="dt-mono-split-right">
+                  <span class="dt-mono-kicker" data-i18n="ingBestUsedKicker">BEST USED:</span>
+                  <div class="dt-mono-time-glyph" aria-hidden="true">
+                    <svg class="dt-time-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="4"></circle>
+                      <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+                    </svg>
+                    <span class="dt-time-slash"></span>
+                    <svg class="dt-time-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.2 14.8A8 8 0 0 1 9.2 3.8a8 8 0 1 0 11 11Z"></path>
+                      <path d="M17 5v2M16 6h2"></path>
+                    </svg>
+                  </div>
+                  <span id="pdpMonoBestUsed" class="dt-mono-time-label">Day &amp; Night</span>
+                </div>
+              </div>
+
+              <div class="dt-mono-sig">Dharatatva</div>
+            </div>
+
+            <!-- Deep Botanical Spotlight Paragraph + Pointers (Additional Rich Content) -->
+            <div class="dt-ing-deep-card">
+              <span id="pdpIngDeepKicker" class="pdp-sec-label">WHY THIS BOTANICAL MATTERS</span>
+              <p id="pdpIngDeepPara" class="dt-ing-deep-para"></p>
+              <ul id="pdpIngPointersList" class="dt-ing-pointers"></ul>
+            </div>
+
+            <!-- Purity & Extraction Craft Seal -->
+            <div class="pdp-ing-note-card">
+              <strong data-i18n="ingPromiseHead">Zero Synthetic Fillers</strong>
+              <p data-i18n="ingPromiseBody">Prepared in small seasonal batches using whole roots, cold-pressed oils, and natural botanicals — free from parabens, sulphates, mineral oils, and artificial fragrance.</p>
+            </div>
+          </div>
+
+          <!-- TAB 3: EDITORIAL REVIEWS (30/70 Laurel Rating + Parameters · Overlapping Photo Stack · Peek-Edge Carousel) -->
+          <div id="pdpPanelReviews" class="pdp-tab-panel pdp-rev-stage" data-panel="reviews" hidden>
+            <!-- 1. Single-Row 30% Big Laurel Rating / 70% Parameter Breakdown -->
+            <div class="dt-rev-hero-row">
+              <div class="dt-rev-score-col">
+                <div class="dt-rev-laurel-wrap">
+                  <svg class="dt-laurel dt-laurel-l" viewBox="0 0 24 44" fill="currentColor" aria-hidden="true">
+                    <path d="M16 40c-6-5-10-13-10-22C6 11 9 6 14 2c-1 4-1 8 1 11-3-1-5-1-7 1 2 1 5 2 6 5-3 0-5 1-7 3 3 1 5 2 6 5-3 1-5 2-6 4 3 1 6 2 7 5-2 1-4 2-5 4 3 0 6 1 7 0Z"></path>
+                  </svg>
+                  <strong id="pdpRevBigScore" class="dt-rev-big-num">4.9</strong>
+                  <svg class="dt-laurel dt-laurel-r" viewBox="0 0 24 44" fill="currentColor" aria-hidden="true">
+                    <path d="M8 40c6-5 10-13 10-22C18 11 15 6 10 2c1 4 1 8-1 11 3-1 5-1 7 1-2 1-5 2-6 5 3 0 5 1 7 3-3 1-5 2-6 5 3 1 5 2 6 4-3 1-6 2-7 5 2 1 4 2 5 4-3 0-6 1-7 0Z"></path>
+                  </svg>
+                </div>
+                <span class="dt-rev-stars-mini" aria-hidden="true">★★★★★</span>
+                <span id="pdpRevBadgeSub" class="dt-rev-sub-tag" data-i18n="revTopLoved">Top Loved</span>
+              </div>
+
+              <div id="pdpRevParamsTrack" class="dt-rev-params-col" aria-label="Rating breakdown by parameter"></div>
+            </div>
+
+            <!-- 2. Parallel 25/75 Row: Left (Reviews Count + Sort Dropdown stacked) | Right (Overlapping Photo Stack + View All) -->
+            <div class="dt-rev-mid-grid">
+              <div class="dt-rev-meta-col">
+                <div class="dt-rev-count-group">
+                  <span id="pdpRatingPill" class="dt-rev-total-txt">18 Reviews</span>
+                  <span id="pdpRevIndexPill" class="dt-rev-idx-pill">1 / 6</span>
+                </div>
+                <label class="dt-rev-sort-wrap">
+                  <select id="pdpRevSortSelect" class="dt-rev-sort-select" aria-label="Sort reviews">
+                    <option value="recent">Recent</option>
+                    <option value="highest">Top Rated</option>
+                    <option value="oldest">Oldest</option>
+                  </select>
+                  <svg class="dt-rev-sort-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
                 </label>
               </div>
-
-              <div id="codSettingsBody" class="toggle-card-body">
-                <div class="ln-wrap">
-                  <label class="ln-label" for="setCodFee">COD Extra Fee (₹)</label>
-                  <div class="ln-field"><input type="number" id="setCodFee" class="ln-input" min="0" value="40" /><span class="ln-bar"></span></div>
-                </div>
-              </div>
-              <div id="codOffNote" class="toggle-off-note" hidden>
-                COD OFF hai — Checkout par pincode dalte hi red "Not Serviceable" auto dikhega.
+              <div id="pdpRevPhotoRow" class="dt-rev-photo-row">
+                <div id="pdpRevPhotoStack" class="dt-rev-photo-stack" aria-label="Customer & product review photos"></div>
               </div>
             </div>
 
-            <div class="clean-card">
-              <div class="pair-grid">
-                <div class="ln-wrap">
-                  <label class="ln-label" for="setOnlineDisc">UPI Instant Off (₹)</label>
-                  <div class="ln-field"><input type="number" id="setOnlineDisc" class="ln-input" min="0" value="0" /><span class="ln-bar"></span></div>
-                </div>
-                <div class="ln-wrap">
-                  <label class="ln-label" for="setFreeShip">Free Ship Above (₹)</label>
-                  <div class="ln-field"><input type="number" id="setFreeShip" class="ln-input" min="0" value="499" /><span class="ln-bar"></span></div>
-                </div>
-              </div>
-              <div class="ln-wrap">
-                <label class="ln-label" for="setShipFee">Shipping Fee (₹)</label>
-                <div class="ln-field"><input type="number" id="setShipFee" class="ln-input" min="0" value="50" /><span class="ln-bar"></span></div>
-              </div>
+            <!-- 4. Center-Focused Peek-Edge Swipeable Review Deck -->
+            <div class="dt-rev-deck-wrap">
+              <div id="pdpReviewsList" class="dt-rev-carousel" aria-label="Customer review cards"></div>
             </div>
+          </div>
 
-            <div class="clean-card">
-              <div class="card-head">
-                <strong style="font-size:12px;">Global Home Ambient Sound</strong>
-                <label class="btn-soft btn-xs" style="cursor:pointer;">
-                  Upload MP3
-                  <input type="file" id="uploadAmbientAudio" accept="audio/*" hidden />
-                </label>
-              </div>
-              <div class="ln-field">
-                <input type="text" id="setAmbientAudio" class="ln-input" placeholder="Blank = built-in Indian tanpura" />
-                <span class="ln-bar"></span>
-              </div>
-              <audio id="ambientAudioPreview" class="audio-preview-el" controls hidden></audio>
+          <!-- TAB 4: CLEAN HIGH-VISIBILITY EDITORIAL FAQ (Varied 0 / 3 / 5 / 6 Icon Rhythm · Light Hairline Cards) -->
+          <div id="pdpPanelFaq" class="pdp-tab-panel pdp-faq-stage" data-panel="faq" hidden>
+            <span class="dt-faq-watermark" aria-hidden="true">?</span>
+            <div class="dt-faq-head-row">
+              <span class="pdp-sec-label" data-i18n="secFaq">FREQUENTLY ASKED QUESTIONS</span>
+              <span id="pdpFaqCountPill" class="pdp-rating-pill">5 Q &amp; A</span>
             </div>
+            <div id="pdpFaqsList" class="pdp-faqs-list"></div>
+          </div>
 
-            <button type="submit" class="btn-dark btn-full">Save Checkout Settings</button>
-          </form>
-
-          <div class="pair-grid">
-            <a href="../index.html" target="_blank" rel="noopener" class="btn-soft btn-sm" style="text-decoration:none;">Storefront ↗</a>
-            <button type="button" id="backupJsonBtn" class="btn-ghost btn-sm">Backup JSON</button>
+          <p id="pdpSwipeHint" class="pdp-swipe-hint">Swipe up for next tab · Swipe down for photo</p>
           </div>
         </div>
+      </section>
 
-        <div id="stab-coupons" hidden style="display:flex;flex-direction:column;gap:12px;">
-          <div class="toggle-card">
-            <div class="toggle-card-head">
-              <span class="set-row-ico" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"></path><circle cx="7" cy="7" r="1"></circle></svg>
-              </span>
-              <div class="set-row-copy">
-                <strong>Coupon on Checkout</strong>
-                <small id="couponStateHint">ON — Coupons active on storefront</small>
-              </div>
-              <label class="dt-switch">
-                <input type="checkbox" id="setShowCoupon" checked />
-                <span class="dt-switch-track"></span>
-              </label>
-            </div>
-
-            <div id="couponOffNote" class="toggle-off-note is-neutral" hidden>
-              Coupons OFF hain — Storefront checkout par coupon box hidden rahega.
-            </div>
-
-            <div id="couponSettingsBody" class="toggle-card-body">
-              <form id="couponForm" style="display:flex;flex-direction:column;gap:10px;">
-                <div class="pair-grid">
-                  <div class="ln-wrap">
-                    <label class="ln-label" for="cpCode">Coupon Code *</label>
-                    <div class="ln-field"><input type="text" id="cpCode" class="ln-input" placeholder="EARTH10" required /><span class="ln-bar"></span></div>
-                  </div>
-                  <div class="ln-wrap">
-                    <label class="ln-label" for="cpType">Type</label>
-                    <div class="ln-field"><select id="cpType" class="ln-input"><option value="percent">% Percent</option><option value="flat">₹ Flat Off</option></select><span class="ln-bar"></span></div>
-                  </div>
-                  <div class="ln-wrap">
-                    <label class="ln-label" for="cpVal">Value *</label>
-                    <div class="ln-field"><input type="number" id="cpVal" class="ln-input" min="1" value="10" required /><span class="ln-bar"></span></div>
-                  </div>
-                  <div class="ln-wrap">
-                    <label class="ln-label" for="cpMin">Min Order (₹)</label>
-                    <div class="ln-field"><input type="number" id="cpMin" class="ln-input" min="0" value="499" /><span class="ln-bar"></span></div>
-                  </div>
-                </div>
-                <div class="pair-grid" style="align-items:end;">
-                  <div class="ln-wrap">
-                    <label class="ln-label" for="cpMax">Max Discount (₹)</label>
-                    <div class="ln-field"><input type="number" id="cpMax" class="ln-input" min="0" value="200" /><span class="ln-bar"></span></div>
-                  </div>
-                  <button type="submit" class="btn-dark btn-sm">+ Save Coupon</button>
-                </div>
-              </form>
-
-              <div id="couponsList" class="simple-list" style="border-top:1px solid var(--rule);padding-top:4px;"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: STOREFRONT PAPER THEME CONTROL (Normal Classic | 7-Day Auto | Lock/Preview Any Day) -->
-        <div id="stab-theme" hidden style="display:flex;flex-direction:column;gap:12px;">
-          <div class="toggle-card">
-            <div class="toggle-card-head">
-              <span class="set-row-ico" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 8h8"></path><path d="M12 16h8"></path></svg>
-              </span>
-              <div class="set-row-copy">
-                <strong>7-Day Auto Paper Theme</strong>
-                <small id="themeAutoHint">ON — Roz din ke hisaab se paper colour badlega</small>
-              </div>
-              <label class="dt-switch">
-                <input type="checkbox" id="setAutoDayTheme" checked />
-                <span class="dt-switch-track"></span>
-              </label>
-            </div>
+      <!-- UNIFIED PERSISTENT BOTTOM TAB CAPSULE + UPWARD CURVED INDICATOR + SOUND/CLOSE SLOT -->
+      <div id="pdpOverlayHeader" class="pdp-bottom-tab-dock">
+        <div class="pdp-overlay-tabs-row">
+          <div id="pdpOverlayTabsPill" class="pdp-overlay-tabs" role="tablist" aria-label="Product information tabs">
+            <!-- Upward Smooth Curved Pointer Beak (glides along TOP edge of capsule pointing UP into drawer!) -->
+            <span id="pdpOvCurvedNotch" class="dt-ov-curved-notch is-upward" aria-hidden="true">
+              <svg width="28" height="10" viewBox="0 0 28 10" fill="none">
+                <path d="M 0 10 C 8 10, 10.5 5.8, 14 1.2 C 17.5 5.8, 20 10, 28 10 Z" fill="#D7C4A1"></path>
+                <path d="M 0.5 9.6 C 8 9.6, 10.6 5.6, 14 1.2 C 17.4 5.6, 20 9.6, 27.5 9.6" stroke="rgba(64, 42, 20, 0.44)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+              </svg>
+            </span>
+            <button type="button" class="pdp-ov-tab" data-pdp-tab="details" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg><span data-i18n="navDetails">Details</span></button>
+            <button type="button" class="pdp-ov-tab" data-pdp-tab="ingredients" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg><span data-i18n="navIngredients">Ingredients</span></button>
+            <button type="button" class="pdp-ov-tab" data-pdp-tab="reviews" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span data-i18n="navReviews">Reviews</span></button>
+            <button type="button" class="pdp-ov-tab" data-pdp-tab="faq" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.5 9a2.6 2.6 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 3.7"></path><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"></circle></svg><span data-i18n="navFaq">FAQ</span></button>
+            <!-- Center-Outward Bi-Directional Attention Progress Bar (Loops center -> left+right) -->
+            <span class="pdp-tabs-pulse-bar" aria-hidden="true"><i></i></span>
           </div>
 
-          <!-- Active Live Preview Strip -->
-          <div id="themeLivePreviewCard" class="theme-preview-banner">
-            <div class="tpb-top">
-              <span id="themeActiveBadge" class="due-pill">LIVE ON STORE</span>
-              <a id="themePreviewStoreLink" href="../index.html" target="_blank" rel="noopener" class="btn-soft btn-xs" style="text-decoration:none;">Preview Store ↗</a>
-            </div>
-            <strong id="themeActiveTitle">7-Day Auto Rotation</strong>
-            <small id="themeActiveDesc">Har din naya botanical handmade paper automatically apply hota hai.</small>
-          </div>
-
-          <!-- 8 Swatches Grid: Normal (Classic Fixed) + Mon to Sun -->
-          <div class="clean-card" style="gap:10px;">
-            <div class="card-head">
-              <strong style="font-size:12.5px;">Select or Lock Storefront Theme</strong>
-              <button type="button" id="themeResetAutoBtn" class="btn-soft btn-xs">7-Day Auto</button>
-            </div>
-            <div id="adminThemeGrid" class="admin-theme-grid"></div>
-            <small style="font-size:10.8px;color:var(--ink-muted);line-height:1.4;">
-              <strong>Normal</strong> par set karne se original antique paper hamesha fix rahega. Kisi din par click karke aap use fix apply ya upar <strong>Preview Store ↗</strong> se live check kar sakte hain.
-            </small>
+          <div class="pdp-dock-end-slot">
+            <button type="button" id="pdpSoundBtn" class="dock-sound-btn pdp-dock-sound" aria-label="Play ambient sound" aria-pressed="false">
+              <span class="sound-eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </button>
+            <button type="button" id="pdpOverlayCloseBtn" class="pdp-ov-close pdp-dock-close" aria-label="Back to photo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
           </div>
         </div>
       </div>
-    </section>
+
+      <!-- 4. COMPACT WHITE FROSTED PILL (Hidden in v38 unified bottom-tab design, retained for JS parity) -->
+      <div id="pdpWhitePill" class="pdp-white-pill" aria-hidden="true">
+        <button type="button" id="pdpPillRestoreBtn" class="pdp-pill-main" aria-label="Back to product photo">
+          <img id="pdpPillThumb" class="pdp-pill-thumb" src="" alt="" />
+          <span class="pdp-pill-meta">
+            <strong id="pdpPillName" class="pdp-pill-name">Neem &amp; Vetiver</strong>
+            <span id="pdpPillPrice" class="pdp-pill-price">₹349</span>
+          </span>
+        </button>
+        <button type="button" id="pdpPillAddBtn" class="pdp-pill-add-icon" aria-label="Add to Cart">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.4" fill="currentColor" stroke="none"></circle>
+            <circle cx="18" cy="20" r="1.4" fill="currentColor" stroke="none"></circle>
+            <path d="M2.5 4h2.8l2.2 10.6a1.4 1.4 0 0 0 1.4 1.1h9.2a1.4 1.4 0 0 0 1.4-1.1L21 7.5H6.2"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- In-PDP Review Photo Gallery Lightbox ("View All" / Photo Tap) -->
+    <div id="pdpRevLightbox" class="dt-rev-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Review Photos">
+      <div class="dt-rev-lb-head">
+        <span id="pdpRevLbTitle" class="pdp-sec-label">CUSTOMER PHOTOS</span>
+        <button type="button" id="pdpRevLbClose" class="pdp-ov-close" aria-label="Close photos">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="pdpRevLbHero" class="dt-rev-lb-hero" hidden>
+        <img id="pdpRevLbHeroImg" src="" alt="" />
+        <p id="pdpRevLbCaption" class="dt-rev-lb-cap"></p>
+      </div>
+      <div id="pdpRevLbGrid" class="dt-rev-lb-grid"></div>
+    </div>
+
+
+  </article>
+  <!-- ==================== 6. BACKGROUND-FREE & PILL-FREE BOTTOM DOCK ==================== -->
+  <div id="catPopupScrim" class="overlay-scrim cat-popup-scrim" aria-hidden="true"></div>
+  <div id="bottomDock" class="bottom-dock" data-mode="grid">
+    <div class="dock-left-slot">
+      <div id="viewToggle" class="dock-bare-toggle" role="tablist" aria-label="View mode">
+        <button type="button" id="btnViewGrid" class="dock-bare-btn is-active" data-view="grid" role="tab" aria-selected="true" aria-label="Grid view">
+          <span class="dot-grid-icon is-sm" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+        <button type="button" id="btnViewList" class="dock-bare-btn" data-view="list" role="tab" aria-selected="false" aria-label="List view">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="14" rx="3"></rect>
+            <line x1="8" y1="15.5" x2="16" y2="15.5"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="dock-center-slot">
+      <div id="catPopup" class="cat-popup" role="menu" aria-label="Select category"></div>
+      <button type="button" id="catPillBtn" class="dock-bare-cat" aria-haspopup="menu" aria-expanded="false" aria-controls="catPopup">
+        <span id="catPillLabel">MEN</span>
+        <svg class="cat-pill-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 15 12 9 18 15"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dock-right-slot">
+      <button type="button" id="soundToggleBtn" class="dock-sound-btn" aria-label="Play ambient sound" aria-pressed="false">
+        <span class="sound-eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+    </div>
   </div>
 
-  <!-- ==================== 6. EDIT STORE PROFILE SHEET ==================== -->
-  <div id="profileBackdrop" class="sheet-backdrop" hidden>
-    <section id="profilePanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="Edit Store Profile">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <h3>Store Profile</h3>
-        <button type="button" id="closeProfileBtn" class="sheet-close" aria-label="Close">×</button>
-      </div>
-      <form id="profileForm" class="sheet-body">
-        <div class="clean-card" style="gap:12px;">
-          <div class="pair-grid">
-            <div class="ln-wrap">
-              <label class="ln-label" for="setWa">WhatsApp (91...)</label>
-              <div class="ln-field"><input type="text" id="setWa" class="ln-input" placeholder="9198XXXXXXXX" /><span class="ln-bar"></span></div>
-            </div>
-            <div class="ln-wrap">
-              <label class="ln-label" for="setCareEmail">Care Desk Email</label>
-              <div class="ln-field"><input type="email" id="setCareEmail" class="ln-input" placeholder="care@dharatatva.in" /><span class="ln-bar"></span></div>
-            </div>
-            <div class="ln-wrap">
-              <label class="ln-label" for="setSanctumHours">Sanctum Hours</label>
-              <div class="ln-field"><input type="text" id="setSanctumHours" class="ln-input" placeholder="Mon–Sat · 9:30 AM – 6:30 PM" /><span class="ln-bar"></span></div>
-            </div>
-            <div class="ln-wrap">
-              <label class="ln-label" for="setGstin">GSTIN / Tax Label</label>
-              <div class="ln-field"><input type="text" id="setGstin" class="ln-input" placeholder="URP" /><span class="ln-bar"></span></div>
-            </div>
+  <!-- ==================== 7. FULL-SCREEN RIGHT-TO-LEFT POP CART + LIVE CHECKOUT DRAWER ==================== -->
+  <div id="cartScrim" class="overlay-scrim cart-scrim" aria-hidden="true"></div>
+  <div id="cartDrawerAnchor" class="cart-drawer-anchor">
+    <aside id="cartDrawerPanel" class="cart-drawer-panel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Your Cart">
+      <div id="cartDrawerInner" class="cart-drawer-inner">
+        <div class="cart-drawer-top">
+          <div class="cart-drawer-title-group">
+            <button type="button" id="cartBackToBagBtn" class="cart-step-back" hidden aria-label="Back to cart">←</button>
+            <span id="cartDrawerKicker" class="corner-menu-kicker" data-i18n="cartKicker">YOUR CART</span>
+            <span id="cartHeaderMeta" class="cart-header-meta">0 ITEMS</span>
           </div>
-          <div class="ln-wrap">
-            <label class="ln-label" for="setAddr">Sender / Apothecary Address (Invoice &amp; 4×6 Label)</label>
-            <div class="ln-field is-textarea"><textarea id="setAddr" class="ln-input" rows="2"></textarea><span class="ln-bar"></span></div>
-          </div>
-        </div>
-        <button type="submit" class="btn-dark btn-full">✓ Save Profile</button>
-      </form>
-    </section>
-  </div>
-
-  <!-- ==================== 7. QUICK PRODUCT DETAILS SHEET (Glassmorphic Reference Style!) ==================== -->
-  <div id="quickProdBackdrop" class="sheet-backdrop" hidden>
-    <section id="quickProdPanel" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-label="Product Details">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <h3>Product Details</h3>
-        <button type="button" id="closeQuickProdBtn" class="sheet-close" aria-label="Close">×</button>
-      </div>
-      <div class="sheet-body">
-        <div style="display:flex;gap:12px;align-items:center;">
-          <img id="qpImg" src="" alt="" style="width:56px;height:66px;border-radius:14px;object-fit:cover;background:var(--surface-soft);box-shadow:0 4px 12px -4px rgba(0,0,0,0.18);" />
-          <div style="flex:1;min-width:0;">
-            <strong id="qpName" style="font-size:16px;display:block;"></strong>
-            <small id="qpMeta" style="color:var(--ink-soft);font-size:11.5px;"></small>
-          </div>
+          <button type="button" id="cartCloseBtn" class="morph-close-btn" aria-label="Close cart">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
-        <div class="qp-metrics-grid">
-          <div class="qp-metric-box">
-            <small>Rate (₹)</small>
-            <div class="ln-field" style="min-height:28px;"><input type="number" id="qpPrice" class="ln-input" min="1" /><span class="ln-bar"></span></div>
-          </div>
-          <div class="qp-metric-box">
-            <small>Stock</small>
-            <div class="qp-stock-inline">
-              <button type="button" id="qpStockDec">−</button>
-              <input type="number" id="qpStock" class="ln-input" min="0" style="text-align:center;width:36px;padding:0;" />
-              <button type="button" id="qpStockInc">+</button>
+        <!-- UNIFIED CART + IN-PLACE CHECKOUT SCROLL BODY (v24) -->
+        <div id="cartScrollBody" class="cart-scroll-body">
+          <!-- Cart Items stay visible at top during BOTH Bag & Checkout! -->
+          <div id="cartItemsList" class="cart-items-list"></div>
+
+          <!-- BAG EXTRAS (Visible in Bag mode; smoothly swapped out for Checkout Details below!) -->
+          <div id="cartBagExtras" class="cart-bag-extras">
+            <div id="cartUpsellBlock" class="cart-upsell-block" hidden>
+              <span class="pdp-sec-label" data-i18n="addToRitual">PAIR WITH YOUR ORDER</span>
+              <div id="cartUpsellStrip" class="cart-upsell-strip"></div>
             </div>
-          </div>
-          <div class="qp-metric-box" style="align-items:center;justify-content:center;">
-            <small>Live</small>
-            <label class="dt-switch"><input type="checkbox" id="qpActive" checked /><span class="dt-switch-track"></span></label>
-          </div>
-        </div>
 
-        <div class="qp-actions-row">
-          <button type="button" id="qpFullEditBtn" class="btn-soft btn-sm qp-compact-btn">Full Edit →</button>
-          <button type="button" id="qpSaveBtn" class="btn-dark btn-sm qp-compact-btn">✓ Update</button>
-        </div>
-
-        <div class="qp-swipers-row">
-          <div class="glass-swipe is-delete">
-            <span class="glass-swipe-label">Slide to Delete</span>
-            <input type="range" id="qpDeleteSlider" class="glass-swipe-range" min="0" max="100" value="0" aria-label="Slide to delete product" />
-          </div>
-          <div class="glass-swipe is-clone">
-            <span class="glass-swipe-label">Slide to Clone</span>
-            <input type="range" id="qpCloneSlider" class="glass-swipe-range" min="0" max="100" value="0" aria-label="Slide to clone product" />
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ==================== 8. FULL PRODUCT EDITOR SHEET ==================== -->
-  <div id="prodModalBackdrop" class="sheet-backdrop" hidden>
-    <section id="prodModal" class="sheet-panel is-glass-sheet" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <h3 id="prodModalTitle">Add Product</h3>
-        <button type="button" id="closeProdModalBtn" class="sheet-close" aria-label="Close">×</button>
-      </div>
-
-      <form id="prodForm" class="sheet-body">
-        <input type="hidden" id="pfId" />
-
-        <div class="clean-card" style="gap:11px;">
-          <div class="pair-grid">
-            <div class="ln-wrap">
-              <label class="ln-label" for="pfCat">Category *</label>
-              <div class="ln-field"><select id="pfCat" class="ln-input"><option value="men">MEN</option><option value="women">WOMEN</option><option value="kids">KIDS</option><option value="health">HEALTH</option></select><span class="ln-bar"></span></div>
-            </div>
-            <div class="ln-wrap">
-              <label class="ln-label" for="pfSize">Default Size *</label>
-              <div class="ln-field"><input type="text" id="pfSize" class="ln-input" value="100 ml" /><span class="ln-bar"></span></div>
+            <div id="cartPromiseNotes" class="cart-promise-notes">
+              <span class="pdp-sec-label" data-i18n="promiseTitle">DHARATATVA PROMISE</span>
+              <p class="cart-promise-line" data-i18n="promiseLine1">Small-batch Ayurvedic formulations crafted with whole roots, cold-pressed oils, and zero synthetic preservatives.</p>
+              <p class="cart-promise-line" data-i18n="promiseLine2">Free pan-India shipping above ₹499. Dispatched fresh within 1–2 working days.</p>
             </div>
           </div>
 
-          <div class="ln-wrap">
-            <label class="ln-label" for="pfName">Product Name *</label>
-            <div class="ln-field"><input type="text" id="pfName" class="ln-input" placeholder="e.g. Neem &amp; Vetiver Face Wash" required /><span class="ln-bar"></span></div>
-          </div>
+          <!-- IN-PLACE CHECKOUT FORM (Appears right below Cart Items on the SAME page when CHECKOUT is tapped!) -->
+          <div id="cartCheckoutBody" class="cart-checkout-inline" hidden>
+            <form id="checkoutForm" class="chk-form" novalidate>
+              <div class="chk-section chk-fields-compact">
+                <div class="chk-sec-top-row">
+                  <span class="pdp-sec-label" data-i18n="chkDelivery">QUICK DELIVERY</span>
+                  <button type="button" id="chkOptToggle" class="chk-opt-link" aria-expanded="false">+ Email / State</button>
+                </div>
 
-          <div class="pair-grid">
-            <div class="ln-wrap"><label class="ln-label" for="pfPrice">Sale Price (₹) *</label><div class="ln-field"><input type="number" id="pfPrice" class="ln-input" min="1" required /><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfMrp">MRP (₹) *</label><div class="ln-field"><input type="number" id="pfMrp" class="ln-input" min="1" required /><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfStock">Stock Qty</label><div class="ln-field"><input type="number" id="pfStock" class="ln-input" min="0" value="50" /><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfBatch">Batch No</label><div class="ln-field"><input type="text" id="pfBatch" class="ln-input" value="DT26-01" /><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfGst">GST %</label><div class="ln-field"><input type="number" id="pfGst" class="ln-input" min="0" max="28" value="12" /><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfHsn">HSN Code</label><div class="ln-field"><input type="text" id="pfHsn" class="ln-input" value="30049011" /><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfMfg">Mfg (YYYY-MM)</label><div class="ln-field"><input type="text" id="pfMfg" class="ln-input" placeholder="2026-12" /><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfExp">Exp (YYYY-MM)</label><div class="ln-field"><input type="text" id="pfExp" class="ln-input" placeholder="2028-05" /><span class="ln-bar"></span></div></div>
-          </div>
-        </div>
+                <!-- Row 1: Name + Mobile -->
+                <div class="chk-two-col">
+                  <div class="chk-line-field">
+                    <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+                    <input type="text" id="chkName" class="chk-line-input" maxlength="80" placeholder="Full Name *" autocomplete="name" required />
+                    <span class="chk-line-bar" aria-hidden="true"></span>
+                  </div>
+                  <div class="chk-line-field">
+                    <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"></path></svg>
+                    <input type="tel" id="chkPhone" class="chk-line-input" maxlength="10" inputmode="numeric" placeholder="Mobile *" autocomplete="tel" required />
+                    <span class="chk-line-bar" aria-hidden="true"></span>
+                  </div>
+                </div>
 
-        <div class="sub-box">
-          <div class="card-head">
-            <strong style="font-size:12px;">Media Studio (Auto-WebP + Audio + Reel)</strong>
-            <small id="uploadStatusTxt" style="font-size:10.5px;color:var(--ink-muted);">Auto WebP</small>
-          </div>
-          <div class="media-row">
-            <div id="pfImgPreview" class="media-thumb">No photo</div>
-            <div class="media-side">
-              <div class="ln-field"><input type="text" id="pfImage" class="ln-input" placeholder="assets/images/... or /api/media/..." /><span class="ln-bar"></span></div>
-              <div class="btn-row-wrap">
-                <label class="btn-dark btn-xs" style="cursor:pointer;">Main Photo<input type="file" id="uploadMainFile" accept="image/*" hidden /></label>
-                <label class="btn-soft btn-xs" style="cursor:pointer;">+ Gallery<input type="file" id="uploadGalFile" accept="image/*" hidden /></label>
-                <label class="btn-soft btn-xs" style="cursor:pointer;">Video<input type="file" id="uploadVideoFile" accept="video/mp4,video/webm" hidden /></label>
+                <!-- Row 2: Pincode + City -->
+                <div class="chk-two-col">
+                  <div class="chk-line-field">
+                    <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
+                    <input type="text" id="chkPincode" class="chk-line-input" maxlength="6" inputmode="numeric" placeholder="Pincode *" autocomplete="postal-code" required />
+                    <span class="chk-line-bar" aria-hidden="true"></span>
+                  </div>
+                  <div class="chk-line-field">
+                    <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
+                    <input type="text" id="chkCity" class="chk-line-input" maxlength="60" placeholder="City *" autocomplete="address-level2" required />
+                    <span class="chk-line-bar" aria-hidden="true"></span>
+                  </div>
+                </div>
+
+                <!-- Row 3: House / Street / Landmark -->
+                <div class="chk-line-field">
+                  <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>
+                  <input type="text" id="chkAddress" class="chk-line-input" maxlength="240" placeholder="House / Flat, Street, Landmark *" autocomplete="street-address" required />
+                  <span class="chk-line-bar" aria-hidden="true"></span>
+                </div>
+
+                <!-- Optional Expandable Row -->
+                <div id="chkOptionalWrap" class="chk-two-col chk-optional-row" hidden>
+                  <div class="chk-line-field">
+                    <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
+                    <input type="email" id="chkEmail" class="chk-line-input" maxlength="100" placeholder="Email (optional)" autocomplete="email" />
+                    <span class="chk-line-bar" aria-hidden="true"></span>
+                  </div>
+                  <div class="chk-line-field">
+                    <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8"></path></svg>
+                    <input type="text" id="chkState" class="chk-line-input" maxlength="60" placeholder="State (optional)" autocomplete="address-level1" />
+                    <span class="chk-line-bar" aria-hidden="true"></span>
+                  </div>
+                </div>
               </div>
+
+              <!-- Admin-Controlled Minimal Click-to-Expand Text Coupon -->
+              <div id="chkCouponSection" class="chk-coupon-minimal">
+                <button type="button" id="chkCouponToggleBtn" class="chk-coupon-text-trigger" aria-expanded="false">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"></path><circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"></circle></svg>
+                  <span id="chkCouponToggleTxt" data-i18n="haveCoupon">Have a coupon code?</span>
+                </button>
+                <div id="chkCouponExpand" class="chk-coupon-expand" hidden>
+                  <div class="chk-coupon-line-row">
+                    <div class="chk-line-field chk-coupon-field">
+                      <input type="text" id="chkCouponInput" class="chk-line-input" maxlength="24" placeholder="Enter coupon code" />
+                      <span class="chk-line-bar" aria-hidden="true"></span>
+                    </div>
+                    <button type="button" id="chkApplyCouponBtn" class="chk-apply-inline" data-i18n="applyBtn">Apply</button>
+                  </div>
+                  <p id="chkCouponMsg" class="chk-hint-msg" hidden></p>
+                </div>
+              </div>
+
+              <!-- Payment Mode with Online Savings & Smart Pincode COD Control -->
+              <div class="chk-section">
+                <span class="pdp-sec-label" data-i18n="chkPayment">PAYMENT MODE</span>
+                <div class="chk-pay-grid" role="radiogroup" aria-label="Payment method">
+                  <label class="chk-pay-card is-selected" id="payCardUpi">
+                    <input type="radio" name="payMode" value="UPI" checked />
+                    <div class="chk-pay-info">
+                      <div class="chk-pay-head">
+                        <strong>UPI / Online</strong>
+                        <span id="payUpiBadge" class="chk-save-tag" hidden>Save ₹0</span>
+                      </div>
+                      <small id="payUpiHint">Instant · ₹0 Extra</small>
+                    </div>
+                  </label>
+                  <label class="chk-pay-card" id="payCardCod">
+                    <input type="radio" name="payMode" value="COD" />
+                    <div class="chk-pay-info">
+                      <div class="chk-pay-head">
+                        <strong>Cash on Delivery</strong>
+                      </div>
+                      <small id="payCodHint">+₹40 COD extra</small>
+                    </div>
+                  </label>
+                </div>
+                <div id="payCodNotice" class="chk-cod-notice" hidden></div>
+              </div>
+
+              <p class="chk-legal-note">
+                By placing an order you agree to our
+                <button type="button" class="inline-policy-link" data-policy="terms">Terms</button> &amp;
+                <button type="button" class="inline-policy-link" data-policy="refund">Refund Policy</button>.
+              </p>
+            </form>
+          </div>
+        </div>
+
+        <!-- STEP C: ORDER CONFIRMED SUCCESS SCREEN -->
+        <div id="cartSuccessBody" class="cart-success-body" hidden>
+          <div class="success-badge" aria-hidden="true">✓</div>
+          <h3 data-i18n="orderSuccessTitle">Order Received!</h3>
+          <p class="success-sub" id="successOrderIdLine">Order ID: DT-000000-0000</p>
+          <div id="successSummaryBox" class="success-summary-box"></div>
+          <div class="success-actions">
+            <button type="button" id="successWaBtn" class="sheet-btn-primary" data-i18n="confirmWaBtn">Confirm on WhatsApp</button>
+            <button type="button" id="successTrackBtn" class="sheet-btn-secondary" data-i18n="trackOrderBtn">Track Order</button>
+            <button type="button" id="successContinueBtn" class="sheet-btn-secondary" data-i18n="continueShop">Continue Shopping</button>
+          </div>
+        </div>
+
+        <!-- MORPHING STICKY BOTTOM FOOTER (Handles BOTH Bag & Checkout Actions!) -->
+        <div id="cartFooter" class="cart-sheet-footer" hidden>
+          <!-- Bag Summary -->
+          <div id="cartBagSummary" class="cart-summary-lines">
+            <div class="cart-subtotal-row">
+              <span data-i18n="subtotal">Subtotal</span>
+              <strong id="cartSubtotalVal">₹0</strong>
+            </div>
+            <div class="cart-shipping-row">
+              <span data-i18n="shippingLabel">Shipping &amp; Handling</span>
+              <span id="cartShipHint" class="cart-free-tag">FREE</span>
             </div>
           </div>
 
-          <div class="pair-grid">
-            <div class="ln-wrap"><label class="ln-label" for="pfGallery">Gallery URLs</label><div class="ln-field is-textarea"><textarea id="pfGallery" class="ln-input" rows="2"></textarea><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfVideo">Video URL</label><div class="ln-field"><input type="text" id="pfVideo" class="ln-input" placeholder="Blank = Photo Reel" /><span class="ln-bar"></span></div></div>
-          </div>
-
-          <div style="border-top:1px solid var(--rule);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
-            <div class="card-head">
-              <strong style="font-size:11.5px;">Product Audio / Sound</strong>
-              <label class="btn-soft btn-xs" style="cursor:pointer;">Upload MP3<input type="file" id="uploadAudioFile" accept="audio/*" hidden /></label>
-            </div>
-            <div class="ln-field"><input type="text" id="pfAudio" class="ln-input" placeholder="Blank = Home ambient sound" /><span class="ln-bar"></span></div>
-            <audio id="pfAudioPreview" class="audio-preview-el" controls hidden></audio>
-          </div>
-        </div>
-
-        <div class="sub-box">
-          <div class="card-head">
-            <strong style="font-size:12px;">Size Variants</strong>
-            <div class="btn-row-wrap">
-              <button type="button" id="presetLiquidBtn" class="btn-ghost btn-xs">100/200ml</button>
-              <button type="button" id="presetJarBtn" class="btn-ghost btn-xs">100/200g</button>
-              <button type="button" id="addVariantRowBtn" class="btn-soft btn-xs">+ Row</button>
+          <!-- Checkout Live Summary -->
+          <div id="cartChkSummary" class="cart-summary-lines cart-chk-summary" hidden>
+            <div class="chk-foot-line"><span data-i18n="subtotal">Subtotal</span><span id="chkSubVal">₹0</span></div>
+            <div class="chk-foot-line chk-line-save" id="chkOnlineDiscRow" hidden><span data-i18n="onlineDiscLabel">Online Payment Savings</span><span id="chkOnlineDiscVal">-₹0</span></div>
+            <div class="chk-foot-line chk-line-save" id="chkDiscRow" hidden><span>Coupon Discount</span><span id="chkDiscVal">-₹0</span></div>
+            <div class="chk-foot-line"><span id="chkShipLabel" data-i18n="shippingLabel">Shipping &amp; Handling</span><span id="chkShipVal">FREE</span></div>
+            <div class="cart-subtotal-row chk-foot-total">
+              <span data-i18n="totalPayable">Total Payable</span>
+              <strong id="chkTotalVal">₹0</strong>
             </div>
           </div>
-          <div id="variantsEditorList" class="simple-list"></div>
-        </div>
 
-        <div class="clean-card" style="gap:10px;">
-          <div class="ln-wrap"><label class="ln-label" for="pfStory">Short Story</label><div class="ln-field is-textarea"><textarea id="pfStory" class="ln-input" rows="2"></textarea><span class="ln-bar"></span></div></div>
-          <div class="ln-wrap"><label class="ln-label" for="pfHerbs">Key Herbs (comma separated)</label><div class="ln-field"><input type="text" id="pfHerbs" class="ln-input" placeholder="Neem Leaf, Vetiver Root" /><span class="ln-bar"></span></div></div>
-        </div>
+          <p id="chkErrorMsg" class="chk-error-msg" hidden></p>
 
-        <details class="adv-acc">
-          <summary>Advanced PDP Content (Details · FAQs · Reviews)</summary>
-          <div class="adv-body">
-            <div class="pair-grid">
-              <div class="ln-wrap"><label class="ln-label" for="pfSolWord">{SOLUTION} Word</label><div class="ln-field"><input type="text" id="pfSolWord" class="ln-input" placeholder="HYDRATE" /><span class="ln-bar"></span></div></div>
-              <div class="ln-wrap"><label class="ln-label" for="pfRitualTip">Ritual Tip</label><div class="ln-field"><input type="text" id="pfRitualTip" class="ln-input" /><span class="ln-bar"></span></div></div>
-            </div>
-            <div class="ln-wrap"><label class="ln-label" for="pfRitualSteps">5 Ritual Steps (comma)</label><div class="ln-field"><input type="text" id="pfRitualSteps" class="ln-input" /><span class="ln-bar"></span></div></div>
-            <div class="ln-wrap"><label class="ln-label" for="pfBenefits">5 "What It Does" (1/line)</label><div class="ln-field is-textarea"><textarea id="pfBenefits" class="ln-input" rows="2"></textarea><span class="ln-bar"></span></div></div>
-            <div class="card-head"><strong style="font-size:11.5px;">FAQs</strong><button type="button" id="addFaqRowBtn" class="btn-soft btn-xs">+ FAQ</button></div>
-            <div id="faqsEditorList" class="simple-list"></div>
-            <div class="card-head"><strong style="font-size:11.5px;">Reviews</strong><button type="button" id="addRevRowBtn" class="btn-soft btn-xs">+ Review</button></div>
-            <div id="reviewsEditorList" class="simple-list"></div>
+          <!-- Bag Buttons: SHOP MORE | CHECKOUT -> -->
+          <div id="cartBagBtns" class="cart-footer-btns">
+            <button type="button" id="cartShopMoreBtn" class="sheet-btn-secondary cart-shop-more-btn" data-i18n="shopMore">SHOP MORE</button>
+            <button type="button" id="cartCheckoutBtn" class="sheet-btn-primary cart-checkout-btn">
+              <span data-i18n="checkout">CHECKOUT</span>
+              <svg class="cart-chk-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
+            </button>
           </div>
-        </details>
 
-        <div class="clean-card" style="padding:4px 13px;">
-          <div class="pair-grid">
-            <div class="set-row" style="border:none;"><strong style="font-size:12.5px;">Live</strong><label class="dt-switch"><input type="checkbox" id="pfActive" checked /><span class="dt-switch-track"></span></label></div>
-            <div class="set-row" style="border:none;"><strong style="font-size:12.5px;">Featured</strong><label class="dt-switch"><input type="checkbox" id="pfFeatured" /><span class="dt-switch-track"></span></label></div>
+          <!-- Checkout Buttons: <- BACK (left)   [clean space]   PLACE ORDER -> (right) -->
+          <div id="cartChkBtns" class="cart-chk-footer-bar" hidden>
+            <button type="button" id="cartChkBackBtn" class="cart-back-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="11 18 5 12 11 6"></polyline>
+              </svg>
+              <span data-i18n="backBtn">BACK</span>
+            </button>
+            <button type="button" id="chkPlaceOrderBtn" class="cart-place-pill">
+              <span id="chkPlaceOrderTxt" data-i18n="placeOrder">PLACE ORDER</span>
+              <svg class="cart-chk-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
+            </button>
           </div>
         </div>
-
-        <div class="pair-grid">
-          <button type="button" id="cancelProdBtn" class="btn-soft btn-sm">Cancel</button>
-          <button type="submit" id="saveProdBtn" class="btn-dark btn-sm">✓ Save Product</button>
-        </div>
-      </form>
-    </section>
+      </div>
+    </aside>
   </div>
 
-  <!-- DARK FLOATING UNDO SNACKBAR -->
-  <div id="undoSnackbar" class="undo-snackbar" role="status" aria-live="polite">
-    <span id="undoText">Deleted</span>
-    <button type="button" id="undoActionBtn" class="undo-btn">↩ Undo</button>
+  <!-- ==================== 8. EDITORIAL FULL-PAGE READER (ABOUT / POLICIES / TRACK / FAQ) + TOAST ==================== -->
+  <div id="infoScrim" class="overlay-scrim sheet-scrim" aria-hidden="true"></div>
+  <aside id="infoSheet" class="parchment-sheet info-page-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Information">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head info-page-head">
+      <div class="info-head-copy">
+        <span id="infoSheetKicker" class="info-page-kicker">DHARATATVA</span>
+        <h3 id="infoSheetTitle">About Dharatatva</h3>
+      </div>
+      <button type="button" id="infoCloseBtn" class="sheet-close-btn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div id="infoSheetBody" class="info-sheet-body"></div>
+  </aside>
+
+  <div id="dtToast" class="dt-toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== 9. POLISHED STANDALONE LOADER ==================== -->
+  <div id="loaderOverlay" class="loader-overlay" aria-label="Loading Dharatatva">
+    <div id="loaderWash" class="loader-wash" aria-hidden="true"></div>
+    <div id="loaderPortalOuter" class="loader-portal portal-outer" aria-hidden="true"></div>
+    <div id="loaderPortalInner" class="loader-portal portal-inner" aria-hidden="true"></div>
+
+    <button type="button" id="skipBtn" class="skip-btn" data-i18n="skipBtn">Skip</button>
+
+    <div id="loaderCenter" class="loader-center">
+      <div id="emblemWrap" class="emblem-wrap">
+        <img id="loaderLogoImg" src="assets/logo.svg" alt="Dharatatva Logo" />
+        <span class="emblem-sheen" aria-hidden="true"></span>
+      </div>
+      <span id="loaderWordmark" class="loader-wordmark">DHARATATVA</span>
+      <span id="loaderSub" class="loader-sub">Elements of Earth</span>
+      <div id="progressTrack" class="progress-track" aria-hidden="true">
+        <span id="progressFill" class="progress-fill"></span>
+      </div>
+    </div>
+
+    <div id="loaderMeta" class="loader-meta">
+      <span class="loader-label">LOADING...</span>
+      <span id="counterText" class="counter-text">000%</span>
+    </div>
   </div>
 
-  <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
-
-  <script defer src="admin.js?v=42"></script>
+  <script defer src="js/data.js?v=14"></script>
+  <script defer src="js/audio.js?v=33"></script>
+  <script defer src="js/step1.js?v=42"></script>
 </body>
 </html>

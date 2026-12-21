@@ -78,7 +78,8 @@
       shipping_fee: "50",
       gstin: "URP",
       sender_address: "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016",
-      ambient_audio_url: ""
+      ambient_audio_url: "",
+      paper_theme_mode: "auto"
     },
     kpi: {},
     lowStock: [],
@@ -1758,7 +1759,75 @@
     $("settingsSegTabs").querySelectorAll("[data-stab]").forEach((b) => {
       b.classList.toggle("is-active", b.getAttribute("data-stab") === tab);
     });
-    ["checkout", "coupons"].forEach((k) => { $(`stab-${k}`).hidden = k !== tab; });
+    ["checkout", "coupons", "theme"].forEach((k) => { $(`stab-${k}`).hidden = k !== tab; });
+  }
+
+
+  /* ==================== STOREFRONT PAPER THEME MANAGER (Backend D1 Sync) ==================== */
+  const ADMIN_THEME_OPTIONS = [
+    { key: "normal", short: "Normal", label: "Classic Antique", color: "#EAE0CC", desc: "Original antique embossed paper (Fixed — day-wise OFF)" },
+    { key: "mon", short: "Mon", label: "Chandan Ivory", color: "#F5F4EE", desc: "Somvaar · Crisp Bright Sandalwood Ivory" },
+    { key: "tue", short: "Tue", label: "Geru Kumkum", color: "#EED0B8", desc: "Mangalvaar · Warm Terracotta-Sand Clay" },
+    { key: "wed", short: "Wed", label: "Neem Tulsi", color: "#D6E4CA", desc: "Budhvaar · Fresh Herbal Leaf Sage" },
+    { key: "thu", short: "Thu", label: "Haldi Gold", color: "#F2DEA0", desc: "Guruvaar · Sunehra Haldi Bhojpatra" },
+    { key: "fri", short: "Fri", label: "Gulab Kamal", color: "#EED2D7", desc: "Shukravaar · Soft Rose-Lotus Paper" },
+    { key: "sat", short: "Sat", label: "Aparajita", color: "#D1DCE8", desc: "Shanivaar · Royal Indigo-Slate Paper" },
+    { key: "sun", short: "Sun", label: "Jatamansi", color: "#E4DDEC", desc: "Ravivaar · Serene Lavender Mist Paper" }
+  ];
+
+  function getTodayThemeKey() {
+    return ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date().getDay()] || "thu";
+  }
+
+  function renderAdminThemeControl() {
+    const mode = String(state.settings.paper_theme_mode || "auto").toLowerCase();
+    const isAuto = mode === "auto";
+    const resolvedKey = isAuto ? getTodayThemeKey() : mode;
+    const activeOpt = ADMIN_THEME_OPTIONS.find((x) => x.key === resolvedKey) || ADMIN_THEME_OPTIONS[0];
+
+    $("setAutoDayTheme").checked = isAuto;
+    $("themeAutoHint").textContent = isAuto
+      ? `ON — Har din auto change (Aaj: ${activeOpt.label})`
+      : (mode === "normal" ? "OFF — Normal Classic paper fixed hai" : `OFF — Fixed on ${activeOpt.short} (${activeOpt.label})`);
+
+    $("themeLivePreviewCard").style.backgroundColor = activeOpt.color;
+    $("themeActiveBadge").textContent = isAuto ? "7-DAY AUTO · LIVE" : (mode === "normal" ? "NORMAL · FIXED" : `${activeOpt.short.toUpperCase()} · FIXED`);
+    $("themeActiveTitle").textContent = isAuto ? `7-Day Auto (Today: ${activeOpt.label})` : activeOpt.label;
+    $("themeActiveDesc").textContent = isAuto
+      ? "Storefront har din automatically naye botanical paper mein shift hoga."
+      : activeOpt.desc;
+    $("themePreviewStoreLink").href = `../index.html?preview_day=${encodeURIComponent(mode)}`;
+    $("themeResetAutoBtn").classList.toggle("btn-dark", isAuto);
+    $("themeResetAutoBtn").classList.toggle("btn-soft", !isAuto);
+
+    const grid = $("adminThemeGrid");
+    grid.innerHTML = ADMIN_THEME_OPTIONS.map((opt) => {
+      const selected = !isAuto && mode === opt.key;
+      return `
+        <button type="button" class="adm-theme-tile ${selected ? "is-selected" : ""}" data-theme-pick="${esc(opt.key)}">
+          <span class="adm-theme-dot" style="background:${esc(opt.color)};"></span>
+          <strong>${esc(opt.short)}</strong>
+          <small>${esc(opt.label)}</small>
+        </button>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-theme-pick]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        haptic(10);
+        const pick = btn.getAttribute("data-theme-pick");
+        await applyAdminPaperTheme(pick);
+      });
+    });
+  }
+
+  async function applyAdminPaperTheme(mode) {
+    const clean = String(mode || "auto").toLowerCase();
+    state.settings.paper_theme_mode = clean;
+    try { localStorage.setItem("dt_server_theme", clean); } catch {}
+    renderAdminThemeControl();
+    await syncSettingPatch({ paper_theme_mode: clean });
+    const opt = ADMIN_THEME_OPTIONS.find((x) => x.key === clean);
+    showToast(clean === "auto" ? "Live Theme: 7-Day Auto Rotation ON" : `Live Theme: ${opt ? opt.label : clean}`);
   }
 
   function openSettingsSheet() {
@@ -1778,6 +1847,7 @@
     syncCodCollapseUI();
     syncCouponCollapseUI();
     renderCouponsList();
+    renderAdminThemeControl();
     setSettingsTab(state.settingsTab);
     $("settingsBackdrop").hidden = false;
   }
@@ -1983,6 +2053,14 @@
       const on = $("setShowCoupon").checked;
       await syncSettingPatch({ show_coupon_on_checkout: on ? "1" : "0" });
       showToast(on ? "Coupons Enabled on Checkout" : "Coupons Hidden on Checkout");
+    });
+    $("setAutoDayTheme").addEventListener("change", async () => {
+      haptic(10);
+      await applyAdminPaperTheme($("setAutoDayTheme").checked ? "auto" : "normal");
+    });
+    $("themeResetAutoBtn").addEventListener("click", async () => {
+      haptic(10);
+      await applyAdminPaperTheme("auto");
     });
 
     $("openProfileEditBtn").addEventListener("click", openProfileEditSheet);
