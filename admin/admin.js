@@ -79,7 +79,9 @@
       gstin: "URP",
       sender_address: "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016",
       ambient_audio_url: "",
-      paper_theme_mode: "auto"
+      paper_theme_mode: "auto",
+      google_client_id: "",
+      whatsapp_auth_number: ""
     },
     kpi: {},
     lowStock: [],
@@ -1865,6 +1867,8 @@
     $("setSanctumHours").value = s.sanctum_hours || "Mon–Sat · 9:30 AM – 6:30 PM";
     $("setGstin").value = s.gstin || "URP";
     $("setAddr").value = s.sender_address || "";
+    $("setGoogleClientId").value = s.google_client_id || "";
+    $("setWaAuthPhone").value = s.whatsapp_auth_number || "";
     $("profileBackdrop").hidden = false;
   }
 
@@ -2092,7 +2096,9 @@
         care_email: $("setCareEmail").value.trim(),
         sanctum_hours: $("setSanctumHours").value.trim(),
         gstin: $("setGstin").value.trim(),
-        sender_address: $("setAddr").value.trim()
+        sender_address: $("setAddr").value.trim(),
+        google_client_id: $("setGoogleClientId").value.trim(),
+        whatsapp_auth_number: $("setWaAuthPhone").value.trim().replace(/\D/g, "")
       };
       await syncSettingPatch(settings);
       $("profSummaryLine").textContent = `${settings.whatsapp_phone || "WhatsApp"} · ${settings.care_email || "care@dharatatva.in"}`;
