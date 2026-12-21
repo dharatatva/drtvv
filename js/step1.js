@@ -5249,12 +5249,15 @@
       var o = state.lastOrder;
       if (!o) return;
       var msg =
-        "Namaste Dharatatva! Maine abhi order place kiya hai:\n" +
-        "Order ID: " + o.id + "\n" +
-        "Name: " + o.name + " (+91 " + o.phone + ")\n" +
-        "Items: " + o.itemsText + "\n" +
-        "Total: " + fmtPrice(o.total) + " (" + o.paymentMode + ")\n" +
-        "Address: " + o.address + ", " + o.city + " - " + o.pincode;
+        "*DHARATATVA · Order Confirmation*\n\n" +
+        "Namasté, Dharatatva.\n" +
+        "I have just placed an apothecary order:\n\n" +
+        "*Order Reference:* #" + o.id + "\n" +
+        "*Patron:* " + o.name + " (+91 " + o.phone + ")\n" +
+        "*Ritual Items:* " + o.itemsText + "\n" +
+        "*Order Value:* " + fmtPrice(o.total) + " (" + o.paymentMode + ")\n" +
+        "*Delivery Address:* " + o.address + ", " + o.city + " - " + o.pincode + "\n\n" +
+        "Please keep me updated on dispatch.";
       window.open("https://wa.me/" + STORE_SETTINGS.whatsapp_phone + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
     });
     dom.successTrackBtn.addEventListener("click", function () {

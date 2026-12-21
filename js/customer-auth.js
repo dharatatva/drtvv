@@ -225,7 +225,7 @@
     var settings = bridge().getSettings ? bridge().getSettings() : {};
     var clientId = String(settings.google_client_id || "").trim();
     if (!clientId) {
-      setAuthMsg("Google Sign-In Client ID abhi Admin -> Store Profile mein add nahi hua hai.", true);
+      setAuthMsg("Add your Google OAuth Client ID in Admin -> Store Profile (or Cloudflare GOOGLE_CLIENT_ID) to enable 1-Tap Sign-In.", true);
       toast("Admin Profile mein Google Client ID set karein.");
       return;
     }
@@ -264,18 +264,17 @@
   /* ==================== 3. REVERSE WHATSAPP OTP / 24-HR FREE WINDOW ==================== */
   function startReverseWhatsApp(phoneRaw, context) {
     var phone = cleanPhone(phoneRaw);
-    if (!phone) {
-      if (context === "drawer") setAuthMsg("Valid 10-digit mobile number daalein.", true);
-      else toast("Valid 10-digit mobile number daalein.");
-      return;
-    }
     stopWaPoll();
     auth.waPollContext = context || "drawer";
     if (context === "drawer") setAuthMsg("", false);
 
     var waBtnEl = context === "drawer" ? $("authWaBtn") : $("chkUnlockWaBtn");
     var waBtnOrig = waBtnEl ? waBtnEl.innerHTML : "";
-    if (waBtnEl) { waBtnEl.disabled = true; waBtnEl.textContent = "Preparing..."; }
+    if (waBtnEl) { waBtnEl.disabled = true; waBtnEl.textContent = "Opening..."; }
+
+    // Synchronously pre-open tab inside click gesture so mobile & desktop browsers never block WhatsApp launch!
+    var waWin = null;
+    try { waWin = window.open("about:blank", "_blank"); } catch (e) { waWin = null; }
 
     fetch("/api/auth/whatsapp-init", {
       method: "POST",
@@ -286,37 +285,43 @@
       .then(parseJsonRes)
       .then(function (res) {
         if (!res.ok || !res.d || !res.d.ok) {
-          throw new Error((res.d && res.d.error) || "WhatsApp verification start nahi ho paya.");
+          throw new Error((res.d && res.d.error) || "Unable to start WhatsApp verification.");
         }
         var d = res.d;
+        var keyText = d.verify_key || ("DHT-" + d.code);
         auth.waPollToken = d.poll_token;
         auth.pendingOtpChannel = "whatsapp";
-        auth.pendingOtpIdentifier = phone;
+        auth.pendingOtpIdentifier = phone || d.phone || "";
+
+        // Collapse Email bar if open
+        if ($("authAltRow")) $("authAltRow").classList.remove("is-email-open");
+        if ($("authEmailExpand")) $("authEmailExpand").hidden = true;
 
         if (context === "checkout") {
           $("chkUnlockVerifyWrap").hidden = false;
           $("chkUnlockWaRow").hidden = false;
           $("chkUnlockOtpRow").hidden = true;
-          $("chkUnlockHint").textContent = "Send this 4-digit code on WhatsApp — saved addresses will unlock automatically!";
-          $("chkUnlockWaCode").textContent = d.code;
+          $("chkUnlockHint").textContent = "Send key " + keyText + " on WhatsApp — saved addresses will unlock automatically.";
+          $("chkUnlockWaCode").textContent = keyText;
           $("chkUnlockWaLink").href = d.wa_url;
         } else {
           $("authWaVerifyBox").hidden = false;
           $("authOtpBox").hidden = true;
-          $("authEmailExpand").hidden = true;
-          $("authEmailToggleBtn").classList.remove("is-expanded");
-          $("authWaCodeVal").textContent = d.code;
+          $("authWaCodeVal").textContent = keyText;
           $("authWaOpenLink").href = d.wa_url;
-          $("authWaStatusTxt").textContent = d.webhook_ready
-            ? "Send this code on WhatsApp to auto-login"
-            : "Send code on WhatsApp (Webhook connects auto-login)";
+          $("authWaStatusTxt").textContent = "Waiting for WhatsApp Confirmation...";
         }
 
-        // Start lightweight 2.5s poll (max 60 checks = 2.5 mins)
+        // Redirect pre-opened tab straight to WhatsApp with luxury pre-filled English message!
+        if (waWin && !waWin.closed) {
+          try { waWin.location.href = d.wa_url; } catch (e) {}
+        }
+
+        // Poll every 2s (up to 3 minutes) for instant automatic Sanctuary unlock!
         var tries = 0;
         auth.waPollTimer = setInterval(function () {
           tries += 1;
-          if (tries > 60 || !auth.waPollToken) { stopWaPoll(); return; }
+          if (tries > 90 || !auth.waPollToken) { stopWaPoll(); return; }
           fetch("/api/auth/whatsapp-status?token=" + encodeURIComponent(auth.waPollToken), { credentials: "same-origin" })
             .then(function (pr) { return pr.ok ? pr.json() : null; })
             .then(function (pd) {
@@ -326,16 +331,17 @@
                 stopWaPoll();
                 $("authWaVerifyBox").hidden = true;
                 applySessionData(pd.account, pd.addresses || []);
-                toast("WhatsApp verified! Namaste 🙏");
+                toast("Namasté! Sanctuary Unlocked");
                 fetchAccountOrders();
               }
             })
             .catch(function () {});
-        }, 2500);
+        }, 2000);
       })
       .catch(function (err) {
-        if (context === "drawer") setAuthMsg(err.message || "WhatsApp verify error.", true);
-        else toast(err.message || "WhatsApp verify error.");
+        if (waWin && !waWin.closed) { try { waWin.close(); } catch (e) {} }
+        if (context === "drawer") setAuthMsg(err.message || "WhatsApp verification error.", true);
+        else toast(err.message || "WhatsApp verification error.");
       })
       .finally(function () {
         if (waBtnEl) { waBtnEl.disabled = false; waBtnEl.innerHTML = waBtnOrig; }
@@ -414,12 +420,11 @@
           else $("chkUnlockOtpInput").value = "";
           $("chkUnlockOtpInput").focus();
         } else {
-          $("authEmailExpand").hidden = true;
           $("authWaVerifyBox").hidden = true;
           $("authOtpBox").hidden = false;
           $("authOtpTargetTxt").textContent = d.provider_missing
-            ? (d.message || "Email key setup needed")
-            : ("Code sent to " + (d.email || email));
+            ? "Email API key setup required in Cloudflare"
+            : ("Verification key sent to " + (d.email || email));
           clearOtpInputs();
           if (d.demo_otp) {
             var ds = String(d.demo_otp).split("");
@@ -428,7 +433,7 @@
           } else if (d.provider_missing) {
             setAuthMsg(d.message || "", true);
           } else {
-            toast("Namaste OTP sent to your email!");
+            toast("Verification key sent to your email.");
           }
           startResendCountdown();
         }
@@ -477,7 +482,7 @@
         $("authOtpBox").hidden = true;
         $("authWaVerifyBox").hidden = true;
         applySessionData(res.d.account, res.d.addresses || []);
-        toast("Signed in! Namaste 🙏");
+        toast("Namasté! Sanctuary Unlocked");
         fetchAccountOrders();
       })
       .catch(function (err) {
@@ -945,32 +950,36 @@
         $("authWaVerifyBox").hidden = true;
       });
     }
-    if ($("authWaManualToggle")) {
-      $("authWaManualToggle").addEventListener("click", function () {
-        $("authWaVerifyBox").hidden = true;
-        $("authOtpBox").hidden = false;
-        $("authOtpTargetTxt").textContent = "Enter 4-digit WhatsApp code for +91 " + auth.pendingOtpIdentifier;
-        clearOtpInputs();
-      });
-    }
-
     // Guest Drawer: Google Login
     if ($("authGoogleBtn")) {
       $("authGoogleBtn").addEventListener("click", startGoogleLogin);
     }
 
-    // Guest Drawer: In-Place Expanding Email Login
-    if ($("authEmailToggleBtn")) {
-      $("authEmailToggleBtn").addEventListener("click", function () {
-        var box = $("authEmailExpand");
-        var willOpen = box.hidden;
-        box.hidden = !willOpen;
-        $("authEmailToggleBtn").classList.toggle("is-expanded", willOpen);
-        $("authEmailToggleBtn").setAttribute("aria-expanded", String(willOpen));
+    // Guest Drawer: In-Place Expanding Email Tile (Smoothly covers Google & expands 100% width!)
+    function setEmailRowExpanded(open) {
+      if ($("authAltRow")) $("authAltRow").classList.toggle("is-email-open", open);
+      if ($("authEmailExpand")) $("authEmailExpand").hidden = !open;
+      if ($("authEmailToggleBtn")) $("authEmailToggleBtn").setAttribute("aria-expanded", String(open));
+      if (open) {
+        stopWaPoll();
         $("authWaVerifyBox").hidden = true;
+        if ($("authGoogleSlot")) $("authGoogleSlot").hidden = true;
+        setAuthMsg("", false);
+        if ($("authEmailInput")) setTimeout(function () { $("authEmailInput").focus(); }, 60);
+      } else {
         $("authOtpBox").hidden = true;
         setAuthMsg("", false);
-        if (willOpen && $("authEmailInput")) setTimeout(function () { $("authEmailInput").focus(); }, 40);
+      }
+    }
+
+    if ($("authEmailToggleBtn")) {
+      $("authEmailToggleBtn").addEventListener("click", function () {
+        setEmailRowExpanded(true);
+      });
+    }
+    if ($("authEmailCollapseBtn")) {
+      $("authEmailCollapseBtn").addEventListener("click", function () {
+        setEmailRowExpanded(false);
       });
     }
     if ($("authEmailSendBtn")) {
