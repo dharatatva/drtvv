@@ -39,12 +39,12 @@
     (function () {
       var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
       var CHROME = {
-        mon: "#E6E2D8", tue: "#EBDDD0", wed: "#DFE5D5",
-        thu: "#EBE0C4", fri: "#ECDFD7", sat: "#E0D7C8", sun: "#EEE5D1"
+        mon: "#F0EFE8", tue: "#E8C6AC", wed: "#CFE0C3",
+        thu: "#EDD693", fri: "#E9C8CE", sat: "#C8D5E3", sun: "#DED6E7"
       };
       var chosen = "";
       try {
-        var m = /[?&]day=(sun|mon|tue|wed|thu|fri|sat|auto)/i.exec(location.search || "");
+        var m = /[?&]day=(sun|mon|tue|wed|thu|fri|sat|auto)\b/i.exec(location.search || "");
         if (m) {
           var q = m[1].toLowerCase();
           if (q === "auto") localStorage.removeItem("dt_day_preview");
@@ -68,7 +68,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=40" />
+  <link rel="stylesheet" href="css/step1.css?v=41" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -482,13 +482,13 @@
               <button type="button" id="menuDayAutoBtn" class="menu-day-auto is-active" aria-label="Reset to today's theme">Auto</button>
             </div>
             <div id="menuDaySwatches" class="menu-day-swatches" role="radiogroup" aria-label="Preview 7 day paper tones">
-              <button type="button" class="day-swatch" data-day-pick="mon" role="radio" aria-checked="false" aria-label="Monday Chandan Mist"><i style="background:#ECEAE2;"></i><span>Mo</span></button>
-              <button type="button" class="day-swatch" data-day-pick="tue" role="radio" aria-checked="false" aria-label="Tuesday Geru Kumkum"><i style="background:#EFE1D4;"></i><span>Tu</span></button>
-              <button type="button" class="day-swatch" data-day-pick="wed" role="radio" aria-checked="false" aria-label="Wednesday Neem Tulsi"><i style="background:#E4EADB;"></i><span>We</span></button>
-              <button type="button" class="day-swatch" data-day-pick="thu" role="radio" aria-checked="false" aria-label="Thursday Haldi Bhojpatra"><i style="background:#EFE5CC;"></i><span>Th</span></button>
-              <button type="button" class="day-swatch" data-day-pick="fri" role="radio" aria-checked="false" aria-label="Friday Gulab Sandal"><i style="background:#F1E4DD;"></i><span>Fr</span></button>
-              <button type="button" class="day-swatch" data-day-pick="sat" role="radio" aria-checked="false" aria-label="Saturday Khus Bark"><i style="background:#E6DDD0;"></i><span>Sa</span></button>
-              <button type="button" class="day-swatch" data-day-pick="sun" role="radio" aria-checked="false" aria-label="Sunday Sunlit Khadi"><i style="background:#F2EAD8;"></i><span>Su</span></button>
+              <button type="button" class="day-swatch" data-day-pick="mon" role="radio" aria-checked="false" aria-label="Monday Chandan Ivory"><i style="background:#F5F4EE;"></i><span>Mo</span></button>
+              <button type="button" class="day-swatch" data-day-pick="tue" role="radio" aria-checked="false" aria-label="Tuesday Geru Kumkum"><i style="background:#EED0B8;"></i><span>Tu</span></button>
+              <button type="button" class="day-swatch" data-day-pick="wed" role="radio" aria-checked="false" aria-label="Wednesday Neem Tulsi"><i style="background:#D6E4CA;"></i><span>We</span></button>
+              <button type="button" class="day-swatch" data-day-pick="thu" role="radio" aria-checked="false" aria-label="Thursday Haldi Bhojpatra"><i style="background:#F2DEA0;"></i><span>Th</span></button>
+              <button type="button" class="day-swatch" data-day-pick="fri" role="radio" aria-checked="false" aria-label="Friday Gulab Kamal"><i style="background:#EED2D7;"></i><span>Fr</span></button>
+              <button type="button" class="day-swatch" data-day-pick="sat" role="radio" aria-checked="false" aria-label="Saturday Aparajita Slate"><i style="background:#D1DCE8;"></i><span>Sa</span></button>
+              <button type="button" class="day-swatch" data-day-pick="sun" role="radio" aria-checked="false" aria-label="Sunday Jatamansi Mist"><i style="background:#E4DDEC;"></i><span>Su</span></button>
             </div>
           </div>
 
@@ -690,6 +690,8 @@
       <section id="pdpTabOverlay" class="pdp-tab-overlay" aria-hidden="true" aria-label="Product information panel">
 
 
+        <!-- Celestial 4-Corner "Prakat" Light Aura behind the opened scroll drawer -->
+        <div class="pdp-drawer-aura" aria-hidden="true"></div>
         <!-- Rounded Frosted Glass Content Drawer Frame (Pure content inside!) -->
         <div id="pdpOverlayFrame" class="pdp-overlay-frame">
           <div class="pdp-frame-handle-bar" aria-hidden="true"><span class="pdp-overlay-handle"></span></div>
@@ -905,6 +907,8 @@
             <button type="button" class="pdp-ov-tab" data-pdp-tab="ingredients" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg><span data-i18n="navIngredients">Ingredients</span></button>
             <button type="button" class="pdp-ov-tab" data-pdp-tab="reviews" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span data-i18n="navReviews">Reviews</span></button>
             <button type="button" class="pdp-ov-tab" data-pdp-tab="faq" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.5 9a2.6 2.6 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 3.7"></path><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"></circle></svg><span data-i18n="navFaq">FAQ</span></button>
+            <!-- Center-Outward Bi-Directional Attention Progress Bar (Loops center -> left+right) -->
+            <span class="pdp-tabs-pulse-bar" aria-hidden="true"><i></i></span>
           </div>
 
           <div class="pdp-dock-end-slot">
@@ -1269,6 +1273,6 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/step1.js?v=40"></script>
+  <script defer src="js/step1.js?v=41"></script>
 </body>
 </html>
