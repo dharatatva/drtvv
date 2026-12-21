@@ -39,39 +39,46 @@ export async function onRequestPost({ request, env }) {
         const bodyText = String((msg.text && msg.text.body) || "");
         if (!senderPhone || !bodyText) continue;
 
-        // Every inbound message opens a 24-hr FREE Meta Customer Service Window!
+        // Every inbound customer message opens a 24-hr FREE Meta Customer Service Window!
         const waUntil = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-        const codeMatch = bodyText.match(/\b(\d{4})\b/);
+        const keyMatch = bodyText.match(/DHT[-\s]?(\d{4})/i) || bodyText.match(/\b(\d{4})\b/);
 
-        if (codeMatch) {
-          const code = codeMatch[1];
-          const expectedHash = await sha256Hex(`${senderPhone}:whatsapp_reverse:${code}`);
+        if (keyMatch) {
+          const code = keyMatch[1];
+          const keyHash = await sha256Hex(`whatsapp_reverse:${code}`);
+          const legacyHash = await sha256Hex(`${senderPhone}:whatsapp_reverse:${code}`);
+
           const otpRow = await env.DB.prepare(
             `SELECT * FROM customer_otps
-             WHERE identifier = ? AND channel = 'whatsapp_reverse' AND otp_hash = ?
+             WHERE channel = 'whatsapp_reverse'
+               AND (otp_hash = ? OR (identifier = ? AND otp_hash = ?))
+               AND COALESCE(verified_at, '') = ''
              ORDER BY created_at DESC LIMIT 1`
-          ).bind(senderPhone, expectedHash).first();
+          ).bind(keyHash, senderPhone, legacyHash).first();
 
           if (otpRow && new Date(otpRow.expires_at).getTime() >= Date.now()) {
             await env.DB.prepare(
-              "UPDATE customer_otps SET verified_at = datetime('now') WHERE id = ?"
-            ).bind(otpRow.id).run();
+              "UPDATE customer_otps SET identifier = ?, verified_at = datetime('now') WHERE id = ?"
+            ).bind(senderPhone, otpRow.id).run();
 
             const acc = await upsertCustomerAccount(env.DB, {
               phone: senderPhone,
               wa_window_until: waUntil,
             });
-            const greetName = acc && acc.name ? ` ${acc.name.split(/\s+/)[0]} ji` : "";
+            const firstName = acc && acc.name ? `, ${acc.name.split(/\s+/)[0]}` : "";
             await sendWhatsAppReply(
               env,
               msg.from,
-              `Namaste${greetName} 🙏\nWelcome to Dharatatva — Elements of Earth! Your login is verified.\n\nReturn to your browser to track orders, view saved addresses & enjoy 1-tap checkout.`
+              `*DHARATATVA · Elements of Earth*\n\n` +
+              `Namasté${firstName}.\n\n` +
+              `Your private sanctuary session has been verified. Return to your browser to track live orders, manage saved addresses, and reorder your rituals effortlessly.\n\n` +
+              `— Dharatatva Apothecary`
             );
             continue;
           }
         }
 
-        // Update 24-hr window even for general support messages from known customers
+        // Refresh 24-hr free window for any general customer reply
         await env.DB.prepare(
           "UPDATE customer_accounts SET wa_window_until = ?, updated_at = datetime('now') WHERE phone = ?"
         ).bind(waUntil, senderPhone).run();

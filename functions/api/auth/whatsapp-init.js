@@ -7,11 +7,11 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return jsonRes({ ok: false, error: "DB missing" }, 500);
   await ensureAuthSchema(env.DB);
 
-  let b;
-  try { b = await request.json(); } catch { return jsonRes({ ok: false, error: "Invalid JSON" }, 400); }
+  let b = {};
+  try { b = await request.json(); } catch {}
 
-  const phone = cleanPhone(b.phone);
-  if (!phone) return jsonRes({ ok: false, error: "10-digit WhatsApp mobile number daalein." }, 400);
+  // Phone is optional! Meta Webhook automatically returns the sender's verified WhatsApp number.
+  const hintPhone = cleanPhone(b.phone);
 
   const storeWaRaw =
     env.WHATSAPP_BUSINESS_PHONE ||
@@ -20,24 +20,32 @@ export async function onRequestPost({ request, env }) {
   const storeWa = String(storeWaRaw).replace(/\D/g, "") || "919800000000";
 
   const code = generateOtp4();
+  const verifyKey = `DHT-${code}`;
   const pollToken = randomHex(20);
-  const otpHash = await sha256Hex(`${phone}:whatsapp_reverse:${code}`);
+  // Keyed by code so webhook matches seamlessly even if customer didn't type phone first!
+  const otpHash = await sha256Hex(`whatsapp_reverse:${code}`);
   const expIso = new Date(Date.now() + 5 * 60 * 1000).toISOString();
   const id = "wa_" + randomHex(8);
 
   await env.DB.prepare(
     `INSERT INTO customer_otps (id, identifier, channel, otp_hash, poll_token, expires_at)
      VALUES (?, ?, 'whatsapp_reverse', ?, ?, ?)`
-  ).bind(id, phone, otpHash, pollToken, expIso).run();
+  ).bind(id, hintPhone || "pending", otpHash, pollToken, expIso).run();
 
-  const msg = `Namaste Dharatatva 🙏\nPlease verify my login.\nCode: ${code}`;
+  const msg =
+    `Namasté, Dharatatva.\n\n` +
+    `Requesting private access to my Apothecary Sanctuary.\n\n` +
+    `Verification Key: *[ ${verifyKey} ]*\n\n` +
+    `Please authenticate my session.`;
+
   const waUrl = `https://wa.me/${storeWa}?text=${encodeURIComponent(msg)}`;
   const webhookReady = Boolean(env.WHATSAPP_VERIFY_TOKEN && env.WHATSAPP_ACCESS_TOKEN);
 
   return jsonRes({
     ok: true,
-    phone,
+    phone: hintPhone,
     code,
+    verify_key: verifyKey,
     poll_token: pollToken,
     wa_url: waUrl,
     webhook_ready: webhookReady,
