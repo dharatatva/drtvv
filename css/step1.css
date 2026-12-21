@@ -7685,3 +7685,458 @@ body.is-pdp-open .list-caption {
   padding: 10px 2px 2px 2px !important;
   margin-top: 4px;
 }
+/* ==========================================================================
+   V40: 7-DAY BOTANICAL HANDMADE PAPER THEMES + ANCIENT AYURVEDIC TYPOGRAPHY
+   - Zero extra images, zero lag: pure CSS custom properties over existing embossed paper
+   - Philosopher (warm Indian-calligraphy serif) + Cinzel (carved-stone display wordmarks)
+   - Dynamic serrated receipt edge + upward PDP beak + Chrome theme-color harmony
+   ========================================================================== */
+
+:root {
+  --font-serif: "Philosopher", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --font-display: "Cinzel", "Philosopher", Georgia, serif;
+
+  /* Default fallback (Guruvaar · Haldi & Bhojpatra) */
+  --day-paper: #EFE5CC;
+  --day-chrome: #EBE0C4;
+  --day-rgb: 239, 229, 204;
+  --day-deep: #E2D4B3;
+  --day-drawer: #F3EBD4;
+  --day-capsule-base: #DECFA9;
+  --day-capsule-hi: #E7DBBA;
+  --day-capsule-lo: #D4C193;
+  --day-footer-hi: #E5D7B6;
+  --day-footer-lo: #DAC89F;
+  --day-edge-rgb: 112, 74, 28;
+}
+
+/* 1. Somvaar (Monday) — Chandan Mist (Cool Ivory Sandalwood) */
+:root[data-day="mon"] {
+  --day-paper: #ECEAE2;
+  --day-chrome: #E6E2D8;
+  --day-rgb: 236, 234, 226;
+  --day-deep: #DDD8CC;
+  --day-drawer: #EFECE4;
+  --day-capsule-base: #D8D3C6;
+  --day-capsule-hi: #E3DFD4;
+  --day-capsule-lo: #CBC5B5;
+  --day-footer-hi: #DFDBD0;
+  --day-footer-lo: #D3CEBF;
+  --day-edge-rgb: 92, 82, 62;
+}
+
+/* 2. Mangalvaar (Tuesday) — Geru & Kumkum Tint (Soft Warm Terracotta-Sand) */
+:root[data-day="tue"] {
+  --day-paper: #EFE1D4;
+  --day-chrome: #EBDDD0;
+  --day-rgb: 239, 225, 212;
+  --day-deep: #E2D0C0;
+  --day-drawer: #F3E7DC;
+  --day-capsule-base: #DECAB7;
+  --day-capsule-hi: #E7D6C5;
+  --day-capsule-lo: #D2BA9F;
+  --day-footer-hi: #E5D4C4;
+  --day-footer-lo: #DAC4B0;
+  --day-edge-rgb: 126, 68, 38;
+}
+
+/* 3. Budhvaar (Wednesday) — Neem & Tulsi Sage (Fresh Botanical Olive-Parchment) */
+:root[data-day="wed"] {
+  --day-paper: #E4EADB;
+  --day-chrome: #DFE5D5;
+  --day-rgb: 228, 234, 219;
+  --day-deep: #D5DEC9;
+  --day-drawer: #E9EFE1;
+  --day-capsule-base: #CED7C1;
+  --day-capsule-hi: #DAE2CE;
+  --day-capsule-lo: #BFC9B0;
+  --day-footer-hi: #D8E0CD;
+  --day-footer-lo: #CBD5BC;
+  --day-edge-rgb: 66, 86, 52;
+}
+
+/* 4. Guruvaar (Thursday) — Haldi & Bhojpatra Gold (Classic Sunehra Antique) */
+:root[data-day="thu"] {
+  --day-paper: #EFE5CC;
+  --day-chrome: #EBE0C4;
+  --day-rgb: 239, 229, 204;
+  --day-deep: #E2D4B3;
+  --day-drawer: #F3EBD4;
+  --day-capsule-base: #DECFA9;
+  --day-capsule-hi: #E7DBBA;
+  --day-capsule-lo: #D4C193;
+  --day-footer-hi: #E5D7B6;
+  --day-footer-lo: #DAC89F;
+  --day-edge-rgb: 118, 78, 26;
+}
+
+/* 5. Shukravaar (Friday) — Gulab & Sandal Cream (Soft Muted Rose-Sand) */
+:root[data-day="fri"] {
+  --day-paper: #F1E4DD;
+  --day-chrome: #ECDFD7;
+  --day-rgb: 241, 228, 221;
+  --day-deep: #E3D2C8;
+  --day-drawer: #F4EAE4;
+  --day-capsule-base: #DFCBC0;
+  --day-capsule-hi: #E8D7CE;
+  --day-capsule-lo: #D4BCB0;
+  --day-footer-hi: #E6D6CC;
+  --day-footer-lo: #DAC5B9;
+  --day-edge-rgb: 118, 66, 56;
+}
+
+/* 6. Shanivaar (Saturday) — Khus & Aged Bark (Grounded Vetiver Heritage) */
+:root[data-day="sat"] {
+  --day-paper: #E6DDD0;
+  --day-chrome: #E0D7C8;
+  --day-rgb: 230, 221, 208;
+  --day-deep: #D6CBB9;
+  --day-drawer: #EAE3D7;
+  --day-capsule-base: #D2C5B3;
+  --day-capsule-hi: #DDD2C2;
+  --day-capsule-lo: #C4B5A0;
+  --day-footer-hi: #DAD0C0;
+  --day-footer-lo: #CEC1AE;
+  --day-edge-rgb: 98, 66, 36;
+}
+
+/* 7. Ravivaar (Sunday) — Sunlit Khadi (Bright Airy Raw Linen) */
+:root[data-day="sun"] {
+  --day-paper: #F2EAD8;
+  --day-chrome: #EEE5D1;
+  --day-rgb: 242, 234, 216;
+  --day-deep: #E5D9C0;
+  --day-drawer: #F6F0E1;
+  --day-capsule-base: #E1D5B9;
+  --day-capsule-hi: #EAE0C8;
+  --day-capsule-lo: #D6C7A5;
+  --day-footer-hi: #E8DEC6;
+  --day-footer-lo: #DDD0B2;
+  --day-edge-rgb: 112, 76, 32;
+}
+
+/* Sync root paper tokens with active day */
+:root[data-day] {
+  --paper: var(--day-chrome);
+  --paper-surface: var(--day-paper);
+  --paper-deep: var(--day-deep);
+}
+
+html, body {
+  background-color: var(--day-chrome) !important;
+  transition: background-color 0.35s ease;
+}
+
+/* 1. APPLY DAILY PAPER TONE SEAMLESSLY ACROSS ALL TEXTURED SURFACES */
+.ribbon-viewport,
+.list-viewport {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.72) 0%, rgba(var(--day-rgb), 0.18) 3.8%, rgba(var(--day-rgb), 0) 8%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.24) 0%, rgba(var(--day-edge-rgb), 0.09) 8%, transparent 21%, transparent 79%, rgba(var(--day-edge-rgb), 0.09) 92%, rgba(var(--day-edge-rgb), 0.24) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.22) 0%, rgba(var(--day-edge-rgb), 0.08) 13%, transparent 30%),
+    radial-gradient(ellipse 34% 16% at 0% 0%, rgba(var(--day-edge-rgb), 0.13) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 16% at 100% 0%, rgba(var(--day-edge-rgb), 0.13) 0%, transparent 72%),
+    radial-gradient(ellipse 72% 58% at 50% 45%, rgba(255, 252, 244, 0.42) 0%, rgba(var(--day-rgb), 0.14) 60%, rgba(var(--day-edge-rgb), 0.13) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  box-shadow:
+    inset 26px 0 46px -22px rgba(var(--day-edge-rgb), 0.32),
+    inset -26px 0 46px -22px rgba(var(--day-edge-rgb), 0.32),
+    inset 0 -30px 52px -24px rgba(var(--day-edge-rgb), 0.28);
+  transition: background-color 0.35s ease, transform 0.38s var(--ease-silk), opacity 0.34s ease;
+}
+
+.loader-overlay {
+  background-color: var(--day-chrome) !important;
+}
+.loader-wash {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.68) 0%, rgba(var(--day-rgb), 0) 8%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.22) 0%, rgba(var(--day-edge-rgb), 0.08) 9%, transparent 22%, transparent 78%, rgba(var(--day-edge-rgb), 0.08) 91%, rgba(var(--day-edge-rgb), 0.22) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.20) 0%, transparent 28%),
+    radial-gradient(circle at 50% 46%, rgba(255, 252, 244, 0.46) 0%, rgba(var(--day-edge-rgb), 0.14) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+}
+
+.list-reel-layer,
+.pdp-reel-layer,
+.pdp-slide-item.is-editorial-slide {
+  background-color: var(--day-paper) !important;
+}
+
+/* Edge fades & readability halos matched 1:1 to today's paper RGB */
+.edge-fade-top {
+  background: linear-gradient(180deg, rgba(var(--day-rgb), 0.68) 0%, rgba(var(--day-rgb), 0.24) 48%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.edge-fade-bottom {
+  background:
+    radial-gradient(ellipse 58% 68% at 50% 72%, rgba(var(--day-rgb), 0.88) 0%, rgba(var(--day-rgb), 0.46) 50%, rgba(var(--day-rgb), 0) 84%),
+    linear-gradient(0deg, rgba(var(--day-rgb), 0.44) 0%, rgba(var(--day-rgb), 0.14) 28%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.list-top-scrim {
+  background: linear-gradient(180deg, rgba(var(--day-rgb), 0.74) 0%, rgba(var(--day-rgb), 0.28) 52%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.list-bottom-scrim {
+  background:
+    radial-gradient(ellipse 64% 72% at 50% 72%, rgba(var(--day-rgb), 0.90) 0%, rgba(var(--day-rgb), 0.54) 50%, rgba(var(--day-rgb), 0) 84%),
+    linear-gradient(0deg, rgba(var(--day-rgb), 0.76) 0%, rgba(var(--day-rgb), 0.42) 38%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.list-ayurveda-center-veil {
+  background: radial-gradient(ellipse 54% 62% at 50% 62%, rgba(var(--day-rgb), 0.66) 0%, rgba(var(--day-rgb), 0.24) 50%, rgba(var(--day-rgb), 0) 84%) !important;
+}
+.ribbon-card {
+  background-color: var(--day-deep);
+}
+.ribbon-card::after {
+  background: rgba(var(--day-rgb), var(--card-veil, 0)) !important;
+}
+.grid-caption .caption-title,
+.grid-caption .caption-sale,
+.grid-caption .caption-mrp,
+.caption-title {
+  text-shadow: 0 1px 12px rgba(var(--day-rgb), 0.98), 0 0 22px rgba(var(--day-rgb), 0.92);
+}
+.dock-bare-btn {
+  filter: drop-shadow(0 0 5px rgba(var(--day-rgb), 0.98)) drop-shadow(0 1px 2px rgba(var(--day-rgb), 0.98));
+}
+.dock-bare-cat,
+.dock-sound-btn {
+  filter: drop-shadow(0 0 5px rgba(var(--day-rgb), 0.96));
+}
+
+/* PDP Page, Drawer, Lightbox & Persistent Bottom Tab Capsule */
+.pdp-page {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.22) 0%, rgba(var(--day-edge-rgb), 0.08) 8%, transparent 21%, transparent 79%, rgba(var(--day-edge-rgb), 0.08) 92%, rgba(var(--day-edge-rgb), 0.22) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.22) 0%, rgba(var(--day-edge-rgb), 0.08) 12%, transparent 28%),
+    radial-gradient(ellipse 76% 52% at 50% 82%, rgba(255, 252, 244, 0.40) 0%, rgba(var(--day-rgb), 0.12) 60%, rgba(var(--day-edge-rgb), 0.13) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+}
+.pdp-ambient-wash {
+  background: linear-gradient(180deg, rgba(var(--day-rgb), 0.26) 0%, rgba(var(--day-rgb), 0.14) 64%, rgba(var(--day-rgb), 0.20) 100%) !important;
+}
+.pdp-media-top-veil {
+  background: linear-gradient(180deg, rgba(var(--day-rgb), 0.68) 0%, rgba(var(--day-rgb), 0.20) 54%, rgba(var(--day-rgb), 0) 100%) !important;
+}
+.pdp-overlay-frame,
+.dt-rev-lightbox {
+  background-color: var(--day-drawer) !important;
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.18) 0%, rgba(var(--day-edge-rgb), 0.06) 8%, transparent 20%, transparent 80%, rgba(var(--day-edge-rgb), 0.06) 92%, rgba(var(--day-edge-rgb), 0.18) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.16) 0%, transparent 22%),
+    radial-gradient(ellipse 78% 64% at 50% 42%, rgba(255, 252, 244, 0.42) 0%, rgba(var(--day-rgb), 0.10) 64%, rgba(var(--day-edge-rgb), 0.11) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+}
+.dt-ms-num {
+  background: var(--day-drawer) !important;
+}
+.dt-rc-author-pill {
+  background: rgba(var(--day-rgb), 0.72) !important;
+}
+.dt-rc-media-slide.is-editorial-slide {
+  background-color: var(--day-paper) !important;
+}
+
+.pdp-bottom-tab-dock .pdp-overlay-tabs,
+.pdp-ov-close {
+  background-color: var(--day-capsule-base) !important;
+  background-image:
+    linear-gradient(180deg, var(--day-capsule-hi) 0%, var(--day-capsule-lo) 100%),
+    var(--paper-grain),
+    var(--paper-mottle) !important;
+}
+.dt-ov-curved-notch.is-upward svg path:first-child {
+  fill: var(--day-capsule-hi) !important;
+}
+
+/* Menu, Account, Cart, Category Popup & Editorial Policy Sheets */
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel,
+.info-page-sheet,
+.parchment-sheet,
+.cat-popup {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.20) 0%, rgba(var(--day-edge-rgb), 0.07) 9%, transparent 21%, transparent 79%, rgba(var(--day-edge-rgb), 0.07) 91%, rgba(var(--day-edge-rgb), 0.20) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.18) 0%, rgba(var(--day-edge-rgb), 0.06) 11%, transparent 25%),
+    radial-gradient(ellipse 76% 62% at 50% 44%, rgba(255, 252, 244, 0.40) 0%, rgba(var(--day-rgb), 0.12) 62%, rgba(var(--day-edge-rgb), 0.12) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+}
+
+/* Cart & Checkout Zigzag Footer Dynamically Synced to Today's Paper Shade! */
+.cart-sheet-footer {
+  background-color: var(--day-footer-hi) !important;
+  background-image:
+    var(--paper-grain),
+    linear-gradient(180deg, var(--day-footer-hi) 0%, var(--day-footer-lo) 100%) !important;
+}
+.cart-sheet-footer::before {
+  background-image: none !important;
+  background-color: var(--day-footer-hi) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9' viewBox='0 0 16 9'%3E%3Cpolygon points='0,9 8,1.5 16,9' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9' viewBox='0 0 16 9'%3E%3Cpolygon points='0,9 8,1.5 16,9' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: left bottom;
+  mask-position: left bottom;
+  -webkit-mask-size: 16px 9px;
+  mask-size: 16px 9px;
+  filter: drop-shadow(0 -1px 0 rgba(64, 42, 20, 0.24));
+}
+
+/* 2. ANCIENT & AYURVEDIC TYPOGRAPHY REFINEMENT (Philosopher + Cinzel) */
+.header-wordmark,
+.loader-wordmark,
+.bg-cat-word,
+.dt-det-brace-title,
+.dt-mono-title {
+  font-family: var(--font-display) !important;
+}
+.header-wordmark {
+  letter-spacing: 2.8px;
+  font-weight: 700;
+}
+.loader-wordmark {
+  letter-spacing: 4.5px;
+  font-weight: 700;
+}
+.bg-cat-word {
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.dt-det-brace-title {
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+.dt-mono-title {
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+.caption-title,
+.pdp-info-name,
+.menu-nav-label,
+.sheet-head h3,
+.dt-page-hero h4 {
+  font-family: var(--font-serif) !important;
+  letter-spacing: 0.15px;
+}
+
+/* 3. COMPACT 7-DAY BOTANICAL PAPER PREVIEW STRIP INSIDE MENU DRAWER */
+.menu-day-strip {
+  padding: 10px 6px 2px 6px;
+  border-top: 1px dashed rgba(56, 42, 26, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.menu-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.menu-day-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.menu-day-title strong {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.menu-day-title em {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menu-day-auto {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--ink-soft);
+  border: 1px solid rgba(56, 42, 26, 0.26);
+  background: rgba(255, 252, 245, 0.42);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+.menu-day-auto.is-active {
+  background: var(--forest-deep);
+  color: #FAF6ED;
+  border-color: var(--forest-deep);
+}
+.menu-day-auto:active { transform: scale(0.92); }
+
+.menu-day-swatches {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.day-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 0;
+  border-radius: 10px;
+  transition: transform 0.12s ease;
+}
+.day-swatch:active { transform: scale(0.90); }
+.day-swatch i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: block;
+  border: 1.5px solid rgba(56, 42, 26, 0.28);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.65), 0 2px 5px -2px rgba(34, 24, 12, 0.22);
+  transition: transform 0.20s var(--ease-silk), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.day-swatch span {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+.day-swatch.is-active i {
+  transform: scale(1.14);
+  border: 2px solid var(--forest-deep);
+  box-shadow: 0 0 0 2.5px rgba(26, 40, 28, 0.18), 0 4px 10px -3px rgba(26, 40, 28, 0.32);
+}
+.day-swatch.is-active span {
+  color: var(--forest-deep);
+  font-weight: 800;
+}
