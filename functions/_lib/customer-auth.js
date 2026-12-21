@@ -1,3 +1,5 @@
+import { buildAuthOtpEmail } from "./email-templates.js";
+
 /**
  * Dharatatva v46 — Shared Customer Auth, OTP, Reverse-WhatsApp & Address Helpers
  * - Zero npm dependencies (Web Crypto API native to Cloudflare Workers/Pages)
@@ -386,25 +388,12 @@ export async function upsertCustomerAddress(db, account, input) {
   return id;
 }
 
-export async function sendEmailOtp(env, toEmail, otpCode) {
-  const brand = "Dharatatva";
+export async function sendTransactionalEmail(env, { to, subject, html, text }) {
+  const toEmail = cleanEmail(to);
+  if (!toEmail) return { provider: "none", sent: false };
+
   const fromEmail = env.EMAIL_FROM || "care@dharatatva.in";
-  const fromName = env.EMAIL_FROM_NAME || "Dharatatva Apothecary";
-  const subject = `Namaste! Your ${brand} code is ${otpCode}`;
-  const html = `
-    <div style="font-family:Georgia,serif;max-width:460px;margin:0 auto;padding:24px;background:#F3EFE4;border:1px solid #D9CEB8;border-radius:16px;color:#1C140C;">
-      <p style="margin:0 0 8px 0;font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#845526;font-family:Arial,sans-serif;font-weight:700;">DHARATATVA · ELEMENTS OF EARTH</p>
-      <h2 style="margin:0 0 12px 0;font-size:22px;font-weight:700;">Namaste 🙏</h2>
-      <p style="margin:0 0 16px 0;font-size:14.5px;line-height:1.55;color:#3D3022;font-family:Arial,sans-serif;">
-        Use this 4-digit code to sign in to your Dharatatva account:
-      </p>
-      <div style="text-align:center;padding:14px 18px;background:#FAF6ED;border:1.5px dashed #2D4030;border-radius:12px;font-size:30px;font-weight:800;letter-spacing:10px;color:#1A281C;font-family:Arial,sans-serif;">
-        ${otpCode}
-      </div>
-      <p style="margin:14px 0 0 0;font-size:12px;color:#5C4A36;font-family:Arial,sans-serif;">
-        Valid for 5 minutes. If you didn't request this, you can safely ignore it.
-      </p>
-    </div>`;
+  const fromName = env.EMAIL_FROM_NAME || "Dharatatva - Elements of Earth";
 
   // Option 1: Brevo Free Tier (300 emails/day free — env.BREVO_API_KEY)
   if (env.BREVO_API_KEY) {
@@ -419,11 +408,12 @@ export async function sendEmailOtp(env, toEmail, otpCode) {
         to: [{ email: toEmail }],
         subject,
         htmlContent: html,
+        textContent: text || undefined,
       }),
     });
     if (!r.ok) {
       const txt = await r.text().catch(() => "");
-      throw new Error(`Brevo email error (${r.status}): ${txt.slice(0, 120)}`);
+      throw new Error(`Email service error (${r.status}): ${txt.slice(0, 120)}`);
     }
     return { provider: "brevo", sent: true };
   }
@@ -441,16 +431,50 @@ export async function sendEmailOtp(env, toEmail, otpCode) {
         to: [toEmail],
         subject,
         html,
+        text: text || undefined,
       }),
     });
     if (!r.ok) {
       const txt = await r.text().catch(() => "");
-      throw new Error(`Resend email error (${r.status}): ${txt.slice(0, 120)}`);
+      throw new Error(`Email service error (${r.status}): ${txt.slice(0, 120)}`);
     }
     return { provider: "resend", sent: true };
   }
 
+  // Option 3: Free Gmail Google Apps Script Webhook (₹0 · Zero DNS required!)
+  if (env.EMAIL_WEBHOOK_URL) {
+    const r = await fetch(env.EMAIL_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret: env.EMAIL_WEBHOOK_SECRET || "",
+        to: toEmail,
+        subject,
+        html,
+        text: text || "",
+      }),
+    });
+    if (!r.ok) {
+      throw new Error(`Email bridge error (${r.status})`);
+    }
+    return { provider: "gmail_bridge", sent: true };
+  }
+
   return { provider: "none", sent: false };
+}
+
+export async function sendEmailOtp(env, toEmail, otpCode, recipientName = "", siteUrl = "") {
+  const tpl = buildAuthOtpEmail({
+    otpCode,
+    recipientName,
+    siteUrl: siteUrl || env.SITE_URL || "https://drtvv.pages.dev",
+  });
+  return sendTransactionalEmail(env, {
+    to: toEmail,
+    subject: tpl.subject,
+    html: tpl.html,
+    text: tpl.text,
+  });
 }
 
 export async function sendWhatsAppReply(env, toPhoneWithCc, textBody) {
