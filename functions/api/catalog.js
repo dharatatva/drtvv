@@ -15,6 +15,8 @@ const PUBLIC_SETTING_KEYS = new Set([
   "care_email",
   "pages_json",
   "paper_theme_mode",
+  "google_client_id",
+  "whatsapp_auth_number",
 ]);
 
 export async function onRequestGet({ env }) {
