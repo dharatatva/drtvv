@@ -8140,3 +8140,391 @@ html, body {
   color: var(--forest-deep);
   font-weight: 800;
 }
+/* ==========================================================================
+   V41 VISUAL PRECISION UPGRADE:
+   1. Prominent, Unmistakably Distinct 7-Day Botanical Handmade Paper Palette
+      (Fixes Mon/Thu/Sat/Sun blending into normal beige while keeping pure luxury)
+   2. Compact, Tight, Borderless & Background-Free PDP Bottom Tabs (Same size open & closed!)
+   3. Center-Outward Bi-Directional Looping Attention Progress Line under the 4 Tabs
+   4. Divine "Prakat" Golden Light / Ujala Aura Glowing from All 4 Edges & Corners of Opened Drawer
+   ========================================================================== */
+
+/* ---- 1. UPGRADED 7 DISTINCT BOTANICAL HANDMADE PAPER SHADES ---- */
+
+/* 1. Somvaar (Monday) — Chandan & Mogra Ivory (Crisp, Brightest Clean Ivory-Pearl) */
+:root[data-day="mon"] {
+  --day-paper: #F5F4EE;
+  --day-chrome: #F0EFE8;
+  --day-rgb: 245, 244, 238;
+  --day-deep: #E5E3DA;
+  --day-drawer: #F8F7F2;
+  --day-capsule-base: #E4E2D8;
+  --day-capsule-hi: #ECEAE2;
+  --day-capsule-lo: #DAD7CB;
+  --day-footer-hi: #EAE8DF;
+  --day-footer-lo: #DFDDD2;
+  --day-edge-rgb: 86, 90, 94;
+}
+
+/* 2. Mangalvaar (Tuesday) — Geru & Kumkum Clay (Rich Warm Terracotta-Sand) */
+:root[data-day="tue"] {
+  --day-paper: #EED0B8;
+  --day-chrome: #E8C6AC;
+  --day-rgb: 238, 208, 184;
+  --day-deep: #DFBC9F;
+  --day-drawer: #F3DAC6;
+  --day-capsule-base: #DDB79A;
+  --day-capsule-hi: #E7C6AC;
+  --day-capsule-lo: #D0A686;
+  --day-footer-hi: #E4C1A6;
+  --day-footer-lo: #D7AE8E;
+  --day-edge-rgb: 142, 66, 28;
+}
+
+/* 3. Budhvaar (Wednesday) — Neem & Tulsi Sage (Fresh Botanical Leaf Green) */
+:root[data-day="wed"] {
+  --day-paper: #D6E4CA;
+  --day-chrome: #CFE0C3;
+  --day-rgb: 214, 228, 202;
+  --day-deep: #C4D6B6;
+  --day-drawer: #DFECD4;
+  --day-capsule-base: #BFD2B1;
+  --day-capsule-hi: #CDDEC0;
+  --day-capsule-lo: #AFC59F;
+  --day-footer-hi: #C8D9BA;
+  --day-footer-lo: #B8CCA8;
+  --day-edge-rgb: 54, 84, 44;
+}
+
+/* 4. Guruvaar (Thursday) — Haldi & Bhojpatra Gold (Unmistakable Warm Sunehra Haldi) */
+:root[data-day="thu"] {
+  --day-paper: #F2DEA0;
+  --day-chrome: #EDD693;
+  --day-rgb: 242, 222, 160;
+  --day-deep: #E5CD84;
+  --day-drawer: #F6E6B4;
+  --day-capsule-base: #E2C87B;
+  --day-capsule-hi: #ECD592;
+  --day-capsule-lo: #D5B865;
+  --day-footer-hi: #E8D189;
+  --day-footer-lo: #DCBF6F;
+  --day-edge-rgb: 142, 92, 16;
+}
+
+/* 5. Shukravaar (Friday) — Gulab & Kamal Blush (Distinct Soft Rose-Lotus Paper) */
+:root[data-day="fri"] {
+  --day-paper: #EED2D7;
+  --day-chrome: #E9C8CE;
+  --day-rgb: 238, 210, 215;
+  --day-deep: #DFBEC4;
+  --day-drawer: #F3DCE0;
+  --day-capsule-base: #DDB9C0;
+  --day-capsule-hi: #E8C7CD;
+  --day-capsule-lo: #D1A8B0;
+  --day-footer-hi: #E4C2C8;
+  --day-footer-lo: #D7B0B7;
+  --day-edge-rgb: 136, 58, 66;
+}
+
+/* 6. Shanivaar (Saturday) — Aparajita Indigo-Slate (Royal Dusty Blue-Slate Handmade Paper) */
+:root[data-day="sat"] {
+  --day-paper: #D1DCE8;
+  --day-chrome: #C8D5E3;
+  --day-rgb: 209, 220, 232;
+  --day-deep: #BFCEDA;
+  --day-drawer: #DCE5EF;
+  --day-capsule-base: #B9C7D6;
+  --day-capsule-hi: #C8D4E1;
+  --day-capsule-lo: #A8B8C9;
+  --day-footer-hi: #C3D0DE;
+  --day-footer-lo: #B2C2D3;
+  --day-edge-rgb: 48, 68, 102;
+}
+
+/* 7. Ravivaar (Sunday) — Jatamansi & Lotus Mist (Serene Soft Herbal Lavender-Parchment) */
+:root[data-day="sun"] {
+  --day-paper: #E4DDEC;
+  --day-chrome: #DED6E7;
+  --day-rgb: 228, 221, 236;
+  --day-deep: #D4CAE0;
+  --day-drawer: #ECE6F2;
+  --day-capsule-base: #CFC5DC;
+  --day-capsule-hi: #DBD3E6;
+  --day-capsule-lo: #C1B5D1;
+  --day-footer-hi: #D8CFE3;
+  --day-footer-lo: #C9BDD7;
+  --day-edge-rgb: 92, 68, 118;
+}
+
+/* Soften central white overlay slightly so each day's natural botanical tint stays clearly visible across the screen */
+.ribbon-viewport,
+.list-viewport {
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.72) 0%, rgba(var(--day-rgb), 0.16) 3.8%, rgba(var(--day-rgb), 0) 8%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.28) 0%, rgba(var(--day-edge-rgb), 0.10) 8%, transparent 21%, transparent 79%, rgba(var(--day-edge-rgb), 0.10) 92%, rgba(var(--day-edge-rgb), 0.28) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.24) 0%, rgba(var(--day-edge-rgb), 0.08) 13%, transparent 30%),
+    radial-gradient(ellipse 34% 16% at 0% 0%, rgba(var(--day-edge-rgb), 0.15) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 16% at 100% 0%, rgba(var(--day-edge-rgb), 0.15) 0%, transparent 72%),
+    radial-gradient(ellipse 72% 58% at 50% 45%, rgba(255, 253, 248, 0.26) 0%, rgba(var(--day-rgb), 0.10) 60%, rgba(var(--day-edge-rgb), 0.14) 100%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+}
+
+/* ---- 2. COMPACT, TIGHT, BORDERLESS & BACKGROUND-FREE PDP BOTTOM TABS (SAME SIZE OPEN & CLOSED!) ---- */
+.pdp-bottom-tab-dock {
+  padding: 2px 12px 4px 12px !important;
+}
+
+.pdp-bottom-tab-dock .pdp-overlay-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Zero outer pill background, zero border, zero shadow — compact tight width in BOTH closed & open states! */
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  position: relative;
+  flex: 0 1 auto !important;
+  width: fit-content !important;
+  max-width: calc(100% - 46px);
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 2px !important;
+  padding: 2px 0 6px 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* Compact Individual Tab Buttons — Exact Same Tight Size When Closed AND When Drawer Is Open! */
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  flex: 0 0 auto !important;
+  height: 27px !important;
+  padding: 0 7px !important;
+  gap: 3px !important;
+  border-radius: 999px !important;
+  font-size: 9.8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1px !important;
+  color: #2A1E13 !important;
+  opacity: 0.86 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.20s ease, color 0.20s ease, opacity 0.20s ease, transform 0.12s ease !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico {
+  width: 11px !important;
+  height: 11px !important;
+  color: var(--forest-deep);
+}
+
+/* Highlighted Active Tab When Drawer Opens (Matches exact same compact size — zero stretching!) */
+.pdp-bottom-tab-dock .pdp-ov-tab.is-active {
+  opacity: 1 !important;
+  background: var(--forest-deep) !important;
+  color: #FAF3E3 !important;
+  box-shadow: 0 5px 14px -4px rgba(18, 30, 20, 0.56) !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab.is-active .pdp-tab-ico {
+  color: #FAF3E3 !important;
+}
+/* Dim inactive tabs subtly while reading so active tab stands out */
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-ov-tab:not(.is-active) {
+  opacity: 0.56 !important;
+}
+
+@media (max-width: 375px) {
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 5.5px !important;
+    font-size: 9.2px !important;
+    gap: 2.5px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico {
+    width: 10.5px !important;
+    height: 10.5px !important;
+  }
+}
+
+/* Sleek Matching Dark Upward Pointer Beak right over the highlighted Active Tab! */
+.dt-ov-curved-notch.is-upward {
+  top: -7.5px !important;
+  width: 22px !important;
+  height: 8px !important;
+  margin-left: -11px !important;
+  filter: drop-shadow(0 -2px 5px rgba(255, 224, 146, 0.45)) !important;
+}
+.dt-ov-curved-notch.is-upward svg {
+  width: 22px !important;
+  height: 8px !important;
+}
+.dt-ov-curved-notch.is-upward svg path:first-child {
+  fill: var(--forest-deep) !important;
+}
+.dt-ov-curved-notch.is-upward svg path:last-child {
+  stroke: rgba(255, 240, 198, 0.55) !important;
+}
+
+/* ---- 3. CENTER-OUTWARD BI-DIRECTIONAL LOOPING ATTENTION PROGRESS LINE UNDER ALL 4 TABS ---- */
+.pdp-tabs-pulse-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 99px;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(56, 42, 26, 0.10);
+  transition: opacity 0.22s ease;
+}
+.pdp-tabs-pulse-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 99px;
+  transform-origin: center center;
+  background: linear-gradient(
+    90deg,
+    rgba(156, 107, 59, 0.18) 0%,
+    #A9742A 26%,
+    var(--forest-deep) 50%,
+    #A9742A 74%,
+    rgba(156, 107, 59, 0.18) 100%
+  );
+  will-change: transform, opacity;
+  animation: dtCenterOutPulse 2.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+@keyframes dtCenterOutPulse {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  12% {
+    transform: scaleX(0.14);
+    opacity: 0.95;
+  }
+  64% {
+    transform: scaleX(1);
+    opacity: 0.92;
+  }
+  84% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+/* Hide the attention pulse bar once the user taps a tab & drawer opens */
+.pdp-page.is-tab-open .pdp-tabs-pulse-bar {
+  opacity: 0 !important;
+}
+.pdp-page.is-tab-open .pdp-tabs-pulse-bar i {
+  animation-play-state: paused;
+}
+
+/* Compact Explore Cue sitting cleanly closer to the compact tab bar */
+.pdp-explore-cue {
+  padding-top: 2px !important;
+  padding-left: 1px !important;
+}
+
+/* Compact Close × button matching the tighter bottom bar */
+.pdp-dock-end-slot {
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  height: 34px !important;
+}
+.pdp-dock-sound,
+.pdp-dock-close {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+/* ---- 4. DIVINE "PRAKAT" CELESTIAL LIGHT / UJALA AURA AROUND ALL 4 EDGES & CORNERS OF OPENED DRAWER ---- */
+/* Warm dusk contrast behind opened drawer so the golden light visibly radiates like an ancient scroll revelation! */
+.pdp-page.is-tab-open .pdp-media-frame {
+  transform: scale(1.03);
+  filter: blur(18px) brightness(0.68) saturate(0.88) !important;
+  opacity: 0.78 !important;
+}
+.pdp-page.is-tab-open .pdp-ambient-wash {
+  background: radial-gradient(
+    ellipse 86% 74% at 50% 46%,
+    rgba(255, 228, 154, 0.22) 0%,
+    rgba(24, 18, 12, 0.34) 72%,
+    rgba(18, 14, 9, 0.44) 100%
+  ) !important;
+}
+
+/* Give left, right, top & bottom corners breathing room so the glowing halo never clips at screen edges */
+.pdp-tab-overlay {
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 6px) !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow: visible !important;
+}
+
+/* 4-Corner & 4-Edge Celestial Golden Aura Layer sitting right behind #pdpOverlayFrame */
+.pdp-drawer-aura {
+  position: absolute;
+  inset: -14px;
+  z-index: 0;
+  border-radius: 38px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.95);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 240, 184, 0.88) 0%, rgba(242, 192, 92, 0.36) 28%, transparent 56%),
+    radial-gradient(circle at 100% 0%, rgba(255, 240, 184, 0.88) 0%, rgba(242, 192, 92, 0.36) 28%, transparent 56%),
+    radial-gradient(circle at 0% 100%, rgba(255, 240, 184, 0.88) 0%, rgba(242, 192, 92, 0.36) 28%, transparent 56%),
+    radial-gradient(circle at 100% 100%, rgba(255, 240, 184, 0.88) 0%, rgba(242, 192, 92, 0.36) 28%, transparent 56%),
+    radial-gradient(ellipse 96% 94% at 50% 50%, rgba(255, 232, 162, 0.48) 54%, rgba(235, 178, 72, 0.24) 82%, transparent 100%);
+  filter: blur(12px);
+  will-change: opacity, transform;
+  transition: opacity 0.42s ease, transform 0.50s var(--ease-silk);
+}
+.pdp-page.is-tab-open .pdp-drawer-aura {
+  opacity: 1;
+  transform: scale(1);
+  animation: dtPrakatRadiance 3.8s ease-in-out 0.35s infinite alternate;
+}
+@keyframes dtPrakatRadiance {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.018);
+  }
+}
+
+/* Luminous Golden Rim + Inner Warm Edge Glow on the Drawer Frame Itself (All 4 Sides & Corners!) */
+.pdp-overlay-frame {
+  position: relative;
+  z-index: 2;
+}
+.pdp-page.is-tab-open .pdp-overlay-frame {
+  border: 1.2px solid rgba(255, 248, 224, 0.94) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 242, 196, 0.65),
+    0 0 18px 2px rgba(255, 226, 146, 0.72),
+    0 0 42px 6px rgba(232, 178, 74, 0.44),
+    0 18px 36px -14px rgba(26, 18, 8, 0.36),
+    inset 0 0 20px 1px rgba(255, 244, 206, 0.56),
+    inset 18px 0 30px -18px rgba(var(--day-edge-rgb), 0.22),
+    inset -18px 0 30px -18px rgba(var(--day-edge-rgb), 0.22) !important;
+}
