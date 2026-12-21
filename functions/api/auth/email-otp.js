@@ -19,7 +19,7 @@ export async function onRequestPost({ request, env }) {
     if (acc && acc.email) email = cleanEmail(acc.email);
   }
   if (!email) {
-    return jsonRes({ ok: false, error: "Valid email address daalein." }, 400);
+    return jsonRes({ ok: false, error: "Please enter a valid email address." }, 400);
   }
 
   // Rate limit: 45 seconds cooldown per email
@@ -45,7 +45,11 @@ export async function onRequestPost({ request, env }) {
   ).bind(id, email, otpHash, expIso).run();
 
   try {
-    const mailRes = await sendEmailOtp(env, email, otp);
+    const existingPatron = await env.DB.prepare(
+      "SELECT name FROM customer_accounts WHERE email = ? LIMIT 1"
+    ).bind(email).first().catch(() => null);
+    const siteOrigin = new URL(request.url).origin;
+    const mailRes = await sendEmailOtp(env, email, otp, (existingPatron && existingPatron.name) || "", siteOrigin);
     if (!mailRes.sent) {
       // Helpful setup notice when BREVO_API_KEY / RESEND_API_KEY not yet set in Cloudflare env
       const allowDemo = String(env.AUTH_DEMO_OTP || "") === "1";
@@ -56,11 +60,11 @@ export async function onRequestPost({ request, env }) {
         demo_otp: allowDemo ? otp : undefined,
         message: allowDemo
           ? `Test OTP: ${otp} (Email provider key not set yet)`
-          : "Email API key (BREVO_API_KEY ya RESEND_API_KEY) Cloudflare settings mein add karein.",
+          : "Email service is not configured yet. Add BREVO_API_KEY, RESEND_API_KEY, or EMAIL_WEBHOOK_URL in Cloudflare settings.",
       });
     }
     return jsonRes({ ok: true, sent: true, email });
   } catch (err) {
-    return jsonRes({ ok: false, error: err.message || "Email bhejne mein error aaya." }, 500);
+    return jsonRes({ ok: false, error: err.message || "Unable to send verification email right now." }, 500);
   }
 }
