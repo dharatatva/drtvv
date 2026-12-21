@@ -10337,3 +10337,133 @@ html, body {
   color: var(--ink-muted);
   margin-right: 2px;
 }
+/* ==========================================================================
+   V46.2 AUTH DRAWER UX POLISH:
+   1. In-Place Expanding Email Pill Smoothly Covering Google (Single Row Morph!)
+   2. Clean Luxury Waiting Card for Direct 1-Tap WhatsApp Verification (DHT-XXXX)
+   ========================================================================== */
+.auth-alt-row {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+}
+.auth-google-tile {
+  flex: 1 1 50%;
+  min-width: 0;
+  overflow: hidden;
+  transition: flex-basis 0.30s var(--ease-silk), opacity 0.20s ease, padding 0.28s var(--ease-silk), margin 0.28s var(--ease-silk), border-width 0.20s ease;
+}
+.auth-email-morph {
+  flex: 1 1 50%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  transition: flex-basis 0.30s var(--ease-silk);
+}
+.auth-email-trigger {
+  width: 100%;
+}
+
+/* When Email is tapped -> Google smoothly collapses away & Email covers 100% full width in-place! */
+.auth-alt-row.is-email-open {
+  gap: 0;
+}
+.auth-alt-row.is-email-open .auth-google-tile {
+  flex: 0 0 0%;
+  width: 0;
+  padding: 0;
+  border-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.auth-alt-row.is-email-open .auth-email-morph {
+  flex: 1 1 100%;
+}
+.auth-alt-row.is-email-open .auth-email-trigger {
+  display: none;
+}
+
+.auth-email-inline-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 5px 4px 7px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.72);
+  border: 1.2px solid var(--forest);
+  box-shadow: 0 8px 20px -12px rgba(26, 40, 28, 0.32);
+  animation: dtChkInlineIn 0.24s var(--ease-silk);
+}
+.auth-email-inline-bar .auth-email-field {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border-bottom: none;
+  padding: 0 2px;
+}
+.auth-email-inline-bar .chk-line-bar { display: none; }
+.auth-email-inline-bar .auth-send-otp-btn {
+  height: 32px;
+  padding: 0 13px;
+  font-size: 11px;
+}
+
+/* Clean Luxury WhatsApp Verification Waiting Card (Matches Reference Video Clarity) */
+.auth-wa-wait-card {
+  align-items: center;
+  text-align: center;
+  padding: 13px 14px;
+  gap: 9px;
+  border-style: dashed;
+  border-color: rgba(45, 64, 48, 0.36);
+  background: rgba(255, 253, 249, 0.62);
+}
+.auth-wa-wait-card .auth-wa-card-top {
+  justify-content: center;
+}
+.auth-wa-wait-card .auth-wa-card-top strong {
+  flex: 0 1 auto;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.auth-wa-key-line {
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.auth-wa-key-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  margin: 0 2px;
+  border-radius: 7px;
+  background: rgba(45, 64, 48, 0.11);
+  color: var(--forest-deep);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+.auth-wa-action-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 2px;
+}
+.auth-wa-action-row .auth-wa-send-cta {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 18px;
+  font-size: 11.5px;
+}
+.auth-wa-cancel-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9B2C2C;
+  padding: 4px 6px;
+}
+.auth-wa-cancel-link:active { opacity: 0.65; }

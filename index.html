@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=46" />
+  <link rel="stylesheet" href="css/step1.css?v=462" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -545,27 +545,25 @@
               </button>
             </div>
 
-            <!-- Reverse WhatsApp 24-Hr Free Verification Panel -->
-            <div id="authWaVerifyBox" class="auth-inline-card" hidden>
+            <!-- Reverse WhatsApp Luxury Waiting Panel (Auto-Opens WhatsApp + Auto-Unlocks on Send!) -->
+            <div id="authWaVerifyBox" class="auth-inline-card auth-wa-wait-card" hidden>
               <div class="auth-wa-card-top">
                 <span class="auth-wa-dot" aria-hidden="true"></span>
-                <strong id="authWaStatusTxt">Send this code on WhatsApp to auto-login</strong>
-                <button type="button" id="authWaCancelBtn" class="auth-mini-x" aria-label="Back">×</button>
+                <strong id="authWaStatusTxt">Waiting for WhatsApp Confirmation...</strong>
               </div>
-              <div class="auth-wa-code-row">
-                <span class="auth-wa-code-badge" id="authWaCodeVal">----</span>
-                <a id="authWaOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="auth-wa-send-cta">Open WhatsApp &amp; Send →</a>
+              <p class="auth-wa-key-line">Send verification key <strong id="authWaCodeVal" class="auth-wa-key-pill">DHT-0000</strong> on WhatsApp</p>
+              <div class="auth-wa-action-row">
+                <a id="authWaOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="auth-wa-send-cta">Open WhatsApp</a>
+                <button type="button" id="authWaCancelBtn" class="auth-wa-cancel-link">Cancel</button>
               </div>
-              <p class="auth-wa-hint">Zero cost · Opens your 24-hr free order &amp; dispatch updates window automatically.</p>
-              <button type="button" id="authWaManualToggle" class="auth-text-link">Already received a 4-digit code? Enter manually</button>
             </div>
 
             <!-- Divider -->
             <div class="auth-or-divider" aria-hidden="true"><span>OR CONTINUE WITH</span></div>
 
-            <!-- Left: Google 1-Tap | Right: Login via Email (In-Place Expandable!) -->
-            <div class="auth-alt-grid">
-              <button type="button" id="authGoogleBtn" class="auth-alt-tile">
+            <!-- Parallel Google | Login via Email (Tapping Email smoothly covers Google & expands full-width in-place!) -->
+            <div id="authAltRow" class="auth-alt-row">
+              <button type="button" id="authGoogleBtn" class="auth-alt-tile auth-google-tile">
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
                   <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.73 2.9c2.18-2.01 3.69-4.97 3.69-8.72z"></path>
@@ -575,28 +573,27 @@
                 <span>Google</span>
               </button>
 
-              <button type="button" id="authEmailToggleBtn" class="auth-alt-tile" aria-expanded="false">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                  <polyline points="3 7 12 13 21 7"></polyline>
-                </svg>
-                <span>Login via Email</span>
-              </button>
+              <div id="authEmailMorph" class="auth-email-morph">
+                <button type="button" id="authEmailToggleBtn" class="auth-alt-tile auth-email-trigger" aria-expanded="false">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <polyline points="3 7 12 13 21 7"></polyline>
+                  </svg>
+                  <span>Login via Email</span>
+                </button>
+
+                <!-- Expands right inside the same row covering Google cleanly! -->
+                <div id="authEmailExpand" class="auth-email-inline-bar" hidden>
+                  <button type="button" id="authEmailCollapseBtn" class="auth-mini-x" aria-label="Back to options">×</button>
+                  <div class="chk-line-field auth-email-field">
+                    <input type="email" id="authEmailInput" class="chk-line-input" maxlength="100" placeholder="Enter your email ID" autocomplete="email" />
+                    <span class="chk-line-bar" aria-hidden="true"></span>
+                  </div>
+                  <button type="button" id="authEmailSendBtn" class="auth-send-otp-btn">Send OTP</button>
+                </div>
+              </div>
             </div>
             <div id="authGoogleSlot" class="auth-google-slot" hidden></div>
-
-            <!-- In-Place Expanding Email Input + Send OTP on Email -->
-            <div id="authEmailExpand" class="auth-email-expand" hidden>
-              <div class="auth-email-row">
-                <div class="chk-line-field auth-email-field">
-                  <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
-                  <input type="email" id="authEmailInput" class="chk-line-input" maxlength="100" placeholder="Enter your email ID" autocomplete="email" />
-                  <span class="chk-line-bar" aria-hidden="true"></span>
-                </div>
-                <button type="button" id="authEmailSendBtn" class="auth-send-otp-btn">Send OTP</button>
-              </div>
-              <small class="auth-email-sub">We will send a crisp Namaste 4-digit code to your inbox.</small>
-            </div>
 
             <!-- In-Place 4-Digit OTP Entry Box (Shared by Email OTP & Manual WhatsApp Code) -->
             <div id="authOtpBox" class="auth-inline-card" hidden>
@@ -1470,7 +1467,7 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/step1.js?v=46"></script>
-  <script defer src="js/customer-auth.js?v=461"></script>
+  <script defer src="js/step1.js?v=462"></script>
+  <script defer src="js/customer-auth.js?v=462"></script>
 </body>
 </html>
