@@ -4898,13 +4898,13 @@
   /* ==================== 7-DAY BOTANICAL PAPER THEME & PREVIEW SWITCH (v40) ==================== */
   var DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
   var DAY_THEMES = {
-    mon: { en: "Somvaar · Chandan Mist", hi: "Somvaar · Chandan Mist", sub: "Chandan Mist", chrome: "#E6E2D8" },
-    tue: { en: "Mangalvaar · Geru & Kumkum", hi: "Mangalvaar · Geru & Kumkum", sub: "Geru & Kumkum", chrome: "#EBDDD0" },
-    wed: { en: "Budhvaar · Neem & Tulsi", hi: "Budhvaar · Neem & Tulsi", sub: "Neem & Tulsi", chrome: "#DFE5D5" },
-    thu: { en: "Guruvaar · Haldi Bhojpatra", hi: "Guruvaar · Haldi Bhojpatra", sub: "Haldi Bhojpatra", chrome: "#EBE0C4" },
-    fri: { en: "Shukravaar · Gulab & Sandal", hi: "Shukravaar · Gulab & Sandal", sub: "Gulab & Sandal", chrome: "#ECDFD7" },
-    sat: { en: "Shanivaar · Khus & Bark", hi: "Shanivaar · Khus & Bark", sub: "Khus & Bark", chrome: "#E0D7C8" },
-    sun: { en: "Ravivaar · Sunlit Khadi", hi: "Ravivaar · Sunlit Khadi", sub: "Sunlit Khadi", chrome: "#EEE5D1" }
+    mon: { en: "Somvaar · Chandan Ivory", hi: "Somvaar · Chandan Ivory", sub: "Chandan Ivory", chrome: "#F0EFE8" },
+    tue: { en: "Mangalvaar · Geru & Kumkum", hi: "Mangalvaar · Geru & Kumkum", sub: "Geru & Kumkum", chrome: "#E8C6AC" },
+    wed: { en: "Budhvaar · Neem & Tulsi", hi: "Budhvaar · Neem & Tulsi", sub: "Neem & Tulsi", chrome: "#CFE0C3" },
+    thu: { en: "Guruvaar · Haldi Bhojpatra", hi: "Guruvaar · Haldi Bhojpatra", sub: "Haldi Bhojpatra", chrome: "#EDD693" },
+    fri: { en: "Shukravaar · Gulab & Kamal", hi: "Shukravaar · Gulab & Kamal", sub: "Gulab & Kamal", chrome: "#E9C8CE" },
+    sat: { en: "Shanivaar · Aparajita Slate", hi: "Shanivaar · Aparajita Slate", sub: "Aparajita Slate", chrome: "#C8D5E3" },
+    sun: { en: "Ravivaar · Jatamansi Mist", hi: "Ravivaar · Jatamansi Mist", sub: "Jatamansi Mist", chrome: "#DED6E7" }
   };
 
   function getTodayDayKey() {
