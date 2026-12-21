@@ -9374,3 +9374,966 @@ html, body {
 .dt-rev-card.is-text-only {
   background: rgba(255, 253, 249, 0.40) !important;
 }
+/* ==========================================================================
+   V46 FROZEN VISUAL POLISH + CUSTOMER AUTH DRAWER + ACCOUNT HUB + SAVED ADDRESS SLIDER
+   ========================================================================== */
+
+/* ---- FROZEN POLISH 1: Soft Champagne PDP Drawer Aura (~45% Softer & Calmer on Muted Mineral Paper!) ---- */
+.pdp-drawer-aura {
+  inset: -10px !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 246, 222, 0.50) 0%, rgba(226, 198, 146, 0.18) 28%, transparent 54%),
+    radial-gradient(circle at 100% 0%, rgba(255, 246, 222, 0.50) 0%, rgba(226, 198, 146, 0.18) 28%, transparent 54%),
+    radial-gradient(circle at 0% 100%, rgba(255, 246, 222, 0.50) 0%, rgba(226, 198, 146, 0.18) 28%, transparent 54%),
+    radial-gradient(circle at 100% 100%, rgba(255, 246, 222, 0.50) 0%, rgba(226, 198, 146, 0.18) 28%, transparent 54%),
+    radial-gradient(ellipse 94% 92% at 50% 50%, rgba(255, 244, 214, 0.24) 54%, rgba(220, 192, 138, 0.11) 82%, transparent 100%) !important;
+  filter: blur(11px) !important;
+}
+.pdp-page.is-tab-open .pdp-overlay-frame {
+  border: 1px solid rgba(255, 250, 238, 0.78) !important;
+  box-shadow:
+    0 0 0 1px rgba(242, 228, 196, 0.36),
+    0 0 14px 1px rgba(238, 214, 162, 0.36),
+    0 0 28px 3px rgba(214, 182, 118, 0.20),
+    0 18px 34px -14px rgba(24, 18, 10, 0.28),
+    inset 0 0 14px 1px rgba(255, 248, 232, 0.30),
+    inset 10px 0 20px -15px rgba(var(--day-edge-rgb), 0.08),
+    inset -10px 0 20px -15px rgba(var(--day-edge-rgb), 0.08) !important;
+}
+
+/* ---- FROZEN POLISH 2: Subtle Crisp 1px Border on Review Photos (Defines Light-BG Product Shots!) ---- */
+.dt-rc-media {
+  border: 1px solid rgba(56, 42, 26, 0.17) !important;
+}
+
+/* ---- USER ICON LOGGED-IN DOT INDICATOR ---- */
+.header-user-btn { position: relative; }
+.header-user-btn.is-logged-in::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1E9454;
+  border: 1.5px solid var(--day-paper, #EAE3D5);
+}
+
+/* ---- A. USER DRAWER: GUEST NAMASTE LOGIN EXPERIENCE ---- */
+.user-menu-inner {
+  max-height: calc(100dvh - 18px);
+  padding: 0 16px 16px 16px;
+  gap: 8px;
+}
+.user-menu-top {
+  flex: 0 0 auto;
+  height: 44px;
+  margin-right: -8px;
+  border-bottom: 1px solid var(--rule);
+}
+.user-top-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.user-top-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(45, 64, 48, 0.11);
+  border: 1px solid rgba(45, 64, 48, 0.22);
+  color: var(--forest-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  overflow: hidden;
+}
+.user-top-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.user-morph-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 4px;
+  gap: 12px;
+}
+
+.auth-guest-view {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.auth-welcome-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding-top: 2px;
+}
+.auth-namaste-ico {
+  width: 38px;
+  height: 38px;
+  color: var(--brass);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 1px;
+}
+.auth-welcome-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--ink);
+}
+.auth-welcome-sub {
+  font-size: 12.2px;
+  line-height: 1.46;
+  color: var(--ink-soft);
+  max-width: 320px;
+}
+
+/* Primary Phone Bottom-Line Input + Green WhatsApp OTP Button */
+.auth-phone-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+}
+.auth-phone-field {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 38px;
+}
+.auth-cc-prefix {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  padding-right: 2px;
+  flex-shrink: 0;
+}
+.auth-wa-pill {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #219B58 0%, #157340 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -6px rgba(21, 115, 64, 0.52);
+  transition: transform 0.12s ease, opacity 0.16s ease;
+}
+.auth-wa-pill:active { transform: scale(0.95); }
+.auth-wa-pill:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Divider */
+.auth-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: var(--ink-muted);
+}
+.auth-or-divider::before,
+.auth-or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* Parallel Google & Login via Email Row */
+.auth-alt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.auth-alt-tile {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.56);
+  border: 1px solid rgba(56, 42, 26, 0.24);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+.auth-alt-tile:active { transform: scale(0.96); }
+.auth-alt-tile.is-expanded {
+  border-color: var(--forest);
+  background: rgba(45, 64, 48, 0.11);
+  color: var(--forest-deep);
+}
+.auth-google-slot {
+  display: flex;
+  justify-content: center;
+}
+
+/* Smooth In-Place Email Expansion */
+.auth-email-expand {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.44);
+  border: 1px dashed rgba(56, 42, 26, 0.28);
+  animation: dtChkInlineIn 0.24s var(--ease-silk);
+}
+.auth-email-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.auth-email-field { flex: 1; height: 36px; }
+.auth-send-otp-btn {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #FAF6ED;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.auth-send-otp-btn:active { transform: scale(0.95); }
+.auth-send-otp-btn:disabled { opacity: 0.6; }
+.auth-email-sub {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+/* Inline Reverse-WA & 4-Digit OTP Cards */
+.auth-inline-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.54);
+  border: 1px solid rgba(56, 42, 26, 0.22);
+  animation: dtChkInlineIn 0.24s var(--ease-silk);
+}
+.auth-wa-card-top,
+.auth-otp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+.auth-wa-card-top strong { flex: 1; font-weight: 700; }
+.auth-wa-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1FA85C;
+  box-shadow: 0 0 0 3px rgba(31, 168, 92, 0.22);
+  flex-shrink: 0;
+  animation: dtWaPulse 1.5s ease-in-out infinite;
+}
+@keyframes dtWaPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.65; }
+}
+.auth-mini-x {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(56, 42, 26, 0.08);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.auth-wa-code-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.auth-wa-code-badge {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(45, 64, 48, 0.11);
+  border: 1px dashed rgba(45, 64, 48, 0.45);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--forest-deep);
+  font-variant-numeric: tabular-nums;
+}
+.auth-wa-send-cta {
+  flex: 1;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #1A844A;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.auth-wa-hint {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.auth-text-link {
+  width: fit-content;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--forest);
+  text-decoration: underline;
+}
+.auth-text-link:disabled { opacity: 0.5; text-decoration: none; }
+
+.dt-otp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  max-width: 230px;
+  margin: 0 auto;
+}
+.dt-otp-digit {
+  width: 100%;
+  height: 44px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(255, 253, 249, 0.78);
+  border: 1.25px solid rgba(56, 42, 26, 0.30);
+  border-radius: 12px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+.dt-otp-digit:focus {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 2.5px rgba(45, 64, 48, 0.14);
+}
+.auth-otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.auth-verify-pill {
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #FAF6ED;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.auth-verify-pill:active { transform: scale(0.95); }
+.auth-verify-pill:disabled { opacity: 0.6; }
+
+.auth-msg-line {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--forest-deep);
+  text-align: center;
+}
+.auth-msg-line.is-err { color: #A62622; }
+
+.auth-guest-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+.auth-guest-links button {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding: 3px 2px;
+}
+.auth-guest-links button:active { color: var(--forest); }
+
+/* ---- B. LOGGED-IN 3-TAB ACCOUNT HUB ---- */
+.auth-member-view {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-height: calc(100dvh - 102px);
+}
+.acc-member-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--rule);
+}
+.acc-avatar-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: #FAF6ED;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.acc-avatar-badge img { width: 100%; height: 100%; object-fit: cover; }
+.acc-member-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.acc-member-meta strong {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acc-member-meta small {
+  font-size: 11px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acc-logout-btn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(155, 44, 44, 0.34);
+  color: #8E2320;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.acc-logout-btn:active { transform: scale(0.94); }
+
+.acc-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.acc-tab-btn {
+  height: 31px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 42, 26, 0.24);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: transparent;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.acc-tab-btn.is-active {
+  background: var(--forest-deep);
+  border-color: var(--forest-deep);
+  color: #FAF3E3;
+}
+
+.acc-tabs-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 54dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+}
+.acc-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Live Orders List inside Account Hub */
+.acc-live-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.acc-ord-card {
+  padding: 11px 12px;
+  border-radius: 15px;
+  background: rgba(255, 253, 249, 0.46);
+  border: 1px solid rgba(56, 42, 26, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.acc-ord-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.acc-ord-id {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.acc-ord-date {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+.acc-ord-total {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--forest-deep);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.acc-ord-status {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(45, 64, 48, 0.12);
+  color: var(--forest-deep);
+}
+.acc-ord-items {
+  font-size: 11.5px;
+  line-height: 1.44;
+  color: var(--ink-soft);
+}
+.acc-ord-awb {
+  font-size: 11px;
+  color: var(--ink);
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(156, 107, 59, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.acc-ord-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  padding-top: 2px;
+}
+.acc-mini-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 42, 26, 0.24);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink);
+  background: rgba(255, 253, 249, 0.45);
+}
+.acc-mini-btn.is-primary {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FAF6ED;
+}
+
+/* Saved Address Book Cards inside Account Hub */
+.acc-addr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.acc-addr-card {
+  padding: 11px 12px;
+  border-radius: 15px;
+  background: rgba(255, 253, 249, 0.46);
+  border: 1px dashed rgba(56, 42, 26, 0.30);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.acc-addr-card.is-default {
+  border-style: solid;
+  border-color: var(--forest);
+  background: rgba(45, 64, 48, 0.07);
+}
+.acc-addr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.acc-tag-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 42, 26, 0.10);
+  color: var(--ink);
+}
+.acc-def-pill {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #FAF6ED;
+}
+.acc-addr-body {
+  font-size: 12px;
+  line-height: 1.44;
+  color: var(--ink-soft);
+}
+.acc-addr-body strong { color: var(--ink); display: block; margin-bottom: 1px; }
+.acc-addr-acts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 3px;
+}
+.acc-addr-acts button {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--forest);
+}
+.acc-addr-acts button.is-del { color: #9B2C2C; margin-left: auto; }
+
+.acc-add-addr-btn {
+  width: 100%;
+  height: 38px;
+  border-radius: 14px;
+  border: 1.2px dashed rgba(45, 64, 48, 0.45);
+  color: var(--forest-deep);
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(45, 64, 48, 0.04);
+}
+.acc-addr-form,
+.acc-prof-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+.acc-label-pills {
+  display: flex;
+  gap: 6px;
+}
+.acc-lbl-pill,
+.chk-lbl-pill {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 42, 26, 0.26);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: transparent;
+}
+.acc-lbl-pill.is-active,
+.chk-lbl-pill.is-active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FAF6ED;
+}
+.acc-def-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.acc-def-check input { accent-color: var(--forest); }
+.acc-form-btns {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+.acc-save-btn { margin-top: 4px; }
+.acc-empty-box {
+  padding: 20px 10px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+/* ---- C. CHECKOUT: RETURNING-USER INLINE UNLOCK + BILL-STYLE SAVED ADDRESS SLIDER ---- */
+.chk-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chk-unlock-bar {
+  padding: 10px 11px;
+  border-radius: 15px;
+  background: rgba(45, 64, 48, 0.08);
+  border: 1px solid rgba(45, 64, 48, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: dtChkInlineIn 0.26s var(--ease-silk);
+}
+.chk-unlock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.8px;
+  color: var(--ink);
+}
+.chk-unlock-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chk-unlock-chip {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 42, 26, 0.28);
+  background: rgba(255, 253, 249, 0.72);
+  color: var(--ink);
+  font-size: 10.8px;
+  font-weight: 800;
+}
+.chk-unlock-chip.is-wa {
+  background: #1B864B;
+  border-color: #1B864B;
+  color: #FFFFFF;
+}
+.chk-unlock-verify {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(45, 64, 48, 0.22);
+}
+.chk-unlock-hint {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.chk-unlock-otp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chk-otp-mini-in {
+  flex: 1;
+  height: 34px;
+  padding: 0 10px !important;
+  border: 1px solid rgba(56, 42, 26, 0.30) !important;
+  border-radius: 10px;
+  background: rgba(255, 253, 249, 0.85) !important;
+  letter-spacing: 3px;
+  text-align: center;
+  font-weight: 800;
+}
+
+/* Horizontal Swipeable Bill-Style Saved Address Slider */
+.chk-saved-addr-wrap {
+  margin: 2px -16px 0 -16px;
+  animation: dtChkInlineIn 0.28s var(--ease-silk);
+}
+.chk-saved-addr-track {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 16px 8px 16px;
+}
+.chk-saved-addr-track::-webkit-scrollbar { display: none; }
+
+/* Bill / Receipt-Style Saved Address Card (Peek-Edge Width so Next Card Shows!) */
+.chk-bill-card {
+  flex: 0 0 82%;
+  max-width: 278px;
+  scroll-snap-align: start;
+  position: relative;
+  padding: 11px 12px 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.56);
+  border: 1.25px dashed rgba(56, 42, 26, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.20s ease, background-color 0.20s ease, box-shadow 0.20s ease, transform 0.14s ease;
+}
+.chk-bill-card:active { transform: scale(0.985); }
+.chk-bill-card.is-selected {
+  border-style: solid;
+  border-color: var(--forest-deep);
+  background: rgba(45, 64, 48, 0.09);
+  box-shadow: 0 10px 22px -12px rgba(26, 40, 28, 0.34);
+}
+
+.chk-bill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed rgba(56, 42, 26, 0.20);
+}
+.chk-bill-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.chk-bill-tick {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 42, 26, 0.36);
+  background: transparent;
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.chk-bill-card.is-selected .chk-bill-tick {
+  background: var(--forest-deep);
+  border-color: var(--forest-deep);
+  color: #FAF6ED;
+}
+.chk-bill-name {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.chk-bill-addr {
+  font-size: 11.6px;
+  line-height: 1.44;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.chk-bill-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  padding-top: 2px;
+}
+.chk-bill-edit {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--brass);
+  text-decoration: underline;
+  padding: 2px 4px;
+}
+
+/* "+ Add New Address" Slide Card at End of Track */
+.chk-bill-add-card {
+  flex: 0 0 142px;
+  scroll-snap-align: start;
+  border-radius: 16px;
+  border: 1.25px dashed rgba(45, 64, 48, 0.44);
+  background: rgba(45, 64, 48, 0.04);
+  color: var(--forest-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 10px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.chk-bill-add-plus {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(45, 64, 48, 0.12);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chk-manual-addr-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chk-save-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+.chk-save-label-row span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-right: 2px;
+}

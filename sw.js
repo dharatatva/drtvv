@@ -1,20 +1,21 @@
 /**
- * Dharatatva PWA Service Worker (v45)
+ * Dharatatva PWA Service Worker (v46)
  * - Bypass /api/admin/*, /api/orders, /api/razorpay-webhook, and all non-GET requests
  * - Network-First with cache fallback for HTML & /api/catalog (fresh prices + offline resilience)
  * - Cache-First for static assets (css/, js/, assets/, /api/media/) AND Google Fonts (.woff2) for 0 ms repeat loads
  */
-const CACHE_STATIC = "dt-static-v45";
-const CACHE_RUNTIME = "dt-runtime-v45";
+const CACHE_STATIC = "dt-static-v46";
+const CACHE_RUNTIME = "dt-runtime-v46";
 
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/css/step1.css?v=45",
+  "/css/step1.css?v=46",
   "/js/data.js?v=14",
   "/js/audio.js?v=33",
-  "/js/step1.js?v=44",
+  "/js/step1.js?v=46",
+  "/js/customer-auth.js?v=46",
   "/assets/logo.svg",
   "/assets/icons/icon-192.png",
   "/assets/images/ayurveda-roots-bg.webp"
@@ -70,6 +71,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/admin") ||
     url.pathname.startsWith("/api/admin") ||
     url.pathname.startsWith("/api/orders") ||
+    url.pathname.startsWith("/api/auth") ||
+    url.pathname.startsWith("/api/account") ||
     url.pathname.startsWith("/api/razorpay") ||
     url.pathname.startsWith("/p/")
   ) {
