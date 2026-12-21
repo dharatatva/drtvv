@@ -450,7 +450,8 @@
     ambient_audio_url: "",
     sanctum_hours: "Mon–Sat · 9:30 AM – 6:30 PM",
     care_email: "care@dharatatva.com",
-    pages_json: ""
+    pages_json: "",
+    paper_theme_mode: "auto"
   };
 
   var LIVE_COUPONS = [
@@ -527,7 +528,7 @@
     if (window.DT_AUDIO && typeof window.DT_AUDIO.setAmbientUrl === "function") {
       window.DT_AUDIO.setAmbientUrl(STORE_SETTINGS.ambient_audio_url || "");
     }
-    /* Frontend pages are curated directly in SITE_PAGES with live settings interpolation */
+    if (typeof applyServerPaperTheme === "function") applyServerPaperTheme(STORE_SETTINGS.paper_theme_mode || "auto");
   }
 
   function applyServerSettings(s) {
@@ -545,6 +546,7 @@
     if (s.sanctum_hours) STORE_SETTINGS.sanctum_hours = String(s.sanctum_hours);
     if (s.care_email) STORE_SETTINGS.care_email = String(s.care_email);
     if (s.pages_json !== undefined) STORE_SETTINGS.pages_json = s.pages_json;
+    if (s.paper_theme_mode !== undefined) STORE_SETTINGS.paper_theme_mode = String(s.paper_theme_mode || "auto").trim().toLowerCase();
     syncLiveCareAndCmsUI();
   }
 
@@ -4895,84 +4897,46 @@
   }
 
 
-  /* ==================== 7-DAY BOTANICAL PAPER THEME & PREVIEW SWITCH (v40) ==================== */
+  /* ==================== BACKEND-CONTROLLED BOTANICAL PAPER THEME ENGINE (v42) ==================== */
   var DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
   var DAY_THEMES = {
-    mon: { en: "Somvaar · Chandan Ivory", hi: "Somvaar · Chandan Ivory", sub: "Chandan Ivory", chrome: "#F0EFE8" },
-    tue: { en: "Mangalvaar · Geru & Kumkum", hi: "Mangalvaar · Geru & Kumkum", sub: "Geru & Kumkum", chrome: "#E8C6AC" },
-    wed: { en: "Budhvaar · Neem & Tulsi", hi: "Budhvaar · Neem & Tulsi", sub: "Neem & Tulsi", chrome: "#CFE0C3" },
-    thu: { en: "Guruvaar · Haldi Bhojpatra", hi: "Guruvaar · Haldi Bhojpatra", sub: "Haldi Bhojpatra", chrome: "#EDD693" },
-    fri: { en: "Shukravaar · Gulab & Kamal", hi: "Shukravaar · Gulab & Kamal", sub: "Gulab & Kamal", chrome: "#E9C8CE" },
-    sat: { en: "Shanivaar · Aparajita Slate", hi: "Shanivaar · Aparajita Slate", sub: "Aparajita Slate", chrome: "#C8D5E3" },
-    sun: { en: "Ravivaar · Jatamansi Mist", hi: "Ravivaar · Jatamansi Mist", sub: "Jatamansi Mist", chrome: "#DED6E7" }
+    normal: { sub: "", chrome: "#E8DCC5" },
+    mon: { sub: "Chandan Ivory", chrome: "#F0EFE8" },
+    tue: { sub: "Geru & Kumkum", chrome: "#E8C6AC" },
+    wed: { sub: "Neem & Tulsi", chrome: "#CFE0C3" },
+    thu: { sub: "Haldi Bhojpatra", chrome: "#EDD693" },
+    fri: { sub: "Gulab & Kamal", chrome: "#E9C8CE" },
+    sat: { sub: "Aparajita Slate", chrome: "#C8D5E3" },
+    sun: { sub: "Jatamansi Mist", chrome: "#DED6E7" }
   };
 
-  function getTodayDayKey() {
-    return DAY_KEYS[new Date().getDay()] || "thu";
+  function getAdminPreviewDayParam() {
+    try {
+      var m = /[?&]preview_day=(normal|auto|sun|mon|tue|wed|thu|fri|sat)\b/i.exec(window.location.search || "");
+      return m ? m[1].toLowerCase() : "";
+    } catch (e) { return ""; }
   }
 
-  function applyDayTheme(dayKey, saveOverride, showFeedback) {
-    var isAuto = !dayKey || dayKey === "auto";
-    var resolved = isAuto ? getTodayDayKey() : (DAY_THEMES[dayKey] ? dayKey : getTodayDayKey());
-    var info = DAY_THEMES[resolved] || DAY_THEMES.thu;
+  function applyServerPaperTheme(serverMode) {
+    var previewParam = getAdminPreviewDayParam();
+    var cleanServer = (serverMode === "auto" || DAY_THEMES[serverMode]) ? serverMode : "auto";
+
+    // Persist live backend mode locally for 0-flicker next load (never save Admin preview param!)
+    try {
+      localStorage.removeItem("dt_day_preview");
+      localStorage.setItem("dt_server_theme", cleanServer);
+    } catch (e) {}
+
+    var activeMode = previewParam || cleanServer;
+    var resolved = activeMode === "auto"
+      ? (DAY_KEYS[new Date().getDay()] || "thu")
+      : (DAY_THEMES[activeMode] ? activeMode : "normal");
+    var info = DAY_THEMES[resolved] || DAY_THEMES.normal;
 
     document.documentElement.setAttribute("data-day", resolved);
     if (dom.dtThemeColorMeta) dom.dtThemeColorMeta.setAttribute("content", info.chrome);
-
-    if (saveOverride) {
-      try {
-        if (isAuto) localStorage.removeItem("dt_day_preview");
-        else localStorage.setItem("dt_day_preview", resolved);
-      } catch (e) {}
-    }
-
-    var isPreview = false;
-    try { isPreview = Boolean(localStorage.getItem("dt_day_preview")); } catch (e) {}
-
-    if (dom.menuDayLabel) {
-      var lbl = state.lang === "hi" ? info.hi : info.en;
-      dom.menuDayLabel.textContent = lbl + (isPreview ? " (Preview)" : "");
-    }
     if (dom.loaderSub) {
-      dom.loaderSub.textContent = "Elements of Earth · " + info.sub;
-    }
-    if (dom.menuDayAutoBtn) {
-      dom.menuDayAutoBtn.classList.toggle("is-active", !isPreview);
-    }
-    if (dom.menuDaySwatches) {
-      dom.menuDaySwatches.querySelectorAll("[data-day-pick]").forEach(function (btn) {
-        var on = btn.getAttribute("data-day-pick") === resolved;
-        btn.classList.toggle("is-active", on);
-        btn.setAttribute("aria-checked", String(on));
-      });
-    }
-
-    if (showFeedback) {
-      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-      showToast(isAuto ? ("Auto: " + info.en) : info.en);
-    }
-  }
-
-  function initDayThemePreview() {
-    var saved = "";
-    try { saved = localStorage.getItem("dt_day_preview") || ""; } catch (e) {}
-    applyDayTheme(saved || "auto", false, false);
-
-    if (dom.menuDayAutoBtn) {
-      dom.menuDayAutoBtn.addEventListener("click", function () {
-        applyDayTheme("auto", true, true);
-      });
-    }
-    if (dom.menuDaySwatches) {
-      dom.menuDaySwatches.querySelectorAll("[data-day-pick]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var pick = btn.getAttribute("data-day-pick");
-          var curSaved = "";
-          try { curSaved = localStorage.getItem("dt_day_preview") || ""; } catch (e) {}
-          if (curSaved === pick) applyDayTheme("auto", true, true);
-          else applyDayTheme(pick, true, true);
-        });
-      });
+      dom.loaderSub.textContent = info.sub ? ("Elements of Earth · " + info.sub) : "Elements of Earth";
     }
   }
 
@@ -5014,7 +4978,7 @@
       "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
-      "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuCareHours", "menuCareEmail", "menuDayLabel", "menuDayAutoBtn", "menuDaySwatches", "pwaInstallRow", "pwaInstallBtn",
+      "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
       "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userCloseBtn",
       "accountNameLabel", "accountSubLabel", "accountNameInput", "accountPhoneInput", "accountLoginBtn", "accountRecentOrders", "accountOrdersList", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
@@ -5078,7 +5042,7 @@
     renderCatPopup();
     updateCartBadge();
     applyTranslations();
-    initDayThemePreview();
+    applyServerPaperTheme(STORE_SETTINGS.paper_theme_mode || "auto");
 
     if (window.DT_AUDIO && typeof window.DT_AUDIO.enableAutoPlay === "function") {
       window.DT_AUDIO.enableAutoPlay();
