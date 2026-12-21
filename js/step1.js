@@ -451,7 +451,9 @@
     sanctum_hours: "Mon–Sat · 9:30 AM – 6:30 PM",
     care_email: "care@dharatatva.com",
     pages_json: "",
-    paper_theme_mode: "auto"
+    paper_theme_mode: "auto",
+    google_client_id: "",
+    whatsapp_auth_number: ""
   };
 
   var LIVE_COUPONS = [
@@ -547,6 +549,8 @@
     if (s.care_email) STORE_SETTINGS.care_email = String(s.care_email);
     if (s.pages_json !== undefined) STORE_SETTINGS.pages_json = s.pages_json;
     if (s.paper_theme_mode !== undefined) STORE_SETTINGS.paper_theme_mode = String(s.paper_theme_mode || "auto").trim().toLowerCase();
+    if (s.google_client_id !== undefined) STORE_SETTINGS.google_client_id = String(s.google_client_id || "").trim();
+    if (s.whatsapp_auth_number !== undefined) STORE_SETTINGS.whatsapp_auth_number = String(s.whatsapp_auth_number || "").replace(/\D/g, "");
     syncLiveCareAndCmsUI();
   }
 
@@ -938,7 +942,7 @@
       var uw = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (sw - 16));
       dom.userMenuInner.style.width = uw + "px";
       dom.userMenuPanel.style.width = uw + "px";
-      dom.userMenuPanel.style.height = Math.min(vh - 24, Math.ceil(dom.userMenuInner.scrollHeight) + 2) + "px";
+      dom.userMenuPanel.style.height = "auto";
     }
     if (dom.cartDrawerAnchor && dom.cartDrawerInner) {
       var cRect = dom.cartDrawerAnchor.getBoundingClientRect();
@@ -3613,12 +3617,15 @@
     userOpenedAt = performance.now();
     pushOverlayHistory("account", "#account");
     syncAccountUI();
+    if (window.DT_AUTH && typeof window.DT_AUTH.onOpenUserDrawer === "function") {
+      window.DT_AUTH.onOpenUserDrawer();
+    }
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
 
     var fullW = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
     dom.userMenuInner.style.width = fullW + "px";
     dom.userMenuPanel.style.width = fullW + "px";
-    dom.userMenuPanel.style.height = Math.min(metrics.vh - 24, Math.ceil(dom.userMenuInner.scrollHeight) + 2) + "px";
+    dom.userMenuPanel.style.height = "auto";
 
     dom.userMenuPanel.classList.remove("is-closing");
     void dom.userMenuPanel.offsetWidth;
@@ -3885,6 +3892,9 @@
         : t("haveCoupon");
     }
 
+    if (window.DT_AUTH && typeof window.DT_AUTH.onCheckoutOpen === "function") {
+      window.DT_AUTH.onCheckoutOpen();
+    }
     syncPincodeCodState();
   }
 
@@ -3961,6 +3971,9 @@
       "<div style='margin-top:6px;'><strong>Payment:</strong> " + esc(orderRecord.paymentMode) + " · <strong>Total: " + esc(fmtPrice(orderRecord.total)) + "</strong></div>";
 
     setCartStep("success");
+    if (window.DT_AUTH && typeof window.DT_AUTH.onOrderPlaced === "function") {
+      window.DT_AUTH.onOrderPlaced(orderRecord);
+    }
     syncAccountUI();
   }
 
@@ -4083,29 +4096,12 @@
 
   /* ==================== ACCOUNT, CART ITEMS, UPSELL & LIVE TRACKING ==================== */
   function syncAccountUI() {
-    if (state.profile.phone) {
-      dom.accountNameLabel.textContent = state.profile.name || ("+91 " + state.profile.phone);
-      dom.accountSubLabel.textContent = "+91 " + state.profile.phone + " · Saved on this device";
-      dom.accountNameInput.value = state.profile.name || "";
-      dom.accountPhoneInput.value = state.profile.phone || "";
-    } else {
-      dom.accountNameLabel.textContent = "Guest Member";
-      dom.accountSubLabel.textContent = t("accountGuestHint");
+    if (window.DT_AUTH && typeof window.DT_AUTH.renderAccountDrawer === "function") {
+      window.DT_AUTH.renderAccountDrawer();
+      return;
     }
-
-    if (state.myOrders.length) {
-      dom.accountRecentOrders.hidden = false;
-      dom.accountOrdersList.innerHTML = "";
-      state.myOrders.slice(0, 4).forEach(function (o) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "acc-order-pill";
-        b.innerHTML = "<strong>" + esc(o.id) + "</strong><span>" + esc(fmtPrice(o.total)) + " · Track →</span>";
-        b.addEventListener("click", function () { openInfoSheet("track", o.id, o.phone); });
-        dom.accountOrdersList.appendChild(b);
-      });
-    } else {
-      dom.accountRecentOrders.hidden = true;
+    if (state.profile.phone && dom.accountNameLabel) {
+      dom.accountNameLabel.textContent = state.profile.name || ("+91 " + state.profile.phone);
     }
   }
 
@@ -4981,7 +4977,7 @@
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
       "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
       "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userCloseBtn",
-      "accountNameLabel", "accountSubLabel", "accountNameInput", "accountPhoneInput", "accountLoginBtn", "accountRecentOrders", "accountOrdersList", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
+      "accountNameLabel", "accountSubLabel", "accountNameInput", "accountPhoneInput", "accountLoginBtn", "accountOrdersList", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
       "pdpStageShell", "pdpMediaFrame", "pdpSliderTrack", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB",
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
@@ -5103,17 +5099,7 @@
       });
     });
 
-    dom.accountLoginBtn.addEventListener("click", function () {
-      var digits = (dom.accountPhoneInput.value || "").replace(/\D/g, "").slice(-10);
-      var nm = (dom.accountNameInput.value || "").trim();
-      if (digits.length !== 10) { showToast("Please enter a 10-digit mobile number"); return; }
-      state.profile.phone = digits;
-      if (nm) state.profile.name = nm;
-      saveProfile();
-      syncAccountUI();
-      closeUserMenu(false, false);
-      showToast("Saved profile for +91 " + digits);
-    });
+    // Account login & profile submit handled by js/customer-auth.js (DT_AUTH)
     dom.accountTrackBtn.addEventListener("click", function () { openInfoSheet("track"); });
     dom.accountBagBtn.addEventListener("click", openCartDrawer);
     dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
@@ -5303,6 +5289,26 @@
         else if (state.pdpOpen) closeProductPage();
       }
     });
+
+    // Clean v46 Bridge for js/customer-auth.js (Auth, Account Hub, Saved Address Slider)
+    window.DT_BRIDGE = {
+      getState: function () { return state; },
+      getSettings: function () { return STORE_SETTINGS; },
+      getProducts: function () { return PRODUCTS; },
+      saveProfile: saveProfile,
+      showToast: showToast,
+      fmtPrice: fmtPrice,
+      esc: esc,
+      addToCart: addToCart,
+      openInfoSheet: openInfoSheet,
+      openCartDrawer: openCartDrawer,
+      closeUserMenu: function () { closeUserMenu(false, false); },
+      syncPincodeCodState: syncPincodeCodState,
+      setCartStep: setCartStep
+    };
+    if (window.DT_AUTH && typeof window.DT_AUTH.init === "function") {
+      window.DT_AUTH.init();
+    }
 
     runSequence(false);
     // Fetch live D1 catalog, stock, R2 media & settings in parallel!
