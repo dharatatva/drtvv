@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
     "SELECT created_at FROM customer_otps WHERE identifier = ? AND channel = 'email' ORDER BY created_at DESC LIMIT 1"
   ).bind(email).first();
   if (recent && recent.created_at) {
-    const agoMs = Date.now() - new Date(recent.created_at + "Z").getTime();
+    const agoMs = Date.now() - new Date(String(recent.created_at).replace(" ", "T") + "Z").getTime();
     if (agoMs >= 0 && agoMs < 40000) {
       const waitSec = Math.ceil((40000 - agoMs) / 1000);
       return jsonRes({ ok: false, error: `Please wait ${waitSec}s before resending OTP.` }, 429);
