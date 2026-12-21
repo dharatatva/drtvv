@@ -9000,3 +9000,252 @@ html, body {
 .pdp-tab-overlay {
   bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
 }
+/* ==========================================================================
+   V44 LIGHT MUTED MINERAL PALETTE · CRISP 3D EMBOSSED PAPER UBHAAR (NEUTRAL MATTE · 5% EDGE)
+   ========================================================================== */
+
+:root {
+  /* 1A. 3D Embossed Shadow Valleys (Neutral Charcoal — zero muddy brown shift on cool/warm shades!) */
+  --paper-relief: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='rd' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.058' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='3.4' result='l'%3E%3CfeDistantLight azimuth='45' elevation='48'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='matrix' values='0 0 0 0 0.11 0 0 0 0 0.105 0 0 0 0 0.10 -0.54 0 0 0 0.50'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rd)'/%3E%3C/svg%3E");
+
+  /* 1B. 3D Embossed Highlight Crests (Same seed='11' -> crisp sunlit raised ridges for true tactile ubhaar!) */
+  --paper-relief-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='rh' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.058' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='3.2' result='l'%3E%3CfeDistantLight azimuth='45' elevation='48'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.62 0 0 0 -0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rh)'/%3E%3C/svg%3E");
+
+  /* 2. Crisp Fine Cotton-Rag Tooth Grain (Neutral Graphite Micro-Texture) */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.12 0 0 0 0 0.12 0 0 0 0 0.11 0 0 0 0.155 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* 3. Subtle Neutral Matte Handmade Sheet Cloudiness */
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.017' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.14 0 0 0 0.085 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+
+  /* 4. Authentic Handmade Cotton Pulp Fibres & Delicate Mineral Specks */
+  --paper-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2333302B' stroke-linecap='round'%3E%3Cpath d='M16 30q9-4 17 2' stroke-width='0.7' opacity='0.22'/%3E%3Cpath d='M132 20q6 7 15 5' stroke-width='0.65' opacity='0.18'/%3E%3Cpath d='M188 74q-8 5-12 13' stroke-width='0.7' opacity='0.20'/%3E%3Cpath d='M60 104q11 3 19-4' stroke-width='0.65' opacity='0.18'/%3E%3Cpath d='M154 134q-9-5-17 1' stroke-width='0.7' opacity='0.22'/%3E%3Cpath d='M30 174q10-6 18 0' stroke-width='0.65' opacity='0.20'/%3E%3Cpath d='M108 196q7-8 16-4' stroke-width='0.7' opacity='0.19'/%3E%3Cpath d='M194 182q-7-6-16-2' stroke-width='0.65' opacity='0.18'/%3E%3Cpath d='M84 58q5 8 12 7' stroke-width='0.6' opacity='0.17'/%3E%3C/g%3E%3Cg fill='%232D2A26'%3E%3Ccircle cx='40' cy='52' r='0.95' opacity='0.24'/%3E%3Ccircle cx='170' cy='38' r='1.05' opacity='0.19'/%3E%3Ccircle cx='114' cy='88' r='0.85' opacity='0.22'/%3E%3Ccircle cx='24' cy='138' r='1.1' opacity='0.20'/%3E%3Ccircle cx='182' cy='124' r='0.9' opacity='0.22'/%3E%3Ccircle cx='80' cy='164' r='0.95' opacity='0.21'/%3E%3Ccircle cx='144' cy='192' r='1.0' opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 5. Embossed Laid-Paper Horizontal Cellulose Ribs (Shadow + Highlight Pair) */
+  --paper-laid: repeating-linear-gradient(
+    0deg,
+    rgba(26, 24, 22, 0.032) 0px,
+    rgba(26, 24, 22, 0.032) 1px,
+    rgba(255, 255, 255, 0.16) 1px,
+    rgba(255, 255, 255, 0.16) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+/* ---- LIGHT MUTED MINERAL 7-DAY + NORMAL PALETTE (Light + Subtle Blackish Matte Undertone!) ---- */
+:root[data-day="normal"] {
+  --day-paper: #EAE3D5;
+  --day-chrome: #E5DEC9;
+  --day-rgb: 234, 227, 213;
+  --day-deep: #DDD4C3;
+  --day-drawer: #EFE9DD;
+  --day-capsule-base: #DAD0BD;
+  --day-capsule-hi: #E4DBC9;
+  --day-capsule-lo: #CEC3AD;
+  --day-footer-hi: #E0D7C5;
+  --day-footer-lo: #D4C9B4;
+  --day-edge-rgb: 86, 70, 50;
+}
+
+/* Somvaar (Monday) — Chandan Ash-Ivory (Light Stone-Muted Ivory) */
+:root[data-day="mon"] {
+  --day-paper: #EEEDE8;
+  --day-chrome: #E8E7E1;
+  --day-rgb: 238, 237, 232;
+  --day-deep: #E0DFD9;
+  --day-drawer: #F3F2EE;
+  --day-capsule-base: #DCDCD5;
+  --day-capsule-hi: #E6E5DF;
+  --day-capsule-lo: #D1D0C8;
+  --day-footer-hi: #E3E2DC;
+  --day-footer-lo: #D7D6CE;
+  --day-edge-rgb: 68, 70, 74;
+}
+
+/* Mangalvaar (Tuesday) — Geru Muted Clay (Light Dusty Terracotta-Ash) */
+:root[data-day="tue"] {
+  --day-paper: #EBD9CD;
+  --day-chrome: #E6D3C6;
+  --day-rgb: 235, 217, 205;
+  --day-deep: #DEC8B9;
+  --day-drawer: #F0E1D7;
+  --day-capsule-base: #DAC4B5;
+  --day-capsule-hi: #E4D1C4;
+  --day-capsule-lo: #CDB4A3;
+  --day-footer-hi: #E1CDC0;
+  --day-footer-lo: #D4BEB0;
+  --day-edge-rgb: 108, 68, 48;
+}
+
+/* Budhvaar (Wednesday) — Neem Dusty Sage (Light Muted Botanical Leaf-Ash) */
+:root[data-day="wed"] {
+  --day-paper: #DBE3D4;
+  --day-chrome: #D5DEC9;
+  --day-rgb: 219, 227, 212;
+  --day-deep: #CCD6C3;
+  --day-drawer: #E3EADC;
+  --day-capsule-base: #C7D2BE;
+  --day-capsule-hi: #D3DDCA;
+  --day-capsule-lo: #B9C6AE;
+  --day-footer-hi: #CFD9C7;
+  --day-footer-lo: #C1CEB7;
+  --day-edge-rgb: 54, 72, 50;
+}
+
+/* Guruvaar (Thursday) — Haldi Matte Sand-Gold (Light Dusty Turmeric Parchment) */
+:root[data-day="thu"] {
+  --day-paper: #EEE3C3;
+  --day-chrome: #E8DCB9;
+  --day-rgb: 238, 227, 195;
+  --day-deep: #E1D4AE;
+  --day-drawer: #F3EAD0;
+  --day-capsule-base: #DDD0A8;
+  --day-capsule-hi: #E7DCB8;
+  --day-capsule-lo: #D1C194;
+  --day-footer-hi: #E4D7B3;
+  --day-footer-lo: #D8C9A0;
+  --day-edge-rgb: 106, 82, 38;
+}
+
+/* Shukravaar (Friday) — Gulab Dusty Rose-Ash (Light Muted Lotus Blush) */
+:root[data-day="fri"] {
+  --day-paper: #ECDCE0;
+  --day-chrome: #E6D5D9;
+  --day-rgb: 236, 220, 224;
+  --day-deep: #DFCBD0;
+  --day-drawer: #F1E4E7;
+  --day-capsule-base: #DBC7CC;
+  --day-capsule-hi: #E5D4D8;
+  --day-capsule-lo: #CEB7BD;
+  --day-footer-hi: #E2CFD4;
+  --day-footer-lo: #D5BFC5;
+  --day-edge-rgb: 102, 62, 70;
+}
+
+/* Shanivaar (Saturday) — Aparajita Mist Slate (Light Dusty Mineral Indigo-Slate) */
+:root[data-day="sat"] {
+  --day-paper: #D8E0E8;
+  --day-chrome: #D1DAE3;
+  --day-rgb: 216, 224, 232;
+  --day-deep: #C9D3DD;
+  --day-drawer: #E1E8EE;
+  --day-capsule-base: #C3CED9;
+  --day-capsule-hi: #CFD9E3;
+  --day-capsule-lo: #B4C2CF;
+  --day-footer-hi: #CCD6E0;
+  --day-footer-lo: #BDC9D6;
+  --day-edge-rgb: 52, 66, 88;
+}
+
+/* Ravivaar (Sunday) — Jatamansi Ash-Lavender (Light Muted Herbal Lavender-Mist) */
+:root[data-day="sun"] {
+  --day-paper: #E4DFEA;
+  --day-chrome: #DDD7E4;
+  --day-rgb: 228, 223, 234;
+  --day-deep: #D6D0DE;
+  --day-drawer: #ECE8F1;
+  --day-capsule-base: #D1CADB;
+  --day-capsule-hi: #DCD6E5;
+  --day-capsule-lo: #C3BBD0;
+  --day-footer-hi: #DAD3E3;
+  --day-footer-lo: #CDC4D9;
+  --day-edge-rgb: 78, 64, 98;
+}
+
+/* ---- APPLY DUAL-PASS 3D EMBOSSED TEXTURE (VALLEYS + CRESTS) ACROSS ALL SURFACES (~5% EDGE TOUCH) ---- */
+.ribbon-viewport,
+.list-viewport {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.52) 0%, rgba(var(--day-rgb), 0) 6%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.055) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.055) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief-hi),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  background-size: auto, auto, auto, 220px 220px, 160px 160px, 220px 220px, 220px 220px, 340px 340px, auto !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat !important;
+  box-shadow:
+    inset 12px 0 24px -16px rgba(var(--day-edge-rgb), 0.10),
+    inset -12px 0 24px -16px rgba(var(--day-edge-rgb), 0.10),
+    inset 0 -14px 26px -16px rgba(var(--day-edge-rgb), 0.08) !important;
+}
+
+.loader-wash {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.52) 0%, rgba(var(--day-rgb), 0) 6%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.055) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.055) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief-hi),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  background-size: auto, auto, auto, 220px 220px, 160px 160px, 220px 220px, 220px 220px, 340px 340px, auto !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat !important;
+  box-shadow: none !important;
+}
+
+.pdp-page {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.05) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.045) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief-hi),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  background-size: auto, auto, 220px 220px, 160px 160px, 220px 220px, 220px 220px, 340px 340px, auto !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat !important;
+  box-shadow:
+    inset 10px 0 20px -15px rgba(var(--day-edge-rgb), 0.09),
+    inset -10px 0 20px -15px rgba(var(--day-edge-rgb), 0.09),
+    inset 0 -12px 22px -15px rgba(var(--day-edge-rgb), 0.07) !important;
+}
+
+.pdp-overlay-frame,
+.dt-rev-lightbox,
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel,
+.info-page-sheet,
+.parchment-sheet,
+.cat-popup {
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.05) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.045) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief-hi),
+    var(--paper-relief),
+    var(--paper-mottle),
+    var(--paper-laid) !important;
+  background-size: auto, auto, 220px 220px, 160px 160px, 220px 220px, 220px 220px, 340px 340px, auto !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat !important;
+  box-shadow:
+    0 24px 52px -16px rgba(24, 18, 10, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 10px 0 20px -15px rgba(var(--day-edge-rgb), 0.08),
+    inset -10px 0 20px -15px rgba(var(--day-edge-rgb), 0.08) !important;
+}
+
+.list-reel-layer,
+.pdp-reel-layer,
+.pdp-slide-item.is-editorial-slide {
+  background-color: var(--day-paper) !important;
+  background-image:
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief-hi),
+    var(--paper-relief),
+    var(--paper-mottle) !important;
+  background-size: 220px 220px, 160px 160px, 220px 220px, 220px 220px, 340px 340px !important;
+  background-repeat: repeat !important;
+}
