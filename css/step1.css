@@ -9249,3 +9249,128 @@ html, body {
   background-size: 220px 220px, 160px 160px, 220px 220px, 220px 220px, 340px 340px !important;
   background-repeat: repeat !important;
 }
+/* ==========================================================================
+   V45 FINE-GRAIN SOFT-MATTE HANDMADE PAPER · CLEAN READING SURFACES · SMOOTH REVIEW SWIPE
+   ========================================================================== */
+
+:root {
+  /* 1. Single Lightweight Fine-Grain Embossed Relief (Fine stationery weave — ~60% softer than v44, zero bumpy wall look!) */
+  --paper-relief: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='rf' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.095' numOctaves='4' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='1.45' result='l'%3E%3CfeDistantLight azimuth='45' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='matrix' values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 -0.22 0 0 0 0.21'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rf)'/%3E%3C/svg%3E");
+
+  /* 2. Fine Cotton-Rag Tooth Grain (Crisp, delicate tactile matte finish) */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='gf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.105 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gf)'/%3E%3C/svg%3E");
+
+  /* 2B. Ultra-Soft Reading-Surface Grain (~40% lighter for Menu, PDP Drawers, Cart & Policy Sheets!) */
+  --paper-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='gs'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.062 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gs)'/%3E%3C/svg%3E");
+
+  /* 3. Whisper-Soft Organic Handmade Cloudiness */
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='mf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.14 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23mf)'/%3E%3C/svg%3E");
+
+  /* 4. Delicate Handmade Cotton Pulp Fibres & Micro-Specks (Subtle natural craft cue) */
+  --paper-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2333302B' stroke-linecap='round'%3E%3Cpath d='M16 30q9-4 17 2' stroke-width='0.55' opacity='0.14'/%3E%3Cpath d='M132 20q6 7 15 5' stroke-width='0.5' opacity='0.12'/%3E%3Cpath d='M188 74q-8 5-12 13' stroke-width='0.55' opacity='0.13'/%3E%3Cpath d='M60 104q11 3 19-4' stroke-width='0.5' opacity='0.12'/%3E%3Cpath d='M154 134q-9-5-17 1' stroke-width='0.55' opacity='0.14'/%3E%3Cpath d='M30 174q10-6 18 0' stroke-width='0.5' opacity='0.13'/%3E%3Cpath d='M108 196q7-8 16-4' stroke-width='0.55' opacity='0.12'/%3E%3Cpath d='M194 182q-7-6-16-2' stroke-width='0.5' opacity='0.12'/%3E%3C/g%3E%3Cg fill='%232D2A26'%3E%3Ccircle cx='40' cy='52' r='0.75' opacity='0.15'/%3E%3Ccircle cx='170' cy='38' r='0.85' opacity='0.12'/%3E%3Ccircle cx='114' cy='88' r='0.7' opacity='0.14'/%3E%3Ccircle cx='24' cy='138' r='0.85' opacity='0.13'/%3E%3Ccircle cx='182' cy='124' r='0.75' opacity='0.14'/%3E%3Ccircle cx='80' cy='164' r='0.8' opacity='0.13'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 4B. Ultra-Soft Fibres for Reading Surfaces */
+  --paper-fibres-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2333302B' stroke-linecap='round'%3E%3Cpath d='M16 30q9-4 17 2' stroke-width='0.5' opacity='0.08'/%3E%3Cpath d='M132 20q6 7 15 5' stroke-width='0.45' opacity='0.07'/%3E%3Cpath d='M188 74q-8 5-12 13' stroke-width='0.5' opacity='0.08'/%3E%3Cpath d='M60 104q11 3 19-4' stroke-width='0.45' opacity='0.07'/%3E%3Cpath d='M154 134q-9-5-17 1' stroke-width='0.5' opacity='0.08'/%3E%3Cpath d='M30 174q10-6 18 0' stroke-width='0.45' opacity='0.07'/%3E%3C/g%3E%3Cg fill='%232D2A26'%3E%3Ccircle cx='40' cy='52' r='0.7' opacity='0.09'/%3E%3Ccircle cx='170' cy='38' r='0.75' opacity='0.07'/%3E%3Ccircle cx='114' cy='88' r='0.65' opacity='0.08'/%3E%3Ccircle cx='182' cy='124' r='0.7' opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---- A. PRIMARY CANVAS (Home Grid, List, Loader, PDP Stage) — Fine-Grain Soft-Matte Paper (Zero Horizontal Stripes!) ---- */
+.ribbon-viewport,
+.list-viewport {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.50) 0%, rgba(var(--day-rgb), 0) 6%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.055) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.055) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle) !important;
+  background-size: auto, auto, auto, 220px 220px, 160px 160px, 200px 200px, 340px 340px !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
+}
+
+.loader-wash {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(180deg, rgba(var(--day-rgb), 0.50) 0%, rgba(var(--day-rgb), 0) 6%),
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.055) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.055) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle) !important;
+  background-size: auto, auto, auto, 220px 220px, 160px 160px, 200px 200px, 340px 340px !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
+}
+
+.pdp-page {
+  background-color: var(--day-paper) !important;
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.05) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.05) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.045) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle) !important;
+  background-size: auto, auto, 220px 220px, 160px 160px, 200px 200px, 340px 340px !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
+}
+
+.list-reel-layer,
+.pdp-reel-layer,
+.pdp-slide-item.is-editorial-slide {
+  background-color: var(--day-paper) !important;
+  background-image:
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle) !important;
+  background-size: 220px 220px, 160px 160px, 200px 200px, 340px 340px !important;
+  background-repeat: repeat !important;
+}
+
+/* Restore crisp visibility of Rishi Muni & Khalbatta on clean fine-grain paper */
+.ayurveda-scene-layer.has-art .ayurveda-scene-img {
+  opacity: 0.44 !important;
+}
+.list-ayurveda-scene-layer.has-art .list-ayurveda-scene-img {
+  opacity: 0.28 !important;
+}
+
+/* ---- B. READING SURFACES (Menu, PDP Drawers, Cart, Account, Policy Sheets) — ~40% Softer Texture + Zero Heavy SVG Lighting ---- */
+.pdp-overlay-frame,
+.dt-rev-lightbox,
+.corner-menu-panel,
+.user-menu-panel,
+.cart-drawer-panel,
+.info-page-sheet,
+.parchment-sheet,
+.cat-popup {
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb), 0.045) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb), 0.045) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb), 0.04) 0%, transparent 14%),
+    var(--paper-fibres-soft),
+    var(--paper-grain-soft),
+    var(--paper-mottle) !important;
+  background-size: auto, auto, 220px 220px, 160px 160px, 340px 340px !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat !important;
+}
+
+/* ---- C. SMOOTH ZERO-BLINK GPU COMPOSITING FOR REVIEWS CAROUSEL SWIPE ---- */
+.dt-rev-carousel {
+  -webkit-overflow-scrolling: touch;
+  transform: translate3d(0, 0, 0);
+  will-change: scroll-position;
+}
+.dt-rev-card {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  background: rgba(255, 253, 249, 0.42) !important;
+}
+.dt-rev-card.is-centered {
+  background: rgba(255, 253, 249, 0.52) !important;
+}
+.dt-rev-card.is-text-only {
+  background: rgba(255, 253, 249, 0.40) !important;
+}
