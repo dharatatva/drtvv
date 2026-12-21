@@ -14,6 +14,7 @@ const PUBLIC_SETTING_KEYS = new Set([
   "sanctum_hours",
   "care_email",
   "pages_json",
+  "paper_theme_mode",
 ]);
 
 export async function onRequestGet({ env }) {
