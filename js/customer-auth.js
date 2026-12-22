@@ -1,11 +1,12 @@
 /**
- * Dharatatva v49 — Full Customer Sanctuary App
- * - Auto-syncs existing device checkout profile (Name, Mobile, Address) into Email/Google accounts!
- * - Floating Bottom Capsule Navigation (Home · Orders · Address · Profile) with WhatsApp-OTP Pill styling
- * - Prana Points Loyalty Credit System (Earn on Welcome, Profile/DOB, Orders 5%, Reviews +25; 1-Tap Redeem Voucher)
- * - ZERO lifetime ₹ spend shown anywhere!
- * - Dynamic Filling Category Icons (Men · Women · Kids · Health) + Auto-Appearing Purchased Rituals Grid
- * - Full 5-Stage Order Detail Chart + Tap-Tap, Voice Mic & Photo Verified Review System (Live PDP Sync!)
+ * Dharatatva v50 — Glass Bento Customer Sanctuary
+ * - Sliding 3-Tab Botanical Sage/White Bottom Navigation (Home · Orders · Profile)
+ * - Glass Prana Credit Card (₹100 = 1 Point, 1 Pt = ₹1, 1-Tap ₹25/₹50/₹100 Vouchers, ZERO lifetime spend shown!)
+ * - Smart Refill Alert Engine: Counts from Delivered Date (usage_days * qty), triggers ONLY when <= 5 days left,
+ *   auto-hides if customer already reordered, and includes × Dismiss with Yes/No confirmation popup!
+ * - 2×2 Glassmorphic Category Bento Grid (Men · Women · Kids · Health) with tinted fill on purchase
+ * - Modern Profile (Top-Center Avatar · Name + Pencil Edit · Saved Addresses · Bottom-Right Logout)
+ * - Two-Way Device-to-Account Auto-Sync + Tap-Tap / Voice / Photo Verified Reviews
  */
 (function () {
   "use strict";
@@ -20,6 +21,8 @@
     addresses: [],
     orders: [],
     loyalty: null,
+    dismissedRefills: [],
+    pendingDismissRefill: null,
     activeTab: "home",
     selectedWardrobeCat: "all",
     ordCatFilter: "all",
@@ -42,7 +45,6 @@
     googleTokenClient: null,
     googleClientIdBound: "",
     lastPinLookedUp: "",
-    // Review modal state
     revCtx: null,
     revRating: 5,
     revParams: {},
@@ -90,6 +92,16 @@
   }
   function saveLocalAddresses(list) {
     try { localStorage.setItem("dt_saved_addresses", JSON.stringify((list || []).slice(0, 12))); } catch (e) {}
+  }
+  function loadLocalDismissedRefills() {
+    try {
+      var raw = localStorage.getItem("dt_refill_dismissed");
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveLocalDismissedRefills(list) {
+    try { localStorage.setItem("dt_refill_dismissed", JSON.stringify((list || []).slice(0, 80))); } catch (e) {}
   }
   function getDeviceProfile() {
     var st = bridge().getState ? bridge().getState() : null;
@@ -223,11 +235,8 @@
     var topAv = $("userTopAvatar");
     if (topAv) {
       if (auth.loggedIn && auth.account) {
-        if (auth.account.avatar_url) {
-          topAv.innerHTML = '<img src="' + esc(auth.account.avatar_url) + '" alt="" />';
-        } else {
-          topAv.textContent = initialsOf(auth.account.name || getDeviceProfile().name || auth.account.phone || "DT");
-        }
+        if (auth.account.avatar_url) topAv.innerHTML = '<img src="' + esc(auth.account.avatar_url) + '" alt="" />';
+        else topAv.textContent = initialsOf(auth.account.name || getDeviceProfile().name || auth.account.phone || "DT");
       } else {
         topAv.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>';
       }
@@ -256,6 +265,7 @@
 
   /* ==================== 1. SESSION CHECK, MAGIC WA RETURN & PINCODE LOOKUP ==================== */
   function hydrateCachedAuthForZeroFlicker() {
+    auth.dismissedRefills = loadLocalDismissedRefills();
     try {
       var raw = localStorage.getItem("dt_auth_cache");
       if (!raw) return;
@@ -288,9 +298,7 @@
             var nm = res.d.account.name ? (", " + res.d.account.name.split(/\s+/)[0]) : "";
             toast("Namasté" + nm + "! Welcome back to Dharatatva");
             fetchAccountOrders();
-          } else {
-            fetchSession();
-          }
+          } else fetchSession();
         })
         .catch(function () { fetchSession(); });
       return true;
@@ -323,12 +331,8 @@
         var entry = Array.isArray(arr) && arr[0];
         var po = entry && entry.Status === "Success" && Array.isArray(entry.PostOffice) && entry.PostOffice[0];
         if (!po) return;
-        if (cityInputEl && !cityInputEl.value.trim() && (po.District || po.Block)) {
-          cityInputEl.value = po.District || po.Block;
-        }
-        if (stateInputEl && !stateInputEl.value.trim() && po.State) {
-          stateInputEl.value = po.State;
-        }
+        if (cityInputEl && !cityInputEl.value.trim() && (po.District || po.Block)) cityInputEl.value = po.District || po.Block;
+        if (stateInputEl && !stateInputEl.value.trim() && po.State) stateInputEl.value = po.State;
       })
       .catch(function () {});
   }
@@ -340,10 +344,7 @@
   }
 
   function ensureGsiScript(cb) {
-    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-      if (cb) cb(true);
-      return;
-    }
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) { if (cb) cb(true); return; }
     if (auth.gsiLoaded) {
       if (cb) setTimeout(function () { cb(Boolean(window.google && window.google.accounts && window.google.accounts.oauth2)); }, 350);
       return;
@@ -371,18 +372,14 @@
     })
       .then(parseJsonRes)
       .then(function (res) {
-        if (!res.ok || !res.d || !res.d.ok) {
-          throw new Error((res.d && res.d.error) || "Google sign-in could not be verified.");
-        }
+        if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Google sign-in could not be verified.");
         setAuthMsg("", false);
         applySessionData(res.d.account, res.d.addresses || []);
         var nm = res.d.account && res.d.account.name ? res.d.account.name.split(/\s+/)[0] : "Guest";
         toast("Namasté, " + nm + "!");
         fetchAccountOrders();
       })
-      .catch(function (err) {
-        setAuthMsg(err.message || "Google sign-in failed. Please try again.", true);
-      });
+      .catch(function (err) { setAuthMsg(err.message || "Google sign-in failed. Please try again.", true); });
   }
 
   function prepareGoogleTokenClient() {
@@ -416,10 +413,7 @@
 
   function startGoogleLogin() {
     var clientId = getGoogleClientId();
-    if (!clientId) {
-      setAuthMsg("Google Sign-In is not configured yet in Admin Store Profile.", true);
-      return;
-    }
+    if (!clientId) { setAuthMsg("Google Sign-In is not configured yet in Admin Store Profile.", true); return; }
     setAuthMsg("", false);
     var gBtn = $("authGoogleBtn");
     var readyClient = prepareGoogleTokenClient();
@@ -463,9 +457,7 @@
     })
       .then(parseJsonRes)
       .then(function (res) {
-        if (!res.ok || !res.d || !res.d.ok) {
-          throw new Error((res.d && res.d.error) || "Unable to start WhatsApp verification.");
-        }
+        if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Unable to start WhatsApp verification.");
         var d = res.d;
         var keyText = d.verify_key || ("DHT-" + d.code);
         auth.waPollToken = d.poll_token;
@@ -521,12 +513,9 @@
   }
 
   function setEmailCardOpen(open) {
-    var altRow = $("authAltRow");
-    var emailCard = $("authEmailExpand");
-    var toggleBtn = $("authEmailToggleBtn");
-    if (altRow) altRow.hidden = Boolean(open);
-    if (emailCard) emailCard.hidden = !open;
-    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(Boolean(open)));
+    if ($("authAltRow")) $("authAltRow").hidden = Boolean(open);
+    if ($("authEmailExpand")) $("authEmailExpand").hidden = !open;
+    if ($("authEmailToggleBtn")) $("authEmailToggleBtn").setAttribute("aria-expanded", String(Boolean(open)));
     if (open) {
       stopWaPoll();
       if ($("authWaVerifyBox")) $("authWaVerifyBox").hidden = true;
@@ -562,9 +551,7 @@
   }
   function readOtpInputs() {
     var code = "";
-    document.querySelectorAll("#authOtpDigits .dt-otp-digit").forEach(function (inp) {
-      code += (inp.value || "").replace(/\D/g, "");
-    });
+    document.querySelectorAll("#authOtpDigits .dt-otp-digit").forEach(function (inp) { code += (inp.value || "").replace(/\D/g, ""); });
     return code;
   }
 
@@ -669,17 +656,15 @@
         if (context === "drawer") setAuthMsg(err.message || "Verification failed.", true);
         else toast(err.message || "Verification failed.");
       })
-      .finally(function () {
-        if (vBtn) vBtn.disabled = false;
-      });
+      .finally(function () { if (vBtn) vBtn.disabled = false; });
   }
 
-  /* ==================== 4. CUSTOMER SANCTUARY APP ENGINE (LOYALTY · FILLING ICONS · ORDER CHART · VOICE REVIEWS) ==================== */
+  /* ==================== 4. V50 GLASS BENTO DASHBOARD · SMART REFILL · 3-TAB SLIDING NAV ==================== */
   var CAT_ICONS_SVG = {
-    men: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"></circle><path d="M19 5l-5.4 5.4"></path><path d="M15 5h4v4"></path></svg>',
-    women: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"></circle><path d="M12 14v7"></path><path d="M9 18h6"></path></svg>',
-    kids: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M9 14.5c.8 1.2 1.8 1.8 3 1.8s2.2-.6 3-1.8"></path></svg>',
-    health: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>'
+    men: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"></circle><path d="M19 5l-5.4 5.4"></path><path d="M15 5h4v4"></path></svg>',
+    women: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"></circle><path d="M12 14v7"></path><path d="M9 18h6"></path></svg>',
+    kids: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M9 14.5c.8 1.2 1.8 1.8 3 1.8s2.2-.6 3-1.8"></path></svg>',
+    health: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>'
   };
 
   function resolveItemMeta(it) {
@@ -697,7 +682,8 @@
       else cat = "men";
     }
     var img = it.image || (prod && prod.image) || "assets/logo.svg";
-    return { cat: cat, image: img, prod: prod || null };
+    var uDays = Number(it.usage_days) || (prod && Number(prod.usageDays)) || (prod && prod.details && Number(prod.details.usageDays)) || 30;
+    return { cat: cat, image: img, prod: prod || null, usageDays: uDays };
   }
 
   function getActiveOrdersList() {
@@ -715,11 +701,12 @@
     window.open("https://wa.me/" + waNum + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
   }
 
-  function reorderSingleItem(it) {
+  function reorderSingleItem(it, openCartAfter) {
     var meta = resolveItemMeta(it);
     if (meta.prod && bridge().addToCart) {
-      bridge().addToCart(meta.prod, it.variant_label || meta.prod.sizeLabel, it.unit_price || meta.prod.price, 1, { openDrawer: false });
-      toast((it.product_name || meta.prod.name) + " added to bag!");
+      bridge().addToCart(meta.prod, it.variant_label || meta.prod.sizeLabel, it.unit_price || meta.prod.price, 1, { openDrawer: Boolean(openCartAfter) });
+      if (openCartAfter && bridge().closeUserMenu) bridge().closeUserMenu();
+      else toast((it.product_name || meta.prod.name) + " added to bag!");
       return true;
     }
     toast("Product currently unavailable in catalog.");
@@ -742,23 +729,30 @@
     } else toast("Items from this order are unavailable right now.");
   }
 
+  /* Sliding 3-Tab Switcher (0: home, 1: orders, 2: profile) */
   function setAccountTab(tab) {
-    auth.activeTab = tab;
+    var validTab = (tab === "orders" || tab === "profile") ? tab : "home";
+    var idx = validTab === "home" ? 0 : validTab === "orders" ? 1 : 2;
+    auth.activeTab = validTab;
     closeReviewModal();
+    closeRefillConfirmModal();
+
+    var nav = $("accTabsBar");
+    if (nav) nav.setAttribute("data-active-idx", String(idx));
+
     document.querySelectorAll("#accTabsBar [data-acc-tab]").forEach(function (b) {
-      var on = b.getAttribute("data-acc-tab") === tab;
+      var on = b.getAttribute("data-acc-tab") === validTab;
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", String(on));
     });
-    if ($("accPanelHome")) $("accPanelHome").hidden = tab !== "home";
-    if ($("accPanelOrders")) $("accPanelOrders").hidden = tab !== "orders";
-    if ($("accPanelAddresses")) $("accPanelAddresses").hidden = tab !== "addresses";
-    if ($("accPanelProfile")) $("accPanelProfile").hidden = tab !== "profile";
+    if ($("accPanelHome")) $("accPanelHome").hidden = validTab !== "home";
+    if ($("accPanelOrders")) $("accPanelOrders").hidden = validTab !== "orders";
+    if ($("accPanelProfile")) $("accPanelProfile").hidden = validTab !== "profile";
     if ($("accAppScroll")) $("accAppScroll").scrollTop = 0;
 
-    if (tab === "home") renderAccountDashboard();
-    else if (tab === "orders") renderAccountOrders();
-    else if (tab === "addresses") renderAccountAddresses();
+    if (validTab === "home") renderAccountDashboard();
+    else if (validTab === "orders") renderAccountOrders();
+    else if (validTab === "profile") renderAccountAddresses();
   }
 
   function fetchAccountOrders(showSpin) {
@@ -772,50 +766,55 @@
         if (d && d.ok) {
           if (Array.isArray(d.orders)) auth.orders = d.orders;
           if (d.loyalty) auth.loyalty = d.loyalty;
+          if (Array.isArray(d.dismissed_refills)) {
+            var merged = loadLocalDismissedRefills().concat(d.dismissed_refills);
+            auth.dismissedRefills = merged.filter(function (v, i, a) { return a.indexOf(v) === i; });
+            saveLocalDismissedRefills(auth.dismissedRefills);
+          }
           renderAccountDashboard();
           renderAccountOrders();
         }
       })
       .catch(function () {})
-      .finally(function () {
-        if (rBtn) rBtn.classList.remove("is-spin");
-      });
+      .finally(function () { if (rBtn) rBtn.classList.remove("is-spin"); });
   }
 
-  /* --- PRANA POINTS LOYALTY RENDERER & 1-TAP REDEEM --- */
+  /* --- GLASS PRANA CREDIT CARD (₹100 = 1 Pt, 1 Pt = ₹1, Equalizer Milestone Bars) --- */
   function renderLoyaltyCard() {
     var loy = auth.loyalty || {
-      balance: 25 + ((auth.account && auth.account.name && auth.account.phone && auth.account.dob) ? 25 : 0),
+      balance: 5 + ((auth.account && auth.account.name && auth.account.phone && auth.account.dob) ? 10 : 0),
       tier: "Earth Seeker",
-      can_redeem_50: Boolean(auth.account && auth.account.name && auth.account.phone && auth.account.dob),
       active_vouchers: []
     };
     var bal = Number(loy.balance) || 0;
-    var target = bal >= 100 ? 100 : 50;
-    var pct = Math.min(100, Math.round((bal / target) * 100));
 
     if ($("accLoyaltyPts")) $("accLoyaltyPts").textContent = String(bal);
     if ($("accLoyaltyTier")) $("accLoyaltyTier").textContent = loy.tier || "Earth Seeker";
-    if ($("accLoyaltyBar")) $("accLoyaltyBar").style.width = pct + "%";
 
     if ($("accLoyaltyHint")) {
-      if (bal >= 100) $("accLoyaltyHint").textContent = "Ready to claim ₹100 or ₹50 Sanctuary Credit!";
-      else if (bal >= 50) $("accLoyaltyHint").textContent = "Ready! Unlock ₹50 Off on your next order";
-      else $("accLoyaltyHint").textContent = (50 - bal) + " more pts to unlock ₹50 Sanctuary Credit";
+      if (bal >= 100) $("accLoyaltyHint").textContent = "Ready to unlock ₹100 or ₹50 Sanctuary Credit!";
+      else if (bal >= 50) $("accLoyaltyHint").textContent = "Ready! Unlock ₹50 Off (or save for ₹100)";
+      else if (bal >= 25) $("accLoyaltyHint").textContent = "Ready! Unlock ₹25 Off on your next order";
+      else $("accLoyaltyHint").textContent = (25 - bal) + " more pts to unlock ₹25 Credit";
+    }
+
+    // Mini Vertical Equalizer Bars (16 bars across 0..100 pts)
+    var barsWrap = $("accLoyaltyBars");
+    if (barsWrap) {
+      var heights = [28, 42, 34, 60, 48, 72, 54, 88, 66, 98, 78, 62, 84, 52, 70, 92];
+      var litCount = Math.min(heights.length, Math.max(1, Math.round((bal / 100) * heights.length)));
+      barsWrap.innerHTML = heights.map(function (h, i) {
+        return '<i style="height:' + h + '%;" class="' + (i < litCount ? 'is-lit' : '') + '"></i>';
+      }).join("");
     }
 
     var claimBtn = $("accClaimRewardBtn");
     if (claimBtn) {
-      if (bal >= 100) {
-        claimBtn.disabled = false;
-        claimBtn.innerHTML = "<span>Claim ₹100 Off Code →</span>";
-      } else if (bal >= 50) {
-        claimBtn.disabled = false;
-        claimBtn.innerHTML = "<span>Claim ₹50 Off Code →</span>";
-      } else {
-        claimBtn.disabled = false;
-        claimBtn.innerHTML = "<span>Earn +25 Pts in Profile →</span>";
-      }
+      claimBtn.disabled = false;
+      if (bal >= 100) claimBtn.innerHTML = "<span>Claim ₹100 Off Code →</span>";
+      else if (bal >= 50) claimBtn.innerHTML = "<span>Claim ₹50 Off Code →</span>";
+      else if (bal >= 25) claimBtn.innerHTML = "<span>Claim ₹25 Off Code →</span>";
+      else claimBtn.innerHTML = "<span>Earn +10 Pts in Profile →</span>";
     }
 
     var vRow = $("accLoyaltyVoucherRow");
@@ -847,12 +846,13 @@
 
   function handleLoyaltyClaim() {
     var bal = Number(auth.loyalty && auth.loyalty.balance) || 0;
-    if (bal < 50) {
+    if (bal < 25) {
       setAccountTab("profile");
-      toast("Complete your Name, Mobile & Birthday for +25 Prana Points!");
+      setProfileEditOpen(true);
+      toast("Complete Mobile & Birthday for +10 Prana Points!");
       return;
     }
-    var pts = bal >= 100 ? 100 : 50;
+    var pts = bal >= 100 ? 100 : bal >= 50 ? 50 : 25;
     var btn = $("accClaimRewardBtn");
     if (btn) { btn.disabled = true; btn.textContent = "Generating code..."; }
 
@@ -876,7 +876,91 @@
       .finally(function () { renderLoyaltyCard(); });
   }
 
-  /* --- TAB 1: HOME (Prana Loyalty + Active Order + Dynamic Filling Category Icons + Auto Purchased Grid) --- */
+  /* --- SMART REFILL ENGINE (Counts from Delivered Date · Triggers <= 5 Days Left · Skips if Reordered · Yes/No Dismiss) --- */
+  function computeDueRefills(allOrders) {
+    // Orders are sorted newest-first; track the LATEST non-cancelled order per product_id!
+    var latestByProd = {};
+    allOrders.forEach(function (o) {
+      var st = String(o.order_status || "pending").toLowerCase();
+      if (st === "cancelled") return;
+      (o.items || []).forEach(function (it) {
+        var pid = String(it.product_id || it.product_name || "").trim();
+        if (!pid || latestByProd[pid]) return; // Already saw a newer order for this product!
+        latestByProd[pid] = { order: o, item: it, status: st };
+      });
+    });
+
+    var nowMs = Date.now();
+    var due = [];
+    Object.keys(latestByProd).forEach(function (pid) {
+      var rec = latestByProd[pid];
+      // If the customer's LATEST order for this product is already in progress (not yet delivered), NEVER show refill alert!
+      if (rec.status !== "delivered") return;
+
+      var dismissKey = rec.order.id + "::" + pid;
+      if (auth.dismissedRefills.indexOf(dismissKey) !== -1) return;
+
+      var delivStr = rec.order.delivered_at || rec.order.updated_at || rec.order.created_at || "";
+      if (!delivStr) return;
+      var delivTs = Date.parse(String(delivStr).replace(" ", "T") + (String(delivStr).indexOf("Z") !== -1 ? "" : "Z"));
+      if (!delivTs || isNaN(delivTs)) return;
+
+      var meta = resolveItemMeta(rec.item);
+      var totalSupplyDays = Math.max(5, meta.usageDays) * Math.max(1, Number(rec.item.qty) || 1);
+      var elapsedDays = Math.floor((nowMs - delivTs) / 86400000);
+      var remainingDays = totalSupplyDays - elapsedDays;
+
+      // Show ONLY when 5 days or fewer remain (and not older than 45 days overdue)
+      if (remainingDays <= 5 && remainingDays >= -45) {
+        due.push({
+          dismissKey: dismissKey,
+          order: rec.order,
+          item: rec.item,
+          meta: meta,
+          remainingDays: remainingDays,
+          totalSupplyDays: totalSupplyDays
+        });
+      }
+    });
+
+    due.sort(function (a, b) { return a.remainingDays - b.remainingDays; });
+    return due.slice(0, 3);
+  }
+
+  function openRefillConfirmModal(dueObj) {
+    auth.pendingDismissRefill = dueObj;
+    if ($("accRefillConfirmTitle")) $("accRefillConfirmTitle").textContent = "Hide refill alert?";
+    if ($("accRefillConfirmDesc")) {
+      $("accRefillConfirmDesc").textContent =
+        "Kya aap " + (dueObj.item.product_name || "is product") + " ka reorder reminder hatana chahte hain?";
+    }
+    if ($("accRefillConfirmModal")) $("accRefillConfirmModal").hidden = false;
+  }
+
+  function closeRefillConfirmModal() {
+    auth.pendingDismissRefill = null;
+    if ($("accRefillConfirmModal")) $("accRefillConfirmModal").hidden = true;
+  }
+
+  function confirmDismissRefill() {
+    var target = auth.pendingDismissRefill;
+    closeRefillConfirmModal();
+    if (!target) return;
+    if (auth.dismissedRefills.indexOf(target.dismissKey) === -1) {
+      auth.dismissedRefills.push(target.dismissKey);
+      saveLocalDismissedRefills(auth.dismissedRefills);
+    }
+    renderAccountDashboard();
+    toast("Refill reminder hidden.");
+
+    fetch("/api/account/refill-dismiss", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dismiss_key: target.dismissKey })
+    }).catch(function () {});
+  }
+
   function buildVisualOrderChart(statusRaw) {
     var st = String(statusRaw || "pending").toLowerCase();
     if (st === "cancelled") return '<div class="acc-ord-awb" style="color:#9B2C2C;">Order Cancelled</div>';
@@ -907,7 +991,35 @@
 
     if ($("accOrdTabBadge")) {
       $("accOrdTabBadge").hidden = list.length <= 0;
-      $("accOrdTabBadge").textContent = String(list.length);
+    }
+
+    // Smart Refill Alerts (<= 5 days left, auto-hidden if reordered, Yes/No dismiss)
+    var refillBox = $("accRefillAlertsBox");
+    if (refillBox) {
+      var dueList = computeDueRefills(list);
+      refillBox.hidden = !dueList.length;
+      refillBox.innerHTML = "";
+      dueList.forEach(function (d) {
+        var badgeTxt = d.remainingDays <= 0
+          ? "TIME TO REFILL · LIKELY FINISHED"
+          : ("RUNNING LOW · ~" + d.remainingDays + (d.remainingDays === 1 ? " DAY LEFT" : " DAYS LEFT"));
+        var card = document.createElement("div");
+        card.className = "acc-refill-card";
+        card.innerHTML =
+          '<div class="acc-refill-thumb"><img src="' + esc(d.meta.image) + '" alt="" loading="lazy" /></div>' +
+          '<div class="acc-refill-copy">' +
+            '<span class="acc-refill-badge">' + esc(badgeTxt) + '</span>' +
+            '<strong>' + esc(d.item.product_name) + '</strong>' +
+            '<small>Khatam hone wala hai — 1 tap mein reorder karein</small>' +
+          '</div>' +
+          '<div class="acc-refill-acts">' +
+            '<button type="button" class="acc-refill-x" aria-label="Hide reminder">×</button>' +
+            '<button type="button" class="acc-refill-go">Reorder</button>' +
+          '</div>';
+        card.querySelector(".acc-refill-x").addEventListener("click", function () { openRefillConfirmModal(d); });
+        card.querySelector(".acc-refill-go").addEventListener("click", function () { reorderSingleItem(d.item, true); });
+        refillBox.appendChild(card);
+      });
     }
 
     // Active Order Live Chart Banner
@@ -944,14 +1056,17 @@
 
     // Compute Category Purchase Counts + Purchased Products Map (ZERO ₹ Spend Shown!)
     var catCounts = { men: 0, women: 0, kids: 0, health: 0 };
+    var catLastProd = { men: "", women: "", kids: "", health: "" };
     var prodMap = {};
 
     valid.forEach(function (o) {
       (o.items || []).forEach(function (it) {
         var q = Number(it.qty) || 1;
         var meta = resolveItemMeta(it);
-        if (catCounts[meta.cat] !== undefined) catCounts[meta.cat] += q;
-
+        if (catCounts[meta.cat] !== undefined) {
+          catCounts[meta.cat] += q;
+          if (!catLastProd[meta.cat]) catLastProd[meta.cat] = it.product_name || "";
+        }
         var pk = (it.product_id || it.product_name || "item") + "::" + (it.variant_label || "");
         if (!prodMap[pk]) {
           prodMap[pk] = {
@@ -968,32 +1083,39 @@
       });
     });
 
-    // Dynamic Filling Category Icons (Men · Women · Kids · Health)
-    var iconRow = $("accCategoryIconRow");
-    if (iconRow) {
-      iconRow.innerHTML = "";
+    // 2×2 Glassmorphic Bento Category Grid (Inspired by 1000134953.jpg!)
+    var bentoGrid = $("accCategoryIconRow");
+    if (bentoGrid) {
+      bentoGrid.innerHTML = "";
       var totalCatsFilled = 0;
+      var waveSvg = '<svg class="acc-bento-wave" viewBox="0 0 120 18" fill="none"><path d="M2 14 L22 14 L22 9 L48 9 L48 4 L78 4 L78 11 L100 11 L100 14 L118 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
       [
-        { id: "men", label: "Men" },
-        { id: "women", label: "Women" },
-        { id: "kids", label: "Kids" },
-        { id: "health", label: "Health" }
+        { id: "men", label: "MEN" },
+        { id: "women", label: "WOMEN" },
+        { id: "kids", label: "KIDS" },
+        { id: "health", label: "HEALTH" }
       ].forEach(function (c) {
         var cnt = catCounts[c.id] || 0;
         var filled = cnt > 0;
         if (filled) totalCatsFilled += 1;
         var selected = auth.selectedWardrobeCat === c.id;
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "acc-cico-btn is-" + c.id + (filled ? " is-filled" : "") + (selected ? " is-selected" : "");
-        btn.innerHTML =
-          '<span class="acc-cico-ring">' +
-            (CAT_ICONS_SVG[c.id] || CAT_ICONS_SVG.health) +
-            (filled ? '<em class="acc-cico-cnt">' + esc(cnt) + '</em>' : '') +
-          '</span>' +
-          '<span class="acc-cico-lbl">' + esc(c.label) + '</span>';
 
-        btn.addEventListener("click", function () {
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "acc-bento-card is-" + c.id + (filled ? " is-filled" : "") + (selected ? " is-selected" : "");
+        card.innerHTML =
+          '<div class="acc-bento-top">' +
+            '<span class="acc-bento-kicker">' + esc(c.label) + '</span>' +
+            '<span class="acc-bento-ico">' + (CAT_ICONS_SVG[c.id] || CAT_ICONS_SVG.health) + '</span>' +
+          '</div>' +
+          '<div class="acc-bento-mid">' +
+            '<strong class="acc-bento-val">' + (filled ? (esc(cnt) + (cnt === 1 ? ' Ritual' : ' Rituals')) : 'Explore') + '</strong>' +
+            '<small class="acc-bento-sub">' + (filled ? esc(catLastProd[c.id] || "Active care") : 'Tap to browse') + '</small>' +
+          '</div>' +
+          waveSvg;
+
+        card.addEventListener("click", function () {
           if (filled) {
             auth.selectedWardrobeCat = (auth.selectedWardrobeCat === c.id) ? "all" : c.id;
             renderAccountDashboard();
@@ -1002,17 +1124,17 @@
             toast("Explore our " + c.label + " rituals!");
           }
         });
-        iconRow.appendChild(btn);
+        bentoGrid.appendChild(card);
       });
 
       if ($("accWardrobeSub")) {
         $("accWardrobeSub").textContent = totalCatsFilled > 0
-          ? (totalCatsFilled + " of 4 rituals active · Tap icon")
-          : "Icons fill as you order";
+          ? (totalCatsFilled + " of 4 active · Tap tile")
+          : "Tiles glow as you order";
       }
     }
 
-    // Auto-Appearing Purchased Products Grid (Hidden when 0 orders; Dynamically filters when icon tapped!)
+    // Auto-Appearing Purchased Products Grid
     var allPurchased = Object.values(prodMap).sort(function (a, b) { return b.count - a.count; });
     var shownItems = auth.selectedWardrobeCat === "all"
       ? allPurchased
@@ -1027,9 +1149,7 @@
           ? "YOUR PURCHASED RITUALS"
           : (auth.selectedWardrobeCat.toUpperCase() + " RITUALS YOU USE");
       }
-      if ($("accShowAllPurchasedBtn")) {
-        $("accShowAllPurchasedBtn").hidden = auth.selectedWardrobeCat === "all";
-      }
+      if ($("accShowAllPurchasedBtn")) $("accShowAllPurchasedBtn").hidden = auth.selectedWardrobeCat === "all";
       pGrid.innerHTML = "";
       shownItems.forEach(function (item) {
         var card = document.createElement("div");
@@ -1042,18 +1162,16 @@
               '<small>' + esc(item.count) + (item.count === 1 ? ' time' : ' times') + ' · ' + esc(item.cat.toUpperCase()) + '</small>' +
             '</div>' +
           '</div>' +
-          '<button type="button" class="auth-elevated-pill is-email-pill acc-pgrid-btn">+ Order Again</button>';
-        card.querySelector(".acc-pgrid-btn").addEventListener("click", function () { reorderSingleItem(item); });
+          '<button type="button" class="auth-elevated-pill is-wa-style acc-pgrid-btn">+ Order Again</button>';
+        card.querySelector(".acc-pgrid-btn").addEventListener("click", function () { reorderSingleItem(item, false); });
         pGrid.appendChild(card);
       });
     }
 
-    if ($("accFirstOrderCta")) {
-      $("accFirstOrderCta").hidden = allPurchased.length > 0;
-    }
+    if ($("accFirstOrderCta")) $("accFirstOrderCta").hidden = allPurchased.length > 0;
   }
 
-  /* --- TAB 2: ORDERS + FULL DETAIL CHART + DELIVERED ITEM REVIEW TRIGGER --- */
+  /* --- TAB 2: ORDERS + VISUAL CHART + DELIVERED ITEM REVIEW TRIGGER --- */
   function renderReceiptPreview(orderObj) {
     var box = $("accReceiptView");
     if (!box) return;
@@ -1140,7 +1258,7 @@
             if (it.reviewed) {
               rightControl = '<span class="acc-item-rev-done">✓ Reviewed</span>';
             } else {
-              var revLbl = o.return_window_closed ? "★ Review +25" : "★ Rate +25";
+              var revLbl = o.return_window_closed ? "★ Review +10" : "★ Rate +10";
               rightControl = '<button type="button" class="acc-item-rev-btn" data-rev-item-idx="' + idx + '">' + revLbl + '</button>';
             }
           } else {
@@ -1184,7 +1302,7 @@
       card.querySelectorAll("[data-add-item-idx]").forEach(function (ib) {
         ib.addEventListener("click", function () {
           var i = Number(ib.getAttribute("data-add-item-idx"));
-          if (o.items && o.items[i]) reorderSingleItem(o.items[i]);
+          if (o.items && o.items[i]) reorderSingleItem(o.items[i], false);
         });
       });
       card.querySelectorAll("[data-rev-item-idx]").forEach(function (rb) {
@@ -1243,7 +1361,6 @@
     renderReviewParams(paramKeys);
     renderReviewQuickTags(isHealth);
     renderReviewPhotos();
-
     $("accReviewModal").hidden = false;
   }
 
@@ -1255,8 +1372,7 @@
 
   function renderReviewStars() {
     document.querySelectorAll("#accRevStarRow [data-star]").forEach(function (b) {
-      var v = Number(b.getAttribute("data-star"));
-      b.classList.toggle("is-lit", v <= auth.revRating);
+      b.classList.toggle("is-lit", Number(b.getAttribute("data-star")) <= auth.revRating);
     });
   }
 
@@ -1346,10 +1462,7 @@
 
   function stopVoiceRecognition() {
     auth.isListening = false;
-    if (auth.speechRec) {
-      try { auth.speechRec.stop(); } catch (e) {}
-      auth.speechRec = null;
-    }
+    if (auth.speechRec) { try { auth.speechRec.stop(); } catch (e) {} auth.speechRec = null; }
     if ($("accRevVoiceBtn")) $("accRevVoiceBtn").classList.remove("is-listening");
     if ($("accRevVoiceTxt")) $("accRevVoiceTxt").textContent = "Tap & Speak";
   }
@@ -1357,10 +1470,7 @@
   function toggleVoiceReview() {
     if (auth.isListening) { stopVoiceRecognition(); return; }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      toast("Voice typing not supported in this browser — you can type or tap highlights!");
-      return;
-    }
+    if (!SR) { toast("Voice typing not supported in this browser — you can type or tap highlights!"); return; }
     var rec = new SR();
     rec.lang = "en-IN";
     rec.interimResults = false;
@@ -1381,8 +1491,8 @@
         $("accRevTextInput").value = cur ? (cur + " " + said) : said;
       }
     };
-    rec.onerror = function () { stopVoiceRecognition(); };
-    rec.onend = function () { stopVoiceRecognition(); };
+    rec.onerror = stopVoiceRecognition;
+    rec.onend = stopVoiceRecognition;
     try { rec.start(); } catch (e) { stopVoiceRecognition(); }
   }
 
@@ -1390,10 +1500,7 @@
     if (!auth.revCtx) return;
     stopVoiceRecognition();
     var txt = ($("accRevTextInput").value || "").trim();
-    if (!txt && !auth.revTags.length) {
-      toast("Tap at least one highlight or speak/write a short line.");
-      return;
-    }
+    if (!txt && !auth.revTags.length) { toast("Tap at least one highlight or speak/write a short line."); return; }
     var btn = $("accRevSubmitBtn");
     if (btn) { btn.disabled = true; btn.textContent = "Posting..."; }
 
@@ -1424,12 +1531,16 @@
         toast(res.d.message || "Thank you! Review published.");
       })
       .catch(function (err) { toast(err.message || "Review submit failed."); })
-      .finally(function () {
-        if (btn) { btn.disabled = false; btn.textContent = "✓ Post Review & Earn +25 Pts"; }
-      });
+      .finally(function () { if (btn) { btn.disabled = false; btn.textContent = "✓ Post Review & Earn +10 Pts"; } });
   }
 
-  /* --- TAB 3: SAVED ADDRESSES BOOK --- */
+  /* --- TAB 3: MODERN PROFILE + INTEGRATED SAVED ADDRESSES --- */
+  function setProfileEditOpen(open) {
+    if ($("accProfileForm")) $("accProfileForm").hidden = !open;
+    if ($("accProfEditToggleBtn")) $("accProfEditToggleBtn").setAttribute("aria-expanded", String(Boolean(open)));
+    if (open && $("accountNameInput")) setTimeout(function () { $("accountNameInput").focus(); }, 50);
+  }
+
   function setAccAddrLabel(lbl) {
     auth.addrLabel = lbl;
     document.querySelectorAll("#accAddrLabelPills [data-albl]").forEach(function (b) {
@@ -1440,7 +1551,6 @@
   function openAccAddrForm(addr) {
     var dp = getDeviceProfile();
     $("accAddrForm").hidden = false;
-    $("accAddAddrBtn").hidden = true;
     $("accAddrEditId").value = (addr && addr.id) || "";
     setAccAddrLabel((addr && addr.label) || "Home");
     $("accAddrName").value = (addr && addr.recipient_name) || (auth.account && auth.account.name) || dp.name || "";
@@ -1450,11 +1560,11 @@
     $("accAddrState").value = (addr && addr.state) || "";
     $("accAddrLine").value = (addr && addr.address_line) || "";
     $("accAddrDefault").checked = addr ? Boolean(addr.is_default) : true;
+    setTimeout(function () { $("accAddrForm").scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
   }
 
   function closeAccAddrForm() {
-    $("accAddrForm").hidden = true;
-    $("accAddAddrBtn").hidden = false;
+    if ($("accAddrForm")) $("accAddrForm").hidden = true;
   }
 
   function renderAccountAddresses() {
@@ -1462,7 +1572,7 @@
     if (!wrap) return;
     wrap.innerHTML = "";
     if (!auth.addresses.length) {
-      wrap.innerHTML = '<div class="acc-empty-box">No saved addresses yet. Add Home or Office for 1-tap checkout.</div>';
+      wrap.innerHTML = '<div class="acc-empty-box">No saved addresses yet. Tap + Add New above for 1-tap checkout.</div>';
       return;
     }
 
@@ -1483,6 +1593,9 @@
           '<button type="button" data-edit-aid="' + esc(a.id) + '">Edit</button>' +
           '<button type="button" class="is-del" data-del-aid="' + esc(a.id) + '">Delete</button>' +
         '</div>';
+
+      // Click anywhere on card body also opens Edit cleanly!
+      card.querySelector(".acc-addr-body").addEventListener("click", function () { openAccAddrForm(a); });
 
       var defBtn = card.querySelector("[data-def-aid]");
       if (defBtn) {
@@ -1510,10 +1623,7 @@
       var delBtn = card.querySelector("[data-del-aid]");
       if (delBtn) {
         delBtn.addEventListener("click", function () {
-          fetch("/api/account/addresses?id=" + encodeURIComponent(a.id), {
-            method: "DELETE",
-            credentials: "same-origin"
-          })
+          fetch("/api/account/addresses?id=" + encodeURIComponent(a.id), { method: "DELETE", credentials: "same-origin" })
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (d && d.ok) {
@@ -1547,9 +1657,13 @@
       var effName = a.name || dp.name || "";
       var effPhone = a.phone || cleanPhone(dp.phone) || "";
       var firstName = effName.trim().split(/\s+/)[0] || "Patron";
+      var subText = [effPhone ? ("+91 " + effPhone) : "", a.email || ""].filter(Boolean).join(" · ") || "Verified Patron";
 
-      $("accountNameLabel").textContent = "Namasté, " + firstName;
-      $("accountSubLabel").textContent = [effPhone ? ("+91 " + effPhone) : "", a.email || ""].filter(Boolean).join(" · ") || "Verified Patron";
+      if ($("accountNameLabel")) $("accountNameLabel").textContent = "Namasté, " + firstName;
+      if ($("accountSubLabel")) $("accountSubLabel").textContent = subText;
+      if ($("accProfDisplayName")) $("accProfDisplayName").textContent = effName || "Patron";
+      if ($("accProfDisplaySub")) $("accProfDisplaySub").textContent = subText;
+
       var av = $("accAvatarBadge");
       if (av) {
         if (a.avatar_url) av.innerHTML = '<img src="' + esc(a.avatar_url) + '" alt="" />';
@@ -1763,7 +1877,6 @@
 
   /* ==================== 7. EVENT BINDINGS ==================== */
   function bindEvents() {
-    // Guest Drawer
     if ($("authWaBtn")) $("authWaBtn").addEventListener("click", function () { startReverseWhatsApp($("authPhoneInput").value, "drawer"); });
     if ($("authWaCancelBtn")) $("authWaCancelBtn").addEventListener("click", function () { stopWaPoll(); $("authWaVerifyBox").hidden = true; });
     if ($("authGoogleBtn")) $("authGoogleBtn").addEventListener("click", startGoogleLogin);
@@ -1802,9 +1915,12 @@
       });
     }
 
-    // Member Floating Bottom Nav & Loyalty
+    // Sliding 3-Tab Bottom Nav & Dashboard Actions
     document.querySelectorAll("#accTabsBar [data-acc-tab]").forEach(function (btn) {
-      btn.addEventListener("click", function () { setAccountTab(btn.getAttribute("data-acc-tab")); });
+      btn.addEventListener("click", function () {
+        try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+        setAccountTab(btn.getAttribute("data-acc-tab"));
+      });
     });
     if ($("accRefreshBtn")) $("accRefreshBtn").addEventListener("click", function () { fetchAccountOrders(true); });
     if ($("accHeaderSupportBtn")) $("accHeaderSupportBtn").addEventListener("click", function () { openWaSupportForOrder(null); });
@@ -1821,6 +1937,19 @@
       });
     }
     if ($("accExploreStoreBtn")) $("accExploreStoreBtn").addEventListener("click", function () { if (bridge().closeUserMenu) bridge().closeUserMenu(); });
+
+    // Refill Dismiss Confirmation Popup (Yes / No)
+    if ($("accRefillNoBtn")) $("accRefillNoBtn").addEventListener("click", closeRefillConfirmModal);
+    if ($("accRefillYesBtn")) $("accRefillYesBtn").addEventListener("click", confirmDismissRefill);
+
+    // Profile Pencil Edit Toggle + Bag Link + Logout
+    if ($("accProfEditToggleBtn")) {
+      $("accProfEditToggleBtn").addEventListener("click", function () {
+        var isOpen = $("accProfileForm") && !$("accProfileForm").hidden;
+        setProfileEditOpen(!isOpen);
+      });
+    }
+    if ($("accProfEditCancelBtn")) $("accProfEditCancelBtn").addEventListener("click", function () { setProfileEditOpen(false); });
     if ($("accProfCartBtn")) {
       $("accProfCartBtn").addEventListener("click", function () {
         if (bridge().closeUserMenu) bridge().closeUserMenu();
@@ -1851,7 +1980,7 @@
       });
     });
 
-    // Tap-Tap + Voice Mic + Photo Review Modal Bindings
+    // Review Modal
     if ($("accRevCloseBtn")) $("accRevCloseBtn").addEventListener("click", closeReviewModal);
     document.querySelectorAll("#accRevStarRow [data-star]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1866,9 +1995,7 @@
         var files = Array.prototype.slice.call($("accRevPhotoFile").files || []).slice(0, 2 - auth.revImages.length);
         $("accRevPhotoFile").value = "";
         Promise.all(files.map(compressPhotoFile)).then(function (urls) {
-          urls.filter(Boolean).forEach(function (u) {
-            if (auth.revImages.length < 2) auth.revImages.push(u);
-          });
+          urls.filter(Boolean).forEach(function (u) { if (auth.revImages.length < 2) auth.revImages.push(u); });
           renderReviewPhotos();
         });
       });
@@ -1884,14 +2011,16 @@
             auth.loyalty = null;
             auth.activeTab = "home";
             auth.activeReceiptId = "";
+            setProfileEditOpen(false);
             closeReviewModal();
+            closeRefillConfirmModal();
             applySessionData(null, []);
             toast("Signed out safely.");
           });
       });
     }
 
-    // Address Book
+    // Address Book inside Profile
     if ($("accAddAddrBtn")) $("accAddAddrBtn").addEventListener("click", function () { openAccAddrForm(null); });
     if ($("accAddrCancelBtn")) $("accAddrCancelBtn").addEventListener("click", closeAccAddrForm);
     document.querySelectorAll("#accAddrLabelPills [data-albl]").forEach(function (b) {
@@ -1939,7 +2068,7 @@
       });
     }
 
-    // Profile Save (+25 Prana Points when complete!)
+    // Profile Save (+10 Prana Points when complete!)
     if ($("accProfileForm")) {
       $("accProfileForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -1959,6 +2088,7 @@
           .then(function (res) {
             if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Update failed");
             if (res.d.loyalty) auth.loyalty = res.d.loyalty;
+            setProfileEditOpen(false);
             applySessionData(res.d.account, res.d.addresses || auth.addresses);
             fetchAccountOrders();
             toast("Profile saved!");

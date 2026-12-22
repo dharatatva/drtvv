@@ -110,7 +110,7 @@
       cartKicker: "YOUR CART",
       checkoutKicker: "CHECKOUT",
       confirmedKicker: "ORDER CONFIRMED",
-      addToRitual: "PAIR WITH YOUR ORDER",
+      addToRitual: "ADD SOMETHING EXTRA?",
       promiseTitle: "DHARATATVA PROMISE",
       promiseLine1: "Small-batch Ayurvedic formulations crafted with whole roots, cold-pressed oils, and zero synthetic preservatives.",
       promiseLine2: "Free pan-India shipping above ₹499. Dispatched fresh within 1–2 working days.",
@@ -212,7 +212,7 @@
       cartKicker: "AAPKA CART",
       checkoutKicker: "CHECKOUT",
       confirmedKicker: "ORDER CONFIRM",
-      addToRitual: "SAATH MEIN JODEIN",
+      addToRitual: "KUCH AUR JODEIN?",
       promiseTitle: "DHARATATVA KA VAADA",
       promiseLine1: "Asli jad, pattiyon aur cold-pressed tel se chhote batch mein bana, bina kisi chemical ya preservative ke.",
       promiseLine2: "₹499 se upar poori India mein free shipping. 1–2 working days mein taaza dispatch.",
@@ -1871,30 +1871,39 @@
     }
   }
 
-  function runProgressiveUnfold(panelEl, scrollRoot) {
+  function runProgressiveUnfold(panelEl, scrollRoot, instantMode) {
     clearPdpUnfold();
     if (!panelEl || !scrollRoot) return;
 
-    // Collect direct structural units & cards inside the active panel
+    // Collect fine-grained lines & structural blocks for organic ink-flow line-by-line reveal!
     var items = [];
     Array.prototype.forEach.call(panelEl.children, function (child) {
       if (child.hidden || child.classList.contains("dt-faq-watermark")) return;
-      if (
-        child.classList.contains("pdp-faqs-list")
-      ) {
+      if (child.classList.contains("pdp-faqs-list")) {
         Array.prototype.forEach.call(child.children, function (sub) { items.push(sub); });
+      } else if (child.classList.contains("dt-det-masthead") || child.classList.contains("dt-det-section") || child.classList.contains("dt-ing-deep-card")) {
+        var subs = Array.prototype.filter.call(child.children, function (c) { return !c.hidden; });
+        if (subs.length > 1) subs.forEach(function (s) { items.push(s); });
+        else items.push(child);
       } else {
         items.push(child);
       }
     });
     if (dom.pdpSwipeHint) items.push(dom.pdpSwipeHint);
 
+    if (instantMode) {
+      items.forEach(function (el) {
+        el.classList.remove("dt-unfold-item");
+        el.classList.add("is-unfolded");
+      });
+      return;
+    }
+
     items.forEach(function (el) {
-      el.classList.add("dt-unfold-item");
+      el.classList.add("dt-unfold-item", "dt-ink-line");
       el.classList.remove("is-unfolded");
     });
 
-    // Force style flush so curtain sweep always plays cleanly from 0%
     void panelEl.offsetWidth;
 
     var revealQueue = [];
@@ -1908,8 +1917,23 @@
       pdpUnfoldTimers.push(setTimeout(function () {
         draining = false;
         drainQueue();
-      }, 65));
+      }, 82));
     }
+
+    // Fast-shopper escape: if user actively scrolls fast inside drawer, settle visible lines immediately!
+    var settleAllFast = function () {
+      items.forEach(function (el) { el.classList.add("is-unfolded"); });
+      scrollRoot.removeEventListener("scroll", onFastScroll);
+    };
+    var lastScY = scrollRoot.scrollTop;
+    var onFastScroll = function () {
+      if (Math.abs(scrollRoot.scrollTop - lastScY) > 65) settleAllFast();
+      lastScY = scrollRoot.scrollTop;
+    };
+    scrollRoot.addEventListener("scroll", onFastScroll, { passive: true });
+    pdpUnfoldTimers.push(setTimeout(function () {
+      scrollRoot.removeEventListener("scroll", onFastScroll);
+    }, 2600));
 
     if (typeof IntersectionObserver === "function") {
       pdpUnfoldObs = new IntersectionObserver(function (entries) {
@@ -1920,12 +1944,12 @@
             drainQueue();
           }
         });
-      }, { root: scrollRoot, threshold: 0.01, rootMargin: "0px 0px 90px 0px" });
+      }, { root: scrollRoot, threshold: 0.01, rootMargin: "0px 0px 80px 0px" });
 
       items.forEach(function (el) { pdpUnfoldObs.observe(el); });
     } else {
       items.forEach(function (el, idx) {
-        pdpUnfoldTimers.push(setTimeout(function () { el.classList.add("is-unfolded"); }, idx * 200));
+        pdpUnfoldTimers.push(setTimeout(function () { el.classList.add("is-unfolded"); }, idx * 85));
       });
     }
   }
@@ -1941,15 +1965,35 @@
     dom.pdpOvCurvedNotch.style.transform = "translate3d(" + cx.toFixed(1) + "px, 0, 0)";
   }
 
-  /* 4-Tab Frosted Overlay + White Pill Morph */
-  function setPdpTab(tabName) {
+  function clearPdpLiveDragStyles() {
+    if (dom.pdpTabOverlay) {
+      dom.pdpTabOverlay.classList.remove("is-dragging-live");
+      dom.pdpTabOverlay.style.transform = "";
+      dom.pdpTabOverlay.style.opacity = "";
+      dom.pdpTabOverlay.style.visibility = "";
+    }
+    if (dom.pdpOverlayFrame) {
+      dom.pdpOverlayFrame.style.transform = "";
+    }
+    if (dom.pdpPullCueTop) dom.pdpPullCueTop.classList.remove("is-show", "is-armed");
+    if (dom.pdpPullCueBot) dom.pdpPullCueBot.classList.remove("is-show", "is-armed");
+    if (dom.pdpPullProgBar) dom.pdpPullProgBar.style.transform = "scaleX(0)";
+  }
+
+  /* 4-Tab Frosted Elastic-Bounce Drawer + Directional Content Glide + Natural Reverse Bottom Landing */
+  function setPdpTab(tabName, opts) {
     var prev = state.pdpActiveTab;
-    // Tapping the already-open tab closes overlay back to clean photo
-    if (tabName && tabName === prev) tabName = null;
+    var fromStepDir = (opts && opts.dir) ? opts.dir : 0; // +1 forward, -1 reverse
+    var landAtBottom = Boolean(opts && opts.landAtBottom);
+
+    if (tabName && tabName === prev && !opts) tabName = null;
     if (tabName && PDP_TAB_ORDER.indexOf(tabName) === -1) tabName = null;
 
+    var wasOpen = Boolean(prev);
     state.pdpActiveTab = tabName;
     var isOpen = Boolean(tabName);
+
+    clearPdpLiveDragStyles();
 
     if (!isOpen) { clearPdpUnfold(); closeRevLightbox(); }
     if (isOpen && (pdpMedia.status === "playing" || pdpMedia.status === "paused")) {
@@ -1977,39 +2021,65 @@
       panels.forEach(function (pair) {
         var show = pair[0] === tabName;
         pair[1].hidden = !show;
+        pair[1].classList.remove("is-enter-fwd", "is-enter-rev");
         if (show) activePanelEl = pair[1];
       });
-      dom.pdpOverlayScroll.scrollTop = 0;
-      if (activePanelEl) runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll);
+
+      if (activePanelEl && wasOpen) {
+        var prevIdx = PDP_TAB_ORDER.indexOf(prev);
+        var nextIdx = PDP_TAB_ORDER.indexOf(tabName);
+        var dirCls = (fromStepDir < 0 || (fromStepDir === 0 && nextIdx < prevIdx)) ? "is-enter-rev" : "is-enter-fwd";
+        void activePanelEl.offsetWidth;
+        activePanelEl.classList.add(dirCls);
+      }
+
+      if (landAtBottom) {
+        // Natural Reverse-Scroll Book Landing: land cleanly at bottom of previous tab!
+        runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, true);
+        requestAnimationFrame(function () {
+          dom.pdpOverlayScroll.scrollTop = Math.max(0, dom.pdpOverlayScroll.scrollHeight - dom.pdpOverlayScroll.clientHeight);
+        });
+      } else {
+        dom.pdpOverlayScroll.scrollTop = 0;
+        if (activePanelEl) runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, false);
+      }
+
       requestAnimationFrame(function () { positionOverlayCurvedNotch(tabName); });
       setTimeout(function () { positionOverlayCurvedNotch(tabName); }, 120);
       if (tabName === "reviews") setTimeout(syncCenteredReviewCard, 60);
 
       var curIdx = PDP_TAB_ORDER.indexOf(tabName);
       var nextTab = curIdx < PDP_TAB_ORDER.length - 1 ? PDP_TAB_ORDER[curIdx + 1] : null;
-      var prevTab = curIdx > 0 ? PDP_TAB_ORDER[curIdx - 1] : "photo";
+      var prevTab = curIdx > 0 ? PDP_TAB_ORDER[curIdx - 1] : "Photo";
+      if (dom.pdpPullCueTopTxt) {
+        dom.pdpPullCueTopTxt.textContent = "↓ Pull down for " + (prevTab === "Photo" ? "Product Photo" : prevTab.toUpperCase());
+      }
+      if (dom.pdpPullCueBotTxt) {
+        dom.pdpPullCueBotTxt.textContent = nextTab ? ("↑ Pull up for " + nextTab.toUpperCase()) : "";
+      }
       if (dom.pdpSwipeHint) {
         dom.pdpSwipeHint.textContent = nextTab
-          ? ("Swipe up for " + nextTab.toUpperCase() + " · Swipe down for " + prevTab.toUpperCase())
-          : ("Swipe down for " + prevTab.toUpperCase() + " · Tap × for photo");
+          ? ("Pull up for " + nextTab.toUpperCase() + " · Pull down for " + prevTab.toUpperCase())
+          : ("Pull down for " + prevTab.toUpperCase() + " · Tap × for photo");
       }
-      try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+    } else if (wasOpen) {
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
     }
   }
 
   function stepPdpTab(dir) {
-    // dir = +1 (swipe up / scroll down -> next tab), dir = -1 (swipe down / scroll up -> prev tab / photo)
     var cur = state.pdpActiveTab;
     if (!cur) {
-      if (dir > 0) setPdpTab(PDP_TAB_ORDER[0]);
+      if (dir > 0) setPdpTab(PDP_TAB_ORDER[0], { dir: 1, landAtBottom: false });
       return;
     }
     var idx = PDP_TAB_ORDER.indexOf(cur);
     if (dir > 0) {
-      if (idx < PDP_TAB_ORDER.length - 1) setPdpTab(PDP_TAB_ORDER[idx + 1]);
+      if (idx < PDP_TAB_ORDER.length - 1) setPdpTab(PDP_TAB_ORDER[idx + 1], { dir: 1, landAtBottom: false });
     } else {
-      if (idx > 0) setPdpTab(PDP_TAB_ORDER[idx - 1]);
-      else setPdpTab(null);
+      if (idx > 0) setPdpTab(PDP_TAB_ORDER[idx - 1], { dir: -1, landAtBottom: true });
+      else setPdpTab(null, { dir: -1 });
     }
   }
 
@@ -4569,24 +4639,44 @@
       if (node && node.prod) openProductPage(node.prod, null, "list");
     });
 
-    // 1. PDP Media Frame: Horizontal Card-Slide Swipe + Vertical Swipe-Up to Details + Pinch Block
-    var pmStartX = 0, pmStartY = 0, pmAxis = "", pmDragging = false, pmDragDx = 0;
-    dom.pdpMediaFrame.addEventListener("touchstart", function (e) {
+    // 1. PDP Clean Photo & Info Dock: Finger-Follow Live Upward Pull -> Elastic Bounce Drawer!
+    var pmStartX = 0, pmStartY = 0, pmAxis = "", pmDragging = false, pmDragDx = 0, pmDragDy = 0, pmFromDock = false;
+
+    function previewDrawerLiveDrag(upPx) {
+      var h = Math.max(420, window.innerHeight || 780);
+      var clamped = Math.max(0, Math.min(h * 0.85, upPx));
+      var pct = Math.min(1, clamped / 260);
+      dom.pdpTabOverlay.classList.add("is-dragging-live");
+      dom.pdpTabOverlay.style.visibility = "visible";
+      dom.pdpTabOverlay.style.opacity = String(Math.max(0.28, pct));
+      dom.pdpTabOverlay.style.transform = "translate3d(0," + Math.round(h - clamped * 1.15) + "px,0)";
+      if (dom.pdpPanelDetails && dom.pdpPanelDetails.hidden) {
+        dom.pdpPanelDetails.hidden = false;
+        dom.pdpPanelIngredients.hidden = true;
+        dom.pdpPanelReviews.hidden = true;
+        dom.pdpPanelFaq.hidden = true;
+      }
+    }
+
+    function beginClosedPdpTouch(e, isDock) {
       if (!state.pdpOpen || state.pdpActiveTab) return;
       if (e.touches.length > 1) {
         if (e.cancelable) e.preventDefault();
         pmDragging = false;
         return;
       }
-      if (e.target && e.target.closest && (e.target.closest("#pdpPlayToggleBtn") || e.target.closest("#pdpSlideDots"))) return;
+      if (!isDock && e.target && e.target.closest && (e.target.closest("#pdpPlayToggleBtn") || e.target.closest("#pdpSlideDots"))) return;
+      if (isDock && e.target && e.target.closest && (e.target.closest("button") || e.target.closest(".pdp-variants-row"))) return;
       pmStartX = e.touches[0].clientX;
       pmStartY = e.touches[0].clientY;
       pmAxis = "";
       pmDragDx = 0;
+      pmDragDy = 0;
+      pmFromDock = Boolean(isDock);
       pmDragging = true;
-    }, { passive: false });
+    }
 
-    dom.pdpMediaFrame.addEventListener("touchmove", function (e) {
+    function moveClosedPdpTouch(e) {
       if (!pmDragging || !e.touches.length) return;
       if (e.touches.length > 1) {
         if (e.cancelable) e.preventDefault();
@@ -4595,9 +4685,9 @@
       var dx = e.touches[0].clientX - pmStartX;
       var dy = e.touches[0].clientY - pmStartY;
       if (!pmAxis && (Math.abs(dx) > 7 || Math.abs(dy) > 7)) {
-        pmAxis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+        pmAxis = (!pmFromDock && Math.abs(dx) >= Math.abs(dy)) ? "x" : "y";
       }
-      if (pmAxis === "x" && state.pdpSlides.length > 1 && pdpMedia.status !== "playing") {
+      if (pmAxis === "x" && !pmFromDock && state.pdpSlides.length > 1 && pdpMedia.status !== "playing") {
         if (e.cancelable) e.preventDefault();
         var atStart = state.pdpSlideIdx === 0 && dx > 0;
         var atEnd = state.pdpSlideIdx === state.pdpSlides.length - 1 && dx < 0;
@@ -4605,80 +4695,127 @@
         dom.pdpSliderTrack.classList.add("is-dragging");
         dom.pdpSliderTrack.style.transform = "translate3d(calc(" + (-state.pdpSlideIdx * 100) + "% + " + pmDragDx.toFixed(1) + "px),0,0)";
       } else if (pmAxis === "y") {
-        if (e.cancelable) e.preventDefault();
+        pmDragDy = dy;
+        if (dy < -6) {
+          if (e.cancelable) e.preventDefault();
+          previewDrawerLiveDrag(-dy);
+        }
       }
-    }, { passive: false });
+    }
 
-    dom.pdpMediaFrame.addEventListener("touchend", function (e) {
+    function endClosedPdpTouch(e) {
       if (!pmDragging) return;
       pmDragging = false;
       dom.pdpSliderTrack.classList.remove("is-dragging");
       var touch = e.changedTouches && e.changedTouches[0];
-      if (!touch) return;
+      if (!touch) { clearPdpLiveDragStyles(); return; }
       var dx = touch.clientX - pmStartX;
       var dy = touch.clientY - pmStartY;
 
-      if (pmAxis === "x" && state.pdpSlides.length > 1) {
+      if (pmAxis === "x" && !pmFromDock && state.pdpSlides.length > 1) {
         if (dx < -38 && state.pdpSlideIdx < state.pdpSlides.length - 1) setPdpSlide(state.pdpSlideIdx + 1, false);
         else if (dx > 38 && state.pdpSlideIdx > 0) setPdpSlide(state.pdpSlideIdx - 1, false);
         else setPdpSlide(state.pdpSlideIdx, false);
-      } else if (pmAxis === "y" && dy < -42) {
+      } else if (pmAxis === "y" && dy < -46) {
+        // Snap smoothly upward with spring-bounce!
         stepPdpTab(1);
+      } else {
+        clearPdpLiveDragStyles();
       }
-    }, { passive: true });
+    }
 
-    // 2. Bottom Info Card: Swiping UP anywhere opens Details overlay cleanly!
-    var dockY0 = 0, dockX0 = 0;
-    dom.pdpInfoDock.addEventListener("touchstart", function (e) {
-      if (!state.pdpOpen || state.pdpActiveTab || !e.touches.length) return;
-      dockX0 = e.touches[0].clientX;
-      dockY0 = e.touches[0].clientY;
-    }, { passive: true });
-    dom.pdpInfoDock.addEventListener("touchend", function (e) {
-      if (!state.pdpOpen || state.pdpActiveTab || !e.changedTouches.length) return;
-      var dx = e.changedTouches[0].clientX - dockX0;
-      var dy = e.changedTouches[0].clientY - dockY0;
-      if (dy < -40 && Math.abs(dy) > Math.abs(dx) * 1.2) {
-        stepPdpTab(1);
-      }
-    }, { passive: true });
+    dom.pdpMediaFrame.addEventListener("touchstart", function (e) { beginClosedPdpTouch(e, false); }, { passive: false });
+    dom.pdpMediaFrame.addEventListener("touchmove", moveClosedPdpTouch, { passive: false });
+    dom.pdpMediaFrame.addEventListener("touchend", endClosedPdpTouch, { passive: true });
+    dom.pdpMediaFrame.addEventListener("touchcancel", endClosedPdpTouch, { passive: true });
 
-    // 3. Inside Tab Overlay: Smart internal scroll + edge swipe-up/down steps smoothly to Next/Prev Tab (or back to Photo!)
-    var ovX0 = 0, ovY0 = 0, ovTopAtStart = true, ovBotAtStart = true, ovOnHeader = false;
+    dom.pdpInfoDock.addEventListener("touchstart", function (e) { beginClosedPdpTouch(e, true); }, { passive: false });
+    dom.pdpInfoDock.addEventListener("touchmove", moveClosedPdpTouch, { passive: false });
+    dom.pdpInfoDock.addEventListener("touchend", endClosedPdpTouch, { passive: true });
+    dom.pdpInfoDock.addEventListener("touchcancel", endClosedPdpTouch, { passive: true });
+
+    // 2. Inside Opened Drawer: Elastic Pull-to-Next / Pull-to-Prev Resistance + Live Drag-Down Close on Details!
+    var ovX0 = 0, ovY0 = 0, ovTopAtStart = true, ovBotAtStart = true, ovPullDir = 0, ovPullDist = 0, ovOnHandle = false;
+    var PULL_THRESHOLD = 62;
+
     dom.pdpTabOverlay.addEventListener("touchstart", function (e) {
       if (!state.pdpOpen || !state.pdpActiveTab || !e.touches.length) return;
       ovX0 = e.touches[0].clientX;
       ovY0 = e.touches[0].clientY;
-      ovOnHeader = Boolean(e.target && e.target.closest && e.target.closest("#pdpOverlayHeader"));
+      ovPullDir = 0;
+      ovPullDist = 0;
+      ovOnHandle = Boolean(e.target && e.target.closest && e.target.closest(".pdp-frame-handle-bar"));
       var sc = dom.pdpOverlayScroll;
-      ovTopAtStart = sc.scrollTop <= 4;
-      ovBotAtStart = (sc.scrollTop + sc.clientHeight) >= (sc.scrollHeight - 6);
+      ovTopAtStart = sc.scrollTop <= 3;
+      ovBotAtStart = (sc.scrollTop + sc.clientHeight) >= (sc.scrollHeight - 5);
     }, { passive: true });
 
-    dom.pdpTabOverlay.addEventListener("touchend", function (e) {
-      if (!state.pdpOpen || !state.pdpActiveTab || !e.changedTouches.length) return;
-      var dx = e.changedTouches[0].clientX - ovX0;
-      var dy = e.changedTouches[0].clientY - ovY0;
-      if (Math.abs(dy) < 46 || Math.abs(dy) < Math.abs(dx) * 1.25) return;
+    dom.pdpTabOverlay.addEventListener("touchmove", function (e) {
+      if (!state.pdpOpen || !state.pdpActiveTab || !e.touches.length) return;
+      var dx = e.touches[0].clientX - ovX0;
+      var dy = e.touches[0].clientY - ovY0;
+      if (Math.abs(dx) > Math.abs(dy) * 1.15) return;
 
       var sc = dom.pdpOverlayScroll;
-      var nowTop = sc.scrollTop <= 4;
-      var nowBot = (sc.scrollTop + sc.clientHeight) >= (sc.scrollHeight - 6);
+      var atTop = sc.scrollTop <= 3;
+      var atBot = (sc.scrollTop + sc.clientHeight) >= (sc.scrollHeight - 5);
+      var curIdx = PDP_TAB_ORDER.indexOf(state.pdpActiveTab);
+      var hasNext = curIdx < PDP_TAB_ORDER.length - 1;
 
-      if (dy < -46 && (ovOnHeader || ovBotAtStart || nowBot)) {
-        stepPdpTab(1);
-      } else if (dy > 46 && (ovOnHeader || ovTopAtStart || nowTop)) {
-        stepPdpTab(-1);
+      if (dy < -10 && (ovBotAtStart || atBot) && hasNext) {
+        // Elastic Pull-Up for Next Tab
+        ovPullDir = 1;
+        ovPullDist = Math.min(110, -dy);
+        var damp = Math.min(26, ovPullDist * 0.24);
+        var pct = Math.min(1, ovPullDist / PULL_THRESHOLD);
+        if (dom.pdpOverlayFrame) dom.pdpOverlayFrame.style.transform = "translate3d(0," + (-damp).toFixed(1) + "px,0)";
+        if (dom.pdpPullCueBot) {
+          dom.pdpPullCueBot.classList.add("is-show");
+          dom.pdpPullCueBot.classList.toggle("is-armed", pct >= 1);
+        }
+        if (dom.pdpPullProgBar) dom.pdpPullProgBar.style.transform = "scaleX(" + pct.toFixed(3) + ")";
+      } else if (dy > 10 && (ovOnHandle || ovTopAtStart || atTop)) {
+        // Elastic Pull-Down for Prev Tab (or Live Finger-Follow Close back to Product Photo on Details!)
+        ovPullDir = -1;
+        ovPullDist = dy;
+        if (curIdx === 0) {
+          var dragDown = Math.max(0, Math.min(320, dy * 0.85));
+          dom.pdpTabOverlay.classList.add("is-dragging-live");
+          dom.pdpTabOverlay.style.transform = "translate3d(0," + dragDown.toFixed(1) + "px,0)";
+        } else {
+          var dampDown = Math.min(26, dy * 0.24);
+          if (dom.pdpOverlayFrame) dom.pdpOverlayFrame.style.transform = "translate3d(0," + dampDown.toFixed(1) + "px,0)";
+        }
+        if (dom.pdpPullCueTop) {
+          dom.pdpPullCueTop.classList.add("is-show");
+          dom.pdpPullCueTop.classList.toggle("is-armed", dy >= PULL_THRESHOLD);
+        }
       }
     }, { passive: true });
 
-    // 4. Desktop Mouse Wheel on PDP -> Steps smoothly through Photo <-> Details <-> Ingredients <-> Reviews <-> FAQ!
+    dom.pdpTabOverlay.addEventListener("touchend", function () {
+      if (!state.pdpOpen || !state.pdpActiveTab) { clearPdpLiveDragStyles(); return; }
+      var dir = ovPullDir;
+      var dist = ovPullDist;
+      ovPullDir = 0;
+      ovPullDist = 0;
+      clearPdpLiveDragStyles();
+
+      if (dir === 1 && dist >= PULL_THRESHOLD) {
+        stepPdpTab(1);
+      } else if (dir === -1 && dist >= PULL_THRESHOLD) {
+        stepPdpTab(-1);
+      }
+    }, { passive: true });
+    dom.pdpTabOverlay.addEventListener("touchcancel", clearPdpLiveDragStyles, { passive: true });
+
+    // 3. Desktop Mouse Wheel on PDP -> Steps smoothly through Photo <-> Details <-> Ingredients <-> Reviews <-> FAQ!
     var pdpWheelLockUntil = 0;
     dom.pdpPage.addEventListener("wheel", function (e) {
       if (!state.pdpOpen || state.cartOpen) return;
       var now = performance.now();
       var dy = e.deltaY || 0;
-      if (Math.abs(dy) < 12) return;
+      if (Math.abs(dy) < 14) return;
 
       if (state.pdpActiveTab) {
         var sc = dom.pdpOverlayScroll;
@@ -4689,7 +4826,7 @@
 
       e.preventDefault();
       if (now < pdpWheelLockUntil) return;
-      pdpWheelLockUntil = now + 380;
+      pdpWheelLockUntil = now + 420;
       stepPdpTab(dy > 0 ? 1 : -1);
     }, { passive: false });
   }
@@ -4988,7 +5125,7 @@
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
       "pdpInfoDock", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
       "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
-      "pdpTabOverlay", "pdpOverlayHeader", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
+      "pdpTabOverlay", "pdpOverlayHeader", "pdpPullCueTop", "pdpPullCueTopTxt", "pdpPullCueBot", "pdpPullCueBotTxt", "pdpPullProgBar", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",
       "pdpCatKicker", "pdpStockTag", "pdpDetSolutionWord", "pdpDetFormulaBar", "pdpStoryText", "pdpDetBenefitsGrid", "pdpDetArchSub", "pdpDetRitualArch", "pdpDetRitualTip", "pdpDetJourneyTitle", "pdpDetMilestoneArc", "pdpMetaGrid", "pdpDetNotesBlock", "pdpRelatedBlock", "pdpRelatedStrip",
       "pdpIngTapHint", "pdpHerbsRow", "pdpIngMonograph", "pdpMonoTitle", "pdpMonoSubtitle", "pdpMonoBenefits", "pdpMonoCautionHead", "pdpMonoCautionRow", "pdpMonoSynergyGrid", "pdpMonoBestUsed", "pdpIngDeepKicker", "pdpIngDeepPara", "pdpIngPointersList", "pdpRevBigScore", "pdpRevBadgeSub", "pdpRevParamsTrack", "pdpRevPhotoRow", "pdpRevPhotoStack", "pdpRatingPill", "pdpRevIndexPill", "pdpRevSortSelect", "pdpReviewsList", "pdpRevLightbox", "pdpRevLbTitle", "pdpRevLbClose", "pdpRevLbHero", "pdpRevLbHeroImg", "pdpRevLbCaption", "pdpRevLbGrid", "pdpFaqCountPill", "pdpFaqsList", "pdpSwipeHint",
