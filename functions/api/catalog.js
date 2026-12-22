@@ -59,7 +59,39 @@ export async function onRequestGet({ env }) {
     thumb: c.thumb,
   }));
 
-  const products = (prodRes.results || []).map((p) => ({
+  // Merge live verified customer reviews from product_reviews table (safe if table not created yet)
+  const liveReviewsByProd = {};
+  try {
+    const rvRes = await env.DB.prepare(
+      "SELECT product_id, author, city, rating, tags_json, review_text, images_json, created_at FROM product_reviews ORDER BY created_at DESC LIMIT 120"
+    ).all();
+    for (const rv of rvRes.results || []) {
+      if (!liveReviewsByProd[rv.product_id]) liveReviewsByProd[rv.product_id] = [];
+      let dtLabel = "Recent";
+      try {
+        const dt = new Date(String(rv.created_at || "").replace(" ", "T") + "Z");
+        if (!isNaN(dt.getTime())) {
+          dtLabel = dt.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+        }
+      } catch {}
+      liveReviewsByProd[rv.product_id].push({
+        author: rv.author || "Verified Patron",
+        city: rv.city || "India",
+        rating: Number(rv.rating) || 5,
+        date: dtLabel,
+        text: rv.review_text || "",
+        tags: parseJsonSafe(rv.tags_json, ["Verified Purchase"]),
+        images: parseJsonSafe(rv.images_json, []),
+      });
+    }
+  } catch {}
+
+  const products = (prodRes.results || []).map((p) => {
+    const baseReviews = parseJsonSafe(p.reviews_json, []);
+    const liveRevs = liveReviewsByProd[p.id] || [];
+    const mergedReviews = liveRevs.concat(baseReviews);
+    const totalCount = (Number(p.review_count) || baseReviews.length) + liveRevs.length;
+    return {
     id: p.id,
     category: p.category_id,
     titlePart1: p.title_part1,
@@ -80,11 +112,11 @@ export async function onRequestGet({ env }) {
     meta: parseJsonSafe(p.meta_json, {}),
     details: parseJsonSafe(p.details_json, null),
     rating: p.rating,
-    reviewCount: p.review_count,
-    reviews: parseJsonSafe(p.reviews_json, []),
+    reviewCount: totalCount,
+    reviews: mergedReviews,
     faqs: parseJsonSafe(p.faqs_json, []),
     variants: variantsByProduct[p.id] || [],
-  }));
+  }; });
 
   const settings = {};
   for (const row of setRes.results || []) {
