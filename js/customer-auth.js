@@ -129,16 +129,69 @@
       }
     }
 
-    if (auth.loggedIn) {
+    if (auth.loggedIn && auth.account) {
       syncProfileToStorefront();
       auth.chkForceManual = false;
       auth.chkUnlockDismissed = false;
+      try {
+        localStorage.setItem("dt_auth_cache", JSON.stringify({
+          account: auth.account,
+          addresses: auth.addresses,
+          ts: Date.now()
+        }));
+        localStorage.setItem("dt_auth_sync", String(Date.now()));
+      } catch (e) {}
+    } else {
+      try { localStorage.removeItem("dt_auth_cache"); } catch (e) {}
     }
     renderAccountDrawer();
     renderCheckoutAddressArea();
   }
 
   /* ==================== 1. SESSION CHECK & PINCODE AUTO-CITY/STATE ==================== */
+  function hydrateCachedAuthForZeroFlicker() {
+    try {
+      var raw = localStorage.getItem("dt_auth_cache");
+      if (!raw) return;
+      var c = JSON.parse(raw);
+      if (c && c.account && c.account.id && !auth.loggedIn) {
+        auth.loggedIn = true;
+        auth.account = c.account;
+        auth.addresses = Array.isArray(c.addresses) ? c.addresses : loadLocalAddresses();
+        var userBtn = $("userToggleBtn");
+        if (userBtn) userBtn.classList.add("is-logged-in");
+      }
+    } catch (e) {}
+  }
+
+  function handleMagicWhatsAppReturnLink() {
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      var waToken = (params.get("wa_auth") || "").trim();
+      if (!waToken) return false;
+
+      // Clean ?wa_auth from address bar immediately so bookmarking/sharing stays clean
+      params.delete("wa_auth");
+      var cleanUrl = window.location.pathname + (params.toString() ? ("?" + params.toString()) : "") + (window.location.hash || "");
+      try { window.history.replaceState(null, "", cleanUrl); } catch (e) {}
+
+      fetch("/api/auth/whatsapp-status?token=" + encodeURIComponent(waToken), { credentials: "same-origin", cache: "no-cache" })
+        .then(parseJsonRes)
+        .then(function (res) {
+          if (res.ok && res.d && res.d.verified && res.d.account) {
+            applySessionData(res.d.account, res.d.addresses || []);
+            var nm = res.d.account.name ? (", " + res.d.account.name.split(/\s+/)[0]) : "";
+            toast("Namasté" + nm + "! Welcome back to Dharatatva");
+            fetchAccountOrders();
+          } else {
+            fetchSession();
+          }
+        })
+        .catch(function () { fetchSession(); });
+      return true;
+    } catch (e) { return false; }
+  }
+
   function fetchSession() {
     if (typeof fetch !== "function") return;
     fetch("/api/auth/session", { credentials: "same-origin", cache: "no-cache" })
@@ -146,8 +199,8 @@
       .then(function (d) {
         if (d && d.ok && d.authenticated && d.account) {
           applySessionData(d.account, d.addresses || []);
-        } else {
-          // Offline / guest fallback: keep any locally saved addresses ready for same-device comfort
+        } else if (d && d.ok && d.authenticated === false) {
+          if (auth.loggedIn) applySessionData(null, []);
           var localAddrs = loadLocalAddresses();
           if (localAddrs.length && !auth.addresses.length) auth.addresses = localAddrs;
         }
@@ -225,8 +278,7 @@
     var settings = bridge().getSettings ? bridge().getSettings() : {};
     var clientId = String(settings.google_client_id || "").trim();
     if (!clientId) {
-      setAuthMsg("Add your Google OAuth Client ID in Admin -> Store Profile (or Cloudflare GOOGLE_CLIENT_ID) to enable 1-Tap Sign-In.", true);
-      toast("Admin Profile mein Google Client ID set karein.");
+      setAuthMsg("Google Sign-In is almost ready — add your Google Client ID in Admin -> Store Profile.", true);
       return;
     }
     setAuthMsg("Opening Google Sign-In...", false);
@@ -421,17 +473,18 @@
           $("chkUnlockOtpInput").focus();
         } else {
           $("authWaVerifyBox").hidden = true;
+          if (d.provider_missing && !d.demo_otp) {
+            $("authOtpBox").hidden = true;
+            setAuthMsg("Email OTP is almost ready — add BREVO_API_KEY & EMAIL_FROM in Cloudflare settings.", true);
+            return;
+          }
           $("authOtpBox").hidden = false;
-          $("authOtpTargetTxt").textContent = d.provider_missing
-            ? "Email API key setup required in Cloudflare"
-            : ("Verification key sent to " + (d.email || email));
+          $("authOtpTargetTxt").textContent = "Verification key sent to " + (d.email || email);
           clearOtpInputs();
           if (d.demo_otp) {
             var ds = String(d.demo_otp).split("");
             document.querySelectorAll("#authOtpDigits .dt-otp-digit").forEach(function (inp, i) { inp.value = ds[i] || ""; });
             setAuthMsg(d.message || "", false);
-          } else if (d.provider_missing) {
-            setAuthMsg(d.message || "", true);
           } else {
             toast("Verification key sent to your email.");
           }
@@ -1196,9 +1249,19 @@
   function ensureInit() {
     if (auth.initialized) return;
     auth.initialized = true;
+    hydrateCachedAuthForZeroFlicker();
     bindEvents();
     renderAccountDrawer();
-    fetchSession();
+    if (!handleMagicWhatsAppReturnLink()) {
+      fetchSession();
+    }
+    // Cross-tab instant login sync + refresh when switching back from WhatsApp!
+    window.addEventListener("storage", function (ev) {
+      if (ev && ev.key === "dt_auth_sync") fetchSession();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !auth.loggedIn) fetchSession();
+    });
   }
 
   window.DT_AUTH = {

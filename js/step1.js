@@ -4789,8 +4789,13 @@
     closeAllPopups();
     if (state.view !== "grid") switchView("grid");
 
-    // Fast-skip intro if user arrived via direct shareable #product/<id> deep link!
-    if (!isReplay && (pendingDeepLinkId || pendingDeepPage)) {
+    // Fast-skip intro if arrived via direct deep link, ?wa_auth= return link, OR installed standalone PWA (avoids Android double splash icon!)
+    var isStandalonePwa = false;
+    try {
+      isStandalonePwa = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    } catch (e) {}
+    var hasWaReturn = (window.location.search || "").indexOf("wa_auth=") !== -1;
+    if (!isReplay && (pendingDeepLinkId || pendingDeepPage || hasWaReturn || isStandalonePwa)) {
       finishLoaderImmediately();
       return;
     }
