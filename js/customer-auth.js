@@ -1038,8 +1038,8 @@
           '</div>' +
           buildVisualOrderChart(activeOrd.order_status) +
           '<div class="acc-ord-actions-grid" style="grid-template-columns:1fr 1fr;">' +
-            '<button type="button" class="auth-elevated-pill is-wa-style" style="height:34px !important;font-size:11px !important;" id="accActTrackBtn">Track Parcel</button>' +
-            '<button type="button" class="auth-elevated-pill is-google-pill" style="height:34px !important;font-size:11px !important;" id="accActWaBtn">WhatsApp Help</button>' +
+            '<button type="button" class="acc-live-btn is-primary" id="accActTrackBtn">Track Parcel</button>' +
+            '<button type="button" class="acc-live-btn is-glass" id="accActWaBtn">WhatsApp Help</button>' +
           '</div>';
 
         var tb = $("accActTrackBtn");
@@ -1162,7 +1162,7 @@
               '<small>' + esc(item.count) + (item.count === 1 ? ' time' : ' times') + ' · ' + esc(item.cat.toUpperCase()) + '</small>' +
             '</div>' +
           '</div>' +
-          '<button type="button" class="auth-elevated-pill is-wa-style acc-pgrid-btn">+ Order Again</button>';
+          '<button type="button" class="acc-pgrid-btn">+ Order Again</button>';
         card.querySelector(".acc-pgrid-btn").addEventListener("click", function () { reorderSingleItem(item, false); });
         pGrid.appendChild(card);
       });

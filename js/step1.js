@@ -1875,39 +1875,76 @@
     clearPdpUnfold();
     if (!panelEl || !scrollRoot) return;
 
-    // Collect fine-grained lines & structural blocks for organic ink-flow line-by-line reveal!
-    var items = [];
+    // Collect fine-grained lines & rows so text reveals line-by-line while cards lift cleanly (zero faded-card look!)
+    var entries = [];
+    function pushUnit(el, isTextLine) {
+      if (!el || el.hidden || el.classList.contains("dt-faq-watermark")) return;
+      entries.push({ el: el, isTextLine: Boolean(isTextLine) });
+    }
+
     Array.prototype.forEach.call(panelEl.children, function (child) {
       if (child.hidden || child.classList.contains("dt-faq-watermark")) return;
+
       if (child.classList.contains("pdp-faqs-list")) {
-        Array.prototype.forEach.call(child.children, function (sub) { items.push(sub); });
-      } else if (child.classList.contains("dt-det-masthead") || child.classList.contains("dt-det-section") || child.classList.contains("dt-ing-deep-card")) {
-        var subs = Array.prototype.filter.call(child.children, function (c) { return !c.hidden; });
-        if (subs.length > 1) subs.forEach(function (s) { items.push(s); });
-        else items.push(child);
+        Array.prototype.forEach.call(child.children, function (card) {
+          var rows = card.querySelectorAll(".dt-qa-tab, .dt-qa-q-row, .dt-qa-a-row, .dt-qa-ans-icons");
+          if (rows.length) {
+            rows.forEach(function (r) {
+              pushUnit(r, r.classList.contains("dt-qa-q-row") || r.classList.contains("dt-qa-a-row") || r.classList.contains("dt-qa-tab"));
+            });
+          } else {
+            pushUnit(card, false);
+          }
+        });
+      } else if (child.classList.contains("dt-det-masthead")) {
+        Array.prototype.forEach.call(child.children, function (sub) { pushUnit(sub, true); });
+      } else if (child.classList.contains("dt-det-section")) {
+        Array.prototype.forEach.call(child.children, function (sub) {
+          if (sub.classList.contains("dt-det-notes-block")) {
+            var noteParts = sub.querySelectorAll(".dt-det-note-para, .dt-det-pointers li");
+            if (noteParts.length) noteParts.forEach(function (np) { pushUnit(np, true); });
+            else pushUnit(sub, true);
+          } else {
+            var isTxt = sub.classList.contains("dt-det-center-head") || sub.classList.contains("pdp-sec-label") || sub.classList.contains("dt-arch-tip");
+            pushUnit(sub, isTxt);
+          }
+        });
+      } else if (child.classList.contains("dt-ing-deep-card")) {
+        var ingParts = child.querySelectorAll(".pdp-sec-label, .dt-ing-deep-para, .dt-ing-pointers li");
+        if (ingParts.length) ingParts.forEach(function (ip) { pushUnit(ip, true); });
+        else pushUnit(child, true);
       } else {
-        items.push(child);
+        var isTxtEl = child.classList.contains("dt-ing-top-bar") || child.classList.contains("dt-faq-head-row");
+        pushUnit(child, isTxtEl);
       }
     });
-    if (dom.pdpSwipeHint) items.push(dom.pdpSwipeHint);
+    if (dom.pdpSwipeHint) pushUnit(dom.pdpSwipeHint, true);
 
     if (instantMode) {
-      items.forEach(function (el) {
-        el.classList.remove("dt-unfold-item");
-        el.classList.add("is-unfolded");
+      entries.forEach(function (item) {
+        item.el.classList.remove("dt-unfold-item", "dt-ink-line", "dt-line-rise");
+        item.el.classList.add("is-unfolded");
       });
       return;
     }
 
-    items.forEach(function (el) {
-      el.classList.add("dt-unfold-item", "dt-ink-line");
-      el.classList.remove("is-unfolded");
+    entries.forEach(function (item) {
+      item.el.classList.remove("is-unfolded", "dt-ink-line", "dt-line-rise");
+      item.el.classList.add("dt-unfold-item", item.isTextLine ? "dt-ink-line" : "dt-line-rise");
     });
 
     void panelEl.offsetWidth;
 
     var revealQueue = [];
     var draining = false;
+    var queuedSet = [];
+
+    function enqueueEl(el) {
+      if (el.classList.contains("is-unfolded") || queuedSet.indexOf(el) !== -1) return;
+      queuedSet.push(el);
+      revealQueue.push(el);
+      drainQueue();
+    }
 
     function drainQueue() {
       if (draining || !revealQueue.length) return;
@@ -1917,40 +1954,57 @@
       pdpUnfoldTimers.push(setTimeout(function () {
         draining = false;
         drainQueue();
-      }, 82));
+      }, 62));
     }
 
-    // Fast-shopper escape: if user actively scrolls fast inside drawer, settle visible lines immediately!
-    var settleAllFast = function () {
-      items.forEach(function (el) { el.classList.add("is-unfolded"); });
-      scrollRoot.removeEventListener("scroll", onFastScroll);
-    };
+    // Immediate above-the-fold reveal (eliminates the 1-second blank pause while drawer bounces in!)
+    var initialBatch = Math.min(entries.length, 7);
+    pdpUnfoldTimers.push(setTimeout(function () {
+      for (var k = 0; k < initialBatch; k++) {
+        enqueueEl(entries[k].el);
+      }
+    }, 35));
+
+    // Fast-shopper escape: active scrolling reveals items immediately without waiting
     var lastScY = scrollRoot.scrollTop;
     var onFastScroll = function () {
-      if (Math.abs(scrollRoot.scrollTop - lastScY) > 65) settleAllFast();
+      var viewBot = scrollRoot.scrollTop + scrollRoot.clientHeight + 90;
+      entries.forEach(function (item) {
+        if (!item.el.classList.contains("is-unfolded")) {
+          if (Math.abs(scrollRoot.scrollTop - lastScY) > 55) {
+            item.el.classList.add("is-unfolded");
+          } else if (item.el.offsetTop <= viewBot) {
+            enqueueEl(item.el);
+          }
+        }
+      });
       lastScY = scrollRoot.scrollTop;
     };
     scrollRoot.addEventListener("scroll", onFastScroll, { passive: true });
     pdpUnfoldTimers.push(setTimeout(function () {
       scrollRoot.removeEventListener("scroll", onFastScroll);
-    }, 2600));
+    }, 3200));
 
+    // IntersectionObserver for items further down the scroll area
     if (typeof IntersectionObserver === "function") {
-      pdpUnfoldObs = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
+      pdpUnfoldObs = new IntersectionObserver(function (obsEntries) {
+        obsEntries.forEach(function (entry) {
           if (entry.isIntersecting && !entry.target.classList.contains("is-unfolded")) {
             pdpUnfoldObs.unobserve(entry.target);
-            revealQueue.push(entry.target);
-            drainQueue();
+            enqueueEl(entry.target);
           }
         });
-      }, { root: scrollRoot, threshold: 0.01, rootMargin: "0px 0px 80px 0px" });
+      }, { root: scrollRoot, threshold: 0.01, rootMargin: "0px 0px 100px 0px" });
 
-      items.forEach(function (el) { pdpUnfoldObs.observe(el); });
+      for (var m = initialBatch; m < entries.length; m++) {
+        pdpUnfoldObs.observe(entries[m].el);
+      }
     } else {
-      items.forEach(function (el, idx) {
-        pdpUnfoldTimers.push(setTimeout(function () { el.classList.add("is-unfolded"); }, idx * 85));
-      });
+      for (var n = initialBatch; n < entries.length; n++) {
+        (function (el, dIdx) {
+          pdpUnfoldTimers.push(setTimeout(function () { el.classList.add("is-unfolded"); }, dIdx * 65));
+        })(entries[n].el, n);
+      }
     }
   }
 
@@ -1974,6 +2028,15 @@
     }
     if (dom.pdpOverlayFrame) {
       dom.pdpOverlayFrame.style.transform = "";
+    }
+    if (dom.pdpMediaFrame) {
+      dom.pdpMediaFrame.style.filter = "";
+      dom.pdpMediaFrame.style.transition = "";
+    }
+    var topChr = dom.pdpPage ? dom.pdpPage.querySelector(".pdp-top-chrome") : null;
+    if (topChr) {
+      topChr.style.opacity = "";
+      topChr.style.filter = "";
     }
     if (dom.pdpPullCueTop) dom.pdpPullCueTop.classList.remove("is-show", "is-armed");
     if (dom.pdpPullCueBot) dom.pdpPullCueBot.classList.remove("is-show", "is-armed");
@@ -4645,11 +4708,20 @@
     function previewDrawerLiveDrag(upPx) {
       var h = Math.max(420, window.innerHeight || 780);
       var clamped = Math.max(0, Math.min(h * 0.85, upPx));
-      var pct = Math.min(1, clamped / 260);
+      var pct = Math.min(1, clamped / 240);
       dom.pdpTabOverlay.classList.add("is-dragging-live");
       dom.pdpTabOverlay.style.visibility = "visible";
-      dom.pdpTabOverlay.style.opacity = String(Math.max(0.28, pct));
+      dom.pdpTabOverlay.style.opacity = String(Math.max(0.32, pct));
       dom.pdpTabOverlay.style.transform = "translate3d(0," + Math.round(h - clamped * 1.15) + "px,0)";
+      if (dom.pdpMediaFrame) {
+        dom.pdpMediaFrame.style.transition = "none";
+        dom.pdpMediaFrame.style.filter = "blur(" + (pct * 16).toFixed(1) + "px) brightness(" + (1 - pct * 0.28).toFixed(3) + ")";
+      }
+      var topChr = dom.pdpPage ? dom.pdpPage.querySelector(".pdp-top-chrome") : null;
+      if (topChr) {
+        topChr.style.opacity = String(Math.max(0.26, 1 - pct * 0.74).toFixed(2));
+        topChr.style.filter = "blur(" + (pct * 5).toFixed(1) + "px)";
+      }
       if (dom.pdpPanelDetails && dom.pdpPanelDetails.hidden) {
         dom.pdpPanelDetails.hidden = false;
         dom.pdpPanelIngredients.hidden = true;
@@ -4780,8 +4852,13 @@
         ovPullDist = dy;
         if (curIdx === 0) {
           var dragDown = Math.max(0, Math.min(320, dy * 0.85));
+          var backPct = Math.min(1, dragDown / 240);
           dom.pdpTabOverlay.classList.add("is-dragging-live");
           dom.pdpTabOverlay.style.transform = "translate3d(0," + dragDown.toFixed(1) + "px,0)";
+          if (dom.pdpMediaFrame) {
+            dom.pdpMediaFrame.style.transition = "none";
+            dom.pdpMediaFrame.style.filter = "blur(" + ((1 - backPct) * 16).toFixed(1) + "px) brightness(" + (0.72 + backPct * 0.28).toFixed(3) + ")";
+          }
         } else {
           var dampDown = Math.min(26, dy * 0.24);
           if (dom.pdpOverlayFrame) dom.pdpOverlayFrame.style.transform = "translate3d(0," + dampDown.toFixed(1) + "px,0)";
