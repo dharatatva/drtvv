@@ -21,8 +21,9 @@ export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch { b = {}; }
 
-  const amount = Number(b.points) === 100 ? 100 : 50;
-  const minOrder = amount === 100 ? 899 : 499;
+  const reqPts = Number(b.points);
+  const amount = reqPts === 100 ? 100 : reqPts === 50 ? 50 : 25;
+  const minOrder = amount === 100 ? 999 : amount === 50 ? 599 : 349;
 
   const current = await getCustomerLoyalty(env.DB, acc);
   if (current.balance < amount) {
@@ -40,7 +41,7 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare(
     `INSERT INTO customer_loyalty_txns (id, account_id, points, reason, coupon_code)
      VALUES (?, ?, ?, ?, ?)`
-  ).bind("ltx_" + randomHex(8), acc.id, -amount, `Redeemed ₹${amount} Sanctuary Voucher`, code).run();
+  ).bind("ltx_" + randomHex(8), acc.id, -amount, `Redeemed ₹${amount} Sanctuary Credit`, code).run();
 
   const loyalty = await getCustomerLoyalty(env.DB, acc);
   return jsonRes({

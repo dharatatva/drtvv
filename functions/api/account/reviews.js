@@ -97,8 +97,8 @@ export async function onRequestPost({ request, env }) {
   const loyalty = await getCustomerLoyalty(env.DB, acc);
   return jsonRes({
     ok: true,
-    awarded_points: existing ? 0 : 25,
+    awarded_points: existing ? 0 : 10,
     loyalty,
-    message: existing ? "Review updated!" : "Thank you! +25 Prana Points added to your Sanctuary.",
+    message: existing ? "Review updated!" : "Thank you! +10 Prana Points added to your Sanctuary.",
   });
 }

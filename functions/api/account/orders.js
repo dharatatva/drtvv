@@ -2,6 +2,15 @@ import {
   jsonRes, ensureAuthSchema, getAuthenticatedAccount, getCustomerLoyalty
 } from "../../_lib/customer-auth.js";
 
+function parseUsageDays(detailsJson) {
+  try {
+    const d = detailsJson ? JSON.parse(detailsJson) : null;
+    const n = d && Number(d.usageDays);
+    if (n && Number.isFinite(n) && n >= 5 && n <= 365) return Math.round(n);
+  } catch {}
+  return 30;
+}
+
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return jsonRes({ ok: false, error: "DB missing" }, 500);
   await ensureAuthSchema(env.DB);
@@ -28,7 +37,6 @@ export async function onRequestGet({ request, env }) {
     ords = r.results || [];
   }
 
-  // Fetch already-reviewed (order_id + product_id) keys for this customer
   const reviewedKeys = new Set();
   try {
     const rv = await env.DB.prepare(
@@ -40,15 +48,23 @@ export async function onRequestGet({ request, env }) {
     }
   } catch {}
 
+  let dismissedRefills = [];
+  try {
+    const dm = await env.DB.prepare(
+      "SELECT dismiss_key FROM customer_refill_dismissals WHERE account_id = ?"
+    ).bind(acc.id).all();
+    dismissedRefills = (dm.results || []).map((r) => r.dismiss_key);
+  } catch {}
+
   const loyalty = await getCustomerLoyalty(env.DB, acc);
-  if (!ords.length) return jsonRes({ ok: true, orders: [], loyalty });
+  if (!ords.length) return jsonRes({ ok: true, orders: [], loyalty, dismissed_refills: dismissedRefills });
 
   const ids = ords.map((o) => o.id);
   const placeholders = ids.map(() => "?").join(",");
   let itemsByOrder = {};
   try {
     const itRes = await env.DB.prepare(
-      `SELECT oi.*, p.category_id AS product_category, p.image AS product_image
+      `SELECT oi.*, p.category_id AS product_category, p.image AS product_image, p.details_json AS product_details
        FROM order_items oi
        LEFT JOIN products p ON p.id = oi.product_id
        WHERE oi.order_id IN (${placeholders})`
@@ -81,6 +97,7 @@ export async function onRequestGet({ request, env }) {
       id: o.id,
       created_at: o.created_at,
       updated_at: o.updated_at || o.created_at,
+      delivered_at: st === "delivered" ? (o.updated_at || o.created_at) : "",
       order_status: st,
       return_window_closed: returnWindowClosed,
       hours_since_delivery: st === "delivered" ? Math.floor(hoursSinceUpdate) : 0,
@@ -107,10 +124,11 @@ export async function onRequestGet({ request, env }) {
         line_total: i.line_total,
         category_id: i.product_category || "",
         image: i.product_image || "",
+        usage_days: parseUsageDays(i.product_details),
         reviewed: reviewedKeys.has(`${o.id}::${i.product_id}`) || reviewedKeys.has(`ANY::${i.product_id}`),
       })),
     };
   });
 
-  return jsonRes({ ok: true, orders: enriched, loyalty });
+  return jsonRes({ ok: true, orders: enriched, loyalty, dismissed_refills: dismissedRefills });
 }
