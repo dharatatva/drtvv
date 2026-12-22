@@ -7,7 +7,7 @@ import { buildAuthOtpEmail } from "./email-templates.js";
  */
 
 const COOKIE_NAME = "dt_cust_sess";
-const SESSION_DAYS = 30;
+const SESSION_DAYS = 365;
 let schemaReady = false;
 
 export function jsonRes(data, status = 200, extraHeaders = {}) {
