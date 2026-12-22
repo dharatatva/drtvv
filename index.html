@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=47" />
+  <link rel="stylesheet" href="css/step1.css?v=48" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -489,7 +489,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. TOP-RIGHT CORNER-MORPH USER DRAWER (v46 AUTH + ACCOUNT HUB) ==================== -->
+  <!-- ==================== 4. ERGONOMIC AUTH SHEET & FULL APP-STYLE CUSTOMER SANCTUARY (v48) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor">
     <aside id="userMenuPanel" class="user-menu-panel" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -500,20 +500,24 @@
             <span id="userTopAvatar" class="user-top-avatar" aria-hidden="true">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
             </span>
-            <span class="corner-menu-kicker" data-i18n="accountKicker">YOUR ACCOUNT</span>
+            <span id="userTopKicker" class="corner-menu-kicker" data-i18n="accountKicker">YOUR ACCOUNT</span>
           </div>
-          <button type="button" id="userCloseBtn" class="morph-close-btn" aria-label="Close account">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+          <div class="user-top-actions">
+            <button type="button" id="accRefreshBtn" class="morph-close-btn acc-refresh-btn" aria-label="Sync account" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+            </button>
+            <button type="button" id="userCloseBtn" class="morph-close-btn" aria-label="Close account">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="user-morph-body">
-          <!-- ===== A. LOGGED-OUT GUEST LOGIN VIEW ===== -->
+          <!-- ===== A. LOGGED-OUT GUEST LOGIN VIEW (UNIFIED ELEVATED PILLS · CLEAN & MINIMAL) ===== -->
           <div id="authGuestView" class="auth-guest-view">
-            <!-- Left-aligned Namaste Monoline Emblem + Hi, Guest + 2-Liner -->
             <div class="auth-welcome-block">
               <div class="auth-namaste-ico" aria-hidden="true">
                 <svg width="46" height="46" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
@@ -531,7 +535,7 @@
               <p class="auth-welcome-sub">Sign in to track live orders, unlock saved addresses &amp; reorder your Ayurvedic rituals in one tap.</p>
             </div>
 
-            <!-- Primary Row: Bottom-Line 10-Digit Mobile + WhatsApp OTP Pill -->
+            <!-- Primary Row: Bottom-Line 10-Digit Mobile + Elevated WhatsApp OTP Pill -->
             <div class="auth-phone-row">
               <div class="chk-line-field auth-phone-field">
                 <span class="auth-cc-prefix">+91</span>
@@ -546,7 +550,7 @@
               </button>
             </div>
 
-            <!-- Reverse WhatsApp Luxury Waiting Panel (Auto-Opens WhatsApp + Auto-Unlocks on Send!) -->
+            <!-- Reverse WhatsApp Luxury Waiting Panel -->
             <div id="authWaVerifyBox" class="auth-inline-card auth-wa-wait-card" hidden>
               <div class="auth-wa-card-top">
                 <span class="auth-wa-dot" aria-hidden="true"></span>
@@ -562,42 +566,52 @@
             <!-- Divider -->
             <div class="auth-or-divider" aria-hidden="true"><span>OR CONTINUE WITH</span></div>
 
-            <!-- Parallel Google | Login via Email (Tapping Email smoothly covers Google & expands full-width in-place!) -->
-            <div id="authAltRow" class="auth-alt-row">
-              <button type="button" id="authGoogleBtn" class="auth-alt-tile auth-google-tile">
-                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
-                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.73 2.9c2.18-2.01 3.69-4.97 3.69-8.72z"></path>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"></path>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.73-2.9c-.98.66-2.23 1.06-3.55 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
-                </svg>
+            <!-- Parallel Elevated Gradient Pills Matching WhatsApp OTP Design! -->
+            <div id="authAltRow" class="auth-alt-pills-grid">
+              <button type="button" id="authGoogleBtn" class="auth-elevated-pill is-google-pill">
+                <span class="auth-g-badge" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24">
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.73 2.9c2.18-2.01 3.69-4.97 3.69-8.72z"></path>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"></path>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.73-2.9c-.98.66-2.23 1.06-3.55 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
+                  </svg>
+                </span>
                 <span>Google</span>
               </button>
 
-              <div id="authEmailMorph" class="auth-email-morph">
-                <button type="button" id="authEmailToggleBtn" class="auth-alt-tile auth-email-trigger" aria-expanded="false">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                    <polyline points="3 7 12 13 21 7"></polyline>
-                  </svg>
-                  <span>Login via Email</span>
-                </button>
-
-                <!-- Expands right inside the same row covering Google cleanly! -->
-                <div id="authEmailExpand" class="auth-email-inline-bar" hidden>
-                  <button type="button" id="authEmailCollapseBtn" class="auth-mini-x" aria-label="Back to options">×</button>
-                  <div class="chk-line-field auth-email-field">
-                    <input type="email" id="authEmailInput" class="chk-line-input" maxlength="100" placeholder="Enter your email ID" autocomplete="email" />
-                    <span class="chk-line-bar" aria-hidden="true"></span>
-                  </div>
-                  <button type="button" id="authEmailSendBtn" class="auth-send-otp-btn">Send OTP</button>
-                </div>
-              </div>
+              <button type="button" id="authEmailToggleBtn" class="auth-elevated-pill is-email-pill" aria-expanded="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <polyline points="3 7 12 13 21 7"></polyline>
+                </svg>
+                <span>Email OTP</span>
+              </button>
             </div>
-            <div id="authGoogleSlot" class="auth-google-slot" hidden></div>
 
-            <!-- In-Place 4-Digit OTP Entry Box (Shared by Email OTP & Manual WhatsApp Code) -->
-            <div id="authOtpBox" class="auth-inline-card" hidden>
+            <!-- Attractive Glitch-Free Expanded Email Card (Cleanly swaps with the 2 pills!) -->
+            <div id="authEmailExpand" class="auth-email-card" hidden>
+              <div class="auth-email-card-head">
+                <div class="auth-email-card-title">
+                  <span class="auth-email-ico-badge" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
+                  </span>
+                  <strong>Sign in via Email</strong>
+                </div>
+                <button type="button" id="authEmailCollapseBtn" class="auth-email-back-btn">← Back</button>
+              </div>
+              <div class="auth-email-card-row">
+                <div class="chk-line-field auth-email-input-wrap">
+                  <input type="email" id="authEmailInput" class="chk-line-input" maxlength="100" placeholder="you@example.com" autocomplete="email" />
+                  <span class="chk-line-bar" aria-hidden="true"></span>
+                </div>
+                <button type="button" id="authEmailSendBtn" class="auth-elevated-pill is-email-pill auth-email-send-pill">Send OTP →</button>
+              </div>
+              <span class="auth-email-card-hint">We will send a quick 4-digit sign-in code to your inbox.</span>
+            </div>
+
+            <!-- In-Place 4-Digit OTP Entry Box -->
+            <div id="authOtpBox" class="auth-inline-card auth-otp-card" hidden>
               <div class="auth-otp-head">
                 <span id="authOtpTargetTxt">Enter 4-digit code sent to email</span>
                 <button type="button" id="authOtpBackBtn" class="auth-mini-x" aria-label="Change">×</button>
@@ -610,47 +624,119 @@
               </div>
               <div class="auth-otp-actions">
                 <button type="button" id="authOtpResendBtn" class="auth-text-link">Resend OTP</button>
-                <button type="button" id="authOtpVerifyBtn" class="auth-verify-pill">Verify &amp; Sign In →</button>
+                <button type="button" id="authOtpVerifyBtn" class="auth-elevated-pill is-email-pill auth-verify-sm">Verify &amp; Enter →</button>
               </div>
             </div>
 
             <p id="authMsgLine" class="auth-msg-line" hidden></p>
-
-            <!-- Compact Guest Shortcuts -->
-            <div class="auth-guest-links">
-              <button type="button" id="accountTrackBtn" data-i18n="trackMyOrder">Track Order</button>
-              <span aria-hidden="true">·</span>
-              <button type="button" id="accountBagBtn" data-i18n="openMyCart">Cart</button>
-              <span aria-hidden="true">·</span>
-              <button type="button" id="accountFaqBtn" data-i18n="helpFaq">Help &amp; FAQ</button>
-            </div>
           </div>
 
-          <!-- ===== B. LOGGED-IN 3-TAB ACCOUNT HUB ===== -->
+          <!-- ===== B. FULL APP-STYLE LOGGED-IN CUSTOMER SANCTUARY DASHBOARD ===== -->
           <div id="authMemberView" class="auth-member-view" hidden>
-            <div class="acc-member-head">
+            <!-- Member Hero Identity Bar -->
+            <div class="acc-app-hero">
               <span id="accAvatarBadge" class="acc-avatar-badge" aria-hidden="true">DT</span>
               <div class="acc-member-meta">
-                <strong id="accountNameLabel">Namaste, Member</strong>
-                <small id="accountSubLabel">Verified Account</small>
+                <strong id="accountNameLabel">Namasté, Member</strong>
+                <small id="accountSubLabel">Verified Patron</small>
               </div>
-              <button type="button" id="authLogoutBtn" class="acc-logout-btn">Logout</button>
+              <button type="button" id="accHeaderSupportBtn" class="acc-hdr-wa-btn" aria-label="WhatsApp Care">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
+              </button>
             </div>
 
-            <!-- 3 Compact Account Tabs -->
-            <div id="accTabsBar" class="acc-tabs-bar" role="tablist">
-              <button type="button" class="acc-tab-btn is-active" data-acc-tab="orders" role="tab" aria-selected="true">Orders</button>
-              <button type="button" class="acc-tab-btn" data-acc-tab="addresses" role="tab" aria-selected="false">Addresses</button>
-              <button type="button" class="acc-tab-btn" data-acc-tab="profile" role="tab" aria-selected="false">Profile</button>
+            <!-- App-Style 4-Tab Navigation Bar -->
+            <div id="accTabsBar" class="acc-app-tabs" role="tablist">
+              <button type="button" class="acc-app-tab is-active" data-acc-tab="home" role="tab" aria-selected="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                <span>Home</span>
+              </button>
+              <button type="button" class="acc-app-tab" data-acc-tab="orders" role="tab" aria-selected="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+                <span>Orders</span>
+                <em id="accOrdTabBadge" class="acc-tab-cnt" hidden>0</em>
+              </button>
+              <button type="button" class="acc-app-tab" data-acc-tab="addresses" role="tab" aria-selected="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
+                <span>Address</span>
+              </button>
+              <button type="button" class="acc-app-tab" data-acc-tab="profile" role="tab" aria-selected="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+                <span>Profile</span>
+              </button>
             </div>
 
-            <div class="acc-tabs-scroll">
-              <!-- TAB 1: LIVE ORDERS + 1-TAP REORDER -->
-              <div id="accPanelOrders" class="acc-tab-panel">
+            <!-- Scrollable App Content Area -->
+            <div id="accAppScroll" class="acc-tabs-scroll">
+              <!-- TAB 1: HOME DASHBOARD (KPIs · Active Order · Men/Women/Kids/Health Breakdown · Regular Rituals) -->
+              <div id="accPanelHome" class="acc-tab-panel">
+                <div class="acc-kpi-trio">
+                  <button type="button" class="acc-kpi-tile" id="accKpiOrdersBtn">
+                    <small>Orders</small>
+                    <strong id="accStatOrders">0</strong>
+                  </button>
+                  <div class="acc-kpi-tile">
+                    <small>Total Value</small>
+                    <strong id="accStatSpent">₹0</strong>
+                  </div>
+                  <div class="acc-kpi-tile">
+                    <small>Products</small>
+                    <strong id="accStatItems">0</strong>
+                  </div>
+                </div>
+
+                <!-- Active Order Spotlight (Shown automatically when an order is in progress) -->
+                <div id="accActiveOrderCard" class="acc-active-banner" hidden></div>
+
+                <!-- Category-Wise Purchase Breakdown (Men · Women · Kids · Health) -->
+                <div class="acc-sec-block">
+                  <div class="acc-sec-head">
+                    <span class="acc-sec-kicker">YOUR RITUALS BY CATEGORY</span>
+                    <small class="acc-sec-sub">Tap to view items</small>
+                  </div>
+                  <div id="accCategoryGrid" class="acc-cat-grid"></div>
+                </div>
+
+                <!-- Frequently Ordered / Regular Rituals 1-Tap Reorder Strip -->
+                <div id="accRegularBlock" class="acc-sec-block" hidden>
+                  <div class="acc-sec-head">
+                    <span class="acc-sec-kicker">YOUR REGULAR RITUALS</span>
+                    <small class="acc-sec-sub">1-tap reorder</small>
+                  </div>
+                  <div id="accRegularStrip" class="acc-regular-strip"></div>
+                </div>
+
+                <!-- Quick Explore CTA if 0 orders yet -->
+                <div id="accFirstOrderCta" class="acc-welcome-cta" hidden>
+                  <strong>Begin Your Pure Ayurvedic Journey</strong>
+                  <p>Every small-batch order you place will appear here with live courier tracking, Men/Women/Kids/Health insights, and 1-tap reorder.</p>
+                  <button type="button" id="accExploreStoreBtn" class="auth-elevated-pill is-email-pill">Explore Apothecary →</button>
+                </div>
+              </div>
+
+              <!-- TAB 2: SEARCHABLE ORDERS + CATEGORY FILTER + ACTION BUTTONS + IN-APP RECEIPT -->
+              <div id="accPanelOrders" class="acc-tab-panel" hidden>
+                <div class="acc-ord-search-bar">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+                  <input type="search" id="accOrderSearchInput" placeholder="Search order ID, product, Men, Women..." autocomplete="off" />
+                  <button type="button" id="accOrderSearchClear" class="acc-search-x" hidden aria-label="Clear search">×</button>
+                </div>
+
+                <div id="accOrdCatChips" class="acc-ord-chips" role="tablist" aria-label="Filter orders by category">
+                  <button type="button" class="acc-cat-chip is-active" data-ocat="all">All</button>
+                  <button type="button" class="acc-cat-chip" data-ocat="men">Men</button>
+                  <button type="button" class="acc-cat-chip" data-ocat="women">Women</button>
+                  <button type="button" class="acc-cat-chip" data-ocat="kids">Kids</button>
+                  <button type="button" class="acc-cat-chip" data-ocat="health">Health</button>
+                </div>
+
+                <!-- Inline Digital Receipt Preview Card (Opens cleanly inside Orders tab!) -->
+                <div id="accReceiptView" class="acc-receipt-card" hidden></div>
+
                 <div id="accountOrdersList" class="acc-live-orders-list"></div>
               </div>
 
-              <!-- TAB 2: MULTIPLE SAVED ADDRESSES BOOK -->
+              <!-- TAB 3: MULTIPLE SAVED ADDRESSES BOOK -->
               <div id="accPanelAddresses" class="acc-tab-panel" hidden>
                 <div id="accAddressList" class="acc-addr-list"></div>
                 <button type="button" id="accAddAddrBtn" class="acc-add-addr-btn">+ Add New Address</button>
@@ -680,7 +766,7 @@
                 </form>
               </div>
 
-              <!-- TAB 3: PROFILE DETAILS EDITOR -->
+              <!-- TAB 4: PROFILE DETAILS EDITOR + CARE + LOGOUT -->
               <div id="accPanelProfile" class="acc-tab-panel" hidden>
                 <form id="accProfileForm" class="acc-prof-form" novalidate>
                   <div class="chk-line-field">
@@ -703,8 +789,13 @@
                     <input type="date" id="accountDobInput" class="chk-line-input" aria-label="Date of birth" />
                     <span class="chk-line-bar"></span>
                   </div>
-                  <button type="submit" id="accountLoginBtn" class="sheet-btn-primary acc-save-btn" data-i18n="saveProfile">Save Profile</button>
+                  <button type="submit" id="accountLoginBtn" class="auth-elevated-pill is-email-pill acc-save-full" data-i18n="saveProfile">Save Profile</button>
                 </form>
+
+                <div class="acc-prof-footer-actions">
+                  <button type="button" id="accProfCartBtn" class="acc-soft-pill-btn">Open My Bag</button>
+                  <button type="button" id="authLogoutBtn" class="acc-logout-pill-btn">Sign Out</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1468,7 +1559,7 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/step1.js?v=47"></script>
-  <script defer src="js/customer-auth.js?v=47"></script>
+  <script defer src="js/step1.js?v=48"></script>
+  <script defer src="js/customer-auth.js?v=48"></script>
 </body>
 </html>
