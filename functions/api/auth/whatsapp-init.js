@@ -10,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   let b = {};
   try { b = await request.json(); } catch {}
 
-  // Phone is optional! Meta Webhook automatically returns the sender's verified WhatsApp number.
+  // Phone is optional — Meta Webhook automatically captures the customer's verified WhatsApp number.
   const hintPhone = cleanPhone(b.phone);
 
   const storeWaRaw =
@@ -22,7 +22,6 @@ export async function onRequestPost({ request, env }) {
   const code = generateOtp4();
   const verifyKey = `DHT-${code}`;
   const pollToken = randomHex(20);
-  // Keyed by code so webhook matches seamlessly even if customer didn't type phone first!
   const otpHash = await sha256Hex(`whatsapp_reverse:${code}`);
   const expIso = new Date(Date.now() + 5 * 60 * 1000).toISOString();
   const id = "wa_" + randomHex(8);
@@ -32,11 +31,12 @@ export async function onRequestPost({ request, env }) {
      VALUES (?, ?, 'whatsapp_reverse', ?, ?, ?)`
   ).bind(id, hintPhone || "pending", otpHash, pollToken, expIso).run();
 
+  // Customer-first welcoming pre-filled verification ticket (warm, clear, effortless!)
   const msg =
-    `Namasté, Dharatatva.\n\n` +
-    `Requesting private access to my Apothecary Sanctuary.\n\n` +
-    `Verification Key: *[ ${verifyKey} ]*\n\n` +
-    `Please authenticate my session.`;
+    `🙏 *Namaskar, Guest!*\n` +
+    `Warm welcome to *Dharatatva — Elements of Earth* 🌿\n\n` +
+    `Your WhatsApp Login Code: *[ ${verifyKey} ]*\n\n` +
+    `Simply tap *Send* to verify your login instantly. ✨`;
 
   const waUrl = `https://wa.me/${storeWa}?text=${encodeURIComponent(msg)}`;
   const webhookReady = Boolean(env.WHATSAPP_VERIFY_TOKEN && env.WHATSAPP_ACCESS_TOKEN);

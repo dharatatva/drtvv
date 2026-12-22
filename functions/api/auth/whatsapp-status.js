@@ -17,14 +17,22 @@ export async function onRequestGet({ request, env }) {
 
   if (!row) return jsonRes({ ok: true, verified: false, expired: true });
   if (new Date(row.expires_at).getTime() < Date.now()) {
+    await env.DB.prepare("DELETE FROM customer_otps WHERE id = ?").bind(row.id).run().catch(() => {});
     return jsonRes({ ok: true, verified: false, expired: true });
   }
   if (!row.verified_at) {
     return jsonRes({ ok: true, verified: false, expired: false });
   }
 
-  // Webhook verified! Consume token, open 24-hr free window, issue 30-day session cookie!
-  await env.DB.prepare("DELETE FROM customer_otps WHERE id = ?").bind(row.id).run();
+  // Keep verified row redeemable during its 5-min grace window (max 4 claims) so BOTH
+  // the original tab poll AND tapping the return link in WhatsApp receive the 365-day cookie!
+  const claims = Number(row.attempts) || 0;
+  if (claims >= 4) {
+    await env.DB.prepare("DELETE FROM customer_otps WHERE id = ?").bind(row.id).run().catch(() => {});
+    return jsonRes({ ok: true, verified: false, expired: true });
+  }
+  await env.DB.prepare("UPDATE customer_otps SET attempts = attempts + 1 WHERE id = ?").bind(row.id).run();
+
   const waUntil = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const account = await upsertCustomerAccount(env.DB, {
     phone: row.identifier,
