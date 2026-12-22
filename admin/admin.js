@@ -1002,6 +1002,7 @@
 
     const det = (prod && prod.details && typeof prod.details === "object") ? prod.details : {};
     $("pfSolWord").value = det.solutionWord || "";
+    if ($("pfUsageDays")) $("pfUsageDays").value = (det.usageDays && Number(det.usageDays) >= 5) ? det.usageDays : 30;
     $("pfRitualSteps").value = Array.isArray(det.steps) ? det.steps.map((s) => (typeof s === "string" ? s : s.label)).join(", ") : "";
     $("pfBenefits").value = Array.isArray(det.benefits) ? det.benefits.map((b) => (typeof b === "string" ? b : b.text)).join("\n") : "";
     $("pfRitualTip").value = det.ritualTip || "";
@@ -1059,6 +1060,8 @@
     const stepItems = $("pfRitualSteps").value.split(",").map((s) => s.trim()).filter(Boolean);
     if (stepItems.length) details.steps = stepItems;
     if ($("pfRitualTip").value.trim()) details.ritualTip = $("pfRitualTip").value.trim();
+    const uDays = $("pfUsageDays") ? Number.parseInt($("pfUsageDays").value, 10) : 30;
+    if (uDays && uDays >= 5 && uDays <= 365) details.usageDays = uDays;
 
     const payload = {
       id: $("pfId").value.trim() || undefined,
