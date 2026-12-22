@@ -109,6 +109,30 @@ export async function ensureAuthSchema(db) {
       created_at TEXT DEFAULT (datetime('now')),
       updated_at TEXT DEFAULT (datetime('now'))
     )`,
+    `CREATE TABLE IF NOT EXISTS product_reviews (
+      id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL,
+      order_id TEXT DEFAULT '',
+      account_id TEXT NOT NULL,
+      author TEXT NOT NULL,
+      city TEXT DEFAULT 'India',
+      rating INTEGER DEFAULT 5,
+      params_json TEXT DEFAULT '{}',
+      tags_json TEXT DEFAULT '[]',
+      review_text TEXT DEFAULT '',
+      images_json TEXT DEFAULT '[]',
+      is_verified INTEGER DEFAULT 1,
+      created_at TEXT DEFAULT (datetime('now'))
+    )`,
+    `CREATE TABLE IF NOT EXISTS customer_loyalty_txns (
+      id TEXT PRIMARY KEY,
+      account_id TEXT NOT NULL,
+      points INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      coupon_code TEXT DEFAULT '',
+      ref_id TEXT DEFAULT '',
+      created_at TEXT DEFAULT (datetime('now'))
+    )`,
   ];
   await db.batch(stmts.map((s) => db.prepare(s)));
   schemaReady = true;
@@ -500,4 +524,98 @@ export async function sendWhatsAppReply(env, toPhoneWithCc, textBody) {
     }
   );
   return r.ok;
+}
+export async function getCustomerLoyalty(db, acc) {
+  if (!db || !acc || !acc.id) {
+    return { balance: 0, earned_total: 0, tier: "Earth Seeker", next_reward_at: 50, active_vouchers: [], profile_bonus_ready: false };
+  }
+  await ensureAuthSchema(db);
+
+  // 1. Order points: 5% back (1 pt = ₹1) on non-cancelled orders
+  let orderPts = 0;
+  let orderCount = 0;
+  try {
+    let r;
+    if (acc.phone && acc.email) {
+      r = await db.prepare(
+        `SELECT total_amount, order_status FROM orders
+         WHERE (customer_phone LIKE ? OR LOWER(COALESCE(customer_email, '')) = ?)
+           AND LOWER(COALESCE(order_status, '')) != 'cancelled'`
+      ).bind(`%${acc.phone}`, acc.email.toLowerCase()).all();
+    } else if (acc.phone) {
+      r = await db.prepare(
+        `SELECT total_amount, order_status FROM orders
+         WHERE customer_phone LIKE ? AND LOWER(COALESCE(order_status, '')) != 'cancelled'`
+      ).bind(`%${acc.phone}`).all();
+    } else if (acc.email) {
+      r = await db.prepare(
+        `SELECT total_amount, order_status FROM orders
+         WHERE LOWER(COALESCE(customer_email, '')) = ? AND LOWER(COALESCE(order_status, '')) != 'cancelled'`
+      ).bind(acc.email.toLowerCase()).all();
+    }
+    const rows = (r && r.results) || [];
+    orderCount = rows.length;
+    for (const o of rows) {
+      orderPts += Math.max(5, Math.floor((Number(o.total_amount) || 0) * 0.05));
+    }
+  } catch {}
+
+  // 2. Profile completion bonus (+25 pts when name + phone + dob are filled)
+  const profileComplete = Boolean(acc.name && acc.phone && acc.dob);
+  const profilePts = profileComplete ? 25 : 0;
+
+  // 3. Verified review points (+25 pts each)
+  let reviewPts = 0;
+  let reviewCount = 0;
+  try {
+    const rr = await db.prepare(
+      "SELECT COUNT(*) AS cnt FROM product_reviews WHERE account_id = ?"
+    ).bind(acc.id).first();
+    reviewCount = Number(rr && rr.cnt) || 0;
+    reviewPts = reviewCount * 25;
+  } catch {}
+
+  // 4. Welcome bonus (+25 pts for joining Dharatatva Sanctuary)
+  const welcomePts = 25;
+
+  // 5. Ledger adjustments (redemptions are negative points)
+  let ledgerDelta = 0;
+  let activeVouchers = [];
+  try {
+    const tx = await db.prepare(
+      "SELECT points, reason, coupon_code, created_at FROM customer_loyalty_txns WHERE account_id = ? ORDER BY created_at DESC LIMIT 20"
+    ).bind(acc.id).all();
+    for (const t of tx.results || []) {
+      ledgerDelta += Number(t.points) || 0;
+      if (t.coupon_code && Number(t.points) < 0) {
+        const cp = await db.prepare(
+          "SELECT code, value, min_order, is_active FROM coupons WHERE code = ?"
+        ).bind(t.coupon_code).first().catch(() => null);
+        if (cp && cp.is_active) {
+          activeVouchers.push({
+            code: cp.code,
+            value: cp.value,
+            min_order: cp.min_order,
+          });
+        }
+      }
+    }
+  } catch {}
+
+  const earnedTotal = welcomePts + profilePts + orderPts + reviewPts;
+  const balance = Math.max(0, earnedTotal + ledgerDelta);
+  const tier = earnedTotal >= 300 ? "Sanctuary Elder" : earnedTotal >= 120 ? "Ayurvedic Patron" : "Earth Seeker";
+
+  return {
+    balance,
+    earned_total: earnedTotal,
+    tier,
+    order_count: orderCount,
+    review_count: reviewCount,
+    profile_complete: profileComplete,
+    next_reward_at: balance >= 100 ? 100 : 50,
+    can_redeem_50: balance >= 50,
+    can_redeem_100: balance >= 100,
+    active_vouchers: activeVouchers,
+  };
 }
