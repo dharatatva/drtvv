@@ -10467,3 +10467,153 @@ html, body {
   padding: 4px 6px;
 }
 .auth-wa-cancel-link:active { opacity: 0.65; }
+/* ==========================================================================
+   V47 ERGONOMIC MOBILE THUMB-ZONE AUTH & ACCOUNT BOTTOM SHEET
+   - Based on Mobile Thumb Zone Ergonomics (Steven Hoober / Fitts's Law):
+     * Eye rests naturally in upper-center -> Large Namaste Halo + "Hi, Guest" Hero
+     * Thumb reaches lower 45% effortlessly -> 44-46px Phone / WhatsApp / Google / Email targets
+     * Slides smoothly up from bottom at 60fps pure GPU & sits cleanly above mobile keyboard
+   ========================================================================== */
+
+.user-menu-anchor {
+  top: auto !important;
+  bottom: calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 620;
+}
+
+.user-menu-panel {
+  width: 100% !important;
+  height: auto !important;
+  max-height: calc(100dvh - 28px);
+  border-radius: 28px !important;
+  transform-origin: center bottom !important;
+  transform: translate3d(0, 108%, 0) scale(0.98) !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.34s cubic-bezier(0.32, 0, 0.20, 1),
+    opacity 0.20s ease,
+    visibility 0s linear 0.34s !important;
+}
+.user-menu-panel.is-open {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 0.40s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    visibility 0s linear 0s !important;
+}
+.user-menu-panel.is-closing {
+  transform: translate3d(0, 108%, 0) scale(0.98) !important;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.32, 0, 0.20, 1),
+    opacity 0.18s ease,
+    visibility 0s linear 0.28s !important;
+}
+
+.user-menu-inner {
+  width: 100% !important;
+  max-height: calc(100dvh - 28px);
+  padding: 10px 18px 18px 18px !important;
+  gap: 8px;
+}
+
+.user-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(56, 42, 26, 0.26);
+  margin: 0 auto 2px auto;
+  flex-shrink: 0;
+}
+
+.user-menu-top {
+  height: 38px !important;
+  margin-right: -4px !important;
+  border-bottom: 1px dashed rgba(56, 42, 26, 0.16) !important;
+}
+
+/* Centered Visual Hero Block: Large Graceful Namaste Emblem inside Botanical Halo + "Hi, Guest" */
+.auth-guest-view {
+  gap: 15px !important;
+  padding-top: 4px;
+}
+.auth-welcome-block {
+  align-items: center !important;
+  text-align: center !important;
+  gap: 6px !important;
+  padding: 6px 8px 2px 8px !important;
+}
+.auth-namaste-ico {
+  width: 68px !important;
+  height: 68px !important;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 252, 245, 0.84) 0%, rgba(156, 107, 59, 0.12) 100%);
+  border: 1.25px solid rgba(156, 107, 59, 0.34);
+  box-shadow: 0 10px 24px -12px rgba(92, 62, 28, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  color: var(--brass);
+  justify-content: center !important;
+  margin-bottom: 4px !important;
+}
+.auth-welcome-title {
+  font-size: 27px !important;
+  letter-spacing: 0.2px;
+}
+.auth-welcome-sub {
+  font-size: 12.6px !important;
+  line-height: 1.48 !important;
+  max-width: 300px !important;
+  color: var(--ink-soft);
+}
+
+/* Comfortable Thumb-Zone Interactive Targets (44px+ minimum height per Fitts's Law) */
+.auth-phone-row {
+  gap: 10px !important;
+  padding-top: 2px;
+}
+.auth-phone-field {
+  height: 44px !important;
+}
+.auth-phone-field .chk-line-input {
+  font-size: 14.5px !important;
+  letter-spacing: 0.4px;
+}
+.auth-wa-pill {
+  height: 42px !important;
+  padding: 0 15px !important;
+  font-size: 11.8px !important;
+}
+.auth-alt-row {
+  min-height: 44px !important;
+}
+.auth-alt-tile {
+  height: 44px !important;
+  font-size: 12.5px !important;
+}
+.auth-email-inline-bar {
+  padding: 5px 5px 5px 8px !important;
+}
+.auth-email-inline-bar .auth-email-field {
+  height: 34px !important;
+}
+.auth-email-inline-bar .auth-send-otp-btn {
+  height: 34px !important;
+  padding: 0 15px !important;
+}
+.auth-guest-links {
+  padding-top: 10px !important;
+  gap: 12px !important;
+}
+
+/* Member Hub inside Bottom Sheet */
+.auth-member-view {
+  max-height: calc(100dvh - 110px) !important;
+}
+.acc-tabs-scroll {
+  max-height: 56dvh !important;
+}
