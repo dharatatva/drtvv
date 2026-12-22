@@ -1109,7 +1109,7 @@
 
     var cx = metrics.shellW * 0.5;
     var yStart = metrics.yLogo + 4;
-    var yEnd = metrics.vh + 32;
+    var yEnd = Math.max(yStart + 260, metrics.vh - 118);
     var totalSpan = Math.max(180, yEnd - yStart);
     var rf = Math.max(0.001, Math.min(1, riseFactor));
 
@@ -5312,7 +5312,19 @@
       openCartDrawer: openCartDrawer,
       closeUserMenu: function () { closeUserMenu(false, false); },
       syncPincodeCodState: syncPincodeCodState,
-      setCartStep: setCartStep
+      setCartStep: setCartStep,
+      applyRewardVoucher: function (voucher) {
+        if (!voucher || !voucher.code) return;
+        var found = LIVE_COUPONS.find(function (c) { return c.code === voucher.code; });
+        if (!found) {
+          found = { code: voucher.code, type: "flat", value: Number(voucher.value) || 50, minOrder: Number(voucher.min_order) || 499, maxDiscount: Number(voucher.value) || 50 };
+          LIVE_COUPONS.push(found);
+        }
+        state.appliedCoupon = found;
+        if (dom.chkCouponInput) dom.chkCouponInput.value = found.code;
+        updateCheckoutTotals();
+      },
+      refreshCatalog: fetchLiveCatalog
     };
     if (window.DT_AUTH && typeof window.DT_AUTH.init === "function") {
       window.DT_AUTH.init();

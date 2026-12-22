@@ -1,13 +1,11 @@
 /**
- * Dharatatva v48 — Direct 1-Tap Google Popup, Unified Pills, App-Style Customer Sanctuary & Checkout Slider
- * - Direct Google OAuth2 Popup on Tap 1 (ZERO second Google button, ZERO odd fallback text!)
- * - Glitch-free attractive Email OTP Card
- * - Reverse WhatsApp Verification (365-day session + ?wa_auth= cross-tab magic return)
- * - Full App-Style Customer Sanctuary:
- *     * Home Dashboard (KPIs, Active Delivery Tracker, Men/Women/Kids/Health Breakdown, Regular Rituals Reorder)
- *     * Searchable Orders Tab (Category filter chips, item thumbnails, Track / Reorder / Receipt / WhatsApp Help)
- *     * Saved Addresses Book (Auto Pincode -> City/State) & Profile Editor
- * - Checkout Bill-Style Saved Address Slider + Returning-User Inline Unlock
+ * Dharatatva v49 — Full Customer Sanctuary App
+ * - Auto-syncs existing device checkout profile (Name, Mobile, Address) into Email/Google accounts!
+ * - Floating Bottom Capsule Navigation (Home · Orders · Address · Profile) with WhatsApp-OTP Pill styling
+ * - Prana Points Loyalty Credit System (Earn on Welcome, Profile/DOB, Orders 5%, Reviews +25; 1-Tap Redeem Voucher)
+ * - ZERO lifetime ₹ spend shown anywhere!
+ * - Dynamic Filling Category Icons (Men · Women · Kids · Health) + Auto-Appearing Purchased Rituals Grid
+ * - Full 5-Stage Order Detail Chart + Tap-Tap, Voice Mic & Photo Verified Review System (Live PDP Sync!)
  */
 (function () {
   "use strict";
@@ -17,10 +15,13 @@
   var auth = {
     initialized: false,
     loggedIn: false,
+    didDeviceSync: false,
     account: null,
     addresses: [],
     orders: [],
+    loyalty: null,
     activeTab: "home",
+    selectedWardrobeCat: "all",
     ordCatFilter: "all",
     ordSearchQuery: "",
     activeReceiptId: "",
@@ -40,7 +41,15 @@
     gsiLoaded: false,
     googleTokenClient: null,
     googleClientIdBound: "",
-    lastPinLookedUp: ""
+    lastPinLookedUp: "",
+    // Review modal state
+    revCtx: null,
+    revRating: 5,
+    revParams: {},
+    revTags: [],
+    revImages: [],
+    speechRec: null,
+    isListening: false
   };
 
   function bridge() { return window.DT_BRIDGE || {}; }
@@ -82,6 +91,11 @@
   function saveLocalAddresses(list) {
     try { localStorage.setItem("dt_saved_addresses", JSON.stringify((list || []).slice(0, 12))); } catch (e) {}
   }
+  function getDeviceProfile() {
+    var st = bridge().getState ? bridge().getState() : null;
+    if (st && st.profile) return st.profile;
+    try { return JSON.parse(localStorage.getItem("dt_customer_profile") || "{}") || {}; } catch (e) { return {}; }
+  }
 
   function setAuthMsg(txt, isErr) {
     var el = $("authMsgLine");
@@ -97,6 +111,7 @@
     auth.waPollToken = "";
   }
 
+  /* ==================== TWO-WAY SMART SYNC: DEVICE CHECKOUT PROFILE <-> LOGGED-IN ACCOUNT ==================== */
   function syncProfileToStorefront() {
     var st = bridge().getState ? bridge().getState() : null;
     if (!st || !auth.account) return;
@@ -111,6 +126,84 @@
       st.profile.pincode = defAddr.pincode || st.profile.pincode;
     }
     if (bridge().saveProfile) bridge().saveProfile();
+  }
+
+  function autoImportDeviceProfileIfAccountMissing() {
+    if (!auth.loggedIn || !auth.account || auth.didDeviceSync) return;
+    var dp = getDeviceProfile();
+    var dpName = String(dp.name || "").trim();
+    var dpPhone = cleanPhone(dp.phone);
+    var dpAddr = String(dp.address || "").trim();
+    var dpCity = String(dp.city || "").trim();
+    var dpPin = String(dp.pincode || "").replace(/\D/g, "").slice(0, 6);
+    var dpState = String(dp.state || "").trim();
+
+    var needProfPatch = (!auth.account.name && dpName) || (!auth.account.phone && dpPhone);
+    var needAddrSave = auth.addresses.length === 0 && dpAddr && dpCity && dpPin.length === 6;
+
+    if (!needProfPatch && !needAddrSave) {
+      auth.didDeviceSync = true;
+      return;
+    }
+    auth.didDeviceSync = true;
+
+    var chain = Promise.resolve();
+    if (needProfPatch) {
+      chain = chain.then(function () {
+        return fetch("/api/account/profile", {
+          method: "PATCH",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: auth.account.name || dpName,
+            phone: auth.account.phone || dpPhone || undefined
+          })
+        })
+          .then(parseJsonRes)
+          .then(function (res) {
+            if (res.ok && res.d && res.d.ok && res.d.account) {
+              auth.account = res.d.account;
+              if (Array.isArray(res.d.addresses) && res.d.addresses.length) {
+                auth.addresses = res.d.addresses;
+                saveLocalAddresses(auth.addresses);
+              }
+              if (res.d.loyalty) auth.loyalty = res.d.loyalty;
+            }
+          })
+          .catch(function () {});
+      });
+    }
+
+    chain.then(function () {
+      if (auth.addresses.length === 0 && dpAddr && dpCity && dpPin.length === 6) {
+        return fetch("/api/account/addresses", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            label: "Home",
+            recipient_name: (auth.account && auth.account.name) || dpName || "Patron",
+            phone: (auth.account && auth.account.phone) || dpPhone || "",
+            address_line: dpAddr,
+            city: dpCity,
+            state: dpState,
+            pincode: dpPin,
+            is_default: true
+          })
+        })
+          .then(parseJsonRes)
+          .then(function (res) {
+            if (res.ok && res.d && res.d.ok && Array.isArray(res.d.addresses)) {
+              auth.addresses = res.d.addresses;
+              saveLocalAddresses(auth.addresses);
+            }
+          })
+          .catch(function () {});
+      }
+    }).finally(function () {
+      applySessionData(auth.account, auth.addresses);
+      fetchAccountOrders();
+    });
   }
 
   function applySessionData(account, addresses) {
@@ -133,7 +226,7 @@
         if (auth.account.avatar_url) {
           topAv.innerHTML = '<img src="' + esc(auth.account.avatar_url) + '" alt="" />';
         } else {
-          topAv.textContent = initialsOf(auth.account.name || auth.account.phone || "DT");
+          topAv.textContent = initialsOf(auth.account.name || getDeviceProfile().name || auth.account.phone || "DT");
         }
       } else {
         topAv.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>';
@@ -152,7 +245,9 @@
         }));
         localStorage.setItem("dt_auth_sync", String(Date.now()));
       } catch (e) {}
+      autoImportDeviceProfileIfAccountMissing();
     } else {
+      auth.didDeviceSync = false;
       try { localStorage.removeItem("dt_auth_cache"); } catch (e) {}
     }
     renderAccountDrawer();
@@ -238,7 +333,7 @@
       .catch(function () {});
   }
 
-  /* ==================== 2. DIRECT 1-TAP GOOGLE POPUP (ZERO SECOND BUTTON!) ==================== */
+  /* ==================== 2. DIRECT 1-TAP GOOGLE POPUP ==================== */
   function getGoogleClientId() {
     var settings = bridge().getSettings ? bridge().getSettings() : {};
     return String(settings.google_client_id || "").trim();
@@ -258,16 +353,13 @@
     s.src = "https://accounts.google.com/gsi/client";
     s.async = true;
     s.defer = true;
-    s.onload = function () {
-      prepareGoogleTokenClient();
-      if (cb) cb(true);
-    };
+    s.onload = function () { prepareGoogleTokenClient(); if (cb) cb(true); };
     s.onerror = function () { if (cb) cb(false); };
     document.head.appendChild(s);
   }
 
   function exchangeGoogleToken(payloadObj) {
-    var hintPhone = cleanPhone(($("authPhoneInput") && $("authPhoneInput").value) || ($("chkPhone") && $("chkPhone").value) || "");
+    var hintPhone = cleanPhone(($("authPhoneInput") && $("authPhoneInput").value) || ($("chkPhone") && $("chkPhone").value) || getDeviceProfile().phone || "");
     payloadObj.phone = hintPhone;
     setAuthMsg("Signing you in with Google...", false);
 
@@ -308,9 +400,7 @@
         if (!resp || resp.error || !resp.access_token) {
           if (resp && resp.error && resp.error !== "popup_closed_by_user" && resp.error !== "access_denied") {
             setAuthMsg("Google sign-in was cancelled. Please try again.", true);
-          } else {
-            setAuthMsg("", false);
-          }
+          } else setAuthMsg("", false);
           return;
         }
         exchangeGoogleToken({ access_token: resp.access_token });
@@ -332,38 +422,26 @@
     }
     setAuthMsg("", false);
     var gBtn = $("authGoogleBtn");
-
     var readyClient = prepareGoogleTokenClient();
     if (readyClient) {
       if (gBtn) gBtn.disabled = true;
-      try {
-        readyClient.requestAccessToken({ prompt: "select_account" });
-      } catch (e) {
-        if (gBtn) gBtn.disabled = false;
-        setAuthMsg("Please allow popups for Google Sign-In.", true);
-      }
+      try { readyClient.requestAccessToken({ prompt: "select_account" }); }
+      catch (e) { if (gBtn) gBtn.disabled = false; setAuthMsg("Please allow popups for Google Sign-In.", true); }
       return;
     }
-
     setAuthMsg("Connecting to Google...", false);
     if (gBtn) gBtn.disabled = true;
     ensureGsiScript(function (ok) {
       if (gBtn) gBtn.disabled = false;
       var client = ok ? prepareGoogleTokenClient() : null;
-      if (!client) {
-        setAuthMsg("Could not connect to Google. Please try Email or WhatsApp.", true);
-        return;
-      }
+      if (!client) { setAuthMsg("Could not connect to Google. Please try Email or WhatsApp.", true); return; }
       setAuthMsg("", false);
-      try {
-        client.requestAccessToken({ prompt: "select_account" });
-      } catch (e) {
-        setAuthMsg("Please tap Google once more to open sign-in.", false);
-      }
+      try { client.requestAccessToken({ prompt: "select_account" }); }
+      catch (e) { setAuthMsg("Please tap Google once more to open sign-in.", false); }
     });
   }
 
-  /* ==================== 3. REVERSE WHATSAPP OTP ==================== */
+  /* ==================== 3. REVERSE WHATSAPP OTP & EMAIL OTP ==================== */
   function startReverseWhatsApp(phoneRaw, context) {
     var phone = cleanPhone(phoneRaw);
     stopWaPoll();
@@ -410,9 +488,7 @@
           $("authWaStatusTxt").textContent = "Waiting for WhatsApp Confirmation...";
         }
 
-        if (waWin && !waWin.closed) {
-          try { waWin.location.href = d.wa_url; } catch (e) {}
-        }
+        if (waWin && !waWin.closed) { try { waWin.location.href = d.wa_url; } catch (e) {} }
 
         var tries = 0;
         auth.waPollTimer = setInterval(function () {
@@ -444,7 +520,6 @@
       });
   }
 
-  /* ==================== 4. ATTRACTIVE EMAIL OTP FLOW ==================== */
   function setEmailCardOpen(open) {
     var altRow = $("authAltRow");
     var emailCard = $("authEmailExpand");
@@ -476,9 +551,7 @@
         clearInterval(auth.resendTimer);
         btn.disabled = false;
         btn.textContent = "Resend OTP";
-      } else {
-        btn.textContent = "Resend in " + auth.resendLeft + "s";
-      }
+      } else btn.textContent = "Resend in " + auth.resendLeft + "s";
     }, 1000);
   }
 
@@ -487,7 +560,6 @@
     boxes.forEach(function (inp) { inp.value = ""; });
     if (boxes[0]) boxes[0].focus();
   }
-
   function readOtpInputs() {
     var code = "";
     document.querySelectorAll("#authOtpDigits .dt-otp-digit").forEach(function (inp) {
@@ -516,9 +588,7 @@
     })
       .then(parseJsonRes)
       .then(function (res) {
-        if (!res.ok || !res.d || !res.d.ok) {
-          throw new Error((res.d && res.d.error) || "Unable to send OTP right now.");
-        }
+        if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Unable to send OTP right now.");
         var d = res.d;
         auth.pendingOtpChannel = "email";
         auth.pendingOtpIdentifier = d.email || email || phone;
@@ -546,9 +616,7 @@
             var ds = String(d.demo_otp).split("");
             document.querySelectorAll("#authOtpDigits .dt-otp-digit").forEach(function (inp, i) { inp.value = ds[i] || ""; });
             setAuthMsg(d.message || "", false);
-          } else {
-            toast("4-digit sign-in code sent to your email.");
-          }
+          } else toast("4-digit sign-in code sent to your email.");
           startResendCountdown();
         }
       })
@@ -573,9 +641,8 @@
       identifier: auth.pendingOtpIdentifier,
       otp: code
     };
-    if (auth.pendingOtpChannel === "email" && cleanPhone($("chkPhone") && $("chkPhone").value)) {
-      body.phone = cleanPhone($("chkPhone").value);
-    }
+    var hintPh = cleanPhone(($("chkPhone") && $("chkPhone").value) || getDeviceProfile().phone || "");
+    if (auth.pendingOtpChannel === "email" && hintPh) body.phone = hintPh;
 
     var vBtn = context === "checkout" ? $("chkUnlockOtpGoBtn") : $("authOtpVerifyBtn");
     if (vBtn) vBtn.disabled = true;
@@ -588,9 +655,7 @@
     })
       .then(parseJsonRes)
       .then(function (res) {
-        if (!res.ok || !res.d || !res.d.ok) {
-          throw new Error((res.d && res.d.error) || "Invalid verification code.");
-        }
+        if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Invalid verification code.");
         stopWaPoll();
         setAuthMsg("", false);
         $("authOtpBox").hidden = true;
@@ -609,7 +674,14 @@
       });
   }
 
-  /* ==================== 5. FULL APP-STYLE CUSTOMER SANCTUARY ENGINE ==================== */
+  /* ==================== 4. CUSTOMER SANCTUARY APP ENGINE (LOYALTY · FILLING ICONS · ORDER CHART · VOICE REVIEWS) ==================== */
+  var CAT_ICONS_SVG = {
+    men: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"></circle><path d="M19 5l-5.4 5.4"></path><path d="M15 5h4v4"></path></svg>',
+    women: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"></circle><path d="M12 14v7"></path><path d="M9 18h6"></path></svg>',
+    kids: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M9 14.5c.8 1.2 1.8 1.8 3 1.8s2.2-.6 3-1.8"></path></svg>',
+    health: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>'
+  };
+
   function resolveItemMeta(it) {
     var catalog = bridge().getProducts ? bridge().getProducts() : [];
     var prod = catalog.find(function (p) {
@@ -636,10 +708,10 @@
   function openWaSupportForOrder(ord) {
     var settings = bridge().getSettings ? bridge().getSettings() : {};
     var waNum = String(settings.whatsapp_phone || "919800000000").replace(/\D/g, "");
-    var nm = (auth.account && auth.account.name) || "";
+    var nm = (auth.account && auth.account.name) || getDeviceProfile().name || "";
     var msg = ord
-      ? ("Namasté Dharatatva! I need quick assistance with my order #" + ord.id + " (" + fmtPrice(ord.total_amount || ord.total) + ").")
-      : ("Namasté Dharatatva! " + (nm ? ("This is " + nm + ". ") : "") + "I need assistance with my Ayurvedic care order.");
+      ? ("Namasté Dharatatva! I need quick assistance with my order #" + ord.id + ".")
+      : ("Namasté Dharatatva! " + (nm ? ("This is " + nm + ". ") : "") + "I need assistance with my Ayurvedic care.");
     window.open("https://wa.me/" + waNum + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
   }
 
@@ -667,13 +739,12 @@
       if (bridge().closeUserMenu) bridge().closeUserMenu();
       bridge().openCartDrawer();
       toast("Added " + added + " item(s) to bag!");
-    } else {
-      toast("Items from this order are unavailable right now.");
-    }
+    } else toast("Items from this order are unavailable right now.");
   }
 
   function setAccountTab(tab) {
     auth.activeTab = tab;
+    closeReviewModal();
     document.querySelectorAll("#accTabsBar [data-acc-tab]").forEach(function (b) {
       var on = b.getAttribute("data-acc-tab") === tab;
       b.classList.toggle("is-active", on);
@@ -698,8 +769,9 @@
     fetch("/api/account/orders", { credentials: "same-origin", cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (d && d.ok && Array.isArray(d.orders)) {
-          auth.orders = d.orders;
+        if (d && d.ok) {
+          if (Array.isArray(d.orders)) auth.orders = d.orders;
+          if (d.loyalty) auth.loyalty = d.loyalty;
           renderAccountDashboard();
           renderAccountOrders();
         }
@@ -710,57 +782,135 @@
       });
   }
 
-  /* --- TAB 1: HOME DASHBOARD (KPIs · Active Order · Men/Women/Kids/Health Breakdown · Regular Rituals) --- */
+  /* --- PRANA POINTS LOYALTY RENDERER & 1-TAP REDEEM --- */
+  function renderLoyaltyCard() {
+    var loy = auth.loyalty || {
+      balance: 25 + ((auth.account && auth.account.name && auth.account.phone && auth.account.dob) ? 25 : 0),
+      tier: "Earth Seeker",
+      can_redeem_50: Boolean(auth.account && auth.account.name && auth.account.phone && auth.account.dob),
+      active_vouchers: []
+    };
+    var bal = Number(loy.balance) || 0;
+    var target = bal >= 100 ? 100 : 50;
+    var pct = Math.min(100, Math.round((bal / target) * 100));
+
+    if ($("accLoyaltyPts")) $("accLoyaltyPts").textContent = String(bal);
+    if ($("accLoyaltyTier")) $("accLoyaltyTier").textContent = loy.tier || "Earth Seeker";
+    if ($("accLoyaltyBar")) $("accLoyaltyBar").style.width = pct + "%";
+
+    if ($("accLoyaltyHint")) {
+      if (bal >= 100) $("accLoyaltyHint").textContent = "Ready to claim ₹100 or ₹50 Sanctuary Credit!";
+      else if (bal >= 50) $("accLoyaltyHint").textContent = "Ready! Unlock ₹50 Off on your next order";
+      else $("accLoyaltyHint").textContent = (50 - bal) + " more pts to unlock ₹50 Sanctuary Credit";
+    }
+
+    var claimBtn = $("accClaimRewardBtn");
+    if (claimBtn) {
+      if (bal >= 100) {
+        claimBtn.disabled = false;
+        claimBtn.innerHTML = "<span>Claim ₹100 Off Code →</span>";
+      } else if (bal >= 50) {
+        claimBtn.disabled = false;
+        claimBtn.innerHTML = "<span>Claim ₹50 Off Code →</span>";
+      } else {
+        claimBtn.disabled = false;
+        claimBtn.innerHTML = "<span>Earn +25 Pts in Profile →</span>";
+      }
+    }
+
+    var vRow = $("accLoyaltyVoucherRow");
+    if (vRow) {
+      var vs = Array.isArray(loy.active_vouchers) ? loy.active_vouchers : [];
+      vRow.hidden = !vs.length;
+      vRow.innerHTML = "";
+      vs.forEach(function (v) {
+        var pill = document.createElement("div");
+        pill.className = "acc-voucher-pill";
+        pill.innerHTML =
+          '<div><strong>' + esc(v.code) + '</strong> · ₹' + esc(v.value) + ' Off (min ₹' + esc(v.min_order) + ')</div>' +
+          '<button type="button" class="acc-voucher-apply">Use Now</button>';
+        pill.querySelector(".acc-voucher-apply").addEventListener("click", function () {
+          if (bridge().applyRewardVoucher) bridge().applyRewardVoucher(v);
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v.code).catch(function () {});
+          toast("Code " + v.code + " applied to Checkout!");
+          if (bridge().closeUserMenu) bridge().closeUserMenu();
+          if (bridge().openCartDrawer) bridge().openCartDrawer();
+        });
+        vRow.appendChild(pill);
+      });
+    }
+
+    if ($("accProfBonusBanner")) {
+      $("accProfBonusBanner").hidden = Boolean(auth.account && auth.account.name && auth.account.phone && auth.account.dob);
+    }
+  }
+
+  function handleLoyaltyClaim() {
+    var bal = Number(auth.loyalty && auth.loyalty.balance) || 0;
+    if (bal < 50) {
+      setAccountTab("profile");
+      toast("Complete your Name, Mobile & Birthday for +25 Prana Points!");
+      return;
+    }
+    var pts = bal >= 100 ? 100 : 50;
+    var btn = $("accClaimRewardBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Generating code..."; }
+
+    fetch("/api/account/loyalty", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ points: pts })
+    })
+      .then(parseJsonRes)
+      .then(function (res) {
+        if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Unable to redeem right now.");
+        if (res.d.loyalty) auth.loyalty = res.d.loyalty;
+        renderLoyaltyCard();
+        var v = res.d.voucher;
+        if (v && bridge().applyRewardVoucher) bridge().applyRewardVoucher(v);
+        if (v && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v.code).catch(function () {});
+        toast("🎉 Voucher " + (v ? v.code : "") + " unlocked & applied!");
+      })
+      .catch(function (err) { toast(err.message || "Redemption error."); })
+      .finally(function () { renderLoyaltyCard(); });
+  }
+
+  /* --- TAB 1: HOME (Prana Loyalty + Active Order + Dynamic Filling Category Icons + Auto Purchased Grid) --- */
+  function buildVisualOrderChart(statusRaw) {
+    var st = String(statusRaw || "pending").toLowerCase();
+    if (st === "cancelled") return '<div class="acc-ord-awb" style="color:#9B2C2C;">Order Cancelled</div>';
+    var steps = [
+      { k: "pending", l: "Placed" },
+      { k: "confirmed", l: "Confirmed" },
+      { k: "packed", l: "Packed" },
+      { k: "dispatched", l: "Shipped" },
+      { k: "delivered", l: "Delivered" }
+    ];
+    var curIdx = Math.max(0, steps.findIndex(function (s) { return s.k === st; }));
+    var pct = Math.round((curIdx / (steps.length - 1)) * 100);
+    return (
+      '<div class="acc-chart-bar">' +
+        '<div class="acc-chart-line"><div class="acc-chart-fill" style="width:' + pct + '%;"></div></div>' +
+        steps.map(function (s, idx) {
+          var done = idx <= curIdx;
+          return '<div class="acc-chart-node' + (done ? ' is-done' : '') + '"><span class="acc-chart-dot">' + (done ? '✓' : '') + '</span><span>' + esc(s.l) + '</span></div>';
+        }).join("") +
+      '</div>'
+    );
+  }
+
   function renderAccountDashboard() {
+    renderLoyaltyCard();
     var list = getActiveOrdersList();
     var valid = list.filter(function (o) { return String(o.order_status || "").toLowerCase() !== "cancelled"; });
-    var totalSpent = 0;
-    var totalUnits = 0;
 
-    var catStats = {
-      men: { id: "men", label: "MEN", qty: 0, spent: 0, names: {} },
-      women: { id: "women", label: "WOMEN", qty: 0, spent: 0, names: {} },
-      kids: { id: "kids", label: "KIDS", qty: 0, spent: 0, names: {} },
-      health: { id: "health", label: "HEALTH", qty: 0, spent: 0, names: {} }
-    };
-    var regMap = {};
-
-    valid.forEach(function (o) {
-      totalSpent += Number(o.total_amount || o.total || 0);
-      (o.items || []).forEach(function (it) {
-        var q = Number(it.qty) || 1;
-        var lt = Number(it.line_total) || (Number(it.unit_price) || 0) * q;
-        var meta = resolveItemMeta(it);
-        totalUnits += q;
-        var bucket = catStats[meta.cat] || catStats.men;
-        bucket.qty += q;
-        bucket.spent += lt;
-        if (it.product_name) bucket.names[it.product_name] = (bucket.names[it.product_name] || 0) + q;
-
-        var rk = (it.product_id || it.product_name || "item") + "::" + (it.variant_label || "");
-        if (!regMap[rk]) {
-          regMap[rk] = {
-            product_id: it.product_id,
-            product_name: it.product_name,
-            variant_label: it.variant_label,
-            unit_price: it.unit_price || (meta.prod && meta.prod.price) || 0,
-            image: meta.image,
-            count: 0
-          };
-        }
-        regMap[rk].count += q;
-      });
-    });
-
-    if ($("accStatOrders")) $("accStatOrders").textContent = String(valid.length);
-    if ($("accStatSpent")) $("accStatSpent").textContent = fmtPrice(totalSpent);
-    if ($("accStatItems")) $("accStatItems").textContent = String(totalUnits);
     if ($("accOrdTabBadge")) {
       $("accOrdTabBadge").hidden = list.length <= 0;
       $("accOrdTabBadge").textContent = String(list.length);
     }
 
-    // Active Delivery Spotlight Card
+    // Active Order Live Chart Banner
     var activeOrd = list.find(function (o) {
       var st = String(o.order_status || "pending").toLowerCase();
       return st === "pending" || st === "confirmed" || st === "packed" || st === "dispatched";
@@ -769,25 +919,15 @@
     if (activeBox) {
       if (activeOrd) {
         activeBox.hidden = false;
-        var steps = ["pending", "confirmed", "packed", "dispatched", "delivered"];
-        var stLow = String(activeOrd.order_status || "pending").toLowerCase();
-        var curIdx = Math.max(0, steps.indexOf(stLow));
-        var stepper = '<div class="track-stepper">' + steps.map(function (s, idx) {
-          return '<span class="track-step' + (idx <= curIdx ? ' is-done' : '') + '">' + esc(s.slice(0, 4).toUpperCase()) + '</span>';
-        }).join("") + '</div>';
-
         activeBox.innerHTML =
           '<div class="acc-active-top">' +
-            '<span class="acc-live-pill"><i aria-hidden="true"></i> ACTIVE ORDER · ' + esc(stLow.toUpperCase()) + '</span>' +
-            '<strong style="font-size:13px;">' + esc(fmtPrice(activeOrd.total_amount || activeOrd.total)) + '</strong>' +
+            '<span class="acc-live-pill"><i aria-hidden="true"></i> LIVE ORDER · ' + esc(String(activeOrd.order_status || "pending").toUpperCase()) + '</span>' +
+            '<strong style="font-size:12.5px;color:var(--ink);">#' + esc(activeOrd.id) + '</strong>' +
           '</div>' +
-          '<div style="font-family:var(--font-serif);font-size:14.5px;font-weight:700;color:var(--ink);">#' + esc(activeOrd.id) +
-            (activeOrd.awb_number ? (' · <span style="font-size:11px;font-family:var(--font-sans);color:var(--forest);">AWB ' + esc(activeOrd.awb_number) + '</span>') : '') +
-          '</div>' +
-          stepper +
+          buildVisualOrderChart(activeOrd.order_status) +
           '<div class="acc-ord-actions-grid" style="grid-template-columns:1fr 1fr;">' +
-            '<button type="button" class="acc-act-btn is-primary" id="accActTrackBtn">Live Track</button>' +
-            '<button type="button" class="acc-act-btn is-wa" id="accActWaBtn">WhatsApp Help</button>' +
+            '<button type="button" class="auth-elevated-pill is-wa-style" style="height:34px !important;font-size:11px !important;" id="accActTrackBtn">Track Parcel</button>' +
+            '<button type="button" class="auth-elevated-pill is-google-pill" style="height:34px !important;font-size:11px !important;" id="accActWaBtn">WhatsApp Help</button>' +
           '</div>';
 
         var tb = $("accActTrackBtn");
@@ -802,67 +942,118 @@
       }
     }
 
-    // 2x2 Category Purchase Breakdown (Men · Women · Kids · Health)
-    var catGrid = $("accCategoryGrid");
-    if (catGrid) {
-      catGrid.innerHTML = "";
-      ["men", "women", "kids", "health"].forEach(function (cid) {
-        var c = catStats[cid];
-        var topProd = Object.keys(c.names).sort(function (a, b) { return c.names[b] - c.names[a]; })[0] || "";
-        var card = document.createElement("button");
-        card.type = "button";
-        card.className = "acc-cat-card" + (c.qty > 0 ? " has-buys" : "");
-        card.innerHTML =
-          '<div class="acc-cat-top">' +
-            '<span class="acc-cat-name"><i class="acc-cat-dot is-' + cid + '" aria-hidden="true"></i>' + esc(c.label) + '</span>' +
-            '<span class="acc-cat-arrow" aria-hidden="true">›</span>' +
-          '</div>' +
-          '<div class="acc-cat-count">' + (c.qty > 0 ? (c.qty + (c.qty === 1 ? " Item" : " Items")) : "Explore") + '</div>' +
-          '<div class="acc-cat-meta">' + (c.qty > 0 ? (esc(fmtPrice(c.spent)) + (topProd ? (" · " + esc(topProd)) : "")) : "No orders yet") + '</div>';
+    // Compute Category Purchase Counts + Purchased Products Map (ZERO ₹ Spend Shown!)
+    var catCounts = { men: 0, women: 0, kids: 0, health: 0 };
+    var prodMap = {};
 
-        card.addEventListener("click", function () {
-          if (c.qty > 0) {
-            auth.ordCatFilter = cid;
-            setAccountTab("orders");
+    valid.forEach(function (o) {
+      (o.items || []).forEach(function (it) {
+        var q = Number(it.qty) || 1;
+        var meta = resolveItemMeta(it);
+        if (catCounts[meta.cat] !== undefined) catCounts[meta.cat] += q;
+
+        var pk = (it.product_id || it.product_name || "item") + "::" + (it.variant_label || "");
+        if (!prodMap[pk]) {
+          prodMap[pk] = {
+            product_id: it.product_id,
+            product_name: it.product_name,
+            variant_label: it.variant_label,
+            unit_price: it.unit_price || (meta.prod && meta.prod.price) || 0,
+            cat: meta.cat,
+            image: meta.image,
+            count: 0
+          };
+        }
+        prodMap[pk].count += q;
+      });
+    });
+
+    // Dynamic Filling Category Icons (Men · Women · Kids · Health)
+    var iconRow = $("accCategoryIconRow");
+    if (iconRow) {
+      iconRow.innerHTML = "";
+      var totalCatsFilled = 0;
+      [
+        { id: "men", label: "Men" },
+        { id: "women", label: "Women" },
+        { id: "kids", label: "Kids" },
+        { id: "health", label: "Health" }
+      ].forEach(function (c) {
+        var cnt = catCounts[c.id] || 0;
+        var filled = cnt > 0;
+        if (filled) totalCatsFilled += 1;
+        var selected = auth.selectedWardrobeCat === c.id;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "acc-cico-btn is-" + c.id + (filled ? " is-filled" : "") + (selected ? " is-selected" : "");
+        btn.innerHTML =
+          '<span class="acc-cico-ring">' +
+            (CAT_ICONS_SVG[c.id] || CAT_ICONS_SVG.health) +
+            (filled ? '<em class="acc-cico-cnt">' + esc(cnt) + '</em>' : '') +
+          '</span>' +
+          '<span class="acc-cico-lbl">' + esc(c.label) + '</span>';
+
+        btn.addEventListener("click", function () {
+          if (filled) {
+            auth.selectedWardrobeCat = (auth.selectedWardrobeCat === c.id) ? "all" : c.id;
+            renderAccountDashboard();
           } else {
             if (bridge().closeUserMenu) bridge().closeUserMenu();
-            toast("Browsing " + c.label + " collection");
+            toast("Explore our " + c.label + " rituals!");
           }
         });
-        catGrid.appendChild(card);
+        iconRow.appendChild(btn);
       });
+
+      if ($("accWardrobeSub")) {
+        $("accWardrobeSub").textContent = totalCatsFilled > 0
+          ? (totalCatsFilled + " of 4 rituals active · Tap icon")
+          : "Icons fill as you order";
+      }
     }
 
-    // Regular Rituals 1-Tap Reorder Strip
-    var regItems = Object.values(regMap).sort(function (a, b) { return b.count - a.count; }).slice(0, 6);
-    var regBlock = $("accRegularBlock");
-    var regStrip = $("accRegularStrip");
-    if (regBlock && regStrip) {
-      regBlock.hidden = !regItems.length;
-      regStrip.innerHTML = "";
-      regItems.forEach(function (ri) {
-        var rc = document.createElement("div");
-        rc.className = "acc-reg-card";
-        rc.innerHTML =
-          '<div class="acc-reg-top">' +
-            '<img src="' + esc(ri.image) + '" alt="" loading="lazy" />' +
-            '<div class="acc-reg-meta"><strong>' + esc(ri.product_name) + '</strong><small>Ordered ' + esc(ri.count) + '×</small></div>' +
+    // Auto-Appearing Purchased Products Grid (Hidden when 0 orders; Dynamically filters when icon tapped!)
+    var allPurchased = Object.values(prodMap).sort(function (a, b) { return b.count - a.count; });
+    var shownItems = auth.selectedWardrobeCat === "all"
+      ? allPurchased
+      : allPurchased.filter(function (x) { return x.cat === auth.selectedWardrobeCat; });
+
+    var pBlock = $("accPurchasedBlock");
+    var pGrid = $("accPurchasedGrid");
+    if (pBlock && pGrid) {
+      pBlock.hidden = !allPurchased.length;
+      if ($("accPurchasedTitle")) {
+        $("accPurchasedTitle").textContent = auth.selectedWardrobeCat === "all"
+          ? "YOUR PURCHASED RITUALS"
+          : (auth.selectedWardrobeCat.toUpperCase() + " RITUALS YOU USE");
+      }
+      if ($("accShowAllPurchasedBtn")) {
+        $("accShowAllPurchasedBtn").hidden = auth.selectedWardrobeCat === "all";
+      }
+      pGrid.innerHTML = "";
+      shownItems.forEach(function (item) {
+        var card = document.createElement("div");
+        card.className = "acc-pgrid-card";
+        card.innerHTML =
+          '<div class="acc-pgrid-top">' +
+            '<img src="' + esc(item.image) + '" alt="" loading="lazy" />' +
+            '<div class="acc-pgrid-meta">' +
+              '<strong>' + esc(item.product_name) + '</strong>' +
+              '<small>' + esc(item.count) + (item.count === 1 ? ' time' : ' times') + ' · ' + esc(item.cat.toUpperCase()) + '</small>' +
+            '</div>' +
           '</div>' +
-          '<div class="acc-reg-foot">' +
-            '<span class="acc-reg-price">' + esc(fmtPrice(ri.unit_price)) + '</span>' +
-            '<button type="button" class="acc-reg-add">+ Bag</button>' +
-          '</div>';
-        rc.querySelector(".acc-reg-add").addEventListener("click", function () { reorderSingleItem(ri); });
-        regStrip.appendChild(rc);
+          '<button type="button" class="auth-elevated-pill is-email-pill acc-pgrid-btn">+ Order Again</button>';
+        card.querySelector(".acc-pgrid-btn").addEventListener("click", function () { reorderSingleItem(item); });
+        pGrid.appendChild(card);
       });
     }
 
     if ($("accFirstOrderCta")) {
-      $("accFirstOrderCta").hidden = valid.length > 0;
+      $("accFirstOrderCta").hidden = allPurchased.length > 0;
     }
   }
 
-  /* --- TAB 2: SEARCHABLE ORDERS + CATEGORY FILTER + ACTION BUTTONS + IN-APP RECEIPT --- */
+  /* --- TAB 2: ORDERS + FULL DETAIL CHART + DELIVERED ITEM REVIEW TRIGGER --- */
   function renderReceiptPreview(orderObj) {
     var box = $("accReceiptView");
     if (!box) return;
@@ -874,13 +1065,14 @@
     var addr = [orderObj.address_line, orderObj.city, orderObj.pincode].filter(Boolean).join(", ");
     box.innerHTML =
       '<div class="acc-rec-head">' +
-        '<strong>Digital Receipt · #' + esc(orderObj.id) + '</strong>' +
+        '<strong>Order Summary · #' + esc(orderObj.id) + '</strong>' +
         '<button type="button" class="auth-mini-x" id="accRecCloseBtn" aria-label="Close receipt">×</button>' +
       '</div>' +
+      buildVisualOrderChart(orderObj.order_status) +
       itemsHtml +
-      (Number(orderObj.discount) > 0 ? '<div class="acc-rec-line" style="color:var(--forest);"><span>Discount</span><span>-' + esc(fmtPrice(orderObj.discount)) + '</span></div>' : '') +
+      (Number(orderObj.discount) > 0 ? '<div class="acc-rec-line" style="color:#14703D;"><span>Savings</span><span>-' + esc(fmtPrice(orderObj.discount)) + '</span></div>' : '') +
       '<div class="acc-rec-line"><span>Shipping</span><span>' + (Number(orderObj.shipping_fee) > 0 ? esc(fmtPrice(orderObj.shipping_fee)) : 'FREE') + '</span></div>' +
-      '<div class="acc-rec-line acc-rec-total"><span>Total (' + esc(orderObj.payment_mode || "UPI") + ')</span><span>' + esc(fmtPrice(orderObj.total_amount || orderObj.total)) + '</span></div>' +
+      '<div class="acc-rec-line acc-rec-total"><span>Paid (' + esc(orderObj.payment_mode || "UPI") + ')</span><span>' + esc(fmtPrice(orderObj.total_amount || orderObj.total)) + '</span></div>' +
       (addr ? '<div style="font-size:11px;color:var(--ink-muted);padding-top:2px;">Deliver to: ' + esc(addr) + '</div>' : '');
 
     var cb = $("accRecCloseBtn");
@@ -892,7 +1084,6 @@
     if (!wrap) return;
     var allOrders = getActiveOrdersList();
 
-    // Update category filter chip active states & counts
     var catCounts = { all: allOrders.length, men: 0, women: 0, kids: 0, health: 0 };
     allOrders.forEach(function (o) {
       var seen = {};
@@ -912,8 +1103,7 @@
     var filtered = allOrders.filter(function (o) {
       var items = o.items || [];
       if (auth.ordCatFilter !== "all") {
-        var hasCat = items.some(function (it) { return resolveItemMeta(it).cat === auth.ordCatFilter; });
-        if (!hasCat) return false;
+        if (!items.some(function (it) { return resolveItemMeta(it).cat === auth.ordCatFilter; })) return false;
       }
       if (q) {
         var itemStr = items.map(function (it) { return (it.product_name || "") + " " + resolveItemMeta(it).cat; }).join(" ");
@@ -926,26 +1116,17 @@
     if (auth.activeReceiptId) {
       var recOrd = allOrders.find(function (x) { return x.id === auth.activeReceiptId; });
       renderReceiptPreview(recOrd || null);
-    } else {
-      renderReceiptPreview(null);
-    }
+    } else renderReceiptPreview(null);
 
     if (!filtered.length) {
-      wrap.innerHTML = '<div class="acc-empty-box">' + (allOrders.length ? "No orders match this search or category." : "No orders placed yet. Your fresh Ayurvedic orders will appear here.") + '</div>';
+      wrap.innerHTML = '<div class="acc-empty-box">' + (allOrders.length ? "No orders match this search or filter." : "No orders yet. Once you order, full delivery charts & 1-tap reviews appear here.") + '</div>';
       return;
     }
 
-    var steps = ["pending", "confirmed", "packed", "dispatched", "delivered"];
     wrap.innerHTML = "";
-
     filtered.forEach(function (o) {
       var status = (o.order_status || "pending").toLowerCase();
-      var curIdx = Math.max(0, steps.indexOf(status));
-      var stepper = status === "cancelled"
-        ? '<div class="acc-ord-awb" style="color:#9B2C2C;">Order Cancelled</div>'
-        : '<div class="track-stepper">' + steps.map(function (s, idx) {
-            return '<span class="track-step' + (idx <= curIdx ? ' is-done' : '') + '">' + esc(s.slice(0, 4).toUpperCase()) + '</span>';
-          }).join("") + '</div>';
+      var isDelivered = status === "delivered";
 
       var card = document.createElement("div");
       card.className = "acc-ord-card";
@@ -954,6 +1135,17 @@
       if (Array.isArray(o.items) && o.items.length) {
         itemsHtml = '<div class="acc-ord-item-list">' + o.items.map(function (it, idx) {
           var meta = resolveItemMeta(it);
+          var rightControl = "";
+          if (isDelivered) {
+            if (it.reviewed) {
+              rightControl = '<span class="acc-item-rev-done">✓ Reviewed</span>';
+            } else {
+              var revLbl = o.return_window_closed ? "★ Review +25" : "★ Rate +25";
+              rightControl = '<button type="button" class="acc-item-rev-btn" data-rev-item-idx="' + idx + '">' + revLbl + '</button>';
+            }
+          } else {
+            rightControl = '<button type="button" class="acc-item-plus-btn" data-add-item-idx="' + idx + '" aria-label="Add to bag">+</button>';
+          }
           return (
             '<div class="acc-ord-item-row">' +
               '<img src="' + esc(meta.image) + '" alt="" loading="lazy" />' +
@@ -961,10 +1153,10 @@
                 '<strong>' + esc(it.product_name) + '</strong>' +
                 '<div class="acc-ord-item-sub">' +
                   '<span class="acc-mini-cat-pill">' + esc(meta.cat) + '</span>' +
-                  '<span>' + esc(it.variant_label || "") + ' ×' + esc(it.qty || 1) + ' · ' + esc(fmtPrice(it.line_total || it.unit_price)) + '</span>' +
+                  '<span>' + esc(it.variant_label || "") + ' ×' + esc(it.qty || 1) + '</span>' +
                 '</div>' +
               '</div>' +
-              '<button type="button" class="acc-item-plus-btn" data-add-item-idx="' + idx + '" aria-label="Add to bag">+</button>' +
+              rightControl +
             '</div>'
           );
         }).join("") + '</div>';
@@ -977,7 +1169,7 @@
           '<div><span class="acc-ord-id">#' + esc(o.id) + '</span><span class="acc-ord-date">' + esc(String(o.created_at || o.date || "").slice(0, 16)) + ' · ' + esc(o.payment_mode || "UPI") + '</span></div>' +
           '<div><div class="acc-ord-total">' + esc(fmtPrice(o.total_amount || o.total)) + '</div><span class="acc-ord-status">' + esc(status) + '</span></div>' +
         '</div>' +
-        stepper +
+        buildVisualOrderChart(status) +
         itemsHtml +
         (o.awb_number
           ? '<div class="acc-ord-awb"><span>' + esc(o.courier_name || "Courier") + ' · AWB: <strong>' + esc(o.awb_number) + '</strong></span><button type="button" class="acc-mini-btn" data-copy-awb="' + esc(o.awb_number) + '">Copy</button></div>'
@@ -985,7 +1177,7 @@
         '<div class="acc-ord-actions-grid">' +
           '<button type="button" class="acc-act-btn" data-track-oid="' + esc(o.id) + '">Track</button>' +
           '<button type="button" class="acc-act-btn is-primary" data-reorder-oid="' + esc(o.id) + '">Reorder</button>' +
-          '<button type="button" class="acc-act-btn" data-receipt-oid="' + esc(o.id) + '">Bill</button>' +
+          '<button type="button" class="acc-act-btn" data-receipt-oid="' + esc(o.id) + '">Chart</button>' +
           '<button type="button" class="acc-act-btn is-wa" data-help-oid="' + esc(o.id) + '">Help</button>' +
         '</div>';
 
@@ -995,22 +1187,25 @@
           if (o.items && o.items[i]) reorderSingleItem(o.items[i]);
         });
       });
+      card.querySelectorAll("[data-rev-item-idx]").forEach(function (rb) {
+        rb.addEventListener("click", function () {
+          var i = Number(rb.getAttribute("data-rev-item-idx"));
+          if (o.items && o.items[i]) openReviewModal(o, o.items[i]);
+        });
+      });
       var cpBtn = card.querySelector("[data-copy-awb]");
       if (cpBtn) {
         cpBtn.addEventListener("click", function () {
           var awb = cpBtn.getAttribute("data-copy-awb");
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(awb).then(function () { toast("AWB copied: " + awb); });
-          } else { toast("AWB: " + awb); }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(awb).then(function () { toast("AWB copied: " + awb); });
+          else toast("AWB: " + awb);
         });
       }
       var trBtn = card.querySelector("[data-track-oid]");
-      if (trBtn) {
-        trBtn.addEventListener("click", function () {
-          var ph = (auth.account && auth.account.phone) || o.customer_phone || "";
-          if (bridge().openInfoSheet) bridge().openInfoSheet("track", o.id, ph);
-        });
-      }
+      if (trBtn) trBtn.addEventListener("click", function () {
+        var ph = (auth.account && auth.account.phone) || o.customer_phone || "";
+        if (bridge().openInfoSheet) bridge().openInfoSheet("track", o.id, ph);
+      });
       var roBtn = card.querySelector("[data-reorder-oid]");
       if (roBtn) roBtn.addEventListener("click", function () { reorderFullOrder(o); });
       var rcBtn = card.querySelector("[data-receipt-oid]");
@@ -1026,6 +1221,214 @@
     });
   }
 
+  /* ==================== 5. TAP-TAP + VOICE MIC + PHOTO REVIEW SYSTEM ==================== */
+  function openReviewModal(orderObj, itemObj) {
+    var meta = resolveItemMeta(itemObj);
+    var isHealth = meta.cat === "health";
+    auth.revCtx = { order: orderObj, item: itemObj, meta: meta };
+    auth.revRating = 5;
+    auth.revTags = [];
+    auth.revImages = [];
+
+    var paramKeys = isHealth
+      ? ["Purity", "Results", "Granules", "Value", "Pack"]
+      : ["Purity", "Results", "Aroma", "Value", "Pack"];
+    auth.revParams = {};
+    paramKeys.forEach(function (k) { auth.revParams[k] = 5; });
+
+    $("accRevProdImg").src = meta.image;
+    $("accRevProdName").textContent = itemObj.product_name || "Dharatatva Product";
+    $("accRevTextInput").value = "";
+    renderReviewStars();
+    renderReviewParams(paramKeys);
+    renderReviewQuickTags(isHealth);
+    renderReviewPhotos();
+
+    $("accReviewModal").hidden = false;
+  }
+
+  function closeReviewModal() {
+    stopVoiceRecognition();
+    if ($("accReviewModal")) $("accReviewModal").hidden = true;
+    auth.revCtx = null;
+  }
+
+  function renderReviewStars() {
+    document.querySelectorAll("#accRevStarRow [data-star]").forEach(function (b) {
+      var v = Number(b.getAttribute("data-star"));
+      b.classList.toggle("is-lit", v <= auth.revRating);
+    });
+  }
+
+  function renderReviewParams(keys) {
+    var grid = $("accRevParamsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    keys.forEach(function (k) {
+      var pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "acc-rparam-pill";
+      pill.innerHTML = '<span>' + esc(k) + '</span><strong>' + esc(auth.revParams[k] || 5) + ' ★</strong>';
+      pill.addEventListener("click", function () {
+        var cur = Number(auth.revParams[k]) || 5;
+        auth.revParams[k] = cur <= 1 ? 5 : (cur - 1);
+        pill.querySelector("strong").textContent = auth.revParams[k] + " ★";
+        try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+      });
+      grid.appendChild(pill);
+    });
+  }
+
+  function renderReviewQuickTags(isHealth) {
+    var row = $("accRevQuickTags");
+    if (!row) return;
+    var tags = isHealth
+      ? ["100% Pure", "Easy Granules", "Safe Packaging", "Gentle Digestion", "Worth the Price"]
+      : ["100% Pure", "Leak-Proof Pack", "Natural Aroma", "Visible Results", "Worth the Price"];
+    row.innerHTML = "";
+    tags.forEach(function (tg) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "acc-rtag-btn" + (auth.revTags.indexOf(tg) !== -1 ? " is-on" : "");
+      b.textContent = tg;
+      b.addEventListener("click", function () {
+        var i = auth.revTags.indexOf(tg);
+        if (i === -1) auth.revTags.push(tg);
+        else auth.revTags.splice(i, 1);
+        b.classList.toggle("is-on", i === -1);
+      });
+      row.appendChild(b);
+    });
+  }
+
+  function renderReviewPhotos() {
+    var wrap = $("accRevPhotoPreview");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    auth.revImages.forEach(function (src, idx) {
+      var box = document.createElement("div");
+      box.className = "acc-rphoto-thumb";
+      box.innerHTML = '<img src="' + esc(src) + '" alt="" /><button type="button" aria-label="Remove">×</button>';
+      box.querySelector("button").addEventListener("click", function () {
+        auth.revImages.splice(idx, 1);
+        renderReviewPhotos();
+      });
+      wrap.appendChild(box);
+    });
+  }
+
+  function compressPhotoFile(file) {
+    return new Promise(function (resolve) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var maxDim = 720;
+          var w = img.naturalWidth || 600;
+          var h = img.naturalHeight || 600;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.onerror = function () { resolve(""); };
+        img.src = ev.target.result;
+      };
+      reader.onerror = function () { resolve(""); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function stopVoiceRecognition() {
+    auth.isListening = false;
+    if (auth.speechRec) {
+      try { auth.speechRec.stop(); } catch (e) {}
+      auth.speechRec = null;
+    }
+    if ($("accRevVoiceBtn")) $("accRevVoiceBtn").classList.remove("is-listening");
+    if ($("accRevVoiceTxt")) $("accRevVoiceTxt").textContent = "Tap & Speak";
+  }
+
+  function toggleVoiceReview() {
+    if (auth.isListening) { stopVoiceRecognition(); return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      toast("Voice typing not supported in this browser — you can type or tap highlights!");
+      return;
+    }
+    var rec = new SR();
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    rec.continuous = false;
+    auth.speechRec = rec;
+    auth.isListening = true;
+    if ($("accRevVoiceBtn")) $("accRevVoiceBtn").classList.add("is-listening");
+    if ($("accRevVoiceTxt")) $("accRevVoiceTxt").textContent = "Listening...";
+
+    rec.onresult = function (ev) {
+      var said = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i][0] && ev.results[i][0].transcript) said += ev.results[i][0].transcript + " ";
+      }
+      said = said.trim();
+      if (said && $("accRevTextInput")) {
+        var cur = $("accRevTextInput").value.trim();
+        $("accRevTextInput").value = cur ? (cur + " " + said) : said;
+      }
+    };
+    rec.onerror = function () { stopVoiceRecognition(); };
+    rec.onend = function () { stopVoiceRecognition(); };
+    try { rec.start(); } catch (e) { stopVoiceRecognition(); }
+  }
+
+  function submitProductReview() {
+    if (!auth.revCtx) return;
+    stopVoiceRecognition();
+    var txt = ($("accRevTextInput").value || "").trim();
+    if (!txt && !auth.revTags.length) {
+      toast("Tap at least one highlight or speak/write a short line.");
+      return;
+    }
+    var btn = $("accRevSubmitBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Posting..."; }
+
+    fetch("/api/account/reviews", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product_id: auth.revCtx.item.product_id,
+        order_id: auth.revCtx.order.id,
+        city: auth.revCtx.order.city || "",
+        rating: auth.revRating,
+        params: auth.revParams,
+        tags: auth.revTags,
+        review_text: txt,
+        images: auth.revImages
+      })
+    })
+      .then(parseJsonRes)
+      .then(function (res) {
+        if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Could not post review.");
+        auth.revCtx.item.reviewed = true;
+        if (res.d.loyalty) auth.loyalty = res.d.loyalty;
+        closeReviewModal();
+        renderAccountDashboard();
+        renderAccountOrders();
+        if (bridge().refreshCatalog) bridge().refreshCatalog();
+        toast(res.d.message || "Thank you! Review published.");
+      })
+      .catch(function (err) { toast(err.message || "Review submit failed."); })
+      .finally(function () {
+        if (btn) { btn.disabled = false; btn.textContent = "✓ Post Review & Earn +25 Pts"; }
+      });
+  }
+
   /* --- TAB 3: SAVED ADDRESSES BOOK --- */
   function setAccAddrLabel(lbl) {
     auth.addrLabel = lbl;
@@ -1035,12 +1438,13 @@
   }
 
   function openAccAddrForm(addr) {
+    var dp = getDeviceProfile();
     $("accAddrForm").hidden = false;
     $("accAddAddrBtn").hidden = true;
     $("accAddrEditId").value = (addr && addr.id) || "";
     setAccAddrLabel((addr && addr.label) || "Home");
-    $("accAddrName").value = (addr && addr.recipient_name) || (auth.account && auth.account.name) || "";
-    $("accAddrPhone").value = (addr && addr.phone) || (auth.account && auth.account.phone) || "";
+    $("accAddrName").value = (addr && addr.recipient_name) || (auth.account && auth.account.name) || dp.name || "";
+    $("accAddrPhone").value = (addr && addr.phone) || (auth.account && auth.account.phone) || dp.phone || "";
     $("accAddrPin").value = (addr && addr.pincode) || "";
     $("accAddrCity").value = (addr && addr.city) || "";
     $("accAddrState").value = (addr && addr.state) || "";
@@ -1071,7 +1475,7 @@
           (a.is_default ? '<span class="acc-def-pill">Default</span>' : '') +
         '</div>' +
         '<div class="acc-addr-body">' +
-          '<strong>' + esc(a.recipient_name || (auth.account && auth.account.name) || "Customer") + (a.phone ? (' · +91 ' + esc(a.phone)) : '') + '</strong>' +
+          '<strong>' + esc(a.recipient_name || (auth.account && auth.account.name) || "Patron") + (a.phone ? (' · +91 ' + esc(a.phone)) : '') + '</strong>' +
           esc(a.address_line) + ', ' + esc(a.city) + (a.state ? (', ' + esc(a.state)) : '') + ' - <strong>' + esc(a.pincode) + '</strong>' +
         '</div>' +
         '<div class="acc-addr-acts">' +
@@ -1139,17 +1543,21 @@
 
     if (auth.loggedIn && auth.account) {
       var a = auth.account;
-      var firstName = (a.name || "").trim().split(/\s+/)[0] || "Patron";
+      var dp = getDeviceProfile();
+      var effName = a.name || dp.name || "";
+      var effPhone = a.phone || cleanPhone(dp.phone) || "";
+      var firstName = effName.trim().split(/\s+/)[0] || "Patron";
+
       $("accountNameLabel").textContent = "Namasté, " + firstName;
-      $("accountSubLabel").textContent = [a.phone ? ("+91 " + a.phone) : "", a.email || ""].filter(Boolean).join(" · ") || "Verified Patron";
+      $("accountSubLabel").textContent = [effPhone ? ("+91 " + effPhone) : "", a.email || ""].filter(Boolean).join(" · ") || "Verified Patron";
       var av = $("accAvatarBadge");
       if (av) {
         if (a.avatar_url) av.innerHTML = '<img src="' + esc(a.avatar_url) + '" alt="" />';
-        else av.textContent = initialsOf(a.name || a.phone || "DT");
+        else av.textContent = initialsOf(effName || effPhone || "DT");
       }
-      $("accountNameInput").value = a.name || "";
-      $("accountPhoneInput").value = a.phone || "";
-      $("accountEmailInput").value = a.email || "";
+      $("accountNameInput").value = effName;
+      $("accountPhoneInput").value = effPhone;
+      $("accountEmailInput").value = a.email || dp.email || "";
       $("accountDobInput").value = a.dob || "";
 
       renderAccountDashboard();
@@ -1230,7 +1638,7 @@
           '</div>' +
           '<span class="chk-bill-tick" aria-hidden="true">✓</span>' +
         '</div>' +
-        '<div class="chk-bill-name">' + esc(a.recipient_name || (auth.account && auth.account.name) || "Customer") + '</div>' +
+        '<div class="chk-bill-name">' + esc(a.recipient_name || (auth.account && auth.account.name) || "Patron") + '</div>' +
         '<div class="chk-bill-addr">' + esc(a.address_line) + ', ' + esc(a.city) + (a.state ? (', ' + esc(a.state)) : '') + '</div>' +
         '<div class="chk-bill-foot">' +
           '<span>PIN: ' + esc(a.pincode) + '</span>' +
@@ -1251,7 +1659,6 @@
         applyAddressToCheckoutInputs(a);
         renderCheckoutAddressArea();
       });
-
       track.appendChild(card);
     });
 
@@ -1278,10 +1685,7 @@
     if (auth.loggedIn || auth.chkUnlockDismissed) return;
     var phone = cleanPhone($("chkPhone") && $("chkPhone").value);
     var email = cleanEmail($("chkEmail") && $("chkEmail").value);
-    if (!phone && !email) {
-      if ($("chkUnlockBar")) $("chkUnlockBar").hidden = true;
-      return;
-    }
+    if (!phone && !email) { if ($("chkUnlockBar")) $("chkUnlockBar").hidden = true; return; }
 
     fetch("/api/auth/check-identity", {
       method: "POST",
@@ -1299,8 +1703,7 @@
         var bar = $("chkUnlockBar");
         if (!bar) return;
         var nm = d.firstName ? ("Welcome back, " + d.firstName + "!") : "Welcome back!";
-        $("chkUnlockTitle").innerHTML =
-          "<strong>" + esc(nm) + "</strong> " + esc(d.addressCount) + (d.addressCount === 1 ? " saved address found" : " saved addresses found");
+        $("chkUnlockTitle").innerHTML = "<strong>" + esc(nm) + "</strong> " + esc(d.addressCount) + (d.addressCount === 1 ? " saved address found" : " saved addresses found");
         $("chkUnlockEmailBtn").hidden = !d.hasEmail;
         $("chkUnlockVerifyWrap").hidden = true;
         bar.hidden = false;
@@ -1308,7 +1711,6 @@
       .catch(function () {});
   }
 
-  /* ==================== 7. POST-ORDER AUTO-SAVE ==================== */
   function syncOrderToCustomerAccount(orderRecord) {
     if (!orderRecord || !orderRecord.id || !orderRecord.phone) return;
     var stateVal = ($("chkState") && $("chkState").value.trim()) || "";
@@ -1359,45 +1761,21 @@
       .catch(function () {});
   }
 
-  /* ==================== 8. EVENT BINDINGS ==================== */
+  /* ==================== 7. EVENT BINDINGS ==================== */
   function bindEvents() {
-    // Guest Drawer: WhatsApp OTP
-    if ($("authWaBtn")) {
-      $("authWaBtn").addEventListener("click", function () {
-        startReverseWhatsApp($("authPhoneInput").value, "drawer");
-      });
-    }
-    if ($("authWaCancelBtn")) {
-      $("authWaCancelBtn").addEventListener("click", function () {
-        stopWaPoll();
-        $("authWaVerifyBox").hidden = true;
-      });
-    }
-
-    // Guest Drawer: Direct 1-Tap Google Popup
-    if ($("authGoogleBtn")) {
-      $("authGoogleBtn").addEventListener("click", startGoogleLogin);
-    }
-
-    // Guest Drawer: Attractive Glitch-Free Email Card Toggle
-    if ($("authEmailToggleBtn")) {
-      $("authEmailToggleBtn").addEventListener("click", function () { setEmailCardOpen(true); });
-    }
-    if ($("authEmailCollapseBtn")) {
-      $("authEmailCollapseBtn").addEventListener("click", function () { setEmailCardOpen(false); });
-    }
-    if ($("authEmailSendBtn")) {
-      $("authEmailSendBtn").addEventListener("click", function () {
-        sendEmailOtpFlow($("authEmailInput").value, "", "drawer");
-      });
-    }
+    // Guest Drawer
+    if ($("authWaBtn")) $("authWaBtn").addEventListener("click", function () { startReverseWhatsApp($("authPhoneInput").value, "drawer"); });
+    if ($("authWaCancelBtn")) $("authWaCancelBtn").addEventListener("click", function () { stopWaPoll(); $("authWaVerifyBox").hidden = true; });
+    if ($("authGoogleBtn")) $("authGoogleBtn").addEventListener("click", startGoogleLogin);
+    if ($("authEmailToggleBtn")) $("authEmailToggleBtn").addEventListener("click", function () { setEmailCardOpen(true); });
+    if ($("authEmailCollapseBtn")) $("authEmailCollapseBtn").addEventListener("click", function () { setEmailCardOpen(false); });
+    if ($("authEmailSendBtn")) $("authEmailSendBtn").addEventListener("click", function () { sendEmailOtpFlow($("authEmailInput").value, "", "drawer"); });
     if ($("authEmailInput")) {
       $("authEmailInput").addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); sendEmailOtpFlow($("authEmailInput").value, "", "drawer"); }
       });
     }
 
-    // 4-Box OTP Auto-Advance, Backspace & Paste
     var otpInputs = document.querySelectorAll("#authOtpDigits .dt-otp-digit");
     otpInputs.forEach(function (inp, idx) {
       inp.addEventListener("input", function () {
@@ -1412,20 +1790,11 @@
         if (readOtpInputs().length === 4) submitVerifyOtp(readOtpInputs(), "drawer");
       });
       inp.addEventListener("keydown", function (e) {
-        if (e.key === "Backspace" && !inp.value && otpInputs[idx - 1]) {
-          otpInputs[idx - 1].focus();
-        }
+        if (e.key === "Backspace" && !inp.value && otpInputs[idx - 1]) otpInputs[idx - 1].focus();
       });
     });
-    if ($("authOtpVerifyBtn")) {
-      $("authOtpVerifyBtn").addEventListener("click", function () { submitVerifyOtp(readOtpInputs(), "drawer"); });
-    }
-    if ($("authOtpBackBtn")) {
-      $("authOtpBackBtn").addEventListener("click", function () {
-        $("authOtpBox").hidden = true;
-        setAuthMsg("", false);
-      });
-    }
+    if ($("authOtpVerifyBtn")) $("authOtpVerifyBtn").addEventListener("click", function () { submitVerifyOtp(readOtpInputs(), "drawer"); });
+    if ($("authOtpBackBtn")) $("authOtpBackBtn").addEventListener("click", function () { $("authOtpBox").hidden = true; setAuthMsg("", false); });
     if ($("authOtpResendBtn")) {
       $("authOtpResendBtn").addEventListener("click", function () {
         if (auth.pendingOtpChannel === "email") sendEmailOtpFlow(auth.pendingOtpIdentifier, "", "drawer");
@@ -1433,22 +1802,25 @@
       });
     }
 
-    // Member App Sanctuary Navigation & Actions
+    // Member Floating Bottom Nav & Loyalty
     document.querySelectorAll("#accTabsBar [data-acc-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () { setAccountTab(btn.getAttribute("data-acc-tab")); });
     });
-    if ($("accRefreshBtn")) {
-      $("accRefreshBtn").addEventListener("click", function () { fetchAccountOrders(true); });
+    if ($("accRefreshBtn")) $("accRefreshBtn").addEventListener("click", function () { fetchAccountOrders(true); });
+    if ($("accHeaderSupportBtn")) $("accHeaderSupportBtn").addEventListener("click", function () { openWaSupportForOrder(null); });
+    if ($("accClaimRewardBtn")) $("accClaimRewardBtn").addEventListener("click", handleLoyaltyClaim);
+    if ($("accHowEarnBtn")) {
+      $("accHowEarnBtn").addEventListener("click", function () {
+        if ($("accEarnGuide")) $("accEarnGuide").hidden = !$("accEarnGuide").hidden;
+      });
     }
-    if ($("accHeaderSupportBtn")) {
-      $("accHeaderSupportBtn").addEventListener("click", function () { openWaSupportForOrder(null); });
+    if ($("accShowAllPurchasedBtn")) {
+      $("accShowAllPurchasedBtn").addEventListener("click", function () {
+        auth.selectedWardrobeCat = "all";
+        renderAccountDashboard();
+      });
     }
-    if ($("accKpiOrdersBtn")) {
-      $("accKpiOrdersBtn").addEventListener("click", function () { auth.ordCatFilter = "all"; setAccountTab("orders"); });
-    }
-    if ($("accExploreStoreBtn")) {
-      $("accExploreStoreBtn").addEventListener("click", function () { if (bridge().closeUserMenu) bridge().closeUserMenu(); });
-    }
+    if ($("accExploreStoreBtn")) $("accExploreStoreBtn").addEventListener("click", function () { if (bridge().closeUserMenu) bridge().closeUserMenu(); });
     if ($("accProfCartBtn")) {
       $("accProfCartBtn").addEventListener("click", function () {
         if (bridge().closeUserMenu) bridge().closeUserMenu();
@@ -1456,7 +1828,7 @@
       });
     }
 
-    // Orders Search & Category Filter Chips
+    // Orders Search & Category Filter
     if ($("accOrderSearchInput")) {
       $("accOrderSearchInput").addEventListener("input", function () {
         auth.ordSearchQuery = $("accOrderSearchInput").value || "";
@@ -1479,29 +1851,54 @@
       });
     });
 
+    // Tap-Tap + Voice Mic + Photo Review Modal Bindings
+    if ($("accRevCloseBtn")) $("accRevCloseBtn").addEventListener("click", closeReviewModal);
+    document.querySelectorAll("#accRevStarRow [data-star]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        auth.revRating = Number(b.getAttribute("data-star")) || 5;
+        renderReviewStars();
+        try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+      });
+    });
+    if ($("accRevVoiceBtn")) $("accRevVoiceBtn").addEventListener("click", toggleVoiceReview);
+    if ($("accRevPhotoFile")) {
+      $("accRevPhotoFile").addEventListener("change", function () {
+        var files = Array.prototype.slice.call($("accRevPhotoFile").files || []).slice(0, 2 - auth.revImages.length);
+        $("accRevPhotoFile").value = "";
+        Promise.all(files.map(compressPhotoFile)).then(function (urls) {
+          urls.filter(Boolean).forEach(function (u) {
+            if (auth.revImages.length < 2) auth.revImages.push(u);
+          });
+          renderReviewPhotos();
+        });
+      });
+    }
+    if ($("accRevSubmitBtn")) $("accRevSubmitBtn").addEventListener("click", submitProductReview);
+
+    // Logout
     if ($("authLogoutBtn")) {
       $("authLogoutBtn").addEventListener("click", function () {
         fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
           .finally(function () {
             auth.orders = [];
+            auth.loyalty = null;
             auth.activeTab = "home";
             auth.activeReceiptId = "";
+            closeReviewModal();
             applySessionData(null, []);
             toast("Signed out safely.");
           });
       });
     }
 
-    // Address Book Form
+    // Address Book
     if ($("accAddAddrBtn")) $("accAddAddrBtn").addEventListener("click", function () { openAccAddrForm(null); });
     if ($("accAddrCancelBtn")) $("accAddrCancelBtn").addEventListener("click", closeAccAddrForm);
     document.querySelectorAll("#accAddrLabelPills [data-albl]").forEach(function (b) {
       b.addEventListener("click", function () { setAccAddrLabel(b.getAttribute("data-albl")); });
     });
     if ($("accAddrPin")) {
-      $("accAddrPin").addEventListener("input", function () {
-        autoLookupPincode($("accAddrPin").value, $("accAddrCity"), $("accAddrState"));
-      });
+      $("accAddrPin").addEventListener("input", function () { autoLookupPincode($("accAddrPin").value, $("accAddrCity"), $("accAddrState")); });
     }
     if ($("accAddrForm")) {
       $("accAddrForm").addEventListener("submit", function (ev) {
@@ -1542,7 +1939,7 @@
       });
     }
 
-    // Profile Editor Form
+    // Profile Save (+25 Prana Points when complete!)
     if ($("accProfileForm")) {
       $("accProfileForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -1561,14 +1958,16 @@
           .then(parseJsonRes)
           .then(function (res) {
             if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Update failed");
+            if (res.d.loyalty) auth.loyalty = res.d.loyalty;
             applySessionData(res.d.account, res.d.addresses || auth.addresses);
-            toast("Profile updated!");
+            fetchAccountOrders();
+            toast("Profile saved!");
           })
           .catch(function (err) { toast(err.message || "Profile save error."); });
       });
     }
 
-    // Checkout: Save-As Tag Pills, Toggle New/Saved, Pincode Auto-City/State, Returning Customer Check
+    // Checkout Address Slider & Returning User Unlock
     document.querySelectorAll("#chkSaveLabelRow [data-clbl]").forEach(function (b) {
       b.addEventListener("click", function () { setChkSaveLabel(b.getAttribute("data-clbl")); });
     });
@@ -1585,19 +1984,14 @@
       });
     }
     if ($("chkPincode")) {
-      $("chkPincode").addEventListener("input", function () {
-        autoLookupPincode($("chkPincode").value, $("chkCity"), $("chkState"));
-      });
+      $("chkPincode").addEventListener("input", function () { autoLookupPincode($("chkPincode").value, $("chkCity"), $("chkState")); });
     }
     if ($("chkPhone")) {
       var chkPhoneTimer = null;
       $("chkPhone").addEventListener("input", function () {
         clearTimeout(chkPhoneTimer);
-        if (cleanPhone($("chkPhone").value)) {
-          chkPhoneTimer = setTimeout(checkReturningCustomerOnCheckout, 280);
-        } else if ($("chkUnlockBar")) {
-          $("chkUnlockBar").hidden = true;
-        }
+        if (cleanPhone($("chkPhone").value)) chkPhoneTimer = setTimeout(checkReturningCustomerOnCheckout, 280);
+        else if ($("chkUnlockBar")) $("chkUnlockBar").hidden = true;
       });
     }
     if ($("chkEmail")) {
@@ -1605,32 +1999,11 @@
         if (cleanEmail($("chkEmail").value)) checkReturningCustomerOnCheckout();
       });
     }
-
-    if ($("chkUnlockDismissBtn")) {
-      $("chkUnlockDismissBtn").addEventListener("click", function () {
-        auth.chkUnlockDismissed = true;
-        stopWaPoll();
-        $("chkUnlockBar").hidden = true;
-      });
-    }
-    if ($("chkUnlockWaBtn")) {
-      $("chkUnlockWaBtn").addEventListener("click", function () {
-        startReverseWhatsApp($("chkPhone").value, "checkout");
-      });
-    }
-    if ($("chkUnlockEmailBtn")) {
-      $("chkUnlockEmailBtn").addEventListener("click", function () {
-        sendEmailOtpFlow($("chkEmail").value, $("chkPhone").value, "checkout");
-      });
-    }
-    if ($("chkUnlockGoogleBtn")) {
-      $("chkUnlockGoogleBtn").addEventListener("click", startGoogleLogin);
-    }
-    if ($("chkUnlockOtpGoBtn")) {
-      $("chkUnlockOtpGoBtn").addEventListener("click", function () {
-        submitVerifyOtp($("chkUnlockOtpInput").value, "checkout");
-      });
-    }
+    if ($("chkUnlockDismissBtn")) $("chkUnlockDismissBtn").addEventListener("click", function () { auth.chkUnlockDismissed = true; stopWaPoll(); $("chkUnlockBar").hidden = true; });
+    if ($("chkUnlockWaBtn")) $("chkUnlockWaBtn").addEventListener("click", function () { startReverseWhatsApp($("chkPhone").value, "checkout"); });
+    if ($("chkUnlockEmailBtn")) $("chkUnlockEmailBtn").addEventListener("click", function () { sendEmailOtpFlow($("chkEmail").value, $("chkPhone").value, "checkout"); });
+    if ($("chkUnlockGoogleBtn")) $("chkUnlockGoogleBtn").addEventListener("click", startGoogleLogin);
+    if ($("chkUnlockOtpGoBtn")) $("chkUnlockOtpGoBtn").addEventListener("click", function () { submitVerifyOtp($("chkUnlockOtpInput").value, "checkout"); });
     if ($("chkUnlockOtpInput")) {
       $("chkUnlockOtpInput").addEventListener("input", function () {
         var v = ($("chkUnlockOtpInput").value || "").replace(/\D/g, "");
@@ -1646,9 +2019,7 @@
     hydrateCachedAuthForZeroFlicker();
     bindEvents();
     renderAccountDrawer();
-    if (!handleMagicWhatsAppReturnLink()) {
-      fetchSession();
-    }
+    if (!handleMagicWhatsAppReturnLink()) fetchSession();
     window.addEventListener("storage", function (ev) {
       if (ev && ev.key === "dt_auth_sync") fetchSession();
     });
@@ -1667,7 +2038,6 @@
         setAccountTab(auth.activeTab || "home");
         fetchAccountOrders();
       } else if (getGoogleClientId()) {
-        // Preload GSI script silently so 1st tap on Google opens native popup immediately!
         ensureGsiScript();
       }
     },
@@ -1691,9 +2061,6 @@
     renderAccountDrawer: renderAccountDrawer
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", ensureInit);
-  } else {
-    ensureInit();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureInit);
+  else ensureInit();
 })();
