@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=49" />
+  <link rel="stylesheet" href="css/step1.css?v=50" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -631,76 +631,79 @@
             <p id="authMsgLine" class="auth-msg-line" hidden></p>
           </div>
 
-          <!-- ===== B. FULL APP-STYLE LOGGED-IN CUSTOMER SANCTUARY (FLOATING BOTTOM NAV + PRANA LOYALTY + VOICE REVIEWS) ===== -->
+          <!-- ===== B. V50 GLASS BENTO SANCTUARY (3-TAB SLIDING NAV · ₹100=1 PT · SMART REFILL · MODERN PROFILE) ===== -->
           <div id="authMemberView" class="auth-member-view" hidden>
-            <!-- Scrollable App Stage -->
             <div id="accAppScroll" class="acc-tabs-scroll">
 
-              <!-- TAB 1: HOME (Welcome · Prana Points Loyalty Wallet · Active Delivery · Dynamic Filling Category Icons · Purchased Grid) -->
+              <!-- TAB 1: GLASS BENTO DASHBOARD -->
               <div id="accPanelHome" class="acc-tab-panel">
-                <!-- Member Welcome Banner -->
-                <div class="acc-app-hero">
-                  <span id="accAvatarBadge" class="acc-avatar-badge" aria-hidden="true">DT</span>
-                  <div class="acc-member-meta">
+                <!-- Subtle Welcome Greeting + WhatsApp Care Icon -->
+                <div class="acc-dash-greet-row">
+                  <div class="acc-dash-greet-copy">
                     <strong id="accountNameLabel">Namasté, Patron</strong>
-                    <small id="accountSubLabel">Verified Patron</small>
+                    <small id="accountSubLabel">Dharatatva Sanctuary</small>
                   </div>
                   <button type="button" id="accHeaderSupportBtn" class="acc-hdr-wa-btn" aria-label="WhatsApp Care">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
                   </button>
                 </div>
 
-                <!-- PRANA POINTS LOYALTY CREDIT CARD (Boosts Repeat Orders & Reviews · ZERO Total Spend Shown!) -->
-                <div class="acc-loyalty-card">
-                  <div class="acc-loy-top">
-                    <div class="acc-loy-brand">
-                      <span class="acc-loy-kicker">DHARATATVA PRANA REWARDS</span>
-                      <div class="acc-loy-pts-row">
-                        <strong id="accLoyaltyPts">25</strong>
-                        <span>Prana Points</span>
+                <!-- 1. GLASS PRANA CREDIT CARD (₹100 = 1 Pt · 1 Pt = ₹1 · Vertical Equalizer Visual · ZERO Spend Shown!) -->
+                <div class="acc-glass-loyalty">
+                  <div class="acc-gl-top">
+                    <div class="acc-gl-meta">
+                      <span class="acc-gl-kicker">PRANA CREDIT · ₹100 = 1 PT</span>
+                      <div class="acc-gl-score-row">
+                        <strong id="accLoyaltyPts">5</strong>
+                        <span>Pts</span>
+                        <em id="accLoyaltyTier" class="acc-gl-tier">Earth Seeker</em>
                       </div>
+                      <small id="accLoyaltyHint" class="acc-gl-hint">20 more pts to unlock ₹25 Credit</small>
                     </div>
-                    <span id="accLoyaltyTier" class="acc-loy-tier-pill">Earth Seeker</span>
+                    <span class="acc-gl-medallion" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    </span>
                   </div>
 
-                  <div class="acc-loy-prog-wrap">
-                    <div class="acc-loy-prog-track"><i id="accLoyaltyBar" style="width:50%;"></i></div>
-                    <div class="acc-loy-prog-meta">
-                      <span id="accLoyaltyHint">25 more pts to unlock ₹50 Sanctuary Credit</span>
-                      <strong>1 Pt = ₹1</strong>
-                    </div>
+                  <!-- Glass Card Vertical Equalizer Milestone Bars (Inspired by 1000134953.jpg Energy Card) -->
+                  <div class="acc-gl-bars-wrap" aria-hidden="true">
+                    <div id="accLoyaltyBars" class="acc-gl-bars"></div>
+                    <div class="acc-gl-bar-labels"><span>0</span><span>25 pts</span><span>50 pts</span><span>100+</span></div>
                   </div>
 
                   <div id="accLoyaltyVoucherRow" class="acc-loy-voucher-row" hidden></div>
 
                   <div class="acc-loy-actions">
                     <button type="button" id="accClaimRewardBtn" class="auth-elevated-pill is-wa-style acc-loy-cta">
-                      <span>Unlock ₹50 Voucher</span>
+                      <span>Earn +10 Pts in Profile →</span>
                     </button>
-                    <button type="button" id="accHowEarnBtn" class="acc-loy-ghost-pill">How to earn?</button>
+                    <button type="button" id="accHowEarnBtn" class="acc-gl-ghost-btn">Rules</button>
                   </div>
 
-                  <div id="accEarnGuide" class="acc-earn-guide" hidden>
-                    <div><span>🌿 Welcome Sanctuary</span><strong>+25 Pts</strong></div>
-                    <div><span>✨ Complete Profile &amp; DOB</span><strong>+25 Pts</strong></div>
-                    <div><span>🛍️ Every Order Placed</span><strong>5% Back</strong></div>
-                    <div><span>★ Tap / Voice Product Review</span><strong>+25 Pts</strong></div>
+                  <div id="accEarnGuide" class="acc-earn-guide is-glass-guide" hidden>
+                    <div><span>🛍️ Every ₹100 Order</span><strong>+1 Pt (₹1)</strong></div>
+                    <div><span>🌿 Sanctuary Welcome</span><strong>+5 Pts</strong></div>
+                    <div><span>✨ Complete Profile &amp; DOB</span><strong>+10 Pts</strong></div>
+                    <div><span>★ Tap / Voice Product Review</span><strong>+10 Pts</strong></div>
                   </div>
                 </div>
 
-                <!-- Active Delivery Live Progress Spotlight -->
+                <!-- 2. SMART REFILL REMINDER CARDS (Shows ONLY when <= 5 days left & NOT already reordered! Dismiss has Yes/No popup!) -->
+                <div id="accRefillAlertsBox" class="acc-refill-stack" hidden></div>
+
+                <!-- 3. ACTIVE DELIVERY LIVE SPOTLIGHT -->
                 <div id="accActiveOrderCard" class="acc-active-banner" hidden></div>
 
-                <!-- DYNAMIC FILLING CATEGORY ICONS (Unfilled Outline Initially -> Fills with Botanical Color as Customer Buys!) -->
+                <!-- 4. 2×2 GLASSMORPHIC BENTO CATEGORY GRID (Men · Women · Kids · Health — Inspired by 1000134953.jpg!) -->
                 <div class="acc-sec-block">
                   <div class="acc-sec-head">
                     <span class="acc-sec-kicker">YOUR AYURVEDIC WARDROBE</span>
-                    <small id="accWardrobeSub" class="acc-sec-sub">Fills as you explore</small>
+                    <small id="accWardrobeSub" class="acc-sec-sub">Fills as you order</small>
                   </div>
-                  <div id="accCategoryIconRow" class="acc-cat-icon-row"></div>
+                  <div id="accCategoryIconRow" class="acc-bento-grid"></div>
                 </div>
 
-                <!-- AUTO-APPEARING PURCHASED RITUALS GRID (Hidden when 0 purchases; Appears automatically once bought!) -->
+                <!-- 5. AUTO-APPEARING PURCHASED RITUALS GRID (Hidden when 0 orders; Filters on Category Card tap!) -->
                 <div id="accPurchasedBlock" class="acc-sec-block" hidden>
                   <div class="acc-sec-head">
                     <span id="accPurchasedTitle" class="acc-sec-kicker">YOUR PURCHASED RITUALS</span>
@@ -709,15 +712,15 @@
                   <div id="accPurchasedGrid" class="acc-purchased-grid"></div>
                 </div>
 
-                <!-- Warm Clean First-Order Invitation (Shown ONLY if 0 orders yet — zero 0/0 clutter!) -->
-                <div id="accFirstOrderCta" class="acc-welcome-cta" hidden>
+                <!-- Clean First-Order Invitation (Shown ONLY if 0 orders yet) -->
+                <div id="accFirstOrderCta" class="acc-glass-empty-cta" hidden>
                   <strong>Begin Your Pure Ayurvedic Ritual</strong>
-                  <p>As you choose from Men, Women, Kids &amp; Health, your wardrobe icons will come alive here with live delivery tracking, 1-tap reorder &amp; Prana rewards.</p>
+                  <p>As you order across Men, Women, Kids &amp; Health, your glass wardrobe tiles light up here with smart refill reminders &amp; Prana credits.</p>
                   <button type="button" id="accExploreStoreBtn" class="auth-elevated-pill is-wa-style">Explore Apothecary →</button>
                 </div>
               </div>
 
-              <!-- TAB 2: ORDERS + FULL DETAIL CHART + TAP-TAP / VOICE REVIEW TRIGGER -->
+              <!-- TAB 2: ORDERS + VISUAL CHART + TAP-TAP / VOICE REVIEWS -->
               <div id="accPanelOrders" class="acc-tab-panel" hidden>
                 <div class="acc-ord-search-bar">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
@@ -733,53 +736,34 @@
                   <button type="button" class="acc-cat-chip" data-ocat="health">Health</button>
                 </div>
 
-                <!-- Inline Digital Order Detail Chart & Receipt -->
                 <div id="accReceiptView" class="acc-receipt-card" hidden></div>
-
                 <div id="accountOrdersList" class="acc-live-orders-list"></div>
               </div>
 
-              <!-- TAB 3: SAVED ADDRESSES BOOK -->
-              <div id="accPanelAddresses" class="acc-tab-panel" hidden>
-                <div class="acc-sec-head">
-                  <span class="acc-sec-kicker">SAVED DELIVERY ADDRESSES</span>
-                  <small class="acc-sec-sub">1-tap checkout ready</small>
+              <!-- TAB 3: CLEAN MODERN PROFILE (Top-Center Avatar · Name + Pencil Edit · Saved Addresses List · Bottom-Right Logout!) -->
+              <div id="accPanelProfile" class="acc-tab-panel acc-prof-modern" hidden>
+                <!-- Top-Center Profile Avatar + Name + Pencil Edit -->
+                <div class="acc-prof-center-hero">
+                  <div id="accAvatarBadge" class="acc-prof-big-avatar" aria-hidden="true">DT</div>
+                  <div class="acc-prof-name-row">
+                    <h3 id="accProfDisplayName">Patron</h3>
+                    <button type="button" id="accProfEditToggleBtn" class="acc-pencil-btn" aria-label="Edit profile" aria-expanded="false">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                    </button>
+                  </div>
+                  <p id="accProfDisplaySub" class="acc-prof-sub-line">Verified Patron</p>
                 </div>
-                <div id="accAddressList" class="acc-addr-list"></div>
-                <button type="button" id="accAddAddrBtn" class="auth-elevated-pill is-email-pill acc-full-pill">+ Add New Address</button>
 
-                <form id="accAddrForm" class="acc-addr-form" hidden novalidate>
-                  <input type="hidden" id="accAddrEditId" />
-                  <div class="acc-label-pills" id="accAddrLabelPills">
-                    <button type="button" class="acc-lbl-pill is-active" data-albl="Home">Home</button>
-                    <button type="button" class="acc-lbl-pill" data-albl="Office">Office</button>
-                    <button type="button" class="acc-lbl-pill" data-albl="Other">Other</button>
-                  </div>
-                  <div class="chk-two-col">
-                    <div class="chk-line-field"><input type="text" id="accAddrName" class="chk-line-input" maxlength="80" placeholder="Recipient Name *" /><span class="chk-line-bar"></span></div>
-                    <div class="chk-line-field"><input type="tel" id="accAddrPhone" class="chk-line-input" maxlength="10" inputmode="numeric" placeholder="Mobile *" /><span class="chk-line-bar"></span></div>
-                  </div>
-                  <div class="chk-two-col">
-                    <div class="chk-line-field"><input type="text" id="accAddrPin" class="chk-line-input" maxlength="6" inputmode="numeric" placeholder="Pincode *" /><span class="chk-line-bar"></span></div>
-                    <div class="chk-line-field"><input type="text" id="accAddrCity" class="chk-line-input" maxlength="60" placeholder="City *" /><span class="chk-line-bar"></span></div>
-                  </div>
-                  <div class="chk-line-field"><input type="text" id="accAddrLine" class="chk-line-input" maxlength="240" placeholder="House / Flat, Street, Landmark *" /><span class="chk-line-bar"></span></div>
-                  <div class="chk-line-field"><input type="text" id="accAddrState" class="chk-line-input" maxlength="60" placeholder="State (optional)" /><span class="chk-line-bar"></span></div>
-                  <label class="acc-def-check"><input type="checkbox" id="accAddrDefault" checked /> <span>Set as default delivery address</span></label>
-                  <div class="acc-form-btns">
-                    <button type="button" id="accAddrCancelBtn" class="acc-soft-pill-btn">Cancel</button>
-                    <button type="submit" id="accAddrSaveBtn" class="auth-elevated-pill is-wa-style">Save Address</button>
-                  </div>
-                </form>
-              </div>
-
-              <!-- TAB 4: PROFILE DETAILS EDITOR + BIRTHDAY REWARD + SIGN OUT -->
-              <div id="accPanelProfile" class="acc-tab-panel" hidden>
                 <div class="acc-prof-bonus-note" id="accProfBonusBanner">
-                  <span>✨ Complete your Name, Mobile &amp; Birthday to unlock <strong>+25 Prana Points</strong></span>
+                  <span>✨ Tap ✎ above to complete Mobile &amp; Birthday for <strong>+10 Prana Points</strong></span>
                 </div>
 
-                <form id="accProfileForm" class="acc-prof-form" novalidate>
+                <!-- Collapsible Inline Profile Editor (Opens smoothly when Pencil ✎ is tapped!) -->
+                <form id="accProfileForm" class="acc-prof-edit-card" hidden novalidate>
+                  <div class="acc-prof-edit-head">
+                    <span>EDIT PERSONAL DETAILS</span>
+                    <button type="button" id="accProfEditCancelBtn" class="auth-mini-x" aria-label="Cancel edit">×</button>
+                  </div>
                   <div class="chk-line-field">
                     <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
                     <input type="text" id="accountNameInput" class="chk-line-input" maxlength="60" placeholder="Full Name" />
@@ -803,49 +787,100 @@
                   <button type="submit" id="accountLoginBtn" class="auth-elevated-pill is-wa-style acc-full-pill" data-i18n="saveProfile">Save Profile</button>
                 </form>
 
-                <div class="acc-prof-footer-actions">
-                  <button type="button" id="accProfCartBtn" class="auth-elevated-pill is-google-pill">Open My Bag</button>
-                  <button type="button" id="authLogoutBtn" class="acc-logout-pill-btn">Sign Out</button>
+                <!-- Saved Addresses Vertical Stack right inside Profile! -->
+                <div class="acc-sec-block acc-prof-addr-sec">
+                  <div class="acc-sec-head">
+                    <span class="acc-sec-kicker">SAVED ADDRESSES</span>
+                    <button type="button" id="accAddAddrBtn" class="acc-sec-link">+ Add New</button>
+                  </div>
+                  <div id="accAddressList" class="acc-addr-list"></div>
+
+                  <form id="accAddrForm" class="acc-addr-form acc-prof-edit-card" hidden novalidate>
+                    <input type="hidden" id="accAddrEditId" />
+                    <div class="acc-label-pills" id="accAddrLabelPills">
+                      <button type="button" class="acc-lbl-pill is-active" data-albl="Home">Home</button>
+                      <button type="button" class="acc-lbl-pill" data-albl="Office">Office</button>
+                      <button type="button" class="acc-lbl-pill" data-albl="Other">Other</button>
+                    </div>
+                    <div class="chk-two-col">
+                      <div class="chk-line-field"><input type="text" id="accAddrName" class="chk-line-input" maxlength="80" placeholder="Recipient Name *" /><span class="chk-line-bar"></span></div>
+                      <div class="chk-line-field"><input type="tel" id="accAddrPhone" class="chk-line-input" maxlength="10" inputmode="numeric" placeholder="Mobile *" /><span class="chk-line-bar"></span></div>
+                    </div>
+                    <div class="chk-two-col">
+                      <div class="chk-line-field"><input type="text" id="accAddrPin" class="chk-line-input" maxlength="6" inputmode="numeric" placeholder="Pincode *" /><span class="chk-line-bar"></span></div>
+                      <div class="chk-line-field"><input type="text" id="accAddrCity" class="chk-line-input" maxlength="60" placeholder="City *" /><span class="chk-line-bar"></span></div>
+                    </div>
+                    <div class="chk-line-field"><input type="text" id="accAddrLine" class="chk-line-input" maxlength="240" placeholder="House / Flat, Street, Landmark *" /><span class="chk-line-bar"></span></div>
+                    <div class="chk-line-field"><input type="text" id="accAddrState" class="chk-line-input" maxlength="60" placeholder="State (optional)" /><span class="chk-line-bar"></span></div>
+                    <label class="acc-def-check"><input type="checkbox" id="accAddrDefault" checked /> <span>Set as default delivery address</span></label>
+                    <div class="acc-form-btns">
+                      <button type="button" id="accAddrCancelBtn" class="acc-soft-pill-btn">Cancel</button>
+                      <button type="submit" id="accAddrSaveBtn" class="auth-elevated-pill is-wa-style">Save Address</button>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Bottom-Right Logout Option (Exact Placement per Request!) -->
+                <div class="acc-prof-bottom-bar">
+                  <button type="button" id="accProfCartBtn" class="acc-prof-bag-link">Open Bag</button>
+                  <button type="button" id="authLogoutBtn" class="acc-logout-corner-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    <span>Logout</span>
+                  </button>
                 </div>
               </div>
             </div>
 
-            <!-- ADMIN-STYLE FLOATING BOTTOM NAVIGATION DOCK (WhatsApp-OTP Glossy Pill Active State!) -->
-            <nav id="accTabsBar" class="acc-float-nav" role="tablist" aria-label="Customer Sanctuary Navigation">
-              <button type="button" class="acc-fnav-btn is-active" data-acc-tab="home" role="tab" aria-selected="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path></svg>
-                <span>Home</span>
+            <!-- SLIDING 3-TAB BOTANICAL SAGE & WHITE CAPSULE BOTTOM NAVIGATION (Inspired by 1000135136.png!) -->
+            <nav id="accTabsBar" class="acc-slide-nav" role="tablist" aria-label="Customer Sanctuary Navigation" data-active-idx="0">
+              <span id="accNavSlider" class="acc-nav-slider" aria-hidden="true"></span>
+              <button type="button" class="acc-snav-btn is-active" data-acc-tab="home" data-tab-idx="0" role="tab" aria-selected="true">
+                <span class="acc-snav-ico" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>
+                </span>
+                <span class="acc-snav-lbl">HOME</span>
               </button>
-              <button type="button" class="acc-fnav-btn" data-acc-tab="orders" role="tab" aria-selected="false">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
-                <span>Orders</span>
-                <em id="accOrdTabBadge" class="acc-fnav-badge" hidden>0</em>
+              <button type="button" class="acc-snav-btn" data-acc-tab="orders" data-tab-idx="1" role="tab" aria-selected="false">
+                <span class="acc-snav-ico" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+                  <em id="accOrdTabBadge" class="acc-snav-dot" hidden></em>
+                </span>
+                <span class="acc-snav-lbl">ORDERS</span>
               </button>
-              <button type="button" class="acc-fnav-btn" data-acc-tab="addresses" role="tab" aria-selected="false">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
-                <span>Address</span>
-              </button>
-              <button type="button" class="acc-fnav-btn" data-acc-tab="profile" role="tab" aria-selected="false">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
-                <span>Profile</span>
+              <button type="button" class="acc-snav-btn" data-acc-tab="profile" data-tab-idx="2" role="tab" aria-selected="false">
+                <span class="acc-snav-ico" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+                </span>
+                <span class="acc-snav-lbl">PROFILE</span>
               </button>
             </nav>
 
-            <!-- TAP-TAP + VOICE MIC + PHOTO VERIFIED REVIEW OVERLAY (Opens smoothly inside Member App!) -->
+            <!-- SMART REFILL DISMISS CONFIRMATION POPUP (Yes / No Dialog when customer taps × on Refill Card!) -->
+            <div id="accRefillConfirmModal" class="acc-confirm-scrim" hidden role="alertdialog" aria-modal="true" aria-label="Hide refill reminder">
+              <div class="acc-confirm-card">
+                <strong id="accRefillConfirmTitle">Hide this refill reminder?</strong>
+                <p id="accRefillConfirmDesc">Aapko is product ka reorder alert nahi dekhna hai?</p>
+                <div class="acc-confirm-btns">
+                  <button type="button" id="accRefillNoBtn" class="acc-soft-pill-btn">No, Keep</button>
+                  <button type="button" id="accRefillYesBtn" class="auth-elevated-pill is-wa-style">Yes, Hide</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAP-TAP + VOICE MIC + PHOTO VERIFIED REVIEW OVERLAY -->
             <div id="accReviewModal" class="acc-review-modal" hidden role="dialog" aria-modal="true" aria-label="Rate and Review Product">
               <div class="acc-rev-head">
                 <div class="acc-rev-prod">
                   <img id="accRevProdImg" src="assets/logo.svg" alt="" />
                   <div>
                     <strong id="accRevProdName">Product Name</strong>
-                    <small>Earn +25 Prana Points for verified feedback</small>
+                    <small>Earn +10 Prana Points for verified feedback</small>
                   </div>
                 </div>
                 <button type="button" id="accRevCloseBtn" class="auth-mini-x" aria-label="Close review">×</button>
               </div>
 
               <div class="acc-rev-body">
-                <!-- Step 1: Big Tap-Tap Stars -->
                 <div class="acc-rev-stars-box">
                   <span class="acc-rev-lbl">TAP YOUR OVERALL RATING</span>
                   <div id="accRevStarRow" class="acc-rev-star-row" role="radiogroup" aria-label="Overall rating">
@@ -857,19 +892,16 @@
                   </div>
                 </div>
 
-                <!-- Step 2: 5 PDP Parameter Tap-Tap Chips (Purity, Results, Aroma/Granules, Value, Pack) -->
                 <div class="acc-rev-sec">
                   <span class="acc-rev-lbl">TAP PARAMETERS (5★ TO 1★)</span>
                   <div id="accRevParamsGrid" class="acc-rev-params-grid"></div>
                 </div>
 
-                <!-- Step 3: 1-Tap Quick Feel Tags -->
                 <div class="acc-rev-sec">
                   <span class="acc-rev-lbl">QUICK HIGHLIGHTS (OPTIONAL)</span>
                   <div id="accRevQuickTags" class="acc-rev-tags-row"></div>
                 </div>
 
-                <!-- Step 4: Voice Mic + Short Review Box -->
                 <div class="acc-rev-sec">
                   <div class="acc-rev-voice-head">
                     <span class="acc-rev-lbl">SPEAK OR WRITE YOUR EXPERIENCE</span>
@@ -881,7 +913,6 @@
                   <textarea id="accRevTextInput" class="acc-rev-textarea" rows="3" maxlength="500" placeholder="Tap the Mic and speak in Hindi or English, or type a quick note..."></textarea>
                 </div>
 
-                <!-- Step 5: Optional Photo Upload (Up to 2 Photos) -->
                 <div class="acc-rev-sec">
                   <div class="acc-rev-photo-bar">
                     <label class="acc-photo-add-btn" for="accRevPhotoFile">
@@ -895,7 +926,7 @@
               </div>
 
               <div class="acc-rev-foot">
-                <button type="button" id="accRevSubmitBtn" class="auth-elevated-pill is-wa-style acc-full-pill">✓ Post Review &amp; Earn +25 Pts</button>
+                <button type="button" id="accRevSubmitBtn" class="auth-elevated-pill is-wa-style acc-full-pill">✓ Post Review &amp; Earn +10 Pts</button>
               </div>
             </div>
           </div>
@@ -1038,7 +1069,7 @@
         <div class="pdp-drawer-aura" aria-hidden="true"></div>
         <!-- Rounded Frosted Glass Content Drawer Frame (Pure content inside!) -->
         <div id="pdpOverlayFrame" class="pdp-overlay-frame">
-          <div class="pdp-frame-handle-bar" aria-hidden="true"><span class="pdp-overlay-handle"></span></div>
+          <div class="pdp-frame-handle-bar" aria-hidden="true"><span class="pdp-overlay-handle"></span><div id="pdpPullCueTop" class="pdp-pull-cue is-top" aria-hidden="true"><span id="pdpPullCueTopTxt">↓ Pull down for Photo</span></div></div>
           <div id="pdpOverlayScroll" class="pdp-overlay-scroll">
           <!-- TAB 1: EDITORIAL DETAILS ({SOLUTION} Masthead · 3-Over-2 Hairline Grid · Curved Arch Ritual · Milestone Arc) -->
           <div id="pdpPanelDetails" class="pdp-tab-panel pdp-det-stage" data-panel="details" hidden>
@@ -1231,7 +1262,7 @@
             <div id="pdpFaqsList" class="pdp-faqs-list"></div>
           </div>
 
-          <p id="pdpSwipeHint" class="pdp-swipe-hint">Swipe up for next tab · Swipe down for photo</p>
+          <div id="pdpPullCueBot" class="pdp-pull-cue is-bot" aria-hidden="true"><span class="pdp-pull-prog"><i id="pdpPullProgBar"></i></span><span id="pdpPullCueBotTxt">↑ Keep pulling for Ingredients</span></div><p id="pdpSwipeHint" class="pdp-swipe-hint">Pull up for next section · Pull down to go back</p>
           </div>
         </div>
       </section>
@@ -1364,17 +1395,14 @@
           <!-- Cart Items stay visible at top during BOTH Bag & Checkout! -->
           <div id="cartItemsList" class="cart-items-list"></div>
 
-          <!-- BAG EXTRAS (Visible in Bag mode; smoothly swapped out for Checkout Details below!) -->
+          <!-- BAG EXTRAS (Pushed cleanly to bottom above footer so customer NEVER confuses suggestions with Cart items!) -->
           <div id="cartBagExtras" class="cart-bag-extras">
             <div id="cartUpsellBlock" class="cart-upsell-block" hidden>
-              <span class="pdp-sec-label" data-i18n="addToRitual">PAIR WITH YOUR ORDER</span>
+              <div class="cart-upsell-head">
+                <span class="pdp-sec-label" data-i18n="addToRitual">ADD SOMETHING EXTRA?</span>
+                <small class="cart-upsell-sub">Optional · Tap + to add</small>
+              </div>
               <div id="cartUpsellStrip" class="cart-upsell-strip"></div>
-            </div>
-
-            <div id="cartPromiseNotes" class="cart-promise-notes">
-              <span class="pdp-sec-label" data-i18n="promiseTitle">DHARATATVA PROMISE</span>
-              <p class="cart-promise-line" data-i18n="promiseLine1">Small-batch Ayurvedic formulations crafted with whole roots, cold-pressed oils, and zero synthetic preservatives.</p>
-              <p class="cart-promise-line" data-i18n="promiseLine2">Free pan-India shipping above ₹499. Dispatched fresh within 1–2 working days.</p>
             </div>
           </div>
 
@@ -1659,7 +1687,7 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/step1.js?v=49"></script>
-  <script defer src="js/customer-auth.js?v=49"></script>
+  <script defer src="js/step1.js?v=50"></script>
+  <script defer src="js/customer-auth.js?v=50"></script>
 </body>
 </html>
