@@ -1,10 +1,10 @@
 /**
- * Dharatatva v46.3 — Luxury Ayurvedic Email Templates
- * - 100% Gmail / Apple Mail / Outlook compatible (table-based layout + inline CSS)
- * - Hidden inbox preheader text (never leaks broken image alt text in Gmail preview!)
- * - Crisp live PNG crest (zero broken SVG icons in Gmail)
- * - 4-Stage Visual Order Progress Tracker across Confirmed -> Packed -> Dispatched -> Delivered
- * - Pure luxury English copy + plain-text fallback for Primary Inbox deliverability
+ * Dharatatva v47.1 — Inbox-Safe Luxury Ayurvedic Email Templates
+ * Spam-Filter Hardened for Gmail / Apps Script / Brevo / Resend:
+ * 1. ZERO external <img> tags -> Uses crisp botanical emblem inside obsidian-gold crest (NEVER shows broken image icon!)
+ * 2. ZERO hidden preheader CSS hacks (removes Gmail spam heuristic penalty)
+ * 3. ZERO links inside OTP login emails (links + OTP from @gmail.com = #1 Gmail phishing/spam trigger!)
+ * 4. Natural, clean transactional subject & copy + plain-text companion body
  */
 
 function escHtml(v) {
@@ -34,38 +34,33 @@ function spacedChars(str) {
     .join("&#8202;");
 }
 
-function renderShell({ preheader, badgeText, heading, introHtml, bodyHtml, footerNote, siteUrl }) {
+function renderShell({ badgeText, heading, introHtml, bodyHtml, footerNote, siteUrl, includeFooterLink = true }) {
   const origin = String(siteUrl || "https://drtvv.pages.dev").replace(/\/+$/, "");
-  const logoUrl = `${origin}/assets/icons/icon-192.png`;
   const siteLabel = origin.replace(/^https?:\/\//i, "");
+  const footerRight = includeFooterLink
+    ? `<a href="${escHtml(origin)}" style="color:#1E5233;font-weight:700;text-decoration:none;">${escHtml(siteLabel)}</a>`
+    : `<span style="color:#6E5A42;font-weight:700;">Dharatatva Apothecary</span>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <meta name="color-scheme" content="light" />
-  <meta name="supported-color-schemes" content="light" />
   <title>Dharatatva — Elements of Earth</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F3EFE6;-webkit-font-smoothing:antialiased;">
-  <!-- Invisible Inbox Preheader (Makes Gmail / Apple Mail preview crisp & luxury) -->
-  <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
-    ${escHtml(preheader || "Dharatatva — Pure Small-Batch Ayurvedic Apothecary.")}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
-  </div>
-
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F3EFE6;padding:24px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background-color:#FFFFFF;border-radius:18px;overflow:hidden;border:1px solid #E3D9C6;box-shadow:0 12px 32px rgba(24,20,14,0.07);">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background-color:#FFFFFF;border-radius:18px;overflow:hidden;border:1px solid #E3D9C6;">
 
-          <!-- DARK FOREST OBSIDIAN HEADER + GOLD ACCENT HAIRLINE -->
+          <!-- DARK FOREST OBSIDIAN HEADER + GOLD HAIRLINE (100% IMAGE-FREE CREST — NEVER BREAKS!) -->
           <tr>
-            <td align="center" style="background-color:#152018;padding:30px 24px 24px 24px;border-bottom:2px solid #C5A059;">
+            <td align="center" style="background-color:#152018;padding:28px 24px 22px 24px;border-bottom:2px solid #C5A059;">
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 12px auto;">
                 <tr>
-                  <td align="center" style="width:48px;height:48px;border-radius:50%;background-color:#1E2E22;border:1px solid rgba(197,160,89,0.55);padding:6px;">
-                    <img src="${escHtml(logoUrl)}" alt="" width="34" height="34" style="display:block;border:0;outline:none;border-radius:50%;" />
+                  <td align="center" valign="middle" style="width:48px;height:48px;border-radius:50%;background-color:#1E2E22;border:1.5px solid #C5A059;font-size:24px;line-height:48px;text-align:center;">
+                    &#127807;
                   </td>
                 </tr>
               </table>
@@ -73,16 +68,15 @@ function renderShell({ preheader, badgeText, heading, introHtml, bodyHtml, foote
                 DHARATATVA
               </div>
               <div style="font-family:Arial,Helvetica,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:2.8px;color:#C8A662;text-transform:uppercase;margin-top:7px;">
-                ELEMENTS OF EARTH &middot; AYURVEDIC SANCTUARY
+                ELEMENTS OF EARTH &middot; AYURVEDIC APOTHECARY
               </div>
             </td>
           </tr>
 
           <!-- MAIN CONTENT CARD BODY -->
           <tr>
-            <td align="center" style="padding:30px 26px 26px 26px;background-color:#FFFFFF;">
-              <!-- Warm Pill Badge -->
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 18px auto;">
+            <td align="center" style="padding:28px 24px 26px 24px;background-color:#FFFFFF;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 16px auto;">
                 <tr>
                   <td style="background-color:#F7F1E3;border:1px solid #E5D6B8;border-radius:999px;padding:6px 16px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:#845A28;text-transform:uppercase;">
                     ${escHtml(badgeText)}
@@ -90,17 +84,14 @@ function renderShell({ preheader, badgeText, heading, introHtml, bodyHtml, foote
                 </tr>
               </table>
 
-              <!-- Serif Greeting Heading -->
               <h1 style="margin:0 0 12px 0;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;line-height:1.28;color:#1A1510;">
                 ${heading}
               </h1>
 
-              <!-- Intro Copy -->
               <p style="margin:0 0 22px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.65;color:#4D4235;max-width:420px;">
                 ${introHtml}
               </p>
 
-              <!-- Dynamic Body Section -->
               ${bodyHtml}
             </td>
           </tr>
@@ -112,7 +103,7 @@ function renderShell({ preheader, badgeText, heading, introHtml, bodyHtml, foote
                 &#127807; 100% Pure Ayurvedic Formulations &middot; Zero Preservatives
               </div>
               <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#8B765D;margin-top:5px;">
-                ${footerNote ? escHtml(footerNote) + " &middot; " : ""}<a href="${escHtml(origin)}" style="color:#1E5233;font-weight:700;text-decoration:none;">${escHtml(siteLabel)}</a>
+                ${footerNote ? escHtml(footerNote) + " &middot; " : ""}${footerRight}
               </div>
             </td>
           </tr>
@@ -216,20 +207,19 @@ function renderItemsLedger(items, totalAmount, paymentMode) {
 }
 
 /**
- * 1. PATRON AUTHENTICATION (4-DIGIT OTP EMAIL)
+ * 1. SIGN-IN OTP EMAIL (100% Link-Free & Image-Free for Maximum Gmail Primary Inbox Placement!)
  */
 export function buildAuthOtpEmail({ otpCode, recipientName, siteUrl }) {
   const first = recipientName ? String(recipientName).trim().split(/\s+/)[0] : "";
-  const greeting = first ? `Namast&eacute;, ${escHtml(first)}` : "Namast&eacute;, Patron";
-  const subject = `Dharatatva — Your Verification Key: ${otpCode}`;
-  const preheader = `Your private 4-digit access key is ${otpCode}. Valid for 5 minutes.`;
+  const greeting = first ? `Namast&eacute;, ${escHtml(first)}` : "Namast&eacute;, Guest";
+  const subject = `${otpCode} is your Dharatatva sign-in code`;
 
   const bodyHtml = `
-    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 20px auto;width:100%;max-width:270px;">
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 20px auto;width:100%;max-width:260px;">
       <tr>
         <td align="center" style="background-color:#FAF6EE;border:1.5px dashed #C5A059;border-radius:14px;padding:16px 20px;">
-          <div style="font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:700;letter-spacing:2.2px;color:#8B7250;text-transform:uppercase;margin-bottom:6px;">
-            PRIVATE ACCESS KEY
+          <div style="font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;color:#8B7250;text-transform:uppercase;margin-bottom:6px;">
+            ONE-TIME SIGN-IN CODE
           </div>
           <div style="font-family:'Courier New',Courier,monospace;font-size:32px;font-weight:800;letter-spacing:10px;color:#162018;padding-left:10px;">
             ${escHtml(otpCode)}
@@ -237,22 +227,21 @@ export function buildAuthOtpEmail({ otpCode, recipientName, siteUrl }) {
         </td>
       </tr>
     </table>
-    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#7A6B59;max-width:360px;">
-      This confidential verification key remains valid for <strong>5 minutes</strong>.<br />
-      Please do not share it with anyone.
+    <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.6;color:#7A6B59;max-width:360px;">
+      This code is valid for <strong>5 minutes</strong>. If you did not request this sign-in, you can safely ignore this message.
     </p>`;
 
   const html = renderShell({
-    preheader,
-    badgeText: "PATRON AUTHENTICATION",
+    badgeText: "ACCOUNT SIGN-IN",
     heading: greeting,
-    introHtml: "Welcome to the Dharatatva Sanctuary. Enter this private 4-digit key to unlock your orders, saved addresses, and 1-tap Ayurvedic checkout:",
+    introHtml: "Thank you for visiting Dharatatva. Enter this 4-digit code on our storefront to view your orders, saved addresses, and quick checkout:",
     bodyHtml,
-    footerNote: "Direct Sanctum Access",
+    footerNote: "Pure Ayurvedic Care",
     siteUrl,
+    includeFooterLink: false,
   });
 
-  const text = `DHARATATVA — Elements of Earth\n\nNamaste${first ? ", " + first : ""}.\nYour private verification key is: ${otpCode}\nValid for 5 minutes. Please do not share it with anyone.\n\n— Dharatatva Apothecary`;
+  const text = `DHARATATVA — Elements of Earth\n\nNamaste${first ? ", " + first : ""}.\nYour Dharatatva sign-in code is: ${otpCode}\nValid for 5 minutes. If you did not request this, you may safely ignore this email.\n\n— Team Dharatatva`;
 
   return { subject, html, text };
 }
@@ -265,7 +254,7 @@ export function buildOrderLifecycleEmail(stage, order = {}, siteUrl) {
   const trackUrl = `${origin}/#info-track`;
   const id = String(order.id || "DT-000000").replace(/^#/, "");
   const refDisplay = `#${id}`;
-  const fullName = String(order.customer_name || "Patron").trim();
+  const fullName = String(order.customer_name || "Guest").trim();
   const courier = String(order.courier_name || "our express courier partner").trim();
   const awb = String(order.awb_number || "").trim();
   const items = Array.isArray(order.items) ? order.items : [];
@@ -276,24 +265,22 @@ export function buildOrderLifecycleEmail(stage, order = {}, siteUrl) {
   const st = String(stage || "confirmed").toLowerCase();
 
   if (st === "packed") {
-    const subject = `📦 Formulation Packed ${refDisplay} — Dharatatva`;
-    const preheader = `Your small-batch formulations for ${refDisplay} are quality-checked, sealed & awaiting courier pickup.`;
+    const subject = `Formulation Packed ${refDisplay} — Dharatatva`;
     const bodyHtml =
       renderOrderProgressBar(1) +
       renderItemsLedger(items, total, payMode) +
       `<p style="margin:6px 0 4px 0;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.6;color:#5C4D3C;max-width:390px;">
-        Your parcel is now awaiting priority courier handover. We will share your live AWB tracking number the moment it departs.
+        Your parcel is now awaiting courier pickup. We will share your tracking number as soon as it departs.
       </p>` +
       renderCtaButton("View Live Order Status", trackUrl) +
       renderReferenceBox("ORDER REFERENCE", refDisplay);
 
     const html = renderShell({
-      preheader,
       badgeText: "FORMULATION PACKED",
       heading: `Namast&eacute;, ${escHtml(fullName)}`,
       introHtml: "Your fresh small-batch Ayurvedic preparations have passed quality inspection and been carefully sealed at our Indore apothecary.",
       bodyHtml,
-      footerNote: "Direct Sanctum Dispatch",
+      footerNote: "Direct Apothecary Dispatch",
       siteUrl: origin,
     });
     const text = `DHARATATVA — Formulation Packed (${refDisplay})\n\nNamaste, ${fullName}.\nYour preparations have been quality-checked and sealed at our Indore apothecary, and are ready for courier pickup.\n\nTrack live: ${trackUrl}`;
@@ -301,8 +288,7 @@ export function buildOrderLifecycleEmail(stage, order = {}, siteUrl) {
   }
 
   if (st === "dispatched") {
-    const subject = `🚚 Order Dispatched ${refDisplay} — Track Your Package`;
-    const preheader = `Your Dharatatva package is on its way via ${courier}${awb ? " · AWB " + awb : ""}.`;
+    const subject = `Order Dispatched ${refDisplay} — Dharatatva`;
     const awbBlock = awb
       ? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 6px auto;background-color:#F4F7F4;border:1px solid #D1DFD4;border-radius:10px;padding:10px 18px;">
           <tr>
@@ -323,12 +309,11 @@ export function buildOrderLifecycleEmail(stage, order = {}, siteUrl) {
         : "");
 
     const html = renderShell({
-      preheader,
       badgeText: "ORDER DISPATCHED",
       heading: `Namast&eacute;, ${escHtml(fullName)}`,
       introHtml: `Your Dharatatva package has departed our apothecary via <strong>${escHtml(courier)}</strong> and is on its way to you.`,
       bodyHtml,
-      footerNote: "Express Pan-India Delivery",
+      footerNote: "Pan-India Delivery",
       siteUrl: origin,
     });
     const text = `DHARATATVA — Order Dispatched (${refDisplay})\n\nNamaste, ${fullName}.\nYour package has been dispatched via ${courier}.${awb ? "\nTracking AWB No: " + awb : ""}\n\nTrack live: ${trackUrl}`;
@@ -336,8 +321,7 @@ export function buildOrderLifecycleEmail(stage, order = {}, siteUrl) {
   }
 
   if (st === "delivered") {
-    const subject = `✨ Package Delivered ${refDisplay} — Dharatatva`;
-    const preheader = `Your Dharatatva Ayurvedic parcel ${refDisplay} has been delivered. Enjoy your daily ritual.`;
+    const subject = `Package Delivered ${refDisplay} — Dharatatva`;
     const bodyHtml =
       renderOrderProgressBar(3) +
       `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:400px;margin:0 auto 6px auto;background-color:#FAF7F0;border:1px solid #EAE0CD;border-radius:12px;padding:14px 16px;">
@@ -348,11 +332,10 @@ export function buildOrderLifecycleEmail(stage, order = {}, siteUrl) {
           </td>
         </tr>
       </table>` +
-      renderCtaButton("View Ritual & Reorder", origin) +
+      renderCtaButton("Visit Dharatatva", origin) +
       renderReferenceBox("ORDER REFERENCE", refDisplay);
 
     const html = renderShell({
-      preheader,
       badgeText: "PACKAGE DELIVERED",
       heading: `Namast&eacute;, ${escHtml(fullName)}`,
       introHtml: "Your Dharatatva package has been delivered. We hope these pure earth-crafted formulations bring calm and vitality to your daily routine.",
@@ -365,8 +348,7 @@ export function buildOrderLifecycleEmail(stage, order = {}, siteUrl) {
   }
 
   // Default: ORDER CONFIRMED
-  const subject = `🌿 Order Confirmed ${refDisplay} — Dharatatva`;
-  const preheader = `Thank you, ${fullName}. Order ${refDisplay} (${fmtInrPlain(total)}) is confirmed and reserved for small-batch dispatch.`;
+  const subject = `Order Confirmed ${refDisplay} — Dharatatva`;
   const bodyHtml =
     renderOrderProgressBar(0) +
     renderItemsLedger(items, total, payMode) +
@@ -377,12 +359,11 @@ export function buildOrderLifecycleEmail(stage, order = {}, siteUrl) {
     renderReferenceBox("ORDER REFERENCE", refDisplay);
 
   const html = renderShell({
-    preheader,
     badgeText: "ORDER CONFIRMED",
     heading: `Namast&eacute;, ${escHtml(fullName)}`,
     introHtml: "Thank you for entrusting your daily ritual to Dharatatva. Your small-batch Ayurvedic order has been confirmed and reserved.",
     bodyHtml,
-    footerNote: "Direct Sanctum Dispatch",
+    footerNote: "Direct Apothecary Dispatch",
     siteUrl: origin,
   });
 
