@@ -133,6 +133,12 @@ export async function ensureAuthSchema(db) {
       ref_id TEXT DEFAULT '',
       created_at TEXT DEFAULT (datetime('now'))
     )`,
+    `CREATE TABLE IF NOT EXISTS customer_refill_dismissals (
+      account_id TEXT NOT NULL,
+      dismiss_key TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')),
+      PRIMARY KEY (account_id, dismiss_key)
+    )`,
   ];
   await db.batch(stmts.map((s) => db.prepare(s)));
   schemaReady = true;
@@ -527,11 +533,21 @@ export async function sendWhatsAppReply(env, toPhoneWithCc, textBody) {
 }
 export async function getCustomerLoyalty(db, acc) {
   if (!db || !acc || !acc.id) {
-    return { balance: 0, earned_total: 0, tier: "Earth Seeker", next_reward_at: 50, active_vouchers: [], profile_bonus_ready: false };
+    return {
+      balance: 0,
+      earned_total: 0,
+      tier: "Earth Seeker",
+      next_reward_at: 25,
+      can_redeem_25: false,
+      can_redeem_50: false,
+      can_redeem_100: false,
+      active_vouchers: [],
+      profile_complete: false,
+    };
   }
   await ensureAuthSchema(db);
 
-  // 1. Order points: 5% back (1 pt = ₹1) on non-cancelled orders
+  // 1. Order points: EXACTLY ₹100 = 1 Point (1 Pt = ₹1) on non-cancelled orders
   let orderPts = 0;
   let orderCount = 0;
   try {
@@ -556,15 +572,15 @@ export async function getCustomerLoyalty(db, acc) {
     const rows = (r && r.results) || [];
     orderCount = rows.length;
     for (const o of rows) {
-      orderPts += Math.max(5, Math.floor((Number(o.total_amount) || 0) * 0.05));
+      orderPts += Math.floor((Number(o.total_amount) || 0) / 100);
     }
   } catch {}
 
-  // 2. Profile completion bonus (+25 pts when name + phone + dob are filled)
+  // 2. Profile completion bonus (+10 pts when name + phone + dob are filled)
   const profileComplete = Boolean(acc.name && acc.phone && acc.dob);
-  const profilePts = profileComplete ? 25 : 0;
+  const profilePts = profileComplete ? 10 : 0;
 
-  // 3. Verified review points (+25 pts each)
+  // 3. Verified review points (+10 pts each)
   let reviewPts = 0;
   let reviewCount = 0;
   try {
@@ -572,11 +588,11 @@ export async function getCustomerLoyalty(db, acc) {
       "SELECT COUNT(*) AS cnt FROM product_reviews WHERE account_id = ?"
     ).bind(acc.id).first();
     reviewCount = Number(rr && rr.cnt) || 0;
-    reviewPts = reviewCount * 25;
+    reviewPts = reviewCount * 10;
   } catch {}
 
-  // 4. Welcome bonus (+25 pts for joining Dharatatva Sanctuary)
-  const welcomePts = 25;
+  // 4. Welcome bonus (+5 pts for joining Dharatatva Sanctuary)
+  const welcomePts = 5;
 
   // 5. Ledger adjustments (redemptions are negative points)
   let ledgerDelta = 0;
@@ -604,7 +620,8 @@ export async function getCustomerLoyalty(db, acc) {
 
   const earnedTotal = welcomePts + profilePts + orderPts + reviewPts;
   const balance = Math.max(0, earnedTotal + ledgerDelta);
-  const tier = earnedTotal >= 300 ? "Sanctuary Elder" : earnedTotal >= 120 ? "Ayurvedic Patron" : "Earth Seeker";
+  const tier = earnedTotal >= 150 ? "Sanctuary Elder" : earnedTotal >= 60 ? "Ayurvedic Patron" : "Earth Seeker";
+  const nextRewardAt = balance >= 100 ? 100 : balance >= 50 ? 100 : balance >= 25 ? 50 : 25;
 
   return {
     balance,
@@ -613,7 +630,8 @@ export async function getCustomerLoyalty(db, acc) {
     order_count: orderCount,
     review_count: reviewCount,
     profile_complete: profileComplete,
-    next_reward_at: balance >= 100 ? 100 : 50,
+    next_reward_at: nextRewardAt,
+    can_redeem_25: balance >= 25,
     can_redeem_50: balance >= 50,
     can_redeem_100: balance >= 100,
     active_vouchers: activeVouchers,
