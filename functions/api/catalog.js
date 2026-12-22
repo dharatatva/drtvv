@@ -111,6 +111,7 @@ export async function onRequestGet({ env }) {
     herbs: parseJsonSafe(p.herbs_json, []),
     meta: parseJsonSafe(p.meta_json, {}),
     details: parseJsonSafe(p.details_json, null),
+    usageDays: (parseJsonSafe(p.details_json, {}) || {}).usageDays || 30,
     rating: p.rating,
     reviewCount: totalCount,
     reviews: mergedReviews,
