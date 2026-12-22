@@ -11365,3 +11365,704 @@ html, body {
   font-size: 11.5px;
   font-weight: 800;
 }
+/* ==========================================================================
+   V49 VINE BEHIND RISHI MUNI · FLOATING BOTTOM NAV · PRANA LOYALTY · FILLING CATEGORY ICONS · VOICE REVIEWS
+   ========================================================================== */
+
+/* ---- 1. GRID VIEW: VINE RISES GRACEFULLY BEHIND RISHI MUNI & GRANTH (ZERO AWKWARD BELOW-SEAT CUT!) ---- */
+.ribbon-rope-svg {
+  z-index: 2 !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.36) 78%, transparent 88%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.36) 78%, transparent 88%);
+}
+.ayurveda-scene-layer {
+  z-index: 4 !important;
+}
+.vine-rootlets-group {
+  display: none !important;
+}
+
+/* ---- 2. UNIFIED WHATSAPP-OTP GLOSSY ELEVATED PILL BUTTONS EVERYWHERE ---- */
+.auth-elevated-pill.is-wa-style {
+  background: linear-gradient(145deg, #229E5A 0%, #14703D 100%) !important;
+  box-shadow: 0 10px 20px -7px rgba(20, 112, 61, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+.acc-full-pill {
+  width: 100%;
+}
+
+/* ---- 3. MEMBER APP SHELL WITH ADMIN-STYLE FLOATING BOTTOM CAPSULE NAVIGATION ---- */
+.user-menu-panel.is-member-app .auth-member-view {
+  position: relative;
+  gap: 0 !important;
+}
+.user-menu-panel.is-member-app .acc-tabs-scroll {
+  padding-top: 2px;
+  padding-bottom: 84px !important;
+}
+
+/* Floating Bottom Pill Dock (Matches Admin Panel Floating Nav + WhatsApp-OTP Pill Active State!) */
+.acc-float-nav {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(250, 245, 234, 0.92);
+  border: 1px solid rgba(56, 42, 26, 0.22);
+  box-shadow: 0 16px 34px -10px rgba(24, 18, 10, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.acc-fnav-btn {
+  position: relative;
+  height: 44px;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ink-soft);
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.25px;
+  background: transparent;
+  transition: transform 0.14s ease, background 0.22s ease, color 0.20s ease, box-shadow 0.22s ease;
+}
+.acc-fnav-btn:active { transform: scale(0.94); }
+.acc-fnav-btn.is-active {
+  background: linear-gradient(145deg, #229E5A 0%, #14703D 100%);
+  color: #FAF6ED;
+  box-shadow: 0 8px 18px -6px rgba(20, 112, 61, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+.acc-fnav-badge {
+  position: absolute;
+  top: 4px;
+  right: 14%;
+  font-style: normal;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--brass);
+  color: #FFFFFF;
+  font-size: 8.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.acc-fnav-btn.is-active .acc-fnav-badge {
+  background: #FAF6ED;
+  color: #14703D;
+}
+
+/* ---- 4. PRANA POINTS LOYALTY WALLET CARD ---- */
+.acc-loyalty-card {
+  padding: 14px 14px 13px 14px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #1A2A1E 0%, #101A13 100%);
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  box-shadow: 0 16px 32px -14px rgba(16, 26, 19, 0.55), inset 0 1px 0 rgba(255, 248, 232, 0.14);
+  color: #FAF6ED;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.acc-loy-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.acc-loy-kicker {
+  display: block;
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: #D2AE68;
+}
+.acc-loy-pts-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+}
+.acc-loy-pts-row strong {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: #FFFDF8;
+  font-variant-numeric: tabular-nums;
+}
+.acc-loy-pts-row span {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(250, 246, 237, 0.78);
+}
+.acc-loy-tier-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(197, 160, 89, 0.18);
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  color: #E8C988;
+  white-space: nowrap;
+}
+.acc-loy-prog-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.acc-loy-prog-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 250, 240, 0.14);
+  overflow: hidden;
+}
+.acc-loy-prog-track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #D2AE68 0%, #24B464 100%);
+  transition: width 0.5s var(--ease-silk);
+}
+.acc-loy-prog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: rgba(250, 246, 237, 0.76);
+}
+.acc-loy-prog-meta strong { color: #E8C988; }
+
+.acc-loy-voucher-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.acc-voucher-pill {
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 250, 240, 0.10);
+  border: 1px dashed rgba(210, 174, 104, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+.acc-voucher-pill strong {
+  font-family: 'Courier New', monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.8px;
+  color: #FFE4A8;
+}
+.acc-voucher-apply {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #229E5A;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.acc-loy-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acc-loy-cta {
+  flex: 1;
+  height: 38px !important;
+  font-size: 11.5px !important;
+}
+.acc-loy-ghost-pill {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 250, 240, 0.26);
+  color: #FAF6ED;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.acc-earn-guide {
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 250, 240, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  color: rgba(250, 246, 237, 0.84);
+}
+.acc-earn-guide > div {
+  display: flex;
+  justify-content: space-between;
+}
+.acc-earn-guide strong { color: #8CE6B0; }
+
+/* ---- 5. DYNAMIC FILLING CATEGORY WARDROBE ICONS (Unfilled Outline -> Fills When Purchased!) ---- */
+.acc-cat-icon-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.acc-cico-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border-radius: 16px;
+  transition: transform 0.14s ease;
+}
+.acc-cico-btn:active { transform: scale(0.93); }
+.acc-cico-ring {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed rgba(56, 42, 26, 0.30);
+  background: rgba(255, 253, 249, 0.34);
+  color: var(--ink-muted);
+  transition: background 0.30s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.28s ease;
+}
+.acc-cico-lbl {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--ink-muted);
+}
+.acc-cico-cnt {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #FAF6ED;
+  color: #1A281C;
+  border: 1.5px solid #1A281C;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+
+/* Filled Vibrant Botanical States once Customer Purchases in that Category! */
+.acc-cico-btn.is-filled .acc-cico-lbl { color: var(--ink); }
+.acc-cico-btn.is-filled.is-men .acc-cico-ring {
+  border-style: solid;
+  border-color: transparent;
+  background: linear-gradient(145deg, #2D5A3E 0%, #193824 100%);
+  color: #FAF6ED;
+  box-shadow: 0 10px 20px -7px rgba(25, 56, 36, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.acc-cico-btn.is-filled.is-women .acc-cico-ring {
+  border-style: solid;
+  border-color: transparent;
+  background: linear-gradient(145deg, #B56256 0%, #833B32 100%);
+  color: #FAF6ED;
+  box-shadow: 0 10px 20px -7px rgba(131, 59, 50, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.acc-cico-btn.is-filled.is-kids .acc-cico-ring {
+  border-style: solid;
+  border-color: transparent;
+  background: linear-gradient(145deg, #C79234 0%, #94661B 100%);
+  color: #FAF6ED;
+  box-shadow: 0 10px 20px -7px rgba(148, 102, 27, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.acc-cico-btn.is-filled.is-health .acc-cico-ring {
+  border-style: solid;
+  border-color: transparent;
+  background: linear-gradient(145deg, #229E5A 0%, #14703D 100%);
+  color: #FAF6ED;
+  box-shadow: 0 10px 20px -7px rgba(20, 112, 61, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.acc-cico-btn.is-selected .acc-cico-ring {
+  box-shadow: 0 0 0 3px rgba(34, 158, 90, 0.30), 0 10px 22px -6px rgba(20, 40, 26, 0.45) !important;
+}
+
+.acc-sec-link {
+  font-size: 11px;
+  font-weight: 800;
+  color: #14703D;
+}
+
+/* Auto-Appearing Purchased Products Grid */
+.acc-purchased-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.acc-pgrid-card {
+  padding: 9px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.70);
+  border: 1px solid rgba(56, 42, 26, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.acc-pgrid-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acc-pgrid-top img {
+  width: 40px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--paper-deep);
+  flex-shrink: 0;
+}
+.acc-pgrid-meta { flex: 1; min-width: 0; }
+.acc-pgrid-meta strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 12.2px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.acc-pgrid-meta small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #14703D;
+}
+.acc-pgrid-btn {
+  height: 30px !important;
+  padding: 0 10px !important;
+  font-size: 10.5px !important;
+  width: 100%;
+}
+
+/* ---- 6. ORDER DETAIL VISUAL CHART & REVIEW BUTTON ON DELIVERED ITEMS ---- */
+.acc-chart-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  padding: 8px 4px 4px 4px;
+}
+.acc-chart-line {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  height: 2.5px;
+  background: rgba(56, 42, 26, 0.16);
+  border-radius: 99px;
+  z-index: 0;
+}
+.acc-chart-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #229E5A 0%, #14703D 100%);
+  border-radius: 99px;
+}
+.acc-chart-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.acc-chart-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #EFE7D8;
+  border: 1.5px solid rgba(56, 42, 26, 0.28);
+  color: transparent;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.acc-chart-node.is-done .acc-chart-dot {
+  background: #14703D;
+  border-color: #14703D;
+  color: #FFFFFF;
+}
+.acc-chart-node span {
+  font-size: 8.5px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+.acc-chart-node.is-done span { color: var(--forest-deep); }
+
+.acc-item-rev-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #229E5A 0%, #14703D 100%);
+  color: #FFFFFF;
+  font-size: 9.8px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 5px 12px -4px rgba(20, 112, 61, 0.45);
+}
+.acc-item-rev-done {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #14703D;
+  background: rgba(34, 158, 90, 0.12);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.acc-prof-bonus-note {
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(34, 158, 90, 0.10);
+  border: 1px solid rgba(34, 158, 90, 0.28);
+  font-size: 11.5px;
+  color: var(--forest-deep);
+  text-align: center;
+}
+
+/* ---- 7. TAP-TAP + VOICE MIC + PHOTO REVIEW MODAL ---- */
+.acc-review-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border-radius: 20px;
+  background: var(--day-paper, #EFE6D4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  animation: dtChkInlineIn 0.24s var(--ease-silk);
+}
+.acc-rev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--rule);
+}
+.acc-rev-prod {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.acc-rev-prod img {
+  width: 38px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--paper-deep);
+  flex-shrink: 0;
+}
+.acc-rev-prod strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acc-rev-prod small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #14703D;
+}
+.acc-rev-body {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 2px 2px 8px 2px;
+}
+.acc-rev-lbl {
+  display: block;
+  font-size: 9.2px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin-bottom: 5px;
+}
+.acc-rev-stars-box {
+  text-align: center;
+  padding: 6px 0;
+}
+.acc-rev-star-row {
+  display: inline-flex;
+  gap: 8px;
+}
+.acc-star-btn {
+  font-size: 32px;
+  line-height: 1;
+  color: rgba(56, 42, 26, 0.22);
+  transition: transform 0.14s ease, color 0.16s ease;
+}
+.acc-star-btn.is-lit { color: #C98B2A; }
+.acc-star-btn:active { transform: scale(1.22); }
+
+.acc-rev-params-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.acc-rparam-pill {
+  padding: 7px 3px;
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.68);
+  border: 1px solid rgba(56, 42, 26, 0.20);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.acc-rparam-pill span { font-size: 9px; font-weight: 700; color: var(--ink-soft); }
+.acc-rparam-pill strong { font-size: 11.5px; font-weight: 800; color: #C98B2A; }
+
+.acc-rev-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.acc-rtag-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 42, 26, 0.24);
+  background: rgba(255, 253, 249, 0.56);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.acc-rtag-btn.is-on {
+  background: #14703D;
+  border-color: #14703D;
+  color: #FFFFFF;
+}
+
+.acc-rev-voice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.acc-rev-voice-head .acc-rev-lbl { margin-bottom: 0; }
+.acc-voice-mic-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #2D2620 0%, #181310 100%);
+  color: #FAF6ED;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  box-shadow: 0 6px 14px -5px rgba(24, 19, 16, 0.45);
+}
+.acc-voice-mic-btn.is-listening {
+  background: linear-gradient(145deg, #D93829 0%, #A61F14 100%);
+  animation: dtWaPulse 1.1s ease-in-out infinite;
+}
+.acc-rev-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.2px solid rgba(56, 42, 26, 0.26);
+  background: rgba(255, 253, 249, 0.76);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.45;
+  outline: none;
+  resize: none;
+}
+.acc-rev-textarea:focus { border-color: #14703D; }
+
+.acc-rev-photo-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.acc-photo-add-btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1.2px dashed rgba(45, 64, 48, 0.48);
+  background: rgba(255, 253, 249, 0.52);
+  color: var(--forest-deep);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.acc-rev-photo-previews {
+  display: inline-flex;
+  gap: 7px;
+}
+.acc-rphoto-thumb {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 42, 26, 0.22);
+}
+.acc-rphoto-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.acc-rphoto-thumb button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+  color: #FFFFFF;
+  font-size: 11px;
+  line-height: 1;
+}
+.acc-rev-foot {
+  flex: 0 0 auto;
+  padding-top: 6px;
+  border-top: 1px dashed var(--rule);
+}
