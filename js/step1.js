@@ -5105,9 +5105,9 @@
     });
 
     // Account login & profile submit handled by js/customer-auth.js (DT_AUTH)
-    dom.accountTrackBtn.addEventListener("click", function () { openInfoSheet("track"); });
-    dom.accountBagBtn.addEventListener("click", openCartDrawer);
-    dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
+    if (dom.accountTrackBtn) dom.accountTrackBtn.addEventListener("click", function () { openInfoSheet("track"); });
+    if (dom.accountBagBtn) dom.accountBagBtn.addEventListener("click", openCartDrawer);
+    if (dom.accountFaqBtn) dom.accountFaqBtn.addEventListener("click", function () { openInfoSheet("faq"); });
 
     // Grid & List Captions
     dom.gridCaptionTitleBtn.addEventListener("click", function () {

@@ -1,10 +1,13 @@
 /**
- * Dharatatva v46 — Customer Auth, Account Hub & Checkout Saved-Address Slider
- * - Reverse WhatsApp Verification (₹0 Cost + 24-Hr Free Meta Session)
- * - Google Identity Services 1-Tap Sign-In (₹0 Cost)
- * - Email OTP with Namaste Greeting (Brevo / Resend Free Tier)
- * - 3-Tab Account Hub (Live Orders + Reorder · Multiple Addresses · Profile)
- * - Checkout Bill-Style Saved Address Slider + Returning-User Inline Unlock + Pincode Auto-City/State
+ * Dharatatva v48 — Direct 1-Tap Google Popup, Unified Pills, App-Style Customer Sanctuary & Checkout Slider
+ * - Direct Google OAuth2 Popup on Tap 1 (ZERO second Google button, ZERO odd fallback text!)
+ * - Glitch-free attractive Email OTP Card
+ * - Reverse WhatsApp Verification (365-day session + ?wa_auth= cross-tab magic return)
+ * - Full App-Style Customer Sanctuary:
+ *     * Home Dashboard (KPIs, Active Delivery Tracker, Men/Women/Kids/Health Breakdown, Regular Rituals Reorder)
+ *     * Searchable Orders Tab (Category filter chips, item thumbnails, Track / Reorder / Receipt / WhatsApp Help)
+ *     * Saved Addresses Book (Auto Pincode -> City/State) & Profile Editor
+ * - Checkout Bill-Style Saved Address Slider + Returning-User Inline Unlock
  */
 (function () {
   "use strict";
@@ -17,7 +20,10 @@
     account: null,
     addresses: [],
     orders: [],
-    activeTab: "orders",
+    activeTab: "home",
+    ordCatFilter: "all",
+    ordSearchQuery: "",
+    activeReceiptId: "",
     addrLabel: "Home",
     chkSaveLabel: "Home",
     selectedChkAddrId: "",
@@ -30,9 +36,10 @@
     resendTimer: null,
     waPollTimer: null,
     waPollToken: "",
-    waPollContext: "drawer", // drawer | checkout
+    waPollContext: "drawer",
     gsiLoaded: false,
-    gsiPendingCallback: null,
+    googleTokenClient: null,
+    googleClientIdBound: "",
     lastPinLookedUp: ""
   };
 
@@ -56,7 +63,6 @@
       return { ok: r.ok, status: r.status, d: d };
     });
   }
-
   function cleanEmail(v) {
     var e = String(v || "").trim().toLowerCase();
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : "";
@@ -116,6 +122,11 @@
     var userBtn = $("userToggleBtn");
     if (userBtn) userBtn.classList.toggle("is-logged-in", auth.loggedIn);
 
+    var panel = $("userMenuPanel");
+    if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
+    if ($("accRefreshBtn")) $("accRefreshBtn").hidden = !auth.loggedIn;
+    if ($("userTopKicker")) $("userTopKicker").textContent = auth.loggedIn ? "MY SANCTUARY" : "YOUR ACCOUNT";
+
     var topAv = $("userTopAvatar");
     if (topAv) {
       if (auth.loggedIn && auth.account) {
@@ -148,7 +159,7 @@
     renderCheckoutAddressArea();
   }
 
-  /* ==================== 1. SESSION CHECK & PINCODE AUTO-CITY/STATE ==================== */
+  /* ==================== 1. SESSION CHECK, MAGIC WA RETURN & PINCODE LOOKUP ==================== */
   function hydrateCachedAuthForZeroFlicker() {
     try {
       var raw = localStorage.getItem("dt_auth_cache");
@@ -170,7 +181,6 @@
       var waToken = (params.get("wa_auth") || "").trim();
       if (!waToken) return false;
 
-      // Clean ?wa_auth from address bar immediately so bookmarking/sharing stays clean
       params.delete("wa_auth");
       var cleanUrl = window.location.pathname + (params.toString() ? ("?" + params.toString()) : "") + (window.location.hash || "");
       try { window.history.replaceState(null, "", cleanUrl); } catch (e) {}
@@ -228,14 +238,19 @@
       .catch(function () {});
   }
 
-  /* ==================== 2. GOOGLE 1-TAP SIGN-IN (₹0 COST) ==================== */
+  /* ==================== 2. DIRECT 1-TAP GOOGLE POPUP (ZERO SECOND BUTTON!) ==================== */
+  function getGoogleClientId() {
+    var settings = bridge().getSettings ? bridge().getSettings() : {};
+    return String(settings.google_client_id || "").trim();
+  }
+
   function ensureGsiScript(cb) {
-    if (window.google && window.google.accounts && window.google.accounts.id) {
-      cb(true);
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+      if (cb) cb(true);
       return;
     }
     if (auth.gsiLoaded) {
-      setTimeout(function () { cb(Boolean(window.google && window.google.accounts)); }, 450);
+      if (cb) setTimeout(function () { cb(Boolean(window.google && window.google.accounts && window.google.accounts.oauth2)); }, 350);
       return;
     }
     auth.gsiLoaded = true;
@@ -243,77 +258,112 @@
     s.src = "https://accounts.google.com/gsi/client";
     s.async = true;
     s.defer = true;
-    s.onload = function () { cb(true); };
-    s.onerror = function () { cb(false); };
+    s.onload = function () {
+      prepareGoogleTokenClient();
+      if (cb) cb(true);
+    };
+    s.onerror = function () { if (cb) cb(false); };
     document.head.appendChild(s);
   }
 
-  function handleGoogleCredential(response) {
-    if (!response || !response.credential) return;
+  function exchangeGoogleToken(payloadObj) {
     var hintPhone = cleanPhone(($("authPhoneInput") && $("authPhoneInput").value) || ($("chkPhone") && $("chkPhone").value) || "");
-    setAuthMsg("Verifying Google account...", false);
+    payloadObj.phone = hintPhone;
+    setAuthMsg("Signing you in with Google...", false);
+
     fetch("/api/auth/google", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ credential: response.credential, phone: hintPhone })
+      body: JSON.stringify(payloadObj)
     })
       .then(parseJsonRes)
       .then(function (res) {
         if (!res.ok || !res.d || !res.d.ok) {
-          throw new Error((res.d && res.d.error) || "Google sign-in failed.");
+          throw new Error((res.d && res.d.error) || "Google sign-in could not be verified.");
         }
         setAuthMsg("", false);
         applySessionData(res.d.account, res.d.addresses || []);
-        toast("Namaste, " + ((res.d.account && res.d.account.name) || "Welcome") + "!");
+        var nm = res.d.account && res.d.account.name ? res.d.account.name.split(/\s+/)[0] : "Guest";
+        toast("Namasté, " + nm + "!");
         fetchAccountOrders();
       })
       .catch(function (err) {
-        setAuthMsg(err.message || "Google sign-in failed.", true);
-        toast(err.message || "Google sign-in failed.");
+        setAuthMsg(err.message || "Google sign-in failed. Please try again.", true);
       });
+  }
+
+  function prepareGoogleTokenClient() {
+    var clientId = getGoogleClientId();
+    if (!clientId || !window.google || !window.google.accounts || !window.google.accounts.oauth2) return null;
+    if (auth.googleTokenClient && auth.googleClientIdBound === clientId) return auth.googleTokenClient;
+
+    auth.googleClientIdBound = clientId;
+    auth.googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: "openid email profile",
+      callback: function (resp) {
+        var gBtn = $("authGoogleBtn");
+        if (gBtn) gBtn.disabled = false;
+        if (!resp || resp.error || !resp.access_token) {
+          if (resp && resp.error && resp.error !== "popup_closed_by_user" && resp.error !== "access_denied") {
+            setAuthMsg("Google sign-in was cancelled. Please try again.", true);
+          } else {
+            setAuthMsg("", false);
+          }
+          return;
+        }
+        exchangeGoogleToken({ access_token: resp.access_token });
+      },
+      error_callback: function () {
+        var gBtn = $("authGoogleBtn");
+        if (gBtn) gBtn.disabled = false;
+        setAuthMsg("", false);
+      }
+    });
+    return auth.googleTokenClient;
   }
 
   function startGoogleLogin() {
-    var settings = bridge().getSettings ? bridge().getSettings() : {};
-    var clientId = String(settings.google_client_id || "").trim();
+    var clientId = getGoogleClientId();
     if (!clientId) {
-      setAuthMsg("Google Sign-In is almost ready — add your Google Client ID in Admin -> Store Profile.", true);
+      setAuthMsg("Google Sign-In is not configured yet in Admin Store Profile.", true);
       return;
     }
-    setAuthMsg("Opening Google Sign-In...", false);
+    setAuthMsg("", false);
+    var gBtn = $("authGoogleBtn");
+
+    var readyClient = prepareGoogleTokenClient();
+    if (readyClient) {
+      if (gBtn) gBtn.disabled = true;
+      try {
+        readyClient.requestAccessToken({ prompt: "select_account" });
+      } catch (e) {
+        if (gBtn) gBtn.disabled = false;
+        setAuthMsg("Please allow popups for Google Sign-In.", true);
+      }
+      return;
+    }
+
+    setAuthMsg("Connecting to Google...", false);
+    if (gBtn) gBtn.disabled = true;
     ensureGsiScript(function (ok) {
-      if (!ok || !window.google || !window.google.accounts || !window.google.accounts.id) {
-        setAuthMsg("Google script load nahi ho payi. Email ya WhatsApp use karein.", true);
+      if (gBtn) gBtn.disabled = false;
+      var client = ok ? prepareGoogleTokenClient() : null;
+      if (!client) {
+        setAuthMsg("Could not connect to Google. Please try Email or WhatsApp.", true);
         return;
       }
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: handleGoogleCredential,
-        ux_mode: "popup"
-      });
-      // Render official Google button fallback in slot + trigger One Tap prompt immediately
-      var slot = $("authGoogleSlot");
-      if (slot) {
-        slot.hidden = false;
-        slot.innerHTML = "";
-        try {
-          window.google.accounts.id.renderButton(slot, {
-            theme: "outline", size: "medium", shape: "pill", width: 240, text: "continue_with"
-          });
-        } catch (e) {}
-      }
+      setAuthMsg("", false);
       try {
-        window.google.accounts.id.prompt(function (notif) {
-          if (notif && (notif.isNotDisplayed() || notif.isSkippedMoment())) {
-            setAuthMsg("Neeche Google button par tap karke sign in karein.", false);
-          }
-        });
-      } catch (e) {}
+        client.requestAccessToken({ prompt: "select_account" });
+      } catch (e) {
+        setAuthMsg("Please tap Google once more to open sign-in.", false);
+      }
     });
   }
 
-  /* ==================== 3. REVERSE WHATSAPP OTP / 24-HR FREE WINDOW ==================== */
+  /* ==================== 3. REVERSE WHATSAPP OTP ==================== */
   function startReverseWhatsApp(phoneRaw, context) {
     var phone = cleanPhone(phoneRaw);
     stopWaPoll();
@@ -324,7 +374,6 @@
     var waBtnOrig = waBtnEl ? waBtnEl.innerHTML : "";
     if (waBtnEl) { waBtnEl.disabled = true; waBtnEl.textContent = "Opening..."; }
 
-    // Synchronously pre-open tab inside click gesture so mobile & desktop browsers never block WhatsApp launch!
     var waWin = null;
     try { waWin = window.open("about:blank", "_blank"); } catch (e) { waWin = null; }
 
@@ -345,10 +394,6 @@
         auth.pendingOtpChannel = "whatsapp";
         auth.pendingOtpIdentifier = phone || d.phone || "";
 
-        // Collapse Email bar if open
-        if ($("authAltRow")) $("authAltRow").classList.remove("is-email-open");
-        if ($("authEmailExpand")) $("authEmailExpand").hidden = true;
-
         if (context === "checkout") {
           $("chkUnlockVerifyWrap").hidden = false;
           $("chkUnlockWaRow").hidden = false;
@@ -357,6 +402,7 @@
           $("chkUnlockWaCode").textContent = keyText;
           $("chkUnlockWaLink").href = d.wa_url;
         } else {
+          setEmailCardOpen(false);
           $("authWaVerifyBox").hidden = false;
           $("authOtpBox").hidden = true;
           $("authWaCodeVal").textContent = keyText;
@@ -364,12 +410,10 @@
           $("authWaStatusTxt").textContent = "Waiting for WhatsApp Confirmation...";
         }
 
-        // Redirect pre-opened tab straight to WhatsApp with luxury pre-filled English message!
         if (waWin && !waWin.closed) {
           try { waWin.location.href = d.wa_url; } catch (e) {}
         }
 
-        // Poll every 2s (up to 3 minutes) for instant automatic Sanctuary unlock!
         var tries = 0;
         auth.waPollTimer = setInterval(function () {
           tries += 1;
@@ -400,7 +444,25 @@
       });
   }
 
-  /* ==================== 4. EMAIL OTP (CRISP NAMASTE EMAIL) & 4-BOX OTP VERIFY ==================== */
+  /* ==================== 4. ATTRACTIVE EMAIL OTP FLOW ==================== */
+  function setEmailCardOpen(open) {
+    var altRow = $("authAltRow");
+    var emailCard = $("authEmailExpand");
+    var toggleBtn = $("authEmailToggleBtn");
+    if (altRow) altRow.hidden = Boolean(open);
+    if (emailCard) emailCard.hidden = !open;
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(Boolean(open)));
+    if (open) {
+      stopWaPoll();
+      if ($("authWaVerifyBox")) $("authWaVerifyBox").hidden = true;
+      setAuthMsg("", false);
+      if ($("authEmailInput")) setTimeout(function () { $("authEmailInput").focus(); }, 60);
+    } else {
+      if ($("authOtpBox")) $("authOtpBox").hidden = true;
+      setAuthMsg("", false);
+    }
+  }
+
   function startResendCountdown() {
     clearInterval(auth.resendTimer);
     auth.resendLeft = 45;
@@ -438,8 +500,8 @@
     var email = cleanEmail(emailRaw);
     var phone = cleanPhone(phoneHint);
     if (!email && !phone) {
-      if (context === "drawer") setAuthMsg("Valid email address daalein.", true);
-      else toast("Valid email address daalein.");
+      if (context === "drawer") setAuthMsg("Please enter a valid email address.", true);
+      else toast("Please enter a valid email address.");
       return;
     }
     if (context === "drawer") setAuthMsg("", false);
@@ -455,7 +517,7 @@
       .then(parseJsonRes)
       .then(function (res) {
         if (!res.ok || !res.d || !res.d.ok) {
-          throw new Error((res.d && res.d.error) || "OTP bhejne mein dikkat aayi.");
+          throw new Error((res.d && res.d.error) || "Unable to send OTP right now.");
         }
         var d = res.d;
         auth.pendingOtpChannel = "email";
@@ -466,27 +528,26 @@
           $("chkUnlockWaRow").hidden = true;
           $("chkUnlockOtpRow").hidden = false;
           $("chkUnlockHint").textContent = d.provider_missing
-            ? (d.message || "Email API key setup pending.")
+            ? (d.message || "Email service not configured.")
             : ("4-digit OTP sent to " + (auth.chkIdentityInfo && auth.chkIdentityInfo.maskedEmail ? auth.chkIdentityInfo.maskedEmail : "your email"));
-          if (d.demo_otp) $("chkUnlockOtpInput").value = d.demo_otp;
-          else $("chkUnlockOtpInput").value = "";
+          $("chkUnlockOtpInput").value = d.demo_otp || "";
           $("chkUnlockOtpInput").focus();
         } else {
           $("authWaVerifyBox").hidden = true;
           if (d.provider_missing && !d.demo_otp) {
             $("authOtpBox").hidden = true;
-            setAuthMsg("Email OTP is almost ready — add BREVO_API_KEY & EMAIL_FROM in Cloudflare settings.", true);
+            setAuthMsg("Email OTP is not configured yet in Cloudflare.", true);
             return;
           }
           $("authOtpBox").hidden = false;
-          $("authOtpTargetTxt").textContent = "Verification key sent to " + (d.email || email);
+          $("authOtpTargetTxt").textContent = "Code sent to " + (d.email || email);
           clearOtpInputs();
           if (d.demo_otp) {
             var ds = String(d.demo_otp).split("");
             document.querySelectorAll("#authOtpDigits .dt-otp-digit").forEach(function (inp, i) { inp.value = ds[i] || ""; });
             setAuthMsg(d.message || "", false);
           } else {
-            toast("Verification key sent to your email.");
+            toast("4-digit sign-in code sent to your email.");
           }
           startResendCountdown();
         }
@@ -496,15 +557,15 @@
         else toast(err.message || "Email OTP error.");
       })
       .finally(function () {
-        if (sendBtn && context === "drawer") { sendBtn.disabled = false; sendBtn.textContent = "Send OTP"; }
+        if (sendBtn && context === "drawer") { sendBtn.disabled = false; sendBtn.textContent = "Send OTP →"; }
       });
   }
 
   function submitVerifyOtp(codeRaw, context) {
     var code = String(codeRaw || "").replace(/\D/g, "").slice(0, 4);
     if (code.length !== 4) {
-      if (context === "drawer") setAuthMsg("4-digit OTP code daalein.", true);
-      else toast("4-digit OTP code daalein.");
+      if (context === "drawer") setAuthMsg("Please enter the 4-digit code.", true);
+      else toast("Please enter the 4-digit code.");
       return;
     }
     var body = {
@@ -528,12 +589,13 @@
       .then(parseJsonRes)
       .then(function (res) {
         if (!res.ok || !res.d || !res.d.ok) {
-          throw new Error((res.d && res.d.error) || "Invalid OTP.");
+          throw new Error((res.d && res.d.error) || "Invalid verification code.");
         }
         stopWaPoll();
         setAuthMsg("", false);
         $("authOtpBox").hidden = true;
         $("authWaVerifyBox").hidden = true;
+        setEmailCardOpen(false);
         applySessionData(res.d.account, res.d.addresses || []);
         toast("Namasté! Sanctuary Unlocked");
         fetchAccountOrders();
@@ -547,7 +609,69 @@
       });
   }
 
-  /* ==================== 5. LOGGED-IN 3-TAB ACCOUNT HUB ==================== */
+  /* ==================== 5. FULL APP-STYLE CUSTOMER SANCTUARY ENGINE ==================== */
+  function resolveItemMeta(it) {
+    var catalog = bridge().getProducts ? bridge().getProducts() : [];
+    var prod = catalog.find(function (p) {
+      return (it.product_id && p.id === it.product_id) ||
+        (it.product_name && String(p.name || "").toLowerCase() === String(it.product_name || "").toLowerCase());
+    });
+    var cat = (it.category_id || (prod && prod.category) || "").toLowerCase();
+    if (!cat) {
+      var nm = String(it.product_name || "").toLowerCase();
+      if (nm.indexOf("kid") !== -1 || nm.indexOf("baby") !== -1) cat = "kids";
+      else if (nm.indexOf("churna") !== -1 || nm.indexOf("granule") !== -1 || nm.indexOf("herb-o") !== -1 || nm.indexOf("health") !== -1 || nm.indexOf("drop") !== -1) cat = "health";
+      else if (nm.indexOf("saffron") !== -1 || nm.indexOf("kumkum") !== -1 || nm.indexOf("rose") !== -1 || nm.indexOf("women") !== -1 || nm.indexOf("ubtan") !== -1) cat = "women";
+      else cat = "men";
+    }
+    var img = it.image || (prod && prod.image) || "assets/logo.svg";
+    return { cat: cat, image: img, prod: prod || null };
+  }
+
+  function getActiveOrdersList() {
+    var st = bridge().getState ? bridge().getState() : { myOrders: [] };
+    return auth.orders.length ? auth.orders : (st.myOrders || []);
+  }
+
+  function openWaSupportForOrder(ord) {
+    var settings = bridge().getSettings ? bridge().getSettings() : {};
+    var waNum = String(settings.whatsapp_phone || "919800000000").replace(/\D/g, "");
+    var nm = (auth.account && auth.account.name) || "";
+    var msg = ord
+      ? ("Namasté Dharatatva! I need quick assistance with my order #" + ord.id + " (" + fmtPrice(ord.total_amount || ord.total) + ").")
+      : ("Namasté Dharatatva! " + (nm ? ("This is " + nm + ". ") : "") + "I need assistance with my Ayurvedic care order.");
+    window.open("https://wa.me/" + waNum + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+  }
+
+  function reorderSingleItem(it) {
+    var meta = resolveItemMeta(it);
+    if (meta.prod && bridge().addToCart) {
+      bridge().addToCart(meta.prod, it.variant_label || meta.prod.sizeLabel, it.unit_price || meta.prod.price, 1, { openDrawer: false });
+      toast((it.product_name || meta.prod.name) + " added to bag!");
+      return true;
+    }
+    toast("Product currently unavailable in catalog.");
+    return false;
+  }
+
+  function reorderFullOrder(o) {
+    var added = 0;
+    (o.items || []).forEach(function (it) {
+      var meta = resolveItemMeta(it);
+      if (meta.prod && bridge().addToCart) {
+        bridge().addToCart(meta.prod, it.variant_label || meta.prod.sizeLabel, it.unit_price || meta.prod.price, it.qty || 1, { openDrawer: false });
+        added += 1;
+      }
+    });
+    if (added > 0 && bridge().openCartDrawer) {
+      if (bridge().closeUserMenu) bridge().closeUserMenu();
+      bridge().openCartDrawer();
+      toast("Added " + added + " item(s) to bag!");
+    } else {
+      toast("Items from this order are unavailable right now.");
+    }
+  }
+
   function setAccountTab(tab) {
     auth.activeTab = tab;
     document.querySelectorAll("#accTabsBar [data-acc-tab]").forEach(function (b) {
@@ -555,40 +679,266 @@
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", String(on));
     });
-    $("accPanelOrders").hidden = tab !== "orders";
-    $("accPanelAddresses").hidden = tab !== "addresses";
-    $("accPanelProfile").hidden = tab !== "profile";
-    if (tab === "orders") fetchAccountOrders();
+    if ($("accPanelHome")) $("accPanelHome").hidden = tab !== "home";
+    if ($("accPanelOrders")) $("accPanelOrders").hidden = tab !== "orders";
+    if ($("accPanelAddresses")) $("accPanelAddresses").hidden = tab !== "addresses";
+    if ($("accPanelProfile")) $("accPanelProfile").hidden = tab !== "profile";
+    if ($("accAppScroll")) $("accAppScroll").scrollTop = 0;
+
+    if (tab === "home") renderAccountDashboard();
+    else if (tab === "orders") renderAccountOrders();
+    else if (tab === "addresses") renderAccountAddresses();
   }
 
-  function fetchAccountOrders() {
+  function fetchAccountOrders(showSpin) {
     if (!auth.loggedIn) return;
+    var rBtn = $("accRefreshBtn");
+    if (showSpin && rBtn) rBtn.classList.add("is-spin");
+
     fetch("/api/account/orders", { credentials: "same-origin", cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (d && d.ok && Array.isArray(d.orders)) {
           auth.orders = d.orders;
+          renderAccountDashboard();
           renderAccountOrders();
         }
       })
-      .catch(function () {});
+      .catch(function () {})
+      .finally(function () {
+        if (rBtn) rBtn.classList.remove("is-spin");
+      });
+  }
+
+  /* --- TAB 1: HOME DASHBOARD (KPIs · Active Order · Men/Women/Kids/Health Breakdown · Regular Rituals) --- */
+  function renderAccountDashboard() {
+    var list = getActiveOrdersList();
+    var valid = list.filter(function (o) { return String(o.order_status || "").toLowerCase() !== "cancelled"; });
+    var totalSpent = 0;
+    var totalUnits = 0;
+
+    var catStats = {
+      men: { id: "men", label: "MEN", qty: 0, spent: 0, names: {} },
+      women: { id: "women", label: "WOMEN", qty: 0, spent: 0, names: {} },
+      kids: { id: "kids", label: "KIDS", qty: 0, spent: 0, names: {} },
+      health: { id: "health", label: "HEALTH", qty: 0, spent: 0, names: {} }
+    };
+    var regMap = {};
+
+    valid.forEach(function (o) {
+      totalSpent += Number(o.total_amount || o.total || 0);
+      (o.items || []).forEach(function (it) {
+        var q = Number(it.qty) || 1;
+        var lt = Number(it.line_total) || (Number(it.unit_price) || 0) * q;
+        var meta = resolveItemMeta(it);
+        totalUnits += q;
+        var bucket = catStats[meta.cat] || catStats.men;
+        bucket.qty += q;
+        bucket.spent += lt;
+        if (it.product_name) bucket.names[it.product_name] = (bucket.names[it.product_name] || 0) + q;
+
+        var rk = (it.product_id || it.product_name || "item") + "::" + (it.variant_label || "");
+        if (!regMap[rk]) {
+          regMap[rk] = {
+            product_id: it.product_id,
+            product_name: it.product_name,
+            variant_label: it.variant_label,
+            unit_price: it.unit_price || (meta.prod && meta.prod.price) || 0,
+            image: meta.image,
+            count: 0
+          };
+        }
+        regMap[rk].count += q;
+      });
+    });
+
+    if ($("accStatOrders")) $("accStatOrders").textContent = String(valid.length);
+    if ($("accStatSpent")) $("accStatSpent").textContent = fmtPrice(totalSpent);
+    if ($("accStatItems")) $("accStatItems").textContent = String(totalUnits);
+    if ($("accOrdTabBadge")) {
+      $("accOrdTabBadge").hidden = list.length <= 0;
+      $("accOrdTabBadge").textContent = String(list.length);
+    }
+
+    // Active Delivery Spotlight Card
+    var activeOrd = list.find(function (o) {
+      var st = String(o.order_status || "pending").toLowerCase();
+      return st === "pending" || st === "confirmed" || st === "packed" || st === "dispatched";
+    });
+    var activeBox = $("accActiveOrderCard");
+    if (activeBox) {
+      if (activeOrd) {
+        activeBox.hidden = false;
+        var steps = ["pending", "confirmed", "packed", "dispatched", "delivered"];
+        var stLow = String(activeOrd.order_status || "pending").toLowerCase();
+        var curIdx = Math.max(0, steps.indexOf(stLow));
+        var stepper = '<div class="track-stepper">' + steps.map(function (s, idx) {
+          return '<span class="track-step' + (idx <= curIdx ? ' is-done' : '') + '">' + esc(s.slice(0, 4).toUpperCase()) + '</span>';
+        }).join("") + '</div>';
+
+        activeBox.innerHTML =
+          '<div class="acc-active-top">' +
+            '<span class="acc-live-pill"><i aria-hidden="true"></i> ACTIVE ORDER · ' + esc(stLow.toUpperCase()) + '</span>' +
+            '<strong style="font-size:13px;">' + esc(fmtPrice(activeOrd.total_amount || activeOrd.total)) + '</strong>' +
+          '</div>' +
+          '<div style="font-family:var(--font-serif);font-size:14.5px;font-weight:700;color:var(--ink);">#' + esc(activeOrd.id) +
+            (activeOrd.awb_number ? (' · <span style="font-size:11px;font-family:var(--font-sans);color:var(--forest);">AWB ' + esc(activeOrd.awb_number) + '</span>') : '') +
+          '</div>' +
+          stepper +
+          '<div class="acc-ord-actions-grid" style="grid-template-columns:1fr 1fr;">' +
+            '<button type="button" class="acc-act-btn is-primary" id="accActTrackBtn">Live Track</button>' +
+            '<button type="button" class="acc-act-btn is-wa" id="accActWaBtn">WhatsApp Help</button>' +
+          '</div>';
+
+        var tb = $("accActTrackBtn");
+        if (tb) tb.addEventListener("click", function () {
+          var ph = (auth.account && auth.account.phone) || activeOrd.customer_phone || "";
+          if (bridge().openInfoSheet) bridge().openInfoSheet("track", activeOrd.id, ph);
+        });
+        var wb = $("accActWaBtn");
+        if (wb) wb.addEventListener("click", function () { openWaSupportForOrder(activeOrd); });
+      } else {
+        activeBox.hidden = true;
+      }
+    }
+
+    // 2x2 Category Purchase Breakdown (Men · Women · Kids · Health)
+    var catGrid = $("accCategoryGrid");
+    if (catGrid) {
+      catGrid.innerHTML = "";
+      ["men", "women", "kids", "health"].forEach(function (cid) {
+        var c = catStats[cid];
+        var topProd = Object.keys(c.names).sort(function (a, b) { return c.names[b] - c.names[a]; })[0] || "";
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "acc-cat-card" + (c.qty > 0 ? " has-buys" : "");
+        card.innerHTML =
+          '<div class="acc-cat-top">' +
+            '<span class="acc-cat-name"><i class="acc-cat-dot is-' + cid + '" aria-hidden="true"></i>' + esc(c.label) + '</span>' +
+            '<span class="acc-cat-arrow" aria-hidden="true">›</span>' +
+          '</div>' +
+          '<div class="acc-cat-count">' + (c.qty > 0 ? (c.qty + (c.qty === 1 ? " Item" : " Items")) : "Explore") + '</div>' +
+          '<div class="acc-cat-meta">' + (c.qty > 0 ? (esc(fmtPrice(c.spent)) + (topProd ? (" · " + esc(topProd)) : "")) : "No orders yet") + '</div>';
+
+        card.addEventListener("click", function () {
+          if (c.qty > 0) {
+            auth.ordCatFilter = cid;
+            setAccountTab("orders");
+          } else {
+            if (bridge().closeUserMenu) bridge().closeUserMenu();
+            toast("Browsing " + c.label + " collection");
+          }
+        });
+        catGrid.appendChild(card);
+      });
+    }
+
+    // Regular Rituals 1-Tap Reorder Strip
+    var regItems = Object.values(regMap).sort(function (a, b) { return b.count - a.count; }).slice(0, 6);
+    var regBlock = $("accRegularBlock");
+    var regStrip = $("accRegularStrip");
+    if (regBlock && regStrip) {
+      regBlock.hidden = !regItems.length;
+      regStrip.innerHTML = "";
+      regItems.forEach(function (ri) {
+        var rc = document.createElement("div");
+        rc.className = "acc-reg-card";
+        rc.innerHTML =
+          '<div class="acc-reg-top">' +
+            '<img src="' + esc(ri.image) + '" alt="" loading="lazy" />' +
+            '<div class="acc-reg-meta"><strong>' + esc(ri.product_name) + '</strong><small>Ordered ' + esc(ri.count) + '×</small></div>' +
+          '</div>' +
+          '<div class="acc-reg-foot">' +
+            '<span class="acc-reg-price">' + esc(fmtPrice(ri.unit_price)) + '</span>' +
+            '<button type="button" class="acc-reg-add">+ Bag</button>' +
+          '</div>';
+        rc.querySelector(".acc-reg-add").addEventListener("click", function () { reorderSingleItem(ri); });
+        regStrip.appendChild(rc);
+      });
+    }
+
+    if ($("accFirstOrderCta")) {
+      $("accFirstOrderCta").hidden = valid.length > 0;
+    }
+  }
+
+  /* --- TAB 2: SEARCHABLE ORDERS + CATEGORY FILTER + ACTION BUTTONS + IN-APP RECEIPT --- */
+  function renderReceiptPreview(orderObj) {
+    var box = $("accReceiptView");
+    if (!box) return;
+    if (!orderObj) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var itemsHtml = (orderObj.items || []).map(function (it) {
+      return '<div class="acc-rec-line"><span>' + esc(it.product_name) + ' (' + esc(it.variant_label) + ') ×' + esc(it.qty) + '</span><strong>' + esc(fmtPrice(it.line_total || (it.unit_price * it.qty))) + '</strong></div>';
+    }).join("");
+    var addr = [orderObj.address_line, orderObj.city, orderObj.pincode].filter(Boolean).join(", ");
+    box.innerHTML =
+      '<div class="acc-rec-head">' +
+        '<strong>Digital Receipt · #' + esc(orderObj.id) + '</strong>' +
+        '<button type="button" class="auth-mini-x" id="accRecCloseBtn" aria-label="Close receipt">×</button>' +
+      '</div>' +
+      itemsHtml +
+      (Number(orderObj.discount) > 0 ? '<div class="acc-rec-line" style="color:var(--forest);"><span>Discount</span><span>-' + esc(fmtPrice(orderObj.discount)) + '</span></div>' : '') +
+      '<div class="acc-rec-line"><span>Shipping</span><span>' + (Number(orderObj.shipping_fee) > 0 ? esc(fmtPrice(orderObj.shipping_fee)) : 'FREE') + '</span></div>' +
+      '<div class="acc-rec-line acc-rec-total"><span>Total (' + esc(orderObj.payment_mode || "UPI") + ')</span><span>' + esc(fmtPrice(orderObj.total_amount || orderObj.total)) + '</span></div>' +
+      (addr ? '<div style="font-size:11px;color:var(--ink-muted);padding-top:2px;">Deliver to: ' + esc(addr) + '</div>' : '');
+
+    var cb = $("accRecCloseBtn");
+    if (cb) cb.addEventListener("click", function () { auth.activeReceiptId = ""; renderReceiptPreview(null); });
   }
 
   function renderAccountOrders() {
     var wrap = $("accountOrdersList");
     if (!wrap) return;
-    var st = bridge().getState ? bridge().getState() : { myOrders: [] };
-    var list = auth.orders.length ? auth.orders : (st.myOrders || []);
+    var allOrders = getActiveOrdersList();
 
-    if (!list.length) {
-      wrap.innerHTML = '<div class="acc-empty-box">No orders placed yet. Your fresh Ayurvedic orders will appear here with live tracking.</div>';
+    // Update category filter chip active states & counts
+    var catCounts = { all: allOrders.length, men: 0, women: 0, kids: 0, health: 0 };
+    allOrders.forEach(function (o) {
+      var seen = {};
+      (o.items || []).forEach(function (it) {
+        var cid = resolveItemMeta(it).cat;
+        if (catCounts[cid] !== undefined && !seen[cid]) { catCounts[cid] += 1; seen[cid] = true; }
+      });
+    });
+    var chipLabels = { all: "All", men: "Men", women: "Women", kids: "Kids", health: "Health" };
+    document.querySelectorAll("#accOrdCatChips [data-ocat]").forEach(function (b) {
+      var k = b.getAttribute("data-ocat");
+      b.classList.toggle("is-active", k === auth.ordCatFilter);
+      b.textContent = chipLabels[k] + (catCounts[k] > 0 ? (" (" + catCounts[k] + ")") : "");
+    });
+
+    var q = String(auth.ordSearchQuery || "").trim().toLowerCase();
+    var filtered = allOrders.filter(function (o) {
+      var items = o.items || [];
+      if (auth.ordCatFilter !== "all") {
+        var hasCat = items.some(function (it) { return resolveItemMeta(it).cat === auth.ordCatFilter; });
+        if (!hasCat) return false;
+      }
+      if (q) {
+        var itemStr = items.map(function (it) { return (it.product_name || "") + " " + resolveItemMeta(it).cat; }).join(" ");
+        var hay = (o.id + " " + (o.order_status || "") + " " + (o.city || "") + " " + (o.awb_number || "") + " " + itemStr + " " + (o.itemsText || "")).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (auth.activeReceiptId) {
+      var recOrd = allOrders.find(function (x) { return x.id === auth.activeReceiptId; });
+      renderReceiptPreview(recOrd || null);
+    } else {
+      renderReceiptPreview(null);
+    }
+
+    if (!filtered.length) {
+      wrap.innerHTML = '<div class="acc-empty-box">' + (allOrders.length ? "No orders match this search or category." : "No orders placed yet. Your fresh Ayurvedic orders will appear here.") + '</div>';
       return;
     }
 
     var steps = ["pending", "confirmed", "packed", "dispatched", "delivered"];
     wrap.innerHTML = "";
 
-    list.forEach(function (o) {
+    filtered.forEach(function (o) {
       var status = (o.order_status || "pending").toLowerCase();
       var curIdx = Math.max(0, steps.indexOf(status));
       var stepper = status === "cancelled"
@@ -597,27 +947,54 @@
             return '<span class="track-step' + (idx <= curIdx ? ' is-done' : '') + '">' + esc(s.slice(0, 4).toUpperCase()) + '</span>';
           }).join("") + '</div>';
 
-      var itemsLine = Array.isArray(o.items) && o.items.length
-        ? o.items.map(function (it) { return esc(it.product_name) + ' (' + esc(it.variant_label) + ') ×' + esc(it.qty); }).join("<br>")
-        : esc(o.itemsText || "Dharatatva Order");
-
       var card = document.createElement("div");
       card.className = "acc-ord-card";
+
+      var itemsHtml = "";
+      if (Array.isArray(o.items) && o.items.length) {
+        itemsHtml = '<div class="acc-ord-item-list">' + o.items.map(function (it, idx) {
+          var meta = resolveItemMeta(it);
+          return (
+            '<div class="acc-ord-item-row">' +
+              '<img src="' + esc(meta.image) + '" alt="" loading="lazy" />' +
+              '<div class="acc-ord-item-copy">' +
+                '<strong>' + esc(it.product_name) + '</strong>' +
+                '<div class="acc-ord-item-sub">' +
+                  '<span class="acc-mini-cat-pill">' + esc(meta.cat) + '</span>' +
+                  '<span>' + esc(it.variant_label || "") + ' ×' + esc(it.qty || 1) + ' · ' + esc(fmtPrice(it.line_total || it.unit_price)) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="acc-item-plus-btn" data-add-item-idx="' + idx + '" aria-label="Add to bag">+</button>' +
+            '</div>'
+          );
+        }).join("") + '</div>';
+      } else {
+        itemsHtml = '<div class="acc-ord-items">' + esc(o.itemsText || "Dharatatva Order") + '</div>';
+      }
+
       card.innerHTML =
         '<div class="acc-ord-top">' +
-          '<div><span class="acc-ord-id">' + esc(o.id) + '</span><span class="acc-ord-date">' + esc(String(o.created_at || o.date || "").slice(0, 16)) + '</span></div>' +
+          '<div><span class="acc-ord-id">#' + esc(o.id) + '</span><span class="acc-ord-date">' + esc(String(o.created_at || o.date || "").slice(0, 16)) + ' · ' + esc(o.payment_mode || "UPI") + '</span></div>' +
           '<div><div class="acc-ord-total">' + esc(fmtPrice(o.total_amount || o.total)) + '</div><span class="acc-ord-status">' + esc(status) + '</span></div>' +
         '</div>' +
         stepper +
-        '<div class="acc-ord-items">' + itemsLine + '</div>' +
+        itemsHtml +
         (o.awb_number
           ? '<div class="acc-ord-awb"><span>' + esc(o.courier_name || "Courier") + ' · AWB: <strong>' + esc(o.awb_number) + '</strong></span><button type="button" class="acc-mini-btn" data-copy-awb="' + esc(o.awb_number) + '">Copy</button></div>'
           : '') +
-        '<div class="acc-ord-foot">' +
-          '<button type="button" class="acc-mini-btn" data-track-oid="' + esc(o.id) + '">Track</button>' +
-          (Array.isArray(o.items) && o.items.length ? '<button type="button" class="acc-mini-btn is-primary" data-reorder-oid="' + esc(o.id) + '">Reorder</button>' : '') +
+        '<div class="acc-ord-actions-grid">' +
+          '<button type="button" class="acc-act-btn" data-track-oid="' + esc(o.id) + '">Track</button>' +
+          '<button type="button" class="acc-act-btn is-primary" data-reorder-oid="' + esc(o.id) + '">Reorder</button>' +
+          '<button type="button" class="acc-act-btn" data-receipt-oid="' + esc(o.id) + '">Bill</button>' +
+          '<button type="button" class="acc-act-btn is-wa" data-help-oid="' + esc(o.id) + '">Help</button>' +
         '</div>';
 
+      card.querySelectorAll("[data-add-item-idx]").forEach(function (ib) {
+        ib.addEventListener("click", function () {
+          var i = Number(ib.getAttribute("data-add-item-idx"));
+          if (o.items && o.items[i]) reorderSingleItem(o.items[i]);
+        });
+      });
       var cpBtn = card.querySelector("[data-copy-awb]");
       if (cpBtn) {
         cpBtn.addEventListener("click", function () {
@@ -630,35 +1007,26 @@
       var trBtn = card.querySelector("[data-track-oid]");
       if (trBtn) {
         trBtn.addEventListener("click", function () {
-          var ph = (auth.account && auth.account.phone) || (st.profile && st.profile.phone) || "";
+          var ph = (auth.account && auth.account.phone) || o.customer_phone || "";
           if (bridge().openInfoSheet) bridge().openInfoSheet("track", o.id, ph);
         });
       }
       var roBtn = card.querySelector("[data-reorder-oid]");
-      if (roBtn) {
-        roBtn.addEventListener("click", function () {
-          var catalog = bridge().getProducts ? bridge().getProducts() : [];
-          var added = 0;
-          (o.items || []).forEach(function (it) {
-            var prod = catalog.find(function (p) { return p.id === it.product_id || p.name === it.product_name; });
-            if (prod && bridge().addToCart) {
-              bridge().addToCart(prod, it.variant_label, it.unit_price || prod.price, it.qty || 1, { openDrawer: false });
-              added += 1;
-            }
-          });
-          if (added > 0 && bridge().openCartDrawer) {
-            if (bridge().closeUserMenu) bridge().closeUserMenu();
-            bridge().openCartDrawer();
-            toast("Added " + added + " item(s) to cart!");
-          } else {
-            toast("Products unavailable right now.");
-          }
-        });
-      }
+      if (roBtn) roBtn.addEventListener("click", function () { reorderFullOrder(o); });
+      var rcBtn = card.querySelector("[data-receipt-oid]");
+      if (rcBtn) rcBtn.addEventListener("click", function () {
+        auth.activeReceiptId = (auth.activeReceiptId === o.id) ? "" : o.id;
+        renderReceiptPreview(auth.activeReceiptId ? o : null);
+        if (auth.activeReceiptId && $("accAppScroll")) $("accAppScroll").scrollTo({ top: 0, behavior: "smooth" });
+      });
+      var hpBtn = card.querySelector("[data-help-oid]");
+      if (hpBtn) hpBtn.addEventListener("click", function () { openWaSupportForOrder(o); });
+
       wrap.appendChild(card);
     });
   }
 
+  /* --- TAB 3: SAVED ADDRESSES BOOK --- */
   function setAccAddrLabel(lbl) {
     auth.addrLabel = lbl;
     document.querySelectorAll("#accAddrLabelPills [data-albl]").forEach(function (b) {
@@ -766,11 +1134,14 @@
     guestView.hidden = auth.loggedIn;
     memberView.hidden = !auth.loggedIn;
 
+    var panel = $("userMenuPanel");
+    if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
+
     if (auth.loggedIn && auth.account) {
       var a = auth.account;
-      var firstName = (a.name || "").trim().split(/\s+/)[0] || "Member";
-      $("accountNameLabel").textContent = "Namaste, " + firstName;
-      $("accountSubLabel").textContent = [a.phone ? ("+91 " + a.phone) : "", a.email || ""].filter(Boolean).join(" · ") || "Verified Account";
+      var firstName = (a.name || "").trim().split(/\s+/)[0] || "Patron";
+      $("accountNameLabel").textContent = "Namasté, " + firstName;
+      $("accountSubLabel").textContent = [a.phone ? ("+91 " + a.phone) : "", a.email || ""].filter(Boolean).join(" · ") || "Verified Patron";
       var av = $("accAvatarBadge");
       if (av) {
         if (a.avatar_url) av.innerHTML = '<img src="' + esc(a.avatar_url) + '" alt="" />';
@@ -781,6 +1152,7 @@
       $("accountEmailInput").value = a.email || "";
       $("accountDobInput").value = a.dob || "";
 
+      renderAccountDashboard();
       renderAccountOrders();
       renderAccountAddresses();
     }
@@ -833,7 +1205,6 @@
       return;
     }
 
-    // Logged-In with Saved Addresses -> Collapse manual address inputs & show Bill-Style Slider!
     savedWrap.hidden = false;
     manualWrap.hidden = true;
     if (modeBtn) { modeBtn.hidden = false; modeBtn.textContent = "+ New Address"; }
@@ -884,7 +1255,6 @@
       track.appendChild(card);
     });
 
-    // "+ Add New Address" Slide Card at End of Track
     var addCard = document.createElement("button");
     addCard.type = "button";
     addCard.className = "chk-bill-add-card";
@@ -938,13 +1308,12 @@
       .catch(function () {});
   }
 
-  /* ==================== 7. POST-ORDER ZERO-FRICTION AUTO-ACCOUNT & ADDRESS SAVE ==================== */
+  /* ==================== 7. POST-ORDER AUTO-SAVE ==================== */
   function syncOrderToCustomerAccount(orderRecord) {
     if (!orderRecord || !orderRecord.id || !orderRecord.phone) return;
     var stateVal = ($("chkState") && $("chkState").value.trim()) || "";
     var emailVal = ($("chkEmail") && $("chkEmail").value.trim()) || "";
 
-    // Always mirror locally on device too
     var localList = loadLocalAddresses();
     var dup = localList.some(function (a) {
       return a.pincode === orderRecord.pincode && String(a.address_line || "").toLowerCase() === String(orderRecord.address || "").toLowerCase();
@@ -984,12 +1353,13 @@
       .then(function (d) {
         if (d && d.ok && d.account) {
           applySessionData(d.account, d.addresses || []);
+          fetchAccountOrders();
         }
       })
       .catch(function () {});
   }
 
-  /* ==================== 8. BIND ALL EVENTS ==================== */
+  /* ==================== 8. EVENT BINDINGS ==================== */
   function bindEvents() {
     // Guest Drawer: WhatsApp OTP
     if ($("authWaBtn")) {
@@ -1003,37 +1373,18 @@
         $("authWaVerifyBox").hidden = true;
       });
     }
-    // Guest Drawer: Google Login
+
+    // Guest Drawer: Direct 1-Tap Google Popup
     if ($("authGoogleBtn")) {
       $("authGoogleBtn").addEventListener("click", startGoogleLogin);
     }
 
-    // Guest Drawer: In-Place Expanding Email Tile (Smoothly covers Google & expands 100% width!)
-    function setEmailRowExpanded(open) {
-      if ($("authAltRow")) $("authAltRow").classList.toggle("is-email-open", open);
-      if ($("authEmailExpand")) $("authEmailExpand").hidden = !open;
-      if ($("authEmailToggleBtn")) $("authEmailToggleBtn").setAttribute("aria-expanded", String(open));
-      if (open) {
-        stopWaPoll();
-        $("authWaVerifyBox").hidden = true;
-        if ($("authGoogleSlot")) $("authGoogleSlot").hidden = true;
-        setAuthMsg("", false);
-        if ($("authEmailInput")) setTimeout(function () { $("authEmailInput").focus(); }, 60);
-      } else {
-        $("authOtpBox").hidden = true;
-        setAuthMsg("", false);
-      }
-    }
-
+    // Guest Drawer: Attractive Glitch-Free Email Card Toggle
     if ($("authEmailToggleBtn")) {
-      $("authEmailToggleBtn").addEventListener("click", function () {
-        setEmailRowExpanded(true);
-      });
+      $("authEmailToggleBtn").addEventListener("click", function () { setEmailCardOpen(true); });
     }
     if ($("authEmailCollapseBtn")) {
-      $("authEmailCollapseBtn").addEventListener("click", function () {
-        setEmailRowExpanded(false);
-      });
+      $("authEmailCollapseBtn").addEventListener("click", function () { setEmailCardOpen(false); });
     }
     if ($("authEmailSendBtn")) {
       $("authEmailSendBtn").addEventListener("click", function () {
@@ -1082,22 +1433,66 @@
       });
     }
 
-    // Logged-In Account Hub Tabs & Logout
+    // Member App Sanctuary Navigation & Actions
     document.querySelectorAll("#accTabsBar [data-acc-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () { setAccountTab(btn.getAttribute("data-acc-tab")); });
     });
+    if ($("accRefreshBtn")) {
+      $("accRefreshBtn").addEventListener("click", function () { fetchAccountOrders(true); });
+    }
+    if ($("accHeaderSupportBtn")) {
+      $("accHeaderSupportBtn").addEventListener("click", function () { openWaSupportForOrder(null); });
+    }
+    if ($("accKpiOrdersBtn")) {
+      $("accKpiOrdersBtn").addEventListener("click", function () { auth.ordCatFilter = "all"; setAccountTab("orders"); });
+    }
+    if ($("accExploreStoreBtn")) {
+      $("accExploreStoreBtn").addEventListener("click", function () { if (bridge().closeUserMenu) bridge().closeUserMenu(); });
+    }
+    if ($("accProfCartBtn")) {
+      $("accProfCartBtn").addEventListener("click", function () {
+        if (bridge().closeUserMenu) bridge().closeUserMenu();
+        if (bridge().openCartDrawer) bridge().openCartDrawer();
+      });
+    }
+
+    // Orders Search & Category Filter Chips
+    if ($("accOrderSearchInput")) {
+      $("accOrderSearchInput").addEventListener("input", function () {
+        auth.ordSearchQuery = $("accOrderSearchInput").value || "";
+        if ($("accOrderSearchClear")) $("accOrderSearchClear").hidden = !auth.ordSearchQuery;
+        renderAccountOrders();
+      });
+    }
+    if ($("accOrderSearchClear")) {
+      $("accOrderSearchClear").addEventListener("click", function () {
+        auth.ordSearchQuery = "";
+        if ($("accOrderSearchInput")) $("accOrderSearchInput").value = "";
+        $("accOrderSearchClear").hidden = true;
+        renderAccountOrders();
+      });
+    }
+    document.querySelectorAll("#accOrdCatChips [data-ocat]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        auth.ordCatFilter = btn.getAttribute("data-ocat") || "all";
+        renderAccountOrders();
+      });
+    });
+
     if ($("authLogoutBtn")) {
       $("authLogoutBtn").addEventListener("click", function () {
         fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
           .finally(function () {
             auth.orders = [];
+            auth.activeTab = "home";
+            auth.activeReceiptId = "";
             applySessionData(null, []);
-            toast("Logged out safely.");
+            toast("Signed out safely.");
           });
       });
     }
 
-    // Account Hub: Address Book Form
+    // Address Book Form
     if ($("accAddAddrBtn")) $("accAddAddrBtn").addEventListener("click", function () { openAccAddrForm(null); });
     if ($("accAddrCancelBtn")) $("accAddrCancelBtn").addEventListener("click", closeAccAddrForm);
     document.querySelectorAll("#accAddrLabelPills [data-albl]").forEach(function (b) {
@@ -1124,7 +1519,7 @@
           is_default: $("accAddrDefault").checked
         };
         if (!payload.address_line || !payload.city || payload.pincode.length !== 6) {
-          toast("Address, City aur 6-digit Pincode sahi daalein.");
+          toast("Please enter address, city and 6-digit pincode.");
           return;
         }
         fetch("/api/account/addresses", {
@@ -1147,7 +1542,7 @@
       });
     }
 
-    // Account Hub: Profile Form
+    // Profile Editor Form
     if ($("accProfileForm")) {
       $("accProfileForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -1211,7 +1606,6 @@
       });
     }
 
-    // Checkout Inline Unlock Buttons
     if ($("chkUnlockDismissBtn")) {
       $("chkUnlockDismissBtn").addEventListener("click", function () {
         auth.chkUnlockDismissed = true;
@@ -1255,7 +1649,6 @@
     if (!handleMagicWhatsAppReturnLink()) {
       fetchSession();
     }
-    // Cross-tab instant login sync + refresh when switching back from WhatsApp!
     window.addEventListener("storage", function (ev) {
       if (ev && ev.key === "dt_auth_sync") fetchSession();
     });
@@ -1270,7 +1663,13 @@
       ensureInit();
       setAuthMsg("", false);
       renderAccountDrawer();
-      if (auth.loggedIn && auth.activeTab === "orders") fetchAccountOrders();
+      if (auth.loggedIn) {
+        setAccountTab(auth.activeTab || "home");
+        fetchAccountOrders();
+      } else if (getGoogleClientId()) {
+        // Preload GSI script silently so 1st tap on Google opens native popup immediately!
+        ensureGsiScript();
+      }
     },
     onCheckoutOpen: function () {
       ensureInit();
@@ -1280,6 +1679,8 @@
         if (auth.account.name && $("chkName") && !$("chkName").value) $("chkName").value = auth.account.name;
         if (auth.account.phone && $("chkPhone") && !$("chkPhone").value) $("chkPhone").value = auth.account.phone;
         if (auth.account.email && $("chkEmail") && !$("chkEmail").value) $("chkEmail").value = auth.account.email;
+      } else if (getGoogleClientId()) {
+        ensureGsiScript();
       }
       renderCheckoutAddressArea();
       if (!auth.loggedIn && cleanPhone($("chkPhone") && $("chkPhone").value)) {
@@ -1290,8 +1691,6 @@
     renderAccountDrawer: renderAccountDrawer
   };
 
-  // CRITICAL FIX (v46.1): defer scripts run after readyState="interactive", so step1.js ran init()
-  // BEFORE customer-auth.js executed. Self-initialize immediately so all Auth & Checkout buttons bind!
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", ensureInit);
   } else {
