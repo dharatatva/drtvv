@@ -601,6 +601,8 @@
   var writeObservers = {};
   var pdpUnfoldObs = null;
   var pdpUnfoldTimers = [];
+  var pdpUnfoldScrollCleanup = null;
+  var pdpPreloadedSrcs = {};
   var PDP_RING_CIRC = 116.24;
   var deferredInstallPrompt = null;
   var pendingDeepLinkId = "";
@@ -1384,6 +1386,11 @@
       nodes[i].el.classList.toggle("is-focus", i === idx);
     }
 
+    if (node.prod && node.prod.gallery && node.prod.gallery[0] && !pdpPreloadedSrcs[node.prod.gallery[0]]) {
+      pdpPreloadedSrcs[node.prod.gallery[0]] = true;
+      var preImg = new Image();
+      preImg.src = node.prod.gallery[0];
+    }
     dom.gridProdTitle.textContent = node.prod.name;
     dom.gridProdPrice.textContent = fmtPrice(node.prod.price);
     dom.gridProdMrp.textContent = fmtPrice(node.prod.mrp);
@@ -1868,16 +1875,20 @@
     });
   }
 
-  /* Slow Progressive Top-to-Bottom Lazy Unfold (video_1.mp4 curtain reveal!) */
+  /* V53 Reference-Style Slow Top-to-Bottom Feathered Curtain Lazy Reveal Engine */
   function clearPdpUnfold() {
     clearListTimers(pdpUnfoldTimers);
     if (pdpUnfoldObs) {
       pdpUnfoldObs.disconnect();
       pdpUnfoldObs = null;
     }
+    if (typeof pdpUnfoldScrollCleanup === "function") {
+      pdpUnfoldScrollCleanup();
+      pdpUnfoldScrollCleanup = null;
+    }
   }
 
-  function collectPdpRevealUnits(panelEl) {
+  function collectPdpRevealUnits(panelEl, includeHint) {
     var units = [];
     if (!panelEl) return units;
     function pushUnit(el) {
@@ -1908,6 +1919,8 @@
             pushUnit(sub);
           }
         });
+      } else if (child.id === "pdpRelatedBlock") {
+        Array.prototype.forEach.call(child.children, pushUnit);
       } else if (child.classList.contains("dt-monograph-sheet")) {
         Array.prototype.forEach.call(child.children, function (sub) {
           if (!sub.classList.contains("dt-mono-wave-bg")) pushUnit(sub);
@@ -1921,106 +1934,129 @@
       }
     });
 
-    if (dom.pdpSwipeHint) pushUnit(dom.pdpSwipeHint);
+    if (includeHint !== false && dom.pdpSwipeHint) pushUnit(dom.pdpSwipeHint);
     return units;
   }
 
-  function runProgressiveUnfold(panelEl, scrollRoot, instantMode) {
+  function resetCurtainUnits(units) {
+    (units || []).forEach(function (el) {
+      el.classList.remove("is-unfolded", "is-curtain-open", "is-curtain-done", "dt-unfold-item", "dt-ink-line", "dt-line-rise", "dt-stagger-row");
+      el.classList.add("dt-curtain-item");
+    });
+  }
+
+  function resetAllPdpCurtains() {
+    clearPdpUnfold();
+    [dom.pdpPanelDetails, dom.pdpPanelIngredients, dom.pdpPanelReviews, dom.pdpPanelFaq].forEach(function (pEl) {
+      if (pEl) resetCurtainUnits(collectPdpRevealUnits(pEl, false));
+    });
+    if (dom.pdpSwipeHint) resetCurtainUnits([dom.pdpSwipeHint]);
+  }
+
+  function runProgressiveUnfold(panelEl, scrollRoot, opts) {
     clearPdpUnfold();
     if (!panelEl || !scrollRoot) return;
 
-    var units = collectPdpRevealUnits(panelEl);
+    var customUnits = opts && Array.isArray(opts.units) ? opts.units : null;
+    var units = customUnits || collectPdpRevealUnits(panelEl, true);
+    if (!units.length) return;
 
-    if (instantMode) {
-      units.forEach(function (el) {
-        el.classList.remove("dt-unfold-item", "dt-ink-line", "dt-line-rise", "dt-stagger-row");
-        el.classList.add("is-unfolded");
-      });
-      return;
-    }
-
-    // Crisp vertical micro-stagger (zero blank screen flash, zero ghostly horizontal wipe!)
-    units.forEach(function (el) {
-      el.classList.remove("is-unfolded", "dt-unfold-item", "dt-ink-line", "dt-line-rise");
-      el.classList.add("dt-stagger-row");
-    });
-
+    // Reset ALL units cleanly to masked-out curtain state (zero stale pre-loaded items!)
+    resetCurtainUnits(units);
     void panelEl.offsetWidth;
 
+    var startDelay = (opts && typeof opts.startDelay === "number") ? opts.startDelay : 190;
+    var stepMs = (opts && typeof opts.stepMs === "number") ? opts.stepMs : 185;
     var revealQueue = [];
     var draining = false;
     var queuedSet = [];
 
-    function enqueueEl(el) {
-      if (el.classList.contains("is-unfolded") || queuedSet.indexOf(el) !== -1) return;
-      queuedSet.push(el);
-      revealQueue.push(el);
-      drainQueue();
+    function openSingleUnit(el) {
+      if (!el || el.classList.contains("is-curtain-open")) return;
+      el.classList.add("is-curtain-open");
+      pdpUnfoldTimers.push(setTimeout(function () {
+        if (el.classList.contains("is-curtain-open")) {
+          el.classList.add("is-curtain-done");
+        }
+      }, 1400));
     }
 
     function drainQueue() {
       if (draining || !revealQueue.length) return;
       draining = true;
       var nextEl = revealQueue.shift();
-      nextEl.classList.add("is-unfolded");
+      openSingleUnit(nextEl);
       pdpUnfoldTimers.push(setTimeout(function () {
         draining = false;
         drainQueue();
-      }, 38));
+      }, stepMs));
     }
 
-    // Reveal the first item at 0ms immediately + cascade above-the-fold rows at 38ms rhythm!
-    var initialBatch = Math.min(units.length, 9);
-    if (initialBatch > 0) {
-      units[0].classList.add("is-unfolded");
-      queuedSet.push(units[0]);
-      requestAnimationFrame(function () {
-        for (var k = 1; k < initialBatch; k++) {
-          enqueueEl(units[k]);
-        }
-      });
+    function enqueueEl(el) {
+      if (!el || el.classList.contains("is-curtain-open") || queuedSet.indexOf(el) !== -1) return;
+      queuedSet.push(el);
+      revealQueue.push(el);
+      drainQueue();
     }
 
-    // Fast-scroll escape: scrolling down immediately brings remaining lines in without waiting
-    var lastScY = scrollRoot.scrollTop;
-    var onFastScroll = function () {
-      var viewBot = scrollRoot.scrollTop + scrollRoot.clientHeight + 110;
+    function enqueueVisibleInViewport() {
+      var rRect = scrollRoot.getBoundingClientRect();
+      if (rRect.height < 40) return;
+      var visTop = rRect.top + 4;
+      var visBot = rRect.bottom - 10;
       units.forEach(function (el) {
-        if (!el.classList.contains("is-unfolded")) {
-          if (Math.abs(scrollRoot.scrollTop - lastScY) > 48) {
-            el.classList.add("is-unfolded");
-          } else if (el.offsetTop <= viewBot) {
-            enqueueEl(el);
-          }
+        if (queuedSet.indexOf(el) !== -1) return;
+        var er = el.getBoundingClientRect();
+        if (er.height <= 0 && er.width <= 0) return;
+        if (er.top < visBot && er.bottom > visTop) {
+          enqueueEl(el);
         }
       });
-      lastScY = scrollRoot.scrollTop;
-    };
-    scrollRoot.addEventListener("scroll", onFastScroll, { passive: true });
-    pdpUnfoldTimers.push(setTimeout(function () {
-      scrollRoot.removeEventListener("scroll", onFastScroll);
-    }, 3600));
-
-    if (typeof IntersectionObserver === "function") {
-      pdpUnfoldObs = new IntersectionObserver(function (obsEntries) {
-        obsEntries.forEach(function (entry) {
-          if (entry.isIntersecting && !entry.target.classList.contains("is-unfolded")) {
-            pdpUnfoldObs.unobserve(entry.target);
-            enqueueEl(entry.target);
-          }
-        });
-      }, { root: scrollRoot, threshold: 0.01, rootMargin: "0px 0px 120px 0px" });
-
-      for (var m = initialBatch; m < units.length; m++) {
-        pdpUnfoldObs.observe(units[m]);
-      }
-    } else {
-      for (var n = initialBatch; n < units.length; n++) {
-        (function (el, dIdx) {
-          pdpUnfoldTimers.push(setTimeout(function () { el.classList.add("is-unfolded"); }, dIdx * 38));
-        })(units[n], n);
-      }
     }
+
+    // Wait for drawer settle, then unveil ONLY what is currently visible on screen!
+    pdpUnfoldTimers.push(setTimeout(function () {
+      enqueueVisibleInViewport();
+
+      // Strict scroll-triggered lazy observer (zero positive margin -> nothing loads off-screen!)
+      if (typeof IntersectionObserver === "function") {
+        pdpUnfoldObs = new IntersectionObserver(function (obsEntries) {
+          var entering = [];
+          obsEntries.forEach(function (entry) {
+            if (entry.isIntersecting && queuedSet.indexOf(entry.target) === -1) {
+              pdpUnfoldObs.unobserve(entry.target);
+              entering.push(entry.target);
+            }
+          });
+          // Sort top-to-bottom so scrolled-in rows always reveal in clean reading order
+          if (entering.length > 1) {
+            entering.sort(function (a, b) {
+              return a.getBoundingClientRect().top - b.getBoundingClientRect().top;
+            });
+          }
+          entering.forEach(enqueueEl);
+        }, { root: scrollRoot, threshold: 0.06, rootMargin: "0px 0px -8px 0px" });
+
+        units.forEach(function (el) {
+          if (queuedSet.indexOf(el) === -1) pdpUnfoldObs.observe(el);
+        });
+      }
+
+      // Gentle rAF-throttled scroll fallback (feeds newly visible elements into the SAME slow queue!)
+      var scrollTicking = false;
+      var onLazyScroll = function () {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+          scrollTicking = false;
+          enqueueVisibleInViewport();
+        });
+      };
+      scrollRoot.addEventListener("scroll", onLazyScroll, { passive: true });
+      pdpUnfoldScrollCleanup = function () {
+        scrollRoot.removeEventListener("scroll", onLazyScroll);
+      };
+    }, startDelay));
   }
 
   function positionOverlayCurvedNotch(tabName) {
@@ -2058,7 +2094,7 @@
     if (dom.pdpPullProgBar) dom.pdpPullProgBar.style.transform = "scaleX(0)";
   }
 
-  /* 4-Tab Frosted Elastic-Bounce Drawer + Synced Single-Frame Tab Swap + Crisp Stagger */
+  /* 4-Tab Frosted Elastic-Bounce Drawer + Reference-Style Slow Lazy Curtain + Clean Close/Back Reset */
   function setPdpTab(tabName, opts) {
     var prev = state.pdpActiveTab;
     var fromStepDir = (opts && opts.dir) ? opts.dir : 0; // +1 forward, -1 reverse
@@ -2067,14 +2103,13 @@
     if (tabName && tabName === prev && !opts) tabName = null;
     if (tabName && PDP_TAB_ORDER.indexOf(tabName) === -1) tabName = null;
 
-    // Reviews is a single-screen layout — NEVER land at bottom so 4.9 TOP LOVED header is never clipped!
+    // Reviews is a compact single-screen layout — ALWAYS land at scrollTop=0 so 4.8 TOP LOVED never clips!
     if (tabName === "reviews") landAtBottom = false;
 
     var wasOpen = Boolean(prev);
     state.pdpActiveTab = tabName;
     var isOpen = Boolean(tabName);
 
-    // Cancel any running timers/observers FIRST so old panel never clashes with new tab!
     clearPdpUnfold();
     clearPdpLiveDragStyles();
 
@@ -2086,6 +2121,9 @@
     dom.pdpPage.classList.toggle("is-tab-open", isOpen);
     dom.pdpTabOverlay.setAttribute("aria-hidden", String(!isOpen));
     dom.pdpWhitePill.setAttribute("aria-hidden", String(!isOpen));
+    if (dom.pdpOverlayScroll) {
+      dom.pdpOverlayScroll.classList.toggle("is-rev-tab", tabName === "reviews");
+    }
 
     document.querySelectorAll("[data-pdp-tab]").forEach(function (btn) {
       var active = btn.getAttribute("data-pdp-tab") === tabName;
@@ -2107,31 +2145,29 @@
         pair[1].hidden = !show;
         pair[1].classList.remove("is-enter-fwd", "is-enter-rev");
         if (show) activePanelEl = pair[1];
+        else resetCurtainUnits(collectPdpRevealUnits(pair[1], false));
       });
 
-      // Lock notch & active pill synchronously in the exact same frame
       positionOverlayCurvedNotch(tabName);
 
-      if (activePanelEl && wasOpen) {
-        var prevIdx = PDP_TAB_ORDER.indexOf(prev);
-        var nextIdx = PDP_TAB_ORDER.indexOf(tabName);
-        var dirCls = (fromStepDir < 0 || (fromStepDir === 0 && nextIdx < prevIdx)) ? "is-enter-rev" : "is-enter-fwd";
-        void activePanelEl.offsetWidth;
-        activePanelEl.classList.add(dirCls);
-      }
+      var delayMs = wasOpen ? 85 : 220;
 
       if (landAtBottom) {
-        runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, true);
+        // Reverse-pull back into previous tab: position at bottom FIRST, then lazy-curtain ONLY the visible viewport!
+        resetCurtainUnits(collectPdpRevealUnits(activePanelEl, true));
         requestAnimationFrame(function () {
           dom.pdpOverlayScroll.scrollTop = Math.max(0, dom.pdpOverlayScroll.scrollHeight - dom.pdpOverlayScroll.clientHeight);
+          runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, { startDelay: 80, stepMs: 175 });
         });
       } else {
         dom.pdpOverlayScroll.scrollTop = 0;
-        if (activePanelEl) runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, false);
+        if (activePanelEl) {
+          runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, { startDelay: delayMs, stepMs: 185 });
+        }
       }
 
       requestAnimationFrame(function () { positionOverlayCurvedNotch(tabName); });
-      if (tabName === "reviews") setTimeout(syncCenteredReviewCard, 50);
+      if (tabName === "reviews") setTimeout(syncCenteredReviewCard, 60);
 
       var curIdx = PDP_TAB_ORDER.indexOf(tabName);
       var nextTab = curIdx < PDP_TAB_ORDER.length - 1 ? PDP_TAB_ORDER[curIdx + 1] : null;
@@ -2149,6 +2185,7 @@
       }
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     } else {
+      resetAllPdpCurtains();
       panels.forEach(function (pair) {
         pair[1].hidden = true;
         pair[1].classList.remove("is-enter-fwd", "is-enter-rev");
@@ -3471,6 +3508,26 @@
         );
       }).join("");
     }
+
+    if (animateSwap && state.pdpActiveTab === "ingredients" && dom.pdpPanelIngredients && dom.pdpOverlayScroll) {
+      var swapUnits = [];
+      if (dom.pdpIngMonograph) {
+        Array.prototype.forEach.call(dom.pdpIngMonograph.children, function (sub) {
+          if (!sub.classList.contains("dt-mono-wave-bg")) swapUnits.push(sub);
+        });
+      }
+      var deepCard = dom.pdpPanelIngredients.querySelector(".dt-ing-deep-card");
+      if (deepCard) {
+        deepCard.querySelectorAll(".pdp-sec-label, .dt-ing-deep-para, .dt-ing-pointers li").forEach(function (el) {
+          swapUnits.push(el);
+        });
+      }
+      var noteCard = dom.pdpPanelIngredients.querySelector(".pdp-ing-note-card");
+      if (noteCard) swapUnits.push(noteCard);
+      if (swapUnits.length) {
+        runProgressiveUnfold(dom.pdpPanelIngredients, dom.pdpOverlayScroll, { units: swapUnits, startDelay: 40, stepMs: 145 });
+      }
+    }
   }
 
   function renderPdpIngredientsSection(prod) {
@@ -3510,12 +3567,22 @@
     dom.pdpSlideDots.innerHTML = "";
 
     imgs.forEach(function (src, i) {
+      var isEd = isEditorialSlide(src);
       var slide = document.createElement("div");
-      slide.className = "pdp-slide-item" + (isEditorialSlide(src) ? " is-editorial-slide" : "");
+      slide.className = "pdp-slide-item" + (isEd ? " is-editorial-slide" : "");
+      if (i === 0 && !isEd && prod.image) {
+        slide.style.backgroundImage = 'url("' + String(prod.image).replace(/"/g, '\"') + '")';
+        slide.style.backgroundSize = "cover";
+        slide.style.backgroundPosition = "center 48%";
+      }
       var im = document.createElement("img");
-      im.src = src;
       im.alt = prod.name + " photo " + (i + 1);
       im.loading = i === 0 ? "eager" : "lazy";
+      if (i === 0) {
+        im.decoding = "sync";
+        try { im.fetchPriority = "high"; } catch (e) {}
+      }
+      im.src = src;
       slide.appendChild(im);
       dom.pdpSliderTrack.appendChild(slide);
 
@@ -3673,6 +3740,7 @@
     if (window.DT_AUDIO && typeof window.DT_AUDIO.clearProductAudio === "function") {
       window.DT_AUDIO.clearProductAudio();
     }
+    resetAllPdpCurtains();
     state.pdpActiveTab = null;
     state.pdpOpen = false;
     document.title = baseDocTitle;
@@ -4775,7 +4843,10 @@
         dom.pdpPanelIngredients.hidden = true;
         dom.pdpPanelReviews.hidden = true;
         dom.pdpPanelFaq.hidden = true;
-        runProgressiveUnfold(dom.pdpPanelDetails, dom.pdpOverlayScroll, true);
+        dom.pdpOverlayScroll.scrollTop = 0;
+        var dragUnits = collectPdpRevealUnits(dom.pdpPanelDetails, true);
+        resetCurtainUnits(dragUnits);
+        if (dragUnits[0]) dragUnits[0].classList.add("is-curtain-open");
       }
     }
 
