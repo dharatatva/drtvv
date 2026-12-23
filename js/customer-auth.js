@@ -82,6 +82,11 @@
     var parts = String(name || "DT").trim().split(/\s+/);
     return ((parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : (parts[0] && parts[0][1] ? parts[0][1] : ""))).toUpperCase() || "DT";
   }
+  function titleCase(s) {
+    return String(s || "").trim().replace(/\w\S*/g, function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    });
+  }
 
   function loadLocalAddresses() {
     try {
@@ -1586,7 +1591,7 @@
         '</div>' +
         '<div class="acc-addr-body">' +
           '<strong>' + esc(a.recipient_name || (auth.account && auth.account.name) || "Patron") + (a.phone ? (' · +91 ' + esc(a.phone)) : '') + '</strong>' +
-          esc(a.address_line) + ', ' + esc(a.city) + (a.state ? (', ' + esc(a.state)) : '') + ' - <strong>' + esc(a.pincode) + '</strong>' +
+          esc(a.address_line) + ', ' + esc(titleCase(a.city)) + (a.state ? (', ' + esc(titleCase(a.state))) : '') + ' - <strong>' + esc(a.pincode) + '</strong>' +
         '</div>' +
         '<div class="acc-addr-acts">' +
           (!a.is_default ? '<button type="button" data-def-aid="' + esc(a.id) + '">Set Default</button>' : '') +
@@ -1693,8 +1698,8 @@
     if (addr.recipient_name && $("chkName")) $("chkName").value = addr.recipient_name;
     if (addr.phone && $("chkPhone")) $("chkPhone").value = addr.phone;
     if ($("chkPincode")) $("chkPincode").value = addr.pincode || "";
-    if ($("chkCity")) $("chkCity").value = addr.city || "";
-    if ($("chkState")) $("chkState").value = addr.state || "";
+    if ($("chkCity")) $("chkCity").value = titleCase(addr.city || "");
+    if ($("chkState")) $("chkState").value = titleCase(addr.state || "");
     if ($("chkAddress")) $("chkAddress").value = addr.address_line || "";
     if (bridge().syncPincodeCodState) bridge().syncPincodeCodState();
   }
@@ -1710,6 +1715,8 @@
 
     var hasSaved = auth.loggedIn && auth.addresses.length > 0;
     if (auth.loggedIn && unlockBar) unlockBar.hidden = true;
+    var saveLabelRow = $("chkSaveLabelRow");
+    if (saveLabelRow) saveLabelRow.hidden = !auth.loggedIn;
 
     if (!hasSaved) {
       savedWrap.hidden = true;
@@ -1753,7 +1760,7 @@
           '<span class="chk-bill-tick" aria-hidden="true">✓</span>' +
         '</div>' +
         '<div class="chk-bill-name">' + esc(a.recipient_name || (auth.account && auth.account.name) || "Patron") + '</div>' +
-        '<div class="chk-bill-addr">' + esc(a.address_line) + ', ' + esc(a.city) + (a.state ? (', ' + esc(a.state)) : '') + '</div>' +
+        '<div class="chk-bill-addr">' + esc(a.address_line) + ', ' + esc(titleCase(a.city)) + (a.state ? (', ' + esc(titleCase(a.state))) : '') + '</div>' +
         '<div class="chk-bill-foot">' +
           '<span>PIN: ' + esc(a.pincode) + '</span>' +
           '<button type="button" class="chk-bill-edit">Edit</button>' +
@@ -2002,15 +2009,25 @@
     }
     if ($("accRevSubmitBtn")) $("accRevSubmitBtn").addEventListener("click", submitProductReview);
 
-    // Logout
+    // Logout (Complete Server + Device Privacy Wipe!)
     if ($("authLogoutBtn")) {
       $("authLogoutBtn").addEventListener("click", function () {
         fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
           .finally(function () {
             auth.orders = [];
             auth.loyalty = null;
+            auth.addresses = [];
             auth.activeTab = "home";
             auth.activeReceiptId = "";
+            auth.selectedChkAddrId = "";
+            auth.chkIdentityInfo = null;
+            auth.chkUnlockDismissed = false;
+            try {
+              localStorage.removeItem("dt_auth_cache");
+              localStorage.removeItem("dt_saved_addresses");
+              localStorage.removeItem("dt_customer_profile");
+            } catch (e) {}
+            if (bridge().clearDeviceProfile) bridge().clearDeviceProfile();
             setProfileEditOpen(false);
             closeReviewModal();
             closeRefillConfirmModal();
@@ -2160,6 +2177,7 @@
 
   window.DT_AUTH = {
     init: ensureInit,
+    isLoggedIn: function () { return Boolean(auth.loggedIn); },
     onOpenUserDrawer: function () {
       ensureInit();
       setAuthMsg("", false);
@@ -2183,8 +2201,8 @@
         ensureGsiScript();
       }
       renderCheckoutAddressArea();
-      if (!auth.loggedIn && cleanPhone($("chkPhone") && $("chkPhone").value)) {
-        checkReturningCustomerOnCheckout();
+      if (!auth.loggedIn && $("chkUnlockBar")) {
+        $("chkUnlockBar").hidden = true;
       }
     },
     onOrderPlaced: syncOrderToCustomerAccount,

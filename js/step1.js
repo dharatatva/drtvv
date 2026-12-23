@@ -476,6 +476,12 @@
       .replace(/'/g, "&#39;");
   }
 
+  function titleCaseText(str) {
+    return String(str || "").trim().replace(/\w\S*/g, function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    });
+  }
+
   /* ==================== STABLE LOCALSTORAGE WITH AUTO-MIGRATION ==================== */
   function loadStableJson(key, legacyKeys, fallback) {
     try {
@@ -1296,9 +1302,9 @@
         cardOp *= topFade;
         cardScale *= (0.78 + 0.22 * topFade);
       }
-      /* Rise cleanly right out of the 5px-above-title mask with zero wasted gap */
-      if (pt.u > 0.80) {
-        var botFade = Math.max(0, 1 - (pt.u - 0.80) / 0.11);
+      /* Rise cleanly above Rishi Muni artwork & product title with zero overlap */
+      if (pt.u > 0.76) {
+        var botFade = Math.max(0, 1 - (pt.u - 0.76) / 0.11);
         cardOp *= botFade;
         cardScale *= (0.88 + 0.12 * botFade);
       }
@@ -1871,15 +1877,12 @@
     }
   }
 
-  function runProgressiveUnfold(panelEl, scrollRoot, instantMode) {
-    clearPdpUnfold();
-    if (!panelEl || !scrollRoot) return;
-
-    // Collect fine-grained lines & rows so text reveals line-by-line while cards lift cleanly (zero faded-card look!)
-    var entries = [];
-    function pushUnit(el, isTextLine) {
+  function collectPdpRevealUnits(panelEl) {
+    var units = [];
+    if (!panelEl) return units;
+    function pushUnit(el) {
       if (!el || el.hidden || el.classList.contains("dt-faq-watermark")) return;
-      entries.push({ el: el, isTextLine: Boolean(isTextLine) });
+      if (units.indexOf(el) === -1) units.push(el);
     }
 
     Array.prototype.forEach.call(panelEl.children, function (child) {
@@ -1888,49 +1891,58 @@
       if (child.classList.contains("pdp-faqs-list")) {
         Array.prototype.forEach.call(child.children, function (card) {
           var rows = card.querySelectorAll(".dt-qa-tab, .dt-qa-q-row, .dt-qa-a-row, .dt-qa-ans-icons");
-          if (rows.length) {
-            rows.forEach(function (r) {
-              pushUnit(r, r.classList.contains("dt-qa-q-row") || r.classList.contains("dt-qa-a-row") || r.classList.contains("dt-qa-tab"));
-            });
-          } else {
-            pushUnit(card, false);
-          }
+          if (rows.length) rows.forEach(pushUnit);
+          else pushUnit(card);
         });
       } else if (child.classList.contains("dt-det-masthead")) {
-        Array.prototype.forEach.call(child.children, function (sub) { pushUnit(sub, true); });
+        Array.prototype.forEach.call(child.children, pushUnit);
       } else if (child.classList.contains("dt-det-section")) {
         Array.prototype.forEach.call(child.children, function (sub) {
-          if (sub.classList.contains("dt-det-notes-block")) {
+          if (sub.classList.contains("dt-hairline-32-grid")) {
+            Array.prototype.forEach.call(sub.children, pushUnit);
+          } else if (sub.classList.contains("dt-det-notes-block")) {
             var noteParts = sub.querySelectorAll(".dt-det-note-para, .dt-det-pointers li");
-            if (noteParts.length) noteParts.forEach(function (np) { pushUnit(np, true); });
-            else pushUnit(sub, true);
+            if (noteParts.length) noteParts.forEach(pushUnit);
+            else pushUnit(sub);
           } else {
-            var isTxt = sub.classList.contains("dt-det-center-head") || sub.classList.contains("pdp-sec-label") || sub.classList.contains("dt-arch-tip");
-            pushUnit(sub, isTxt);
+            pushUnit(sub);
           }
+        });
+      } else if (child.classList.contains("dt-monograph-sheet")) {
+        Array.prototype.forEach.call(child.children, function (sub) {
+          if (!sub.classList.contains("dt-mono-wave-bg")) pushUnit(sub);
         });
       } else if (child.classList.contains("dt-ing-deep-card")) {
         var ingParts = child.querySelectorAll(".pdp-sec-label, .dt-ing-deep-para, .dt-ing-pointers li");
-        if (ingParts.length) ingParts.forEach(function (ip) { pushUnit(ip, true); });
-        else pushUnit(child, true);
+        if (ingParts.length) ingParts.forEach(pushUnit);
+        else pushUnit(child);
       } else {
-        var isTxtEl = child.classList.contains("dt-ing-top-bar") || child.classList.contains("dt-faq-head-row");
-        pushUnit(child, isTxtEl);
+        pushUnit(child);
       }
     });
-    if (dom.pdpSwipeHint) pushUnit(dom.pdpSwipeHint, true);
+
+    if (dom.pdpSwipeHint) pushUnit(dom.pdpSwipeHint);
+    return units;
+  }
+
+  function runProgressiveUnfold(panelEl, scrollRoot, instantMode) {
+    clearPdpUnfold();
+    if (!panelEl || !scrollRoot) return;
+
+    var units = collectPdpRevealUnits(panelEl);
 
     if (instantMode) {
-      entries.forEach(function (item) {
-        item.el.classList.remove("dt-unfold-item", "dt-ink-line", "dt-line-rise");
-        item.el.classList.add("is-unfolded");
+      units.forEach(function (el) {
+        el.classList.remove("dt-unfold-item", "dt-ink-line", "dt-line-rise", "dt-stagger-row");
+        el.classList.add("is-unfolded");
       });
       return;
     }
 
-    entries.forEach(function (item) {
-      item.el.classList.remove("is-unfolded", "dt-ink-line", "dt-line-rise");
-      item.el.classList.add("dt-unfold-item", item.isTextLine ? "dt-ink-line" : "dt-line-rise");
+    // Crisp vertical micro-stagger (zero blank screen flash, zero ghostly horizontal wipe!)
+    units.forEach(function (el) {
+      el.classList.remove("is-unfolded", "dt-unfold-item", "dt-ink-line", "dt-line-rise");
+      el.classList.add("dt-stagger-row");
     });
 
     void panelEl.offsetWidth;
@@ -1954,27 +1966,31 @@
       pdpUnfoldTimers.push(setTimeout(function () {
         draining = false;
         drainQueue();
-      }, 62));
+      }, 38));
     }
 
-    // Immediate above-the-fold reveal (eliminates the 1-second blank pause while drawer bounces in!)
-    var initialBatch = Math.min(entries.length, 7);
-    pdpUnfoldTimers.push(setTimeout(function () {
-      for (var k = 0; k < initialBatch; k++) {
-        enqueueEl(entries[k].el);
-      }
-    }, 35));
+    // Reveal the first item at 0ms immediately + cascade above-the-fold rows at 38ms rhythm!
+    var initialBatch = Math.min(units.length, 9);
+    if (initialBatch > 0) {
+      units[0].classList.add("is-unfolded");
+      queuedSet.push(units[0]);
+      requestAnimationFrame(function () {
+        for (var k = 1; k < initialBatch; k++) {
+          enqueueEl(units[k]);
+        }
+      });
+    }
 
-    // Fast-shopper escape: active scrolling reveals items immediately without waiting
+    // Fast-scroll escape: scrolling down immediately brings remaining lines in without waiting
     var lastScY = scrollRoot.scrollTop;
     var onFastScroll = function () {
-      var viewBot = scrollRoot.scrollTop + scrollRoot.clientHeight + 90;
-      entries.forEach(function (item) {
-        if (!item.el.classList.contains("is-unfolded")) {
-          if (Math.abs(scrollRoot.scrollTop - lastScY) > 55) {
-            item.el.classList.add("is-unfolded");
-          } else if (item.el.offsetTop <= viewBot) {
-            enqueueEl(item.el);
+      var viewBot = scrollRoot.scrollTop + scrollRoot.clientHeight + 110;
+      units.forEach(function (el) {
+        if (!el.classList.contains("is-unfolded")) {
+          if (Math.abs(scrollRoot.scrollTop - lastScY) > 48) {
+            el.classList.add("is-unfolded");
+          } else if (el.offsetTop <= viewBot) {
+            enqueueEl(el);
           }
         }
       });
@@ -1983,9 +1999,8 @@
     scrollRoot.addEventListener("scroll", onFastScroll, { passive: true });
     pdpUnfoldTimers.push(setTimeout(function () {
       scrollRoot.removeEventListener("scroll", onFastScroll);
-    }, 3200));
+    }, 3600));
 
-    // IntersectionObserver for items further down the scroll area
     if (typeof IntersectionObserver === "function") {
       pdpUnfoldObs = new IntersectionObserver(function (obsEntries) {
         obsEntries.forEach(function (entry) {
@@ -1994,16 +2009,16 @@
             enqueueEl(entry.target);
           }
         });
-      }, { root: scrollRoot, threshold: 0.01, rootMargin: "0px 0px 100px 0px" });
+      }, { root: scrollRoot, threshold: 0.01, rootMargin: "0px 0px 120px 0px" });
 
-      for (var m = initialBatch; m < entries.length; m++) {
-        pdpUnfoldObs.observe(entries[m].el);
+      for (var m = initialBatch; m < units.length; m++) {
+        pdpUnfoldObs.observe(units[m]);
       }
     } else {
-      for (var n = initialBatch; n < entries.length; n++) {
+      for (var n = initialBatch; n < units.length; n++) {
         (function (el, dIdx) {
-          pdpUnfoldTimers.push(setTimeout(function () { el.classList.add("is-unfolded"); }, dIdx * 65));
-        })(entries[n].el, n);
+          pdpUnfoldTimers.push(setTimeout(function () { el.classList.add("is-unfolded"); }, dIdx * 38));
+        })(units[n], n);
       }
     }
   }
@@ -2043,7 +2058,7 @@
     if (dom.pdpPullProgBar) dom.pdpPullProgBar.style.transform = "scaleX(0)";
   }
 
-  /* 4-Tab Frosted Elastic-Bounce Drawer + Directional Content Glide + Natural Reverse Bottom Landing */
+  /* 4-Tab Frosted Elastic-Bounce Drawer + Synced Single-Frame Tab Swap + Crisp Stagger */
   function setPdpTab(tabName, opts) {
     var prev = state.pdpActiveTab;
     var fromStepDir = (opts && opts.dir) ? opts.dir : 0; // +1 forward, -1 reverse
@@ -2052,13 +2067,18 @@
     if (tabName && tabName === prev && !opts) tabName = null;
     if (tabName && PDP_TAB_ORDER.indexOf(tabName) === -1) tabName = null;
 
+    // Reviews is a single-screen layout — NEVER land at bottom so 4.9 TOP LOVED header is never clipped!
+    if (tabName === "reviews") landAtBottom = false;
+
     var wasOpen = Boolean(prev);
     state.pdpActiveTab = tabName;
     var isOpen = Boolean(tabName);
 
+    // Cancel any running timers/observers FIRST so old panel never clashes with new tab!
+    clearPdpUnfold();
     clearPdpLiveDragStyles();
 
-    if (!isOpen) { clearPdpUnfold(); closeRevLightbox(); }
+    if (!isOpen) { closeRevLightbox(); }
     if (isOpen && (pdpMedia.status === "playing" || pdpMedia.status === "paused")) {
       pausePdpMediaToFrontImage(true);
     }
@@ -2073,13 +2093,14 @@
       btn.setAttribute("aria-selected", String(active));
     });
 
+    var panels = [
+      ["details", dom.pdpPanelDetails],
+      ["ingredients", dom.pdpPanelIngredients],
+      ["reviews", dom.pdpPanelReviews],
+      ["faq", dom.pdpPanelFaq]
+    ];
+
     if (isOpen) {
-      var panels = [
-        ["details", dom.pdpPanelDetails],
-        ["ingredients", dom.pdpPanelIngredients],
-        ["reviews", dom.pdpPanelReviews],
-        ["faq", dom.pdpPanelFaq]
-      ];
       var activePanelEl = null;
       panels.forEach(function (pair) {
         var show = pair[0] === tabName;
@@ -2087,6 +2108,9 @@
         pair[1].classList.remove("is-enter-fwd", "is-enter-rev");
         if (show) activePanelEl = pair[1];
       });
+
+      // Lock notch & active pill synchronously in the exact same frame
+      positionOverlayCurvedNotch(tabName);
 
       if (activePanelEl && wasOpen) {
         var prevIdx = PDP_TAB_ORDER.indexOf(prev);
@@ -2097,7 +2121,6 @@
       }
 
       if (landAtBottom) {
-        // Natural Reverse-Scroll Book Landing: land cleanly at bottom of previous tab!
         runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, true);
         requestAnimationFrame(function () {
           dom.pdpOverlayScroll.scrollTop = Math.max(0, dom.pdpOverlayScroll.scrollHeight - dom.pdpOverlayScroll.clientHeight);
@@ -2108,8 +2131,7 @@
       }
 
       requestAnimationFrame(function () { positionOverlayCurvedNotch(tabName); });
-      setTimeout(function () { positionOverlayCurvedNotch(tabName); }, 120);
-      if (tabName === "reviews") setTimeout(syncCenteredReviewCard, 60);
+      if (tabName === "reviews") setTimeout(syncCenteredReviewCard, 50);
 
       var curIdx = PDP_TAB_ORDER.indexOf(tabName);
       var nextTab = curIdx < PDP_TAB_ORDER.length - 1 ? PDP_TAB_ORDER[curIdx + 1] : null;
@@ -2126,8 +2148,14 @@
           : ("Pull down for " + prevTab.toUpperCase() + " · Tap × for photo");
       }
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
-    } else if (wasOpen) {
-      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    } else {
+      panels.forEach(function (pair) {
+        pair[1].hidden = true;
+        pair[1].classList.remove("is-enter-fwd", "is-enter-rev");
+      });
+      if (wasOpen) {
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+      }
     }
   }
 
@@ -2141,8 +2169,12 @@
     if (dir > 0) {
       if (idx < PDP_TAB_ORDER.length - 1) setPdpTab(PDP_TAB_ORDER[idx + 1], { dir: 1, landAtBottom: false });
     } else {
-      if (idx > 0) setPdpTab(PDP_TAB_ORDER[idx - 1], { dir: -1, landAtBottom: true });
-      else setPdpTab(null, { dir: -1 });
+      if (idx > 0) {
+        var prevName = PDP_TAB_ORDER[idx - 1];
+        setPdpTab(prevName, { dir: -1, landAtBottom: prevName !== "reviews" });
+      } else {
+        setPdpTab(null, { dir: -1 });
+      }
     }
   }
 
@@ -3984,21 +4016,33 @@
       dom.payUpiBadge.textContent = "Save " + fmtPrice(STORE_SETTINGS.online_discount);
     }
     if (dom.payUpiHint) {
-      dom.payUpiHint.textContent = STORE_SETTINGS.online_discount > 0
-        ? ("Instant " + fmtPrice(STORE_SETTINGS.online_discount) + " off · ₹0 Extra")
-        : "Instant · ₹0 Extra";
+      dom.payUpiHint.textContent = "Instant · ₹0 Extra";
     }
     updateCheckoutTotals();
   }
 
   function prefillCheckoutForm() {
-    dom.chkName.value = state.profile.name || "";
-    dom.chkPhone.value = state.profile.phone || "";
-    dom.chkEmail.value = state.profile.email || "";
-    dom.chkAddress.value = state.profile.address || "";
-    dom.chkCity.value = state.profile.city || "";
-    dom.chkState.value = state.profile.state || "";
-    dom.chkPincode.value = state.profile.pincode || "";
+    var isAuthed = Boolean(window.DT_AUTH && typeof window.DT_AUTH.isLoggedIn === "function" && window.DT_AUTH.isLoggedIn());
+    if (isAuthed) {
+      dom.chkName.value = state.profile.name || "";
+      dom.chkPhone.value = state.profile.phone || "";
+      dom.chkEmail.value = state.profile.email || "";
+      dom.chkAddress.value = state.profile.address || "";
+      dom.chkCity.value = titleCaseText(state.profile.city || "");
+      dom.chkState.value = titleCaseText(state.profile.state || "");
+      dom.chkPincode.value = state.profile.pincode || "";
+    } else {
+      // Privacy-Safe Guest Checkout: NEVER auto-fill previous user details when logged out!
+      dom.chkName.value = "";
+      dom.chkPhone.value = "";
+      dom.chkEmail.value = "";
+      dom.chkAddress.value = "";
+      dom.chkCity.value = "";
+      dom.chkState.value = "";
+      dom.chkPincode.value = "";
+      var uBar = $("chkUnlockBar");
+      if (uBar) uBar.hidden = true;
+    }
     dom.chkErrorMsg.hidden = true;
 
     // Optional Email/State stays collapsed unless user expands it
@@ -4135,9 +4179,13 @@
       return;
     }
 
-    // Save customer profile locally on phone for zero-friction future orders
-    state.profile = { name: name, phone: phone, email: email, address: address, city: city, state: stateName, pincode: pincode };
-    saveProfile();
+    city = titleCaseText(city);
+    stateName = titleCaseText(stateName);
+    var isAuthedNow = Boolean(window.DT_AUTH && typeof window.DT_AUTH.isLoggedIn === "function" && window.DT_AUTH.isLoggedIn());
+    if (isAuthedNow) {
+      state.profile = { name: name, phone: phone, email: email, address: address, city: city, state: stateName, pincode: pincode };
+      saveProfile();
+    }
 
     var payload = {
       customer_name: name,
@@ -4727,6 +4775,7 @@
         dom.pdpPanelIngredients.hidden = true;
         dom.pdpPanelReviews.hidden = true;
         dom.pdpPanelFaq.hidden = true;
+        runProgressiveUnfold(dom.pdpPanelDetails, dom.pdpOverlayScroll, true);
       }
     }
 
@@ -5518,6 +5567,20 @@
       getSettings: function () { return STORE_SETTINGS; },
       getProducts: function () { return PRODUCTS; },
       saveProfile: saveProfile,
+      clearDeviceProfile: function () {
+        state.profile = { name: "", phone: "", email: "", address: "", city: "", state: "", pincode: "" };
+        try {
+          localStorage.removeItem("dt_customer_profile");
+          localStorage.removeItem("dt_saved_addresses");
+          localStorage.removeItem("dt_v11_phone");
+          localStorage.removeItem("dt_v10_phone");
+        } catch (e) {}
+        ["chkName", "chkPhone", "chkEmail", "chkAddress", "chkCity", "chkState", "chkPincode"].forEach(function (k) {
+          if (dom[k]) dom[k].value = "";
+        });
+        var uBar = $("chkUnlockBar");
+        if (uBar) uBar.hidden = true;
+      },
       showToast: showToast,
       fmtPrice: fmtPrice,
       esc: esc,
