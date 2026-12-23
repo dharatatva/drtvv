@@ -13407,120 +13407,1062 @@ html, body {
   height: clamp(148px, 20dvh, 188px) !important;
 }
 /* ==========================================================================
-   V54 INLINE CHECKOUT VALIDATION · CLEAN CURTAIN SHELLS · SPECS FULL-WIDTH · SLIM UPSELL +
+   V54 POLISH:
+   1. Inline Per-Field Checkout Validation (Red Bottom Bar, Red Icon, Shake, Hint)
+   2. Clean Curtain Container Shells (Zero Premature Borders, Box Outlines or ? Marks)
+   3. Full-Width Single / Odd-Last Apothecary Specs Row (Zero Empty Half-Grid)
+   4. Slim Refined "+" Button in Cart Upsell ("ADD SOMETHING EXTRA?")
    ========================================================================== */
 
-/* 1. Inline Per-Field Checkout Validation (Directly on the Empty/Invalid Input!) */
-.chk-two-col {
-  align-items: start;
-}
-.chk-field-box {
+/* 1. Inline Per-Field Checkout Validation */
+.chk-field-wrap {
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
 }
-.chk-field-err {
-  display: block;
-  font-size: 10.2px;
-  font-weight: 800;
-  line-height: 1.25;
-  color: #B91C1C;
-  padding-left: 2px;
-  letter-spacing: 0.15px;
-  animation: dtErrFadeIn 0.20s var(--ease-silk);
-}
-@keyframes dtErrFadeIn {
-  0% { opacity: 0; transform: translate3d(0, -3px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.chk-field-box.is-field-error .chk-line-field {
+.chk-field-wrap.is-field-err .chk-line-field {
   border-bottom-color: #C62828 !important;
 }
-.chk-field-box.is-field-error .chk-lf-ico {
+.chk-field-wrap.is-field-err .chk-lf-ico {
   color: #C62828 !important;
   opacity: 1 !important;
 }
-.chk-field-box.is-field-error .chk-line-bar {
+.chk-field-wrap.is-field-err .chk-line-bar {
   background: #C62828 !important;
   transform: scaleX(1) !important;
 }
-.chk-field-box.is-field-error .chk-line-input::placeholder {
-  color: rgba(185, 28, 28, 0.78) !important;
+.chk-field-wrap.is-field-err .chk-line-input::placeholder {
+  color: rgba(180, 35, 24, 0.72) !important;
+}
+.chk-field-err {
+  font-size: 10.2px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #B42318;
+  padding-left: 2px;
+  letter-spacing: 0.1px;
+}
+.chk-field-wrap.is-shake {
+  animation: dtChkFieldShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes dtChkFieldShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4px, 0, 0); }
+  45% { transform: translate3d(4px, 0, 0); }
+  70% { transform: translate3d(-2.5px, 0, 0); }
+  88% { transform: translate3d(2px, 0, 0); }
 }
 
-.chk-field-box.is-field-shake {
-  animation: dtFieldShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-}
-@keyframes dtFieldShake {
-  15%, 85% { transform: translate3d(-2px, 0, 0); }
-  30%, 70% { transform: translate3d(3.5px, 0, 0); }
-  45%, 60% { transform: translate3d(-3.5px, 0, 0); }
-}
-
-/* 2. Clean Curtain Shells: Hide Section Dividers, Monograph Box Outline & FAQ `?` Marks Until Content Emerges! */
+/* 2. Clean Curtain Container Shells (Zero stray borders, monograph outlines, or ? watermarks before reveal!) */
 .dt-curtain-shell {
-  transition:
-    border-color 0.52s ease,
-    background-color 0.52s ease,
-    box-shadow 0.52s ease;
+  transition: border-color 0.72s ease, background-color 0.72s ease;
 }
-.dt-curtain-shell:not(.is-shell-shown) {
+.dt-curtain-shell:not(.is-shell-lit) {
   border-color: transparent !important;
+  border-top-color: transparent !important;
+  border-bottom-color: transparent !important;
+}
+.dt-monograph-sheet.dt-curtain-shell:not(.is-shell-lit) {
   background: transparent !important;
-  box-shadow: none !important;
+  border-color: transparent !important;
 }
-.dt-curtain-shell .dt-qa-card-mark,
-.dt-curtain-shell .dt-mono-wave-bg {
-  transition: opacity 0.55s ease;
+.dt-monograph-sheet.dt-curtain-shell .dt-mono-wave-bg {
+  transition: opacity 0.75s ease;
 }
-.dt-curtain-shell:not(.is-shell-shown) .dt-qa-card-mark,
-.dt-curtain-shell:not(.is-shell-shown) .dt-mono-wave-bg {
+.dt-monograph-sheet.dt-curtain-shell:not(.is-shell-lit) .dt-mono-wave-bg {
   opacity: 0 !important;
 }
-.pdp-faq-stage > .dt-faq-watermark {
-  transition: opacity 0.65s ease;
+.dt-qa-card.dt-curtain-shell .dt-qa-card-mark,
+.pdp-faq-stage.dt-curtain-shell > .dt-faq-watermark {
+  transition: opacity 0.85s ease;
 }
-.pdp-faq-stage.is-curtain-pending > .dt-faq-watermark {
+.dt-qa-card.dt-curtain-shell:not(.is-shell-lit) .dt-qa-card-mark,
+.pdp-faq-stage.dt-curtain-shell:not(.is-shell-lit) > .dt-faq-watermark {
   opacity: 0 !important;
 }
 
-/* 3. APOTHECARY SPECS: Full-Width Clean Row for Single / Odd Spec Count (Zero Half-Empty Divider!) */
-.dt-specs-ledger.is-odd-count .dt-spec-row:last-child {
+/* 3. Apothecary Specs: Full-Width Span on Single or Odd Last Item (Eliminates Empty Right Half!) */
+.dt-specs-ledger .dt-spec-row:last-child:nth-child(odd) {
   grid-column: 1 / -1;
   border-right: none !important;
-  border-bottom: none !important;
-  padding-left: 6px !important;
-  padding-right: 6px !important;
-}
-.dt-specs-ledger.is-odd-count:not(.is-single) .dt-spec-row:nth-last-child(2) {
-  border-bottom: 1px solid var(--rule);
+  padding-right: 6px;
+  border-bottom: none;
 }
 
-/* 4. Cart "ADD SOMETHING EXTRA?": Sleek, Airy Circular `+` Button */
+/* 4. Cart "ADD SOMETHING EXTRA?" Slim Refined Optional "+" Button */
 .upsell-mini-card .related-add-mini {
-  width: 25px;
-  height: 25px;
-  padding: 0;
-  border-radius: 50%;
-  background: rgba(45, 64, 48, 0.11);
-  border: 1px solid rgba(45, 64, 48, 0.30);
-  color: var(--forest-deep);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  width: 26px !important;
+  height: 26px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(45, 64, 48, 0.11) !important;
+  color: var(--forest-deep) !important;
+  border: 1px solid rgba(45, 64, 48, 0.28) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   flex-shrink: 0;
   transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 .upsell-mini-card .related-add-mini:active {
-  background: var(--forest);
-  color: #FAF6ED;
+  background: var(--forest) !important;
+  color: #FAF6ED !important;
   transform: scale(0.90);
+}
+/* ==========================================================================
+   V55 PHASE 1 SENSORY PACK:
+   1. Parabolic Fly-to-Cart Circular Product Orb + Magnetic Bag Squash-and-Stretch
+   2. Handcrafted Brass & Crimson Wax "Dharatatva Mudra" Order Seal Stamp
+   3. Lightweight Botanical Gold & Leaf Sparkle Motes
+   ========================================================================== */
+
+/* 1. Parabolic Fly-to-Cart Circular Cutout */
+.dt-fly-orb {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 995;
+  border: 2px solid #D4A959;
+  background: var(--paper-deep);
+  box-shadow:
+    0 12px 26px -6px rgba(28, 18, 8, 0.42),
+    0 0 0 4px rgba(212, 169, 89, 0.22);
+  will-change: transform, opacity;
+}
+.dt-fly-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Cart Bag Elastic Squash-and-Stretch + Expanding Golden Halo on Orb Landing */
+.header-cart-btn.is-bag-bounce,
+.pdp-cart-btn.is-bag-bounce {
+  animation: dtBagSquash 0.50s cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+.header-cart-btn.is-bag-bounce::after,
+.pdp-cart-btn.is-bag-bounce::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(196, 148, 62, 0.78);
+  pointer-events: none;
+  animation: dtBagHalo 0.50s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dtBagSquash {
+  0% { transform: scale(1, 1); }
+  22% { transform: scale(1.24, 0.80); }
+  48% { transform: scale(0.88, 1.18); }
+  74% { transform: scale(1.06, 0.96); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes dtBagHalo {
+  0% { transform: scale(0.75); opacity: 0.95; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+/* Crisp 3D Badge Counter Flip-Pop */
+.cart-count-badge.is-badge-pop {
+  animation: dtBadgeFlipPop 0.44s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+@keyframes dtBadgeFlipPop {
+  0% { transform: scale(0.65) rotateX(-70deg); }
+  52% { transform: scale(1.36) rotateX(14deg); }
+  100% { transform: scale(1) rotateX(0deg); }
+}
+
+/* 2. Handcrafted Brass & Crimson Wax "Dharatatva Mudra" Seal Stamp */
+.dt-mudra-wrap {
+  position: relative;
+  width: 106px;
+  height: 106px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.dt-mudra-seal {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  filter: drop-shadow(0 12px 20px rgba(68, 22, 12, 0.36));
+  will-change: transform, opacity;
+}
+.dt-mudra-svg {
+  width: 96px;
+  height: 96px;
+  display: block;
+}
+
+.dt-mudra-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1.8px solid rgba(176, 122, 46, 0.72);
+  opacity: 0;
+  transform: scale(0.55);
+  pointer-events: none;
+}
+.dt-mudra-ring.is-outer {
+  border: 1.2px dashed rgba(45, 64, 48, 0.48);
+}
+
+.dt-mudra-sheen {
+  position: absolute;
+  inset: -14%;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 244, 206, 0.65) 50%, transparent 68%);
+  transform: translateX(-145%);
+  pointer-events: none;
+}
+
+/* Triggered on Order Confirmation -> Heavy Authentic Stamp-Down onto Handmade Paper! */
+.dt-mudra-wrap.is-stamping .dt-mudra-seal {
+  animation: dtMudraSlam 0.62s cubic-bezier(0.20, 1.18, 0.34, 1) forwards;
+}
+.dt-mudra-wrap.is-stamping .dt-mudra-ring {
+  animation: dtMudraRipple 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.13s forwards;
+}
+.dt-mudra-wrap.is-stamping .dt-mudra-ring.is-outer {
+  animation: dtMudraRippleOuter 0.86s cubic-bezier(0.22, 1, 0.36, 1) 0.17s forwards;
+}
+.dt-mudra-wrap.is-stamping .dt-mudra-sheen {
+  animation: dtMudraSheen 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+}
+
+@keyframes dtMudraSlam {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0) scale(2.15) rotate(-18deg);
+  }
+  26% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale(0.90) rotate(3deg);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.05) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+@keyframes dtMudraRipple {
+  0% { transform: scale(0.75); opacity: 0.92; }
+  100% { transform: scale(1.58); opacity: 0; }
+}
+@keyframes dtMudraRippleOuter {
+  0% { transform: scale(0.85) rotate(0deg); opacity: 0.65; }
+  100% { transform: scale(1.88) rotate(24deg); opacity: 0; }
+}
+@keyframes dtMudraSheen {
+  0% { transform: translateX(-145%); }
+  100% { transform: translateX(155%); }
+}
+
+/* 3. Lightweight Botanical Gold & Leaf Sparkle Motes */
+.dt-spark-mote {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFF4C6 0%, #C9953B 75%);
+  box-shadow: 0 0 6px rgba(201, 149, 59, 0.65);
+  pointer-events: none;
+  z-index: 996;
+  will-change: transform, opacity;
+  animation: dtSparkBurst 0.82s cubic-bezier(0.18, 0.92, 0.32, 1) forwards;
+}
+.dt-spark-mote.is-leaf {
+  width: 8px;
+  height: 5px;
+  border-radius: 90% 0 90% 0;
+  background: linear-gradient(135deg, #4E7A52 0%, #24462A 100%);
+  box-shadow: none;
+}
+@keyframes dtSparkBurst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(calc(var(--sx) * 0.35), calc(var(--sy) * 0.35), 0) scale(1.15) rotate(calc(var(--sr) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sx), calc(var(--sy) + 18px), 0) scale(0.45) rotate(var(--sr));
+  }
+}
+/* ==========================================================================
+   V56 PHASE 2 CONVERSION & RETENTION PACK:
+   1. 3-Tap "Apothecary Ritual Finder" Bottom Sheet
+   2. Interactive "Batch & Craft Passport" Certificate + Clickable PDP Specs Row
+   3. Guided "Ritual Companion Timer" with Breathing Prana Mandala inside Sanctuary
+   ========================================================================== */
+
+/* Header Ritual Finder Sparkle Icon + Menu Mini Tag */
+.header-ritual-btn {
+  color: var(--forest-deep);
+}
+body.is-menu-open #ritualFinderBtn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.menu-mini-tag {
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 1.5px 6px;
+  margin-left: 5px;
+  border-radius: 999px;
+  background: rgba(45, 64, 48, 0.12);
+  color: var(--forest-deep);
+  vertical-align: middle;
+}
+
+/* ---- 1. 3-TAP APOTHECARY RITUAL FINDER SHEET ---- */
+.rf-scrim { z-index: 845; }
+.rf-sheet {
+  z-index: 855;
+  max-height: 82dvh;
+  padding: 10px 16px 18px 16px;
+  gap: 10px;
+}
+.rf-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.rf-top-title {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.rf-step-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.rf-step-dots i {
+  width: 18px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: rgba(56, 42, 26, 0.18);
+  transition: background-color 0.25s ease, width 0.25s var(--ease-silk);
+}
+.rf-step-dots i.is-done {
+  background: var(--brass);
+}
+.rf-step-dots i.is-now {
+  width: 28px;
+  background: var(--forest-deep);
+}
+
+.rf-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 1px 4px 1px;
+}
+.rf-q-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: dtChkInlineIn 0.24s var(--ease-silk);
+}
+.rf-step-tag {
+  font-size: 9.2px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--brass);
+  text-transform: uppercase;
+}
+.rf-q-head h4 {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.rf-q-head p {
+  font-size: 12.2px;
+  color: var(--ink-soft);
+  line-height: 1.42;
+}
+
+.rf-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  animation: dtChkInlineIn 0.26s var(--ease-silk);
+}
+.rf-opt-card {
+  padding: 13px 12px;
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.56);
+  border: 1.15px solid rgba(68, 48, 26, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 5px;
+  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.rf-opt-card:active {
+  transform: scale(0.95);
+  border-color: var(--forest);
+  background: rgba(45, 64, 48, 0.10);
+}
+.rf-opt-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(45, 64, 48, 0.11);
+  color: var(--forest-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+.rf-opt-card strong {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--ink);
+}
+.rf-opt-card small {
+  font-size: 10.8px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.rf-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: dtChkInlineIn 0.26s var(--ease-silk);
+}
+.rf-row-card {
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.56);
+  border: 1.15px solid rgba(68, 48, 26, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.rf-row-card.is-tall {
+  padding: 14px 14px;
+}
+.rf-row-card:active {
+  transform: scale(0.97);
+  border-color: var(--forest);
+  background: rgba(45, 64, 48, 0.10);
+}
+.rf-row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rf-row-copy strong {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  color: var(--ink);
+}
+.rf-row-copy small {
+  font-size: 11.4px;
+  color: var(--ink-soft);
+  line-height: 1.38;
+}
+.rf-style-badge {
+  width: fit-content;
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  padding: 2px 7px;
+  margin-bottom: 2px;
+  border-radius: 999px;
+  background: rgba(156, 107, 59, 0.16);
+  color: var(--brass);
+}
+.rf-row-arr {
+  font-size: 20px;
+  color: var(--brass);
+  flex-shrink: 0;
+}
+
+/* Result Cards & 1-Tap Full Ritual CTA */
+.rf-res-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: dtChkInlineIn 0.28s var(--ease-silk);
+}
+.rf-res-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.68);
+  border: 1px solid rgba(68, 48, 26, 0.20);
+}
+.rf-res-card img {
+  width: 48px;
+  height: 58px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--paper-deep);
+  flex-shrink: 0;
+}
+.rf-res-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rf-res-role {
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--forest);
+  text-transform: uppercase;
+}
+.rf-res-meta strong {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-res-meta small {
+  font-size: 10.6px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-res-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.rf-res-price strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--forest-deep);
+  font-variant-numeric: tabular-nums;
+}
+.rf-res-view {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--brass);
+  text-decoration: underline;
+}
+
+.rf-res-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 4px;
+}
+.rf-retake-btn {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.rf-add-all-btn {
+  flex: 1;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #2D4A36 0%, #192E1F 100%);
+  color: #FAF6ED;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.75px;
+  box-shadow: 0 12px 24px -8px rgba(25, 46, 31, 0.52);
+  transition: transform 0.12s ease;
+}
+.rf-add-all-btn:active { transform: scale(0.96); }
+
+/* ---- 2. INTERACTIVE BATCH & CRAFT PASSPORT (PDP TRIGGER + CERTIFICATE MODAL) ---- */
+.dt-spec-row.is-batch-link {
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+.dt-spec-row.is-batch-link:active {
+  background: rgba(156, 107, 59, 0.10);
+}
+.dt-batch-pill {
+  font-size: 8.2px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--forest-deep);
+  background: rgba(45, 64, 48, 0.12);
+  padding: 1px 5px;
+  border-radius: 999px;
+  margin-left: 3px;
+}
+
+.dt-passport-strip {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.52);
+  border: 1.15px dashed rgba(132, 85, 38, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: transform 0.14s ease, background-color 0.16s ease;
+}
+.dt-passport-strip:active {
+  transform: scale(0.98);
+  background: rgba(156, 107, 59, 0.12);
+}
+.dt-pp-seal {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #8C2F1E 0%, #5A1A10 100%);
+  color: #F6E0A6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px -4px rgba(90, 26, 16, 0.45);
+}
+.dt-pp-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.dt-pp-copy strong {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.dt-pp-copy small {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dt-pp-cta {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--forest-deep);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Batch Craft Passport Antique Certificate Overlay */
+.bp-scrim {
+  z-index: 870;
+  background: rgba(24, 16, 10, 0.48);
+}
+.bp-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 24px);
+  max-width: 410px;
+  height: fit-content;
+  max-height: 82dvh;
+  z-index: 875;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 24px, 0) scale(0.95);
+  transition: transform 0.34s var(--ease-silk), opacity 0.24s ease, visibility 0s linear 0.34s;
+}
+.bp-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.36s var(--ease-silk), opacity 0.24s ease, visibility 0s linear 0s;
+}
+.bp-card {
+  border-radius: 24px;
+  background-color: var(--day-paper, #EAE3D5);
+  background-image:
+    var(--paper-fibres-soft),
+    var(--paper-grain-soft),
+    var(--paper-mottle);
+  background-size: 220px 220px, 160px 160px, 340px 340px;
+  border: 1.5px solid rgba(132, 85, 38, 0.40);
+  box-shadow:
+    0 28px 60px -14px rgba(18, 12, 6, 0.48),
+    inset 0 0 0 4px rgba(255, 250, 238, 0.38),
+    inset 0 0 0 5px rgba(132, 85, 38, 0.18);
+  padding: 14px 16px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 82dvh;
+}
+.bp-top-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed rgba(84, 58, 30, 0.30);
+}
+.bp-top-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.bp-kicker {
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: var(--brass);
+}
+.bp-batch-code {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #7D2618;
+}
+.bp-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 2px;
+}
+.bp-title-band {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bp-title-band h3 {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.bp-verified-badge {
+  width: fit-content;
+  font-size: 9.2px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(45, 64, 48, 0.13);
+  color: var(--forest-deep);
+}
+.bp-dates-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 9px 6px;
+  border-top: 1px solid rgba(68, 48, 26, 0.22);
+  border-bottom: 1px solid rgba(68, 48, 26, 0.22);
+  text-align: center;
+}
+.bp-dates-trio small {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--ink-muted);
+}
+.bp-dates-trio strong {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--ink);
+}
+.bp-sec-kicker {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: var(--brass);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.bp-method-box {
+  padding: 11px 12px;
+  border-radius: 15px;
+  background: rgba(255, 253, 248, 0.56);
+  border: 1px solid rgba(68, 48, 26, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bp-method-box strong {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.bp-vessel-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--forest);
+}
+.bp-method-box p {
+  font-size: 11.6px;
+  line-height: 1.46;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.bp-origins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.bp-origin-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.48);
+  border: 1px solid rgba(68, 48, 26, 0.14);
+}
+.bp-origin-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--forest);
+  flex-shrink: 0;
+}
+.bp-origin-copy {
+  flex: 1;
+  min-width: 0;
+}
+.bp-origin-copy strong {
+  display: block;
+  font-size: 12px;
+  color: var(--ink);
+}
+.bp-origin-copy small {
+  display: block;
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+.bp-origin-loc {
+  flex-shrink: 0;
+  font-size: 9.2px;
+  font-weight: 800;
+  color: var(--brass);
+  text-align: right;
+  max-width: 112px;
+}
+
+.bp-purity-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  padding-top: 4px;
+}
+.bp-purity-foot span {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--forest-deep);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 64, 48, 0.24);
+  background: rgba(45, 64, 48, 0.07);
+}
+
+/* ---- 3. SANCTUARY GUIDED RITUAL COMPANION TIMER ---- */
+.acc-pgrid-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.acc-pgrid-ritual {
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(156, 107, 59, 0.13);
+  border: 1px solid rgba(156, 107, 59, 0.30);
+  color: #7A4B1E;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.acc-pgrid-ritual:active { transform: scale(0.95); }
+
+.acc-ritual-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  border-radius: 20px;
+  background-color: var(--day-paper, #EFE6D4);
+  background-image: var(--paper-grain-soft), var(--paper-mottle);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  animation: dtChkInlineIn 0.26s var(--ease-silk);
+}
+.acc-rt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--rule);
+}
+.acc-rt-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+.acc-rt-center h4 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--ink);
+}
+.acc-rt-prod {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--brass);
+}
+.acc-rt-mandala {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.acc-rt-breath-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(45, 64, 48, 0.36);
+  background: radial-gradient(circle, rgba(34, 158, 90, 0.14) 0%, rgba(156, 107, 59, 0.05) 68%, transparent 100%);
+  transform: scale(0.86);
+  transition: transform 0.6s ease;
+}
+.acc-rt-breath-ring.is-inner {
+  inset: 16px;
+  border-style: solid;
+  border-color: rgba(156, 107, 59, 0.36);
+}
+.acc-rt-mandala.is-breathing .acc-rt-breath-ring {
+  animation: dtPranaBreath 8s ease-in-out infinite;
+}
+.acc-rt-mandala.is-breathing .acc-rt-breath-ring.is-inner {
+  animation: dtPranaBreathInner 8s ease-in-out infinite;
+}
+@keyframes dtPranaBreath {
+  0%, 100% { transform: scale(0.84) rotate(0deg); }
+  50% { transform: scale(1.06) rotate(45deg); }
+}
+@keyframes dtPranaBreathInner {
+  0%, 100% { transform: scale(0.92); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+.acc-rt-clock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.acc-rt-clock strong {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--forest-deep);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.acc-rt-clock small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.acc-rt-guide {
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 270px;
+}
+.acc-rt-controls {
+  display: grid;
+  grid-template-columns: 0.85fr 1.4fr;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
 }
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
