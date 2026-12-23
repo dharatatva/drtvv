@@ -957,17 +957,17 @@
       }, durMs));
     }
 
-    // 1. Mid-screen buoyant wave pass (~95ms after tap)
+    // 1. Mid-screen buoyant wave pass (~140ms after tap, synced with serene liquid wave)
     if (midEl) {
       kampanTimers.push(setTimeout(function () {
-        pulseClass(midEl, "is-wave-kampan-mid", 480);
-      }, 95));
+        pulseClass(midEl, "is-wave-kampan-mid", 540);
+      }, 140));
     }
-    // 2. Top header arrival pass (~300ms as crisp water crest sweeps across DHARATATVA header)
+    // 2. Top header arrival pass (~430ms as soft liquid crest flows smoothly across DHARATATVA header)
     if (headEl) {
       kampanTimers.push(setTimeout(function () {
-        pulseClass(headEl, "is-wave-kampan-head", 460);
-      }, 300));
+        pulseClass(headEl, "is-wave-kampan-head", 520);
+      }, 430));
     }
   }
 
@@ -975,24 +975,24 @@
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var vw = window.innerWidth || 390;
     var vh = window.innerHeight || 844;
-    // Exact distance from tap point to the farthest corner (sweeps cleanly all the way past top Header!)
+    // Exact distance from tap point to the farthest corner (flows seamlessly all the way past top Header!)
     var maxDist = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
-    var baseRadius = 360; // Matches 720px x 720px high-resolution wave element (stays razor-crisp to top!)
-    var fullScale = Math.max(1.55, (maxDist / baseRadius) * 1.18);
+    var baseRadius = 360; // Matches 720px x 720px smooth liquid-swell element
+    var fullScale = Math.max(1.62, (maxDist / baseRadius) * 1.24);
 
-    // 1. Crisp sunlit water-droplet splash core at tap point
+    // 1. Soft sunlit water-droplet bloom at tap point
     var core = document.createElement("span");
     core.className = "dt-water-core";
     core.style.left = cx.toFixed(1) + "px";
     core.style.top = cy.toFixed(1) + "px";
     document.body.appendChild(core);
-    setTimeout(function () { if (core.parentNode) core.parentNode.removeChild(core); }, 700);
+    setTimeout(function () { if (core.parentNode) core.parentNode.removeChild(core); }, 820);
 
-    // 2. 3 Crisp High-Contrast Water-Crest Waves sweeping from ADD button all the way past DHARATATVA Header!
+    // 2. 3 Seamless, Borderless Liquid Water Swells flowing calmly from ADD button past DHARATATVA Header!
     var waveConfigs = [
-      { cls: "is-w1", delay: 0,   dur: 1120, mul: 1.04 },
-      { cls: "is-w2", delay: 155, dur: 1260, mul: 1.00 },
-      { cls: "is-w3", delay: 320, dur: 1400, mul: 0.96 }
+      { cls: "is-w1", delay: 0,   dur: 1480, mul: 1.06 },
+      { cls: "is-w2", delay: 220, dur: 1680, mul: 1.02 },
+      { cls: "is-w3", delay: 450, dur: 1880, mul: 0.98 }
     ];
 
     for (var i = 0; i < waveConfigs.length; i++) {
@@ -1164,13 +1164,24 @@
     orb.innerHTML = '<img src="' + esc(prod.image) + '" alt="" />';
     document.body.appendChild(orb);
 
-    var durMs = state.cartOpen ? 560 : 1080;
+    var durMs = state.cartOpen ? 680 : 1480;
     var liftFrac = state.cartOpen ? 0.12 : 0.14;
     var tStart = performance.now();
     var prevX = x0;
     var prevY = y0;
-    var lastMistTs = tStart + 120;
+    var lastMistTs = tStart + 140;
     var mistCount = 0;
+    var landedFired = false;
+
+    function fireCartArrival() {
+      if (landedFired) return;
+      landedFired = true;
+      sfx("cartAdd");
+      updateCartBadge();
+      triggerBagBounce(targetBtn, targetBadge);
+      burstHerbalLeafBloom(targetBtn);
+      if (typeof onLand === "function") onLand();
+    }
 
     function step(now) {
       var p = Math.min(1, (now - tStart) / durMs);
@@ -1181,18 +1192,25 @@
         var le = 1 - Math.pow(1 - lp, 3);
         cx = x0;
         cy = y0 + (liftY - y0) * le;
-        sc = 0.56 + le * 0.54;
-        rot = -8 * (1 - le);
+        sc = 0.56 + le * 0.52;
+        rot = -7 * (1 - le);
         op = Math.min(1, lp * 1.9);
       } else {
         var gp = (p - liftFrac) / (1 - liftFrac);
-        var e = 0.5 - 0.5 * Math.cos(Math.PI * gp);
+        // Steady, serene floating deceleration curve (ZERO mid-screen speed spike!)
+        var smooth = gp * gp * (3 - 2 * gp);
+        var softOut = 1 - Math.pow(1 - gp, 1.9);
+        var e = 0.42 * gp + 0.34 * smooth + 0.24 * softOut;
         var inv = 1 - e;
         cx = inv * inv * x0 + 2 * inv * e * x1 + e * e * x2;
         cy = inv * inv * liftY + 2 * inv * e * y1 + e * e * y2;
-        sc = 1.10 - Math.pow(gp, 1.35) * 0.78;
-        rot = e * 18;
-        op = gp > 0.87 ? Math.max(0, 1 - (gp - 0.87) / 0.13) : 1;
+        sc = 1.08 - Math.pow(gp, 1.45) * 0.72;
+        rot = e * 16;
+        // Seamless morph into real leaves right at cart arrival (eliminates the ~140ms blank gap!)
+        op = gp > 0.92 ? Math.max(0, 1 - (gp - 0.92) / 0.08) : 1;
+        if (gp >= 0.94 && !landedFired) {
+          fireCartArrival();
+        }
       }
 
       orb.style.transform =
@@ -1201,7 +1219,7 @@
       orb.style.opacity = op.toFixed(2);
 
       // Silky fading golden comet-mist ribbon aligned along tangent vector
-      if (p >= liftFrac && p < 0.90 && (now - lastMistTs) >= 36) {
+      if (p >= liftFrac && p < 0.93 && (now - lastMistTs) >= 42) {
         var vx = cx - prevX;
         var vy = cy - prevY;
         var ang = (Math.abs(vx) + Math.abs(vy) > 0.2) ? (Math.atan2(vy, vx) * 180 / Math.PI) : -65;
@@ -1217,11 +1235,7 @@
         requestAnimationFrame(step);
       } else {
         if (orb.parentNode) orb.parentNode.removeChild(orb);
-        sfx("cartAdd");
-        updateCartBadge();
-        triggerBagBounce(targetBtn, targetBadge);
-        burstHerbalLeafBloom(targetBtn);
-        if (typeof onLand === "function") onLand();
+        fireCartArrival();
       }
     }
 
@@ -5063,6 +5077,9 @@
       state.cart.push({ key: key, id: prod.id, name: prod.name, size: size, price: price, image: prod.image, qty: qty });
     }
     state.lastAddedCartKey = key;
+    // Hold Grid ribbon steady so active product & emerald ADD ✓ tick never drift away mid-click!
+    velocity = 0;
+    pauseUntil = performance.now() + TIMING.idleResumeMs;
     try { localStorage.setItem("dt_cart", JSON.stringify(state.cart)); } catch (e) {}
     // Strictly ONE crisp single haptic pulse for the entire Add-to-Bag journey!
     try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
