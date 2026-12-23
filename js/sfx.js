@@ -134,11 +134,12 @@
   }
 
   var SOUNDS = {
-    // 0. Prana Tarang Water-Ripple Launch: Soft droplet plop + cosmic harmonic pulse
+    // 0. Prana Tarang Water-Ripple Launch: Soft droplet + wide cosmic water-wave resonance
     tarangLaunch: function (ac, now) {
-      playTone(ac, { start: now, freq: 240, freqEnd: 432, glideDur: 0.14, dur: 0.34, attack: 0.008, gain: 0.075, type: "sine", lpf: 1400 });
-      playTone(ac, { start: now + 0.035, freq: 396, dur: 0.56, attack: 0.030, gain: 0.048, type: "sine" });
-      playTone(ac, { start: now + 0.065, freq: 792, dur: 0.38, attack: 0.025, gain: 0.020, type: "sine" });
+      playTone(ac, { start: now, freq: 220, freqEnd: 432, glideDur: 0.16, dur: 0.42, attack: 0.010, gain: 0.072, type: "sine", lpf: 1350 });
+      playTone(ac, { start: now + 0.04, freq: 396, dur: 0.78, attack: 0.045, gain: 0.052, type: "sine" });
+      playTone(ac, { start: now + 0.09, freq: 594, dur: 0.64, attack: 0.050, gain: 0.024, type: "sine" });
+      playTone(ac, { start: now + 0.14, freq: 792, dur: 0.52, attack: 0.045, gain: 0.016, type: "sine" });
     },
 
     // 1. Add to Cart: Ceramic/wood micro-tap + 528Hz Kansa bronze singing-bowl harmonic
