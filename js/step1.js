@@ -747,6 +747,112 @@
     }
   }
 
+  var AYUR_LEAF_SVGS = [
+    // 1. Neem Leaf (slender serrated lance leaf with midrib)
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2 C15.2 5.2 17.5 10.2 16 15.8 C14.9 19.2 13.1 21 12 21.8 C10.9 21 9.1 19.2 8 15.8 C6.5 10.2 8.8 5.2 12 2 Z" fill="#2D5F3A" stroke="#183821" stroke-width="0.9"/><path d="M12 3.6 L12 21.6 M12 8.5 L14.7 6.8 M12 12.2 L9.2 10.4 M12 15.6 L14.5 14" stroke="#CBE3C6" stroke-width="0.9" stroke-linecap="round" fill="none"/></svg>',
+    // 2. Tulsi Leaf (rounded sacred basil leaf)
+    '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2.6 C16.6 5.4 19.2 10.4 17.6 15.4 C16.4 18.8 14 20.8 12 21.4 C10 20.8 7.6 18.8 6.4 15.4 C4.8 10.4 7.4 5.4 12 2.6 Z" fill="#417F4E" stroke="#224C2C" stroke-width="0.9"/><path d="M12 4.2 L12 21.2 M12 9.8 L15.4 8.2 M12 13.8 L8.5 12" stroke="#D9EED4" stroke-width="0.85" stroke-linecap="round" fill="none"/></svg>',
+    // 3. Bhringraj / Mint Twin Sprout
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21 C12 16.2 11.4 13.2 8.8 10.8" stroke="#366238" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M11.6 15.8 C7.4 14.8 4.4 11.4 4.2 7.2 C8.4 7.0 11.6 9.8 11.8 14.4 Z" fill="#568D47" stroke="#2B5227" stroke-width="0.8"/><path d="M12.2 14.8 C12.4 10.0 15.6 6.4 20.0 6.2 C19.8 10.8 16.8 14.2 12.4 15.2 Z" fill="#3B7242" stroke="#1E4424" stroke-width="0.8"/></svg>',
+    // 4. Amla / Curry Pinnate Sprig
+    '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M5 20 Q11 12 19 4" stroke="#396133" stroke-width="1.15" stroke-linecap="round" fill="none"/><ellipse cx="10.2" cy="11.2" rx="3.5" ry="1.8" transform="rotate(-52 10.2 11.2)" fill="#4D7E42"/><ellipse cx="14.2" cy="11.6" rx="3.5" ry="1.8" transform="rotate(24 14.2 11.6)" fill="#356638"/><ellipse cx="14.2" cy="6.8" rx="3.1" ry="1.6" transform="rotate(-52 14.2 6.8)" fill="#629451"/><ellipse cx="17.8" cy="7.5" rx="3.0" ry="1.5" transform="rotate(20 17.8 7.5)" fill="#4A7A3F"/></svg>',
+    // 5. Kesar / Haldi Golden Petal
+    '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2.8 C16.2 7.2 17.2 13.6 14.8 18.6 C13.8 20.5 12.8 21.4 12 21.8 C11.2 21.4 10.2 20.5 9.2 18.6 C6.8 13.6 7.8 7.2 12 2.8 Z" fill="#DDA038" stroke="#9A6516" stroke-width="0.85"/><path d="M12 5.4 L12 19.6" stroke="#FFF2C8" stroke-width="0.85" stroke-linecap="round"/></svg>',
+    // 6. Gulab / Botanical Rose Petal
+    '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 4.2 C16.8 3.6 20 8.2 18.2 13.8 C16.8 18.2 13.6 20.4 12 21.2 C10.4 20.4 7.2 18.2 5.8 13.8 C4 8.2 7.2 3.6 12 4.2 Z" fill="#C47163" stroke="#854238" stroke-width="0.85"/><path d="M12 8.2 C13.6 10.8 13.8 14.4 12 18.4" stroke="#F8DDD6" stroke-width="0.8" stroke-linecap="round" fill="none"/></svg>'
+  ];
+
+  function spawnPranaTarang(cx, cy, isMini) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var rings = isMini ? 2 : 3;
+    for (var i = 0; i < rings; i++) {
+      var ring = document.createElement("span");
+      ring.className = "dt-tarang-ring is-r" + (i + 1) + (isMini ? " is-mini" : "");
+      ring.style.left = cx.toFixed(1) + "px";
+      ring.style.top = cy.toFixed(1) + "px";
+      ring.style.animationDelay = (i * (isMini ? 95 : 115)) + "ms";
+      document.body.appendChild(ring);
+      (function (el) {
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1250);
+      })(ring);
+    }
+  }
+
+  function spawnGlideTrailMote(x, y) {
+    var mote = document.createElement("span");
+    mote.className = "dt-glide-trail";
+    var ox = (Math.random() - 0.5) * 10;
+    var oy = (Math.random() - 0.5) * 10;
+    mote.style.left = (x + ox).toFixed(1) + "px";
+    mote.style.top = (y + oy).toFixed(1) + "px";
+    document.body.appendChild(mote);
+    setTimeout(function () { if (mote.parentNode) mote.parentNode.removeChild(mote); }, 620);
+  }
+
+  function burstHerbalLeafBloom(anchorEl) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var rect = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+    var cx = rect && rect.width ? (rect.left + rect.width * 0.5) : (window.innerWidth - 34);
+    var cy = rect && rect.height ? (rect.top + rect.height * 0.5) : 34;
+
+    // Gentle double mini-tarang right on the cart icon
+    spawnPranaTarang(cx, cy, true);
+
+    // Bias angles gracefully inward/downward so leaves NEVER clip off the top-right phone edge!
+    var nearRight = cx > window.innerWidth * 0.65;
+    var nearTop = cy < window.innerHeight * 0.28;
+    var leafAnglesDeg = (nearRight && nearTop)
+      ? [118, 146, 174, 202, 232, 92]
+      : [20, 80, 140, 200, 260, 320];
+
+    for (var i = 0; i < AYUR_LEAF_SVGS.length; i++) {
+      var leaf = document.createElement("span");
+      leaf.className = "dt-herb-leaf";
+      leaf.innerHTML = AYUR_LEAF_SVGS[i];
+
+      var deg = leafAnglesDeg[i] + (Math.random() - 0.5) * 14;
+      var rad = (deg * Math.PI) / 180;
+      var dist = 36 + Math.random() * 28;
+      var tx = Math.cos(rad) * dist;
+      var ty = Math.sin(rad) * dist;
+      var swayX = (i % 2 === 0 ? 1 : -1) * (10 + Math.random() * 10);
+      var rot0 = Math.round((Math.random() - 0.5) * 50);
+      var rot1 = rot0 + (i % 2 === 0 ? 1 : -1) * (75 + Math.round(Math.random() * 65));
+
+      leaf.style.left = cx.toFixed(1) + "px";
+      leaf.style.top = cy.toFixed(1) + "px";
+      leaf.style.setProperty("--lx", tx.toFixed(1) + "px");
+      leaf.style.setProperty("--ly", ty.toFixed(1) + "px");
+      leaf.style.setProperty("--lsway", (tx + swayX).toFixed(1) + "px");
+      leaf.style.setProperty("--lr0", rot0 + "deg");
+      leaf.style.setProperty("--lr1", rot1 + "deg");
+      leaf.style.animationDelay = (i * 34) + "ms";
+      document.body.appendChild(leaf);
+      (function (el) {
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1300);
+      })(leaf);
+    }
+
+    // 3 warm golden prana pollen motes drifting with the leaves
+    for (var m = 0; m < 3; m++) {
+      var pMote = document.createElement("span");
+      pMote.className = "dt-spark-mote";
+      var pDeg = (nearRight && nearTop ? (110 + m * 42) : (45 + m * 115)) + (Math.random() - 0.5) * 18;
+      var pRad = (pDeg * Math.PI) / 180;
+      var pDist = 28 + Math.random() * 26;
+      pMote.style.left = cx.toFixed(1) + "px";
+      pMote.style.top = cy.toFixed(1) + "px";
+      pMote.style.setProperty("--sx", (Math.cos(pRad) * pDist).toFixed(1) + "px");
+      pMote.style.setProperty("--sy", (Math.sin(pRad) * pDist).toFixed(1) + "px");
+      pMote.style.setProperty("--sr", "120deg");
+      pMote.style.animationDelay = (m * 45 + 25) + "ms";
+      document.body.appendChild(pMote);
+      (function (el) {
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1050);
+      })(pMote);
+    }
+  }
+
   function animateFlyToCart(prod, sourceEl, onLand) {
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var targetBtn = state.cartOpen
@@ -777,47 +883,60 @@
     var x2 = tRect.left + tRect.width * 0.5;
     var y2 = tRect.top + tRect.height * 0.5;
 
-    // Graceful parabolic arc curving subtly inward & upward
-    var x1 = (x0 + x2) * 0.5 + (x0 > x2 ? 32 : -44);
-    var y1 = Math.min(y0, y2) - Math.min(115, Math.max(54, Math.abs(y0 - y2) * 0.28));
+    // 1. Instant Brahmand / Water-Ripple "Prana Tarang" Vibration Rings on Tap!
+    spawnPranaTarang(x0, y0, false);
+    sfx("tarangLaunch");
+
+    // 2. Graceful Sweeping Arc (slow, calm, meditative flight into the cart!)
+    var x1 = (x0 + x2) * 0.5 + (x0 > x2 ? 48 : -64);
+    var y1 = Math.min(y0, y2) - Math.min(138, Math.max(66, Math.abs(y0 - y2) * 0.30));
 
     var orb = document.createElement("div");
     orb.className = "dt-fly-orb";
     orb.innerHTML = '<img src="' + esc(prod.image) + '" alt="" />';
     document.body.appendChild(orb);
 
-    var durMs = state.cartOpen ? 340 : 440;
+    var durMs = state.cartOpen ? 500 : 840;
     var tStart = performance.now();
+    var trailMarks = [0.16, 0.30, 0.45, 0.60, 0.75];
+    var trailIdx = 0;
 
     function step(now) {
       var p = Math.min(1, (now - tStart) / durMs);
-      // Smooth cubic-out-in feel for organic launch & swift magnetic pull into bag
+      // Serene ease-in-out sine-cubic blend: gentle emergence out of the ripple -> smooth floating glide
       var e = p < 0.5
-        ? 2 * p * p
-        : 1 - Math.pow(-2 * p + 2, 2.2) / 2;
+        ? 4 * p * p * p
+        : 1 - Math.pow(-2 * p + 2, 3) / 2;
       var inv = 1 - e;
       var cx = inv * inv * x0 + 2 * inv * e * x1 + e * e * x2;
       var cy = inv * inv * y0 + 2 * inv * e * y1 + e * e * y2;
-      var sc = p < 0.35
-        ? (0.76 + (p / 0.35) * 0.34)
-        : (1.10 - ((p - 0.35) / 0.65) * 0.80);
-      var rot = -10 + e * 24;
-      var op = p > 0.82 ? Math.max(0, 1 - (p - 0.82) / 0.18) : 1;
+      var sc = p < 0.28
+        ? (0.62 + (p / 0.28) * 0.52)
+        : (1.14 - ((p - 0.28) / 0.72) * 0.80);
+      var rot = -12 + e * 22;
+      var op = p < 0.08
+        ? (p / 0.08)
+        : (p > 0.86 ? Math.max(0, 1 - (p - 0.86) / 0.14) : 1);
 
       orb.style.transform =
-        "translate3d(" + (cx - 24).toFixed(1) + "px," + (cy - 24).toFixed(1) + "px,0) " +
+        "translate3d(" + (cx - 25).toFixed(1) + "px," + (cy - 25).toFixed(1) + "px,0) " +
         "scale(" + sc.toFixed(3) + ") rotate(" + rot.toFixed(1) + "deg)";
       orb.style.opacity = op.toFixed(2);
+
+      if (trailIdx < trailMarks.length && p >= trailMarks[trailIdx]) {
+        spawnGlideTrailMote(cx, cy);
+        trailIdx += 1;
+      }
 
       if (p < 1) {
         requestAnimationFrame(step);
       } else {
         if (orb.parentNode) orb.parentNode.removeChild(orb);
         sfx("cartAdd");
-        try { if (navigator.vibrate) navigator.vibrate([12, 24, 8]); } catch (err) {}
+        try { if (navigator.vibrate) navigator.vibrate([12, 26, 8]); } catch (err) {}
         updateCartBadge();
         triggerBagBounce(targetBtn, targetBadge);
-        burstBotanicalSparks(targetBtn, 6);
+        burstHerbalLeafBloom(targetBtn);
         if (typeof onLand === "function") onLand();
       }
     }
@@ -873,8 +992,6 @@
     try {
       if (window.DT_PHASE2 && window.DT_PHASE2.isPassportOpen()) {
         window.DT_PHASE2.closeBatchPassport();
-      } else if (window.DT_PHASE2 && window.DT_PHASE2.isFinderOpen()) {
-        window.DT_PHASE2.closeRitualFinder();
       } else if (state.cartOpen) {
         if (state.cartStep === "checkout") setCartStep("bag");
         else closeCartDrawer(false, false);
@@ -4670,7 +4787,7 @@
         if (autoOpen && !state.cartOpen) {
           cartFlyOpenTimer = setTimeout(function () {
             if (!state.cartOpen) openCartDrawer();
-          }, 210);
+          }, 620);
         } else {
           showToast(prod.name + " " + t("addedToast"));
         }
@@ -5610,7 +5727,7 @@
       "listViewport", "listStoryBar", "listStoryFill", "listHeroStage", "listHeroImg", "listHeroVideo", "listAyurvedaSceneLayer", "listAyurvedaSceneImg",
       "listReelLayer", "listReelImgA", "listReelImgB",
       "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
-      "siteHeader", "menuToggleBtn", "ritualFinderBtn", "headerLockup", "headerLogoImg", "headerWordmark",
+      "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
       "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
       "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userCloseBtn",
@@ -5696,7 +5813,6 @@
 
     // Header Drawers
     dom.menuToggleBtn.addEventListener("click", openMenu);
-    if (dom.ritualFinderBtn) dom.ritualFinderBtn.addEventListener("click", function () { if (window.DT_PHASE2) window.DT_PHASE2.openRitualFinder(); });
     if (dom.pdpBatchPassportBtn) dom.pdpBatchPassportBtn.addEventListener("click", function () { if (window.DT_PHASE2 && state.pdpProduct) window.DT_PHASE2.openBatchPassport(state.pdpProduct); });
     dom.menuCloseBtn.addEventListener("click", function () { closeMenu(false, false); });
     dom.cornerMenuScrim.addEventListener("click", function () { closeMenu(true, false); });
@@ -5721,9 +5837,6 @@
           if (state.pdpOpen) closeProductPage();
           if (state.view === "list") switchView("grid");
           else jumpToIndex(0);
-        } else if (act === "ritual-finder") {
-          closeMenu(false, false);
-          if (window.DT_PHASE2) window.DT_PHASE2.openRitualFinder();
         } else if (act === "about" || act === "story" || act === "track" || act === "faq") {
           openInfoSheet(act);
         } else if (act === "support") {
@@ -5762,7 +5875,7 @@
     dom.gridQuickAddBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       var n = nodes[activeProdIdx];
-      if (n && n.prod) addToCart(n.prod, null, null, 1, { sourceEl: dom.gridQuickAddBtn });
+      if (n && n.prod) addToCart(n.prod, null, null, 1, { openDrawer: false, sourceEl: dom.gridQuickAddBtn });
     });
 
     dom.listCaptionTitleBtn.addEventListener("click", function () {
@@ -5772,7 +5885,7 @@
     dom.listAddBagBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       var node = nodes[state.listIndex];
-      if (node && node.prod) addToCart(node.prod, null, null, 1, { sourceEl: dom.listAddBagBtn });
+      if (node && node.prod) addToCart(node.prod, null, null, 1, { openDrawer: false, sourceEl: dom.listAddBagBtn });
     });
 
     // PDP Chrome, Play/Pause, 4-Tab Overlay & Compact White Pill
@@ -5940,7 +6053,6 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (window.DT_PHASE2 && window.DT_PHASE2.isPassportOpen()) window.DT_PHASE2.closeBatchPassport();
-        else if (window.DT_PHASE2 && window.DT_PHASE2.isFinderOpen()) window.DT_PHASE2.closeRitualFinder();
         else if (state.cartOpen) closeCartDrawer(false, false);
         else if (state.infoOpen) closeInfoSheet();
         else if (state.menuOpen || state.userOpen || state.catPopupOpen) closeAllPopups();
