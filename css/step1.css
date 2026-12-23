@@ -13406,6 +13406,122 @@ html, body {
 .dt-rc-media {
   height: clamp(148px, 20dvh, 188px) !important;
 }
+/* ==========================================================================
+   V54 INLINE CHECKOUT VALIDATION · CLEAN CURTAIN SHELLS · SPECS FULL-WIDTH · SLIM UPSELL +
+   ========================================================================== */
+
+/* 1. Inline Per-Field Checkout Validation (Directly on the Empty/Invalid Input!) */
+.chk-two-col {
+  align-items: start;
+}
+.chk-field-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.chk-field-err {
+  display: block;
+  font-size: 10.2px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #B91C1C;
+  padding-left: 2px;
+  letter-spacing: 0.15px;
+  animation: dtErrFadeIn 0.20s var(--ease-silk);
+}
+@keyframes dtErrFadeIn {
+  0% { opacity: 0; transform: translate3d(0, -3px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.chk-field-box.is-field-error .chk-line-field {
+  border-bottom-color: #C62828 !important;
+}
+.chk-field-box.is-field-error .chk-lf-ico {
+  color: #C62828 !important;
+  opacity: 1 !important;
+}
+.chk-field-box.is-field-error .chk-line-bar {
+  background: #C62828 !important;
+  transform: scaleX(1) !important;
+}
+.chk-field-box.is-field-error .chk-line-input::placeholder {
+  color: rgba(185, 28, 28, 0.78) !important;
+}
+
+.chk-field-box.is-field-shake {
+  animation: dtFieldShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes dtFieldShake {
+  15%, 85% { transform: translate3d(-2px, 0, 0); }
+  30%, 70% { transform: translate3d(3.5px, 0, 0); }
+  45%, 60% { transform: translate3d(-3.5px, 0, 0); }
+}
+
+/* 2. Clean Curtain Shells: Hide Section Dividers, Monograph Box Outline & FAQ `?` Marks Until Content Emerges! */
+.dt-curtain-shell {
+  transition:
+    border-color 0.52s ease,
+    background-color 0.52s ease,
+    box-shadow 0.52s ease;
+}
+.dt-curtain-shell:not(.is-shell-shown) {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.dt-curtain-shell .dt-qa-card-mark,
+.dt-curtain-shell .dt-mono-wave-bg {
+  transition: opacity 0.55s ease;
+}
+.dt-curtain-shell:not(.is-shell-shown) .dt-qa-card-mark,
+.dt-curtain-shell:not(.is-shell-shown) .dt-mono-wave-bg {
+  opacity: 0 !important;
+}
+.pdp-faq-stage > .dt-faq-watermark {
+  transition: opacity 0.65s ease;
+}
+.pdp-faq-stage.is-curtain-pending > .dt-faq-watermark {
+  opacity: 0 !important;
+}
+
+/* 3. APOTHECARY SPECS: Full-Width Clean Row for Single / Odd Spec Count (Zero Half-Empty Divider!) */
+.dt-specs-ledger.is-odd-count .dt-spec-row:last-child {
+  grid-column: 1 / -1;
+  border-right: none !important;
+  border-bottom: none !important;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+.dt-specs-ledger.is-odd-count:not(.is-single) .dt-spec-row:nth-last-child(2) {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* 4. Cart "ADD SOMETHING EXTRA?": Sleek, Airy Circular `+` Button */
+.upsell-mini-card .related-add-mini {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(45, 64, 48, 0.11);
+  border: 1px solid rgba(45, 64, 48, 0.30);
+  color: var(--forest-deep);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+.upsell-mini-card .related-add-mini:active {
+  background: var(--forest);
+  color: #FAF6ED;
+  transform: scale(0.90);
+}
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
