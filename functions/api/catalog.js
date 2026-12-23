@@ -102,6 +102,8 @@ export async function onRequestGet({ env }) {
     sizeLabel: p.size_label,
     stockQty: p.stock_qty,
     batchNo: p.batch_no,
+    mfgDate: p.mfg_date || "",
+    expDate: p.exp_date || "",
     featured: Boolean(p.featured),
     image: p.image,
     gallery: parseJsonSafe(p.gallery_json, []),
