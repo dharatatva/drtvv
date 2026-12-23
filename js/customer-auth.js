@@ -51,11 +51,21 @@
     revTags: [],
     revImages: [],
     speechRec: null,
-    isListening: false
+    isListening: false,
+    rtTimerId: null,
+    rtTotalSec: 180,
+    rtLeftSec: 180,
+    rtRunning: false
   };
 
   function bridge() { return window.DT_BRIDGE || {}; }
   function toast(msg) { if (bridge().showToast) bridge().showToast(msg); }
+  function sfx(name) { if (window.DT_SFX && typeof window.DT_SFX.play === "function") window.DT_SFX.play(name); }
+  function celebrateLogin() {
+    sfx("loginWelcome");
+    var av = $("userTopAvatar");
+    if (av && bridge().burstSparks) setTimeout(function () { bridge().burstSparks(av, 8); }, 120);
+  }
   function esc(s) {
     if (bridge().esc) return bridge().esc(s);
     return String(s === null || s === undefined ? "" : s)
@@ -301,6 +311,7 @@
           if (res.ok && res.d && res.d.verified && res.d.account) {
             applySessionData(res.d.account, res.d.addresses || []);
             var nm = res.d.account.name ? (", " + res.d.account.name.split(/\s+/)[0]) : "";
+            celebrateLogin();
             toast("Namasté" + nm + "! Welcome back to Dharatatva");
             fetchAccountOrders();
           } else fetchSession();
@@ -381,6 +392,7 @@
         setAuthMsg("", false);
         applySessionData(res.d.account, res.d.addresses || []);
         var nm = res.d.account && res.d.account.name ? res.d.account.name.split(/\s+/)[0] : "Guest";
+        celebrateLogin();
         toast("Namasté, " + nm + "!");
         fetchAccountOrders();
       })
@@ -500,7 +512,8 @@
                 stopWaPoll();
                 $("authWaVerifyBox").hidden = true;
                 applySessionData(pd.account, pd.addresses || []);
-                toast("Namasté! Sanctuary Unlocked");
+                celebrateLogin();
+        toast("Namasté! Sanctuary Unlocked");
                 fetchAccountOrders();
               }
             })
@@ -654,6 +667,7 @@
         $("authWaVerifyBox").hidden = true;
         setEmailCardOpen(false);
         applySessionData(res.d.account, res.d.addresses || []);
+        celebrateLogin();
         toast("Namasté! Sanctuary Unlocked");
         fetchAccountOrders();
       })
@@ -741,6 +755,7 @@
     auth.activeTab = validTab;
     closeReviewModal();
     closeRefillConfirmModal();
+    closeRitualTimer();
 
     var nav = $("accTabsBar");
     if (nav) nav.setAttribute("data-active-idx", String(idx));
@@ -875,6 +890,8 @@
         var v = res.d.voucher;
         if (v && bridge().applyRewardVoucher) bridge().applyRewardVoucher(v);
         if (v && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v.code).catch(function () {});
+        sfx("rewardChime");
+        if (bridge().burstSparks) bridge().burstSparks($("accClaimRewardBtn"), 10);
         toast("🎉 Voucher " + (v ? v.code : "") + " unlocked & applied!");
       })
       .catch(function (err) { toast(err.message || "Redemption error."); })
@@ -1167,7 +1184,11 @@
               '<small>' + esc(item.count) + (item.count === 1 ? ' time' : ' times') + ' · ' + esc(item.cat.toUpperCase()) + '</small>' +
             '</div>' +
           '</div>' +
-          '<button type="button" class="acc-pgrid-btn">+ Order Again</button>';
+          '<div class="acc-pgrid-btns">' +
+            '<button type="button" class="acc-pgrid-ritual" aria-label="Start daily ritual">⏱ Ritual</button>' +
+            '<button type="button" class="acc-pgrid-btn">+ Reorder</button>' +
+          '</div>';
+        card.querySelector(".acc-pgrid-ritual").addEventListener("click", function () { openRitualTimer(item); });
         card.querySelector(".acc-pgrid-btn").addEventListener("click", function () { reorderSingleItem(item, false); });
         pGrid.appendChild(card);
       });
@@ -1342,6 +1363,95 @@
 
       wrap.appendChild(card);
     });
+  }
+
+
+  /* --- GUIDED RITUAL COMPANION TIMER (DAILY RETENTION LOOP) --- */
+  function getRitualTimerConfig(item) {
+    var nm = String((item && item.product_name) || "").toLowerCase();
+    var cat = String((item && item.cat) || "").toLowerCase();
+    if (cat === "health" || nm.indexOf("churna") !== -1 || nm.indexOf("granule") !== -1) {
+      return { title: "Evening Churna Ritual", sec: 60, guide: "Take 1 level tsp with lukewarm water. Breathe calmly and avoid cold water for 20 minutes." };
+    }
+    if (nm.indexOf("oil") !== -1 || nm.indexOf("elixir") !== -1) {
+      return { title: "3-Min Scalp & Root Massage", sec: 180, guide: "Warm a few drops in palms. Massage gently in slow circles using fingertip pads, never nails." };
+    }
+    if (nm.indexOf("face wash") !== -1 || nm.indexOf("cleanser") !== -1) {
+      return { title: "30-Sec Botanical Cleanse", sec: 30, guide: "Massage softly across damp skin focusing on T-zone so pure botanicals lift oil without stripping." };
+    }
+    if (nm.indexOf("ubtan") !== -1 || nm.indexOf("mask") !== -1) {
+      return { title: "Botanical Renewal Steep", sec: 480, guide: "Relax while whole herbs polish & calm your skin. Rinse with cool water before it dries rock-hard." };
+    }
+    return { title: "Mindful Barrier Press", sec: 45, guide: "Warm a pea-sized scoop between palms and press gently onto slightly damp skin to seal hydration." };
+  }
+
+  function fmtClock(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function stopRitualInterval() {
+    if (auth.rtTimerId) { clearInterval(auth.rtTimerId); auth.rtTimerId = null; }
+    auth.rtRunning = false;
+    if ($("accRtMandala")) $("accRtMandala").classList.remove("is-breathing");
+    if ($("accRtToggleBtn")) $("accRtToggleBtn").textContent = auth.rtLeftSec <= 0 ? "Start Again" : "Start Ritual";
+  }
+
+  function syncRitualDisplay() {
+    if ($("accRtTimeDisplay")) $("accRtTimeDisplay").textContent = fmtClock(auth.rtLeftSec);
+    if ($("accRtBreathCue")) {
+      if (!auth.rtRunning) $("accRtBreathCue").textContent = auth.rtLeftSec <= 0 ? "Ritual Complete · Shanti" : "Tap Start to begin";
+      else $("accRtBreathCue").textContent = ((auth.rtTotalSec - auth.rtLeftSec) % 8) < 4 ? "Breathe in slowly..." : "Exhale & relax...";
+    }
+  }
+
+  function openRitualTimer(item) {
+    stopRitualInterval();
+    var cfg = getRitualTimerConfig(item);
+    auth.rtTotalSec = cfg.sec;
+    auth.rtLeftSec = cfg.sec;
+    if ($("accRtTitle")) $("accRtTitle").textContent = cfg.title;
+    if ($("accRtProdName")) $("accRtProdName").textContent = (item && item.product_name) || "Dharatatva Ritual";
+    if ($("accRtGuideStep")) $("accRtGuideStep").textContent = cfg.guide;
+    syncRitualDisplay();
+    if ($("accRitualTimerModal")) $("accRitualTimerModal").hidden = false;
+    sfx("paperOpen");
+  }
+
+  function closeRitualTimer() {
+    stopRitualInterval();
+    if ($("accRitualTimerModal")) $("accRitualTimerModal").hidden = true;
+  }
+
+  function toggleRitualTimer() {
+    if (auth.rtRunning) {
+      stopRitualInterval();
+      syncRitualDisplay();
+      return;
+    }
+    if (auth.rtLeftSec <= 0) auth.rtLeftSec = auth.rtTotalSec;
+    auth.rtRunning = true;
+    if ($("accRtMandala")) $("accRtMandala").classList.add("is-breathing");
+    if ($("accRtToggleBtn")) $("accRtToggleBtn").textContent = "Pause";
+    sfx("chime");
+    syncRitualDisplay();
+
+    auth.rtTimerId = setInterval(function () {
+      auth.rtLeftSec -= 1;
+      if (auth.rtLeftSec <= 0) {
+        auth.rtLeftSec = 0;
+        stopRitualInterval();
+        syncRitualDisplay();
+        sfx("rewardChime");
+        try { if (navigator.vibrate) navigator.vibrate([20, 40, 20]); } catch (e) {}
+        if (bridge().burstSparks) bridge().burstSparks($("accRtMandala"), 12);
+        toast("Ritual complete! Pure daily balance.");
+      } else {
+        syncRitualDisplay();
+      }
+    }, 1000);
   }
 
   /* ==================== 5. TAP-TAP + VOICE MIC + PHOTO REVIEW SYSTEM ==================== */
@@ -1533,6 +1643,8 @@
         renderAccountDashboard();
         renderAccountOrders();
         if (bridge().refreshCatalog) bridge().refreshCatalog();
+        sfx("rewardChime");
+        if (bridge().burstSparks) bridge().burstSparks($("accLoyaltyPts"), 10);
         toast(res.d.message || "Thank you! Review published.");
       })
       .catch(function (err) { toast(err.message || "Review submit failed."); })
@@ -1948,6 +2060,17 @@
     // Refill Dismiss Confirmation Popup (Yes / No)
     if ($("accRefillNoBtn")) $("accRefillNoBtn").addEventListener("click", closeRefillConfirmModal);
     if ($("accRefillYesBtn")) $("accRefillYesBtn").addEventListener("click", confirmDismissRefill);
+
+    // Ritual Companion Timer Controls
+    if ($("accRtCloseBtn")) $("accRtCloseBtn").addEventListener("click", closeRitualTimer);
+    if ($("accRtToggleBtn")) $("accRtToggleBtn").addEventListener("click", toggleRitualTimer);
+    if ($("accRtResetBtn")) {
+      $("accRtResetBtn").addEventListener("click", function () {
+        stopRitualInterval();
+        auth.rtLeftSec = auth.rtTotalSec;
+        syncRitualDisplay();
+      });
+    }
 
     // Profile Pencil Edit Toggle + Bag Link + Logout
     if ($("accProfEditToggleBtn")) {
