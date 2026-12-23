@@ -13719,320 +13719,6 @@ html, body {
    3. Guided "Ritual Companion Timer" with Breathing Prana Mandala inside Sanctuary
    ========================================================================== */
 
-/* Header Ritual Finder Sparkle Icon + Menu Mini Tag */
-.header-ritual-btn {
-  color: var(--forest-deep);
-}
-body.is-menu-open #ritualFinderBtn {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s ease;
-}
-.menu-mini-tag {
-  font-style: normal;
-  font-family: var(--font-sans);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  padding: 1.5px 6px;
-  margin-left: 5px;
-  border-radius: 999px;
-  background: rgba(45, 64, 48, 0.12);
-  color: var(--forest-deep);
-  vertical-align: middle;
-}
-
-/* ---- 1. 3-TAP APOTHECARY RITUAL FINDER SHEET ---- */
-.rf-scrim { z-index: 845; }
-.rf-sheet {
-  z-index: 855;
-  max-height: 82dvh;
-  padding: 10px 16px 18px 16px;
-  gap: 10px;
-}
-.rf-top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--rule);
-}
-.rf-top-title {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex: 1;
-  min-width: 0;
-}
-.rf-step-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.rf-step-dots i {
-  width: 18px;
-  height: 3.5px;
-  border-radius: 99px;
-  background: rgba(56, 42, 26, 0.18);
-  transition: background-color 0.25s ease, width 0.25s var(--ease-silk);
-}
-.rf-step-dots i.is-done {
-  background: var(--brass);
-}
-.rf-step-dots i.is-now {
-  width: 28px;
-  background: var(--forest-deep);
-}
-
-.rf-body {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 2px 1px 4px 1px;
-}
-.rf-q-head {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  animation: dtChkInlineIn 0.24s var(--ease-silk);
-}
-.rf-step-tag {
-  font-size: 9.2px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  color: var(--brass);
-  text-transform: uppercase;
-}
-.rf-q-head h4 {
-  font-family: var(--font-serif);
-  font-size: 21px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.15;
-}
-.rf-q-head p {
-  font-size: 12.2px;
-  color: var(--ink-soft);
-  line-height: 1.42;
-}
-
-.rf-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  animation: dtChkInlineIn 0.26s var(--ease-silk);
-}
-.rf-opt-card {
-  padding: 13px 12px;
-  border-radius: 18px;
-  background: rgba(255, 253, 249, 0.56);
-  border: 1.15px solid rgba(68, 48, 26, 0.22);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 5px;
-  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
-}
-.rf-opt-card:active {
-  transform: scale(0.95);
-  border-color: var(--forest);
-  background: rgba(45, 64, 48, 0.10);
-}
-.rf-opt-ico {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(45, 64, 48, 0.11);
-  color: var(--forest-deep);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 2px;
-}
-.rf-opt-card strong {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  color: var(--ink);
-}
-.rf-opt-card small {
-  font-size: 10.8px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-}
-
-.rf-list-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  animation: dtChkInlineIn 0.26s var(--ease-silk);
-}
-.rf-row-card {
-  width: 100%;
-  padding: 12px 13px;
-  border-radius: 16px;
-  background: rgba(255, 253, 249, 0.56);
-  border: 1.15px solid rgba(68, 48, 26, 0.22);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  text-align: left;
-  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
-}
-.rf-row-card.is-tall {
-  padding: 14px 14px;
-}
-.rf-row-card:active {
-  transform: scale(0.97);
-  border-color: var(--forest);
-  background: rgba(45, 64, 48, 0.10);
-}
-.rf-row-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.rf-row-copy strong {
-  font-family: var(--font-serif);
-  font-size: 15.5px;
-  color: var(--ink);
-}
-.rf-row-copy small {
-  font-size: 11.4px;
-  color: var(--ink-soft);
-  line-height: 1.38;
-}
-.rf-style-badge {
-  width: fit-content;
-  font-size: 8.8px;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-  padding: 2px 7px;
-  margin-bottom: 2px;
-  border-radius: 999px;
-  background: rgba(156, 107, 59, 0.16);
-  color: var(--brass);
-}
-.rf-row-arr {
-  font-size: 20px;
-  color: var(--brass);
-  flex-shrink: 0;
-}
-
-/* Result Cards & 1-Tap Full Ritual CTA */
-.rf-res-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  animation: dtChkInlineIn 0.28s var(--ease-silk);
-}
-.rf-res-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 16px;
-  background: rgba(255, 253, 249, 0.68);
-  border: 1px solid rgba(68, 48, 26, 0.20);
-}
-.rf-res-card img {
-  width: 48px;
-  height: 58px;
-  border-radius: 10px;
-  object-fit: cover;
-  background: var(--paper-deep);
-  flex-shrink: 0;
-}
-.rf-res-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.rf-res-role {
-  font-size: 8.8px;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-  color: var(--forest);
-  text-transform: uppercase;
-}
-.rf-res-meta strong {
-  font-family: var(--font-serif);
-  font-size: 14px;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rf-res-meta small {
-  font-size: 10.6px;
-  color: var(--ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rf-res-price {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.rf-res-price strong {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--forest-deep);
-  font-variant-numeric: tabular-nums;
-}
-.rf-res-view {
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--brass);
-  text-decoration: underline;
-}
-
-.rf-res-actions {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding-top: 4px;
-}
-.rf-retake-btn {
-  flex: 0 0 auto;
-  height: 42px;
-  padding: 0 15px;
-  border-radius: 999px;
-  border: 1px solid var(--rule-strong);
-  background: transparent;
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--ink);
-}
-.rf-add-all-btn {
-  flex: 1;
-  height: 42px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: linear-gradient(145deg, #2D4A36 0%, #192E1F 100%);
-  color: #FAF6ED;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.75px;
-  box-shadow: 0 12px 24px -8px rgba(25, 46, 31, 0.52);
-  transition: transform 0.12s ease;
-}
-.rf-add-all-btn:active { transform: scale(0.96); }
-
 /* ---- 2. INTERACTIVE BATCH & CRAFT PASSPORT (PDP TRIGGER + CERTIFICATE MODAL) ---- */
 .dt-spec-row.is-batch-link {
   text-align: left;
@@ -14463,6 +14149,147 @@ body.is-menu-open #ritualFinderBtn {
   gap: 10px;
   padding-top: 8px;
   border-top: 1px dashed var(--rule);
+}
+/* ==========================================================================
+   V57 PRANA TARANG RIPPLE · SLOW FLOATING GLIDE · AYURVEDIC HERBAL LEAF BLOOM
+   ========================================================================== */
+
+/* Slightly fuller, softer luminous orb for slow meditative glide */
+.dt-fly-orb {
+  width: 50px;
+  height: 50px;
+  border: 2px solid #D8AE5C;
+  box-shadow:
+    0 14px 28px -6px rgba(28, 18, 8, 0.36),
+    0 0 0 5px rgba(216, 174, 92, 0.24),
+    0 0 18px rgba(45, 95, 58, 0.24);
+}
+
+/* 1. Brahmand / Water-Ripple "Prana Tarang" Concentric Rings */
+.dt-tarang-ring {
+  position: fixed;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 992;
+  opacity: 0;
+  border: 1.5px solid rgba(196, 146, 56, 0.85);
+  box-shadow:
+    0 0 10px rgba(216, 174, 92, 0.38),
+    inset 0 0 8px rgba(45, 95, 58, 0.16);
+  will-change: transform, opacity;
+  animation: dtTarangExpand 0.96s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
+}
+.dt-tarang-ring.is-r2 {
+  border-width: 1.3px;
+  border-color: rgba(45, 95, 58, 0.70);
+  box-shadow: 0 0 8px rgba(45, 95, 58, 0.24);
+  animation-name: dtTarangExpandMid;
+  animation-duration: 1.04s;
+}
+.dt-tarang-ring.is-r3 {
+  border-width: 1.1px;
+  border-color: rgba(212, 169, 89, 0.56);
+  animation-name: dtTarangExpandFar;
+  animation-duration: 1.12s;
+}
+.dt-tarang-ring.is-mini {
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  animation-name: dtTarangMini;
+  animation-duration: 0.78s;
+}
+.dt-tarang-ring.is-mini.is-r2 {
+  animation-name: dtTarangMiniOuter;
+  animation-duration: 0.88s;
+}
+
+@keyframes dtTarangExpand {
+  0% { opacity: 0.92; transform: scale(0.35); }
+  38% { opacity: 0.62; }
+  100% { opacity: 0; transform: scale(3.55); }
+}
+@keyframes dtTarangExpandMid {
+  0% { opacity: 0.84; transform: scale(0.40); }
+  40% { opacity: 0.54; }
+  100% { opacity: 0; transform: scale(4.35); }
+}
+@keyframes dtTarangExpandFar {
+  0% { opacity: 0.72; transform: scale(0.45); }
+  42% { opacity: 0.44; }
+  100% { opacity: 0; transform: scale(5.15); }
+}
+@keyframes dtTarangMini {
+  0% { opacity: 0.88; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(2.55); }
+}
+@keyframes dtTarangMiniOuter {
+  0% { opacity: 0.72; transform: scale(0.65); }
+  100% { opacity: 0; transform: scale(3.15); }
+}
+
+/* 2. Luminous Golden Pollen Wake Trail behind Floating Orb */
+.dt-glide-trail {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF5CA 0%, #D49D3A 75%);
+  box-shadow: 0 0 7px rgba(212, 157, 58, 0.72);
+  pointer-events: none;
+  z-index: 993;
+  will-change: transform, opacity;
+  animation: dtGlideTrailFade 0.56s ease-out forwards;
+}
+@keyframes dtGlideTrailFade {
+  0% { opacity: 0.88; transform: scale(1.05) translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: scale(0.25) translate3d(0, 12px, 0); }
+}
+
+/* 3. Ayurvedic Herbal Leaf Bloom at Cart Icon (Neem, Tulsi, Mint, Amla, Kesar, Gulab) */
+.dt-herb-leaf {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 997;
+  filter: drop-shadow(0 3px 5px rgba(28, 20, 10, 0.22));
+  will-change: transform, opacity;
+  animation: dtHerbalBloom 1.08s cubic-bezier(0.16, 0.84, 0.28, 1) forwards;
+}
+.dt-herb-leaf svg {
+  display: block;
+  overflow: visible;
+}
+@keyframes dtHerbalBloom {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.22) rotate(var(--lr0, 0deg));
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(calc(var(--lx) * 0.52), calc(var(--ly) * 0.52), 0) scale(1.12) rotate(calc((var(--lr0) + var(--lr1)) * 0.45));
+  }
+  65% {
+    opacity: 0.94;
+    transform: translate3d(var(--lx), calc(var(--ly) + 6px), 0) scale(1.0) rotate(calc(var(--lr1) * 0.82));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--lsway), calc(var(--ly) + 22px), 0) scale(0.68) rotate(var(--lr1, 90deg));
+  }
 }
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */

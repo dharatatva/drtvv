@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=56" />
+  <link rel="stylesheet" href="css/step1.css?v=57" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -307,12 +307,6 @@
       <button type="button" id="menuToggleBtn" class="header-icon-btn header-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="cornerMenuPanel">
         <span class="dot-grid-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </button>
-      <button type="button" id="ritualFinderBtn" class="header-icon-btn header-ritual-btn" aria-label="3-Tap Ritual Finder" title="3-Tap Ritual Finder">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
-          <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"></path>
-        </svg>
-      </button>
     </div>
 
     <button type="button" id="headerLockup" class="header-lockup" aria-label="Dharatatva Home">
@@ -372,15 +366,6 @@
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>
                   </span>
                   <span class="menu-nav-label" data-i18n="menuHome">Home / Products</span>
-                  <span class="menu-nav-chev" aria-hidden="true">›</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="menu-nav-item" data-menu-action="ritual-finder">
-                  <span class="menu-nav-ico" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"></path></svg>
-                  </span>
-                  <span class="menu-nav-label" data-i18n="menuRitualFinder">Ritual Finder <em class="menu-mini-tag">15s</em></span>
                   <span class="menu-nav-chev" aria-hidden="true">›</span>
                 </button>
               </li>
@@ -1759,26 +1744,6 @@
     <div id="infoSheetBody" class="info-sheet-body"></div>
   </aside>
 
-  <!-- ==================== 8B. 3-TAP APOTHECARY RITUAL FINDER SHEET (v56) ==================== -->
-  <div id="ritualFinderScrim" class="overlay-scrim sheet-scrim rf-scrim" aria-hidden="true"></div>
-  <aside id="ritualFinderSheet" class="parchment-sheet rf-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Apothecary Ritual Finder">
-    <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="rf-top-bar">
-      <button type="button" id="rfBackBtn" class="cart-step-back" hidden aria-label="Previous step">←</button>
-      <div class="rf-top-title">
-        <span class="info-page-kicker">APOTHECARY RITUAL FINDER</span>
-        <div id="rfStepDots" class="rf-step-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      </div>
-      <button type="button" id="rfCloseBtn" class="sheet-close-btn" aria-label="Close ritual finder">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-    <div id="rfBody" class="rf-body"></div>
-  </aside>
-
   <!-- ==================== 8C. INTERACTIVE BATCH & CRAFT PASSPORT CERTIFICATE (v56) ==================== -->
   <div id="batchPassportScrim" class="overlay-scrim bp-scrim" aria-hidden="true"></div>
   <aside id="batchPassportModal" class="bp-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Batch and Craft Passport">
@@ -1851,9 +1816,9 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=55"></script>
-  <script defer src="js/step1.js?v=56"></script>
+  <script defer src="js/sfx.js?v=57"></script>
+  <script defer src="js/step1.js?v=57"></script>
   <script defer src="js/customer-auth.js?v=56"></script>
-  <script defer src="js/phase2.js?v=56"></script>
+  <script defer src="js/phase2.js?v=57"></script>
 </body>
 </html>
