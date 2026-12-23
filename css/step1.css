@@ -14150,22 +14150,42 @@ html, body {
   padding-top: 8px;
   border-top: 1px dashed var(--rule);
 }
+
 /* ==========================================================================
-   V57 PRANA TARANG RIPPLE · SLOW FLOATING GLIDE · AYURVEDIC HERBAL LEAF BLOOM
+   V58 WIDE PRANA TARANG · CALM 1.12s FLOAT · GOLDEN POLLEN WAKE · BREEZY HERBAL FLUTTER · ADD ✓ TICK
    ========================================================================== */
 
-/* Slightly fuller, softer luminous orb for slow meditative glide */
+/* Luminous Floating Product Orb */
 .dt-fly-orb {
   width: 50px;
   height: 50px;
-  border: 2px solid #D8AE5C;
+  border: 2px solid #DCB15E;
   box-shadow:
-    0 14px 28px -6px rgba(28, 18, 8, 0.36),
-    0 0 0 5px rgba(216, 174, 92, 0.24),
-    0 0 18px rgba(45, 95, 58, 0.24);
+    0 16px 32px -6px rgba(28, 18, 8, 0.34),
+    0 0 0 5px rgba(220, 177, 94, 0.26),
+    0 0 22px rgba(45, 95, 58, 0.26);
 }
 
-/* 1. Brahmand / Water-Ripple "Prana Tarang" Concentric Rings */
+/* 1. Wide Brahmand / Water-Ripple "Prana Tarang" Concentric Rings (~240-290px span!) */
+.dt-tarang-aura {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 991;
+  background: radial-gradient(circle, rgba(220, 177, 94, 0.34) 0%, rgba(45, 95, 58, 0.16) 46%, transparent 72%);
+  will-change: transform, opacity;
+  animation: dtTarangAuraWave 1.05s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
+}
+@keyframes dtTarangAuraWave {
+  0% { opacity: 0.92; transform: scale(0.45); }
+  45% { opacity: 0.48; }
+  100% { opacity: 0; transform: scale(5.4); }
+}
+
 .dt-tarang-ring {
   position: fixed;
   width: 34px;
@@ -14176,25 +14196,25 @@ html, body {
   pointer-events: none;
   z-index: 992;
   opacity: 0;
-  border: 1.5px solid rgba(196, 146, 56, 0.85);
+  border: 1.5px solid rgba(196, 146, 56, 0.86);
   box-shadow:
-    0 0 10px rgba(216, 174, 92, 0.38),
-    inset 0 0 8px rgba(45, 95, 58, 0.16);
+    0 0 12px rgba(220, 177, 94, 0.36),
+    inset 0 0 10px rgba(45, 95, 58, 0.12);
   will-change: transform, opacity;
-  animation: dtTarangExpand 0.96s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
+  animation: dtTarangWide1 1.24s cubic-bezier(0.14, 0.82, 0.26, 1) forwards;
 }
 .dt-tarang-ring.is-r2 {
-  border-width: 1.3px;
-  border-color: rgba(45, 95, 58, 0.70);
-  box-shadow: 0 0 8px rgba(45, 95, 58, 0.24);
-  animation-name: dtTarangExpandMid;
-  animation-duration: 1.04s;
+  border-width: 1.35px;
+  border-color: rgba(45, 95, 58, 0.72);
+  box-shadow: 0 0 10px rgba(45, 95, 58, 0.24);
+  animation-name: dtTarangWide2;
+  animation-duration: 1.34s;
 }
 .dt-tarang-ring.is-r3 {
   border-width: 1.1px;
-  border-color: rgba(212, 169, 89, 0.56);
-  animation-name: dtTarangExpandFar;
-  animation-duration: 1.12s;
+  border-color: rgba(212, 169, 89, 0.58);
+  animation-name: dtTarangWide3;
+  animation-duration: 1.44s;
 }
 .dt-tarang-ring.is-mini {
   width: 24px;
@@ -14202,94 +14222,146 @@ html, body {
   margin-left: -12px;
   margin-top: -12px;
   animation-name: dtTarangMini;
-  animation-duration: 0.78s;
+  animation-duration: 0.88s;
 }
 .dt-tarang-ring.is-mini.is-r2 {
   animation-name: dtTarangMiniOuter;
-  animation-duration: 0.88s;
+  animation-duration: 1.00s;
 }
 
-@keyframes dtTarangExpand {
-  0% { opacity: 0.92; transform: scale(0.35); }
-  38% { opacity: 0.62; }
-  100% { opacity: 0; transform: scale(3.55); }
+@keyframes dtTarangWide1 {
+  0% { opacity: 0.94; transform: scale(0.45); }
+  36% { opacity: 0.62; }
+  100% { opacity: 0; transform: scale(6.1); }
 }
-@keyframes dtTarangExpandMid {
-  0% { opacity: 0.84; transform: scale(0.40); }
-  40% { opacity: 0.54; }
-  100% { opacity: 0; transform: scale(4.35); }
+@keyframes dtTarangWide2 {
+  0% { opacity: 0.86; transform: scale(0.48); }
+  38% { opacity: 0.52; }
+  100% { opacity: 0; transform: scale(7.35); }
 }
-@keyframes dtTarangExpandFar {
-  0% { opacity: 0.72; transform: scale(0.45); }
-  42% { opacity: 0.44; }
-  100% { opacity: 0; transform: scale(5.15); }
+@keyframes dtTarangWide3 {
+  0% { opacity: 0.72; transform: scale(0.52); }
+  40% { opacity: 0.42; }
+  100% { opacity: 0; transform: scale(8.55); }
 }
 @keyframes dtTarangMini {
-  0% { opacity: 0.88; transform: scale(0.55); }
-  100% { opacity: 0; transform: scale(2.55); }
+  0% { opacity: 0.90; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(3.0); }
 }
 @keyframes dtTarangMiniOuter {
-  0% { opacity: 0.72; transform: scale(0.65); }
-  100% { opacity: 0; transform: scale(3.15); }
+  0% { opacity: 0.74; transform: scale(0.65); }
+  100% { opacity: 0; transform: scale(3.85); }
 }
 
-/* 2. Luminous Golden Pollen Wake Trail behind Floating Orb */
+/* 2. Luminous Golden-Pollen Wake Trail behind Floating Orb */
 .dt-glide-trail {
   position: fixed;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  margin-top: -2.5px;
+  width: 5.5px;
+  height: 5.5px;
+  margin-left: -2.75px;
+  margin-top: -2.75px;
   border-radius: 50%;
-  background: radial-gradient(circle, #FFF5CA 0%, #D49D3A 75%);
-  box-shadow: 0 0 7px rgba(212, 157, 58, 0.72);
+  background: radial-gradient(circle, #FFF8D6 0%, #DCA33E 70%, rgba(220, 163, 62, 0) 100%);
+  box-shadow: 0 0 9px rgba(220, 163, 62, 0.85);
   pointer-events: none;
   z-index: 993;
   will-change: transform, opacity;
-  animation: dtGlideTrailFade 0.56s ease-out forwards;
+  animation: dtGlideTrailFade 0.72s ease-out forwards;
+}
+.dt-glide-trail.is-glow {
+  width: 7.5px;
+  height: 7.5px;
+  margin-left: -3.75px;
+  margin-top: -3.75px;
+  box-shadow: 0 0 12px rgba(235, 185, 76, 0.92);
 }
 @keyframes dtGlideTrailFade {
-  0% { opacity: 0.88; transform: scale(1.05) translate3d(0, 0, 0); }
-  100% { opacity: 0; transform: scale(0.25) translate3d(0, 12px, 0); }
+  0% { opacity: 0.95; transform: scale(1.1) translate3d(0, 0, 0); }
+  55% { opacity: 0.55; transform: scale(0.75) translate3d(calc(var(--tx, 0px) * 0.5), 8px, 0); }
+  100% { opacity: 0; transform: scale(0.22) translate3d(var(--tx, 0px), 18px, 0); }
 }
 
-/* 3. Ayurvedic Herbal Leaf Bloom at Cart Icon (Neem, Tulsi, Mint, Amla, Kesar, Gulab) */
+/* 3. Breezy Downward Ayurvedic Herbal Leaf Flutter at Cart Icon (100% Inside Viewport!) */
 .dt-herb-leaf {
   position: fixed;
-  width: 18px;
-  height: 18px;
-  margin-left: -9px;
-  margin-top: -9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
   z-index: 997;
-  filter: drop-shadow(0 3px 5px rgba(28, 20, 10, 0.22));
+  filter: drop-shadow(0 3px 6px rgba(28, 20, 10, 0.24));
   will-change: transform, opacity;
-  animation: dtHerbalBloom 1.08s cubic-bezier(0.16, 0.84, 0.28, 1) forwards;
+  animation: dtHerbalFlutter 1.38s cubic-bezier(0.18, 0.78, 0.30, 1) forwards;
 }
 .dt-herb-leaf svg {
   display: block;
   overflow: visible;
 }
-@keyframes dtHerbalBloom {
+@keyframes dtHerbalFlutter {
   0% {
     opacity: 0;
     transform: translate3d(0, 0, 0) scale(0.22) rotate(var(--lr0, 0deg));
   }
   20% {
     opacity: 1;
-    transform: translate3d(calc(var(--lx) * 0.52), calc(var(--ly) * 0.52), 0) scale(1.12) rotate(calc((var(--lr0) + var(--lr1)) * 0.45));
+    transform: translate3d(calc(var(--lx) * 0.68), calc(var(--ly) * 0.68), 0) scale(1.14) rotate(calc((var(--lr0) + var(--lrm)) * 0.45));
   }
-  65% {
-    opacity: 0.94;
-    transform: translate3d(var(--lx), calc(var(--ly) + 6px), 0) scale(1.0) rotate(calc(var(--lr1) * 0.82));
+  54% {
+    opacity: 0.96;
+    transform: translate3d(var(--ls1), calc(var(--ly) + 16px), 0) scale(1.0) rotate(var(--lrm, 38deg));
+  }
+  80% {
+    opacity: 0.68;
+    transform: translate3d(var(--ls2), calc(var(--ly2) * 0.85), 0) scale(0.86) rotate(calc((var(--lrm) + var(--lr1)) * 0.52));
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--lsway), calc(var(--ly) + 22px), 0) scale(0.68) rotate(var(--lr1, 90deg));
+    transform: translate3d(var(--ls2), var(--ly2), 0) scale(0.66) rotate(var(--lr1, 15deg));
   }
+}
+
+/* 4. Subtle 1-Second ✓ Tick Feedback on ADD Pill (Replaces Black Top Toast!) */
+.solid-add-pill.is-added-tick {
+  background: linear-gradient(145deg, #258A4E 0%, #195E35 100%) !important;
+  box-shadow:
+    0 10px 22px -6px rgba(25, 94, 53, 0.56),
+    0 0 0 2px rgba(220, 177, 94, 0.55) !important;
+  animation: dtAddTickPulse 0.36s cubic-bezier(0.22, 1.24, 0.36, 1);
+}
+.solid-add-pill .solid-pill-circle {
+  position: relative;
+}
+.solid-add-pill.is-added-tick .solid-pill-circle svg {
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.16s ease, transform 0.18s ease;
+}
+.solid-add-pill.is-added-tick .solid-pill-circle::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #166035;
+  animation: dtTickPopIn 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+@keyframes dtAddTickPulse {
+  0% { transform: scale(1); }
+  38% { transform: scale(0.93); }
+  75% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes dtTickPopIn {
+  0% { opacity: 0; transform: scale(0.35) rotate(-20deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.related-add-mini.is-added-tick {
+  background: #1E7A44 !important;
+  color: #FFFDF7 !important;
+  transform: scale(1.08);
 }
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
