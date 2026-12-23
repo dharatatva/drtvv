@@ -13166,6 +13166,178 @@ html, body {
   border-color: rgba(20, 112, 61, 0.28) !important;
   color: #146E3C !important;
 }
+/* ==========================================================================
+   V52 100/100 POLISH:
+   1. Crisp Vertical Micro-Stagger Line Reveal (Zero Blank Flash · Zero Ghosting)
+   2. Sleek Compact Translucent Google & Email OTP Pills + Balanced Phone Row
+   3. PDP Bottom Tabs Alignment & Exact "Do this" Curved Arch Geometry
+   4. Cart Upsell Readability & Crisp FREE Badge
+   5. Home Grid Bottom Card Clearance Above Rishi Muni & Granth
+   ========================================================================== */
+
+/* ---- 1. CRISP VERTICAL MICRO-STAGGER LINE REVEAL (REPLACES GHOSTLY HORIZONTAL MASK) ---- */
+.dt-stagger-row {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.dt-stagger-row.is-unfolded {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Crisp directional tab swap with zero stale flash */
+.pdp-tab-panel.is-enter-fwd {
+  animation: dtPdpGlideFwd52 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pdp-tab-panel.is-enter-rev {
+  animation: dtPdpGlideRev52 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dtPdpGlideFwd52 {
+  0% { opacity: 0.4; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes dtPdpGlideRev52 {
+  0% { opacity: 0.4; transform: translate3d(0, -14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ---- 2. REFINED, AIRY USER LOGIN SHEET (SLIMMER WA CTA · COMPACT PAPER-GLASS GOOGLE & EMAIL PILLS) ---- */
+.auth-phone-row {
+  gap: 8px !important;
+  align-items: flex-end !important;
+}
+.auth-phone-field {
+  height: 40px !important;
+}
+.auth-phone-field .chk-line-input {
+  font-size: 13.8px !important;
+}
+.auth-wa-pill {
+  height: 39px !important;
+  padding: 0 13px !important;
+  gap: 6px !important;
+  font-size: 11.2px !important;
+  letter-spacing: 0.25px !important;
+}
+
+/* Replace full-width broad black/dark-green blocks with compact, centered, airy translucent-paper pills! */
+.auth-alt-pills-grid:not([hidden]) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100%;
+}
+#authGoogleBtn.auth-elevated-pill.is-google-pill,
+#authEmailToggleBtn.auth-elevated-pill.is-email-pill {
+  flex: 0 1 134px !important;
+  width: auto !important;
+  min-width: 118px;
+  height: 39px !important;
+  padding: 0 14px !important;
+  gap: 7px !important;
+  background: rgba(255, 253, 249, 0.56) !important;
+  border: 1.15px solid rgba(56, 42, 26, 0.24) !important;
+  color: var(--ink) !important;
+  font-size: 11.8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
+  box-shadow:
+    0 6px 14px -8px rgba(34, 24, 12, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.84) !important;
+}
+#authGoogleBtn.auth-elevated-pill.is-google-pill:active,
+#authEmailToggleBtn.auth-elevated-pill.is-email-pill:active {
+  background: rgba(255, 253, 249, 0.82) !important;
+  border-color: var(--forest) !important;
+}
+#authGoogleBtn .auth-g-badge {
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+#authEmailToggleBtn svg {
+  color: var(--forest-deep);
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- 3. PDP BOTTOM DOCK TAB DISTRIBUTION & CALIBRATED "DO THIS" CURVED ARCH ---- */
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  justify-content: space-between !important;
+  gap: 4px !important;
+  padding-right: 2px !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  padding: 0 8px !important;
+}
+@media (max-width: 390px) {
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 6px !important;
+  }
+}
+
+/* Calibrate 5 "Do this" nodes onto the exact semicircular SVG arc with clean side margins */
+.dt-ritual-arch {
+  height: 206px !important;
+}
+.dt-arch-node {
+  width: 72px !important;
+}
+.dt-arch-node.is-n0 { left: 14% !important; top: 76% !important; }
+.dt-arch-node.is-n1 { left: 26% !important; top: 36% !important; }
+.dt-arch-node.is-n2 { left: 50% !important; top: 17% !important; }
+.dt-arch-node.is-n3 { left: 74% !important; top: 36% !important; }
+.dt-arch-node.is-n4 { left: 86% !important; top: 76% !important; }
+.dt-arch-label {
+  font-size: 9.2px !important;
+  line-height: 1.16 !important;
+}
+
+/* ---- 4. CART UPSELL CARD READABILITY & CRISP FREE SHIPPING BADGE ---- */
+.upsell-mini-card {
+  flex: 0 0 186px !important;
+  padding: 7px 8px !important;
+  gap: 8px !important;
+}
+.upsell-mini-info strong {
+  font-size: 11.5px !important;
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.22;
+}
+.cart-free-tag {
+  background: rgba(20, 112, 61, 0.14) !important;
+  color: #146E3C !important;
+  border: 1px solid rgba(20, 112, 61, 0.24) !important;
+}
+
+/* ---- 5. HOME GRID BOTTOM CARD CLEARANCE ABOVE RISHI MUNI & GRANTH ---- */
+.ribbon-layer {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 calc(var(--header-h) + env(safe-area-inset-top, 0px) + 18px),
+    #000 calc(100% - 210px - env(safe-area-inset-bottom, 0px)),
+    transparent calc(100% - 184px - env(safe-area-inset-bottom, 0px))
+  ) !important;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 calc(var(--header-h) + env(safe-area-inset-top, 0px) + 18px),
+    #000 calc(100% - 210px - env(safe-area-inset-bottom, 0px)),
+    transparent calc(100% - 184px - env(safe-area-inset-bottom, 0px))
+  ) !important;
+}
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
