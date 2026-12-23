@@ -14152,7 +14152,7 @@ html, body {
 }
 
 /* ==========================================================================
-   V59 FULL-SCREEN WATER RIPPLE · SUBTLE WAVE-PASS KAMPAN · GOLDEN COMET-MIST · ANTIQUE IN-PLACE BOTANICAL DISSOLVE
+   V60 HIGH-CONTRAST FULL-VIEWPORT WATER WAVE · SINGLE HAPTIC · BUOYANT LIFT · REAL MACRO LEAVES
    ========================================================================== */
 
 /* Luminous Floating Product Orb */
@@ -14166,7 +14166,7 @@ html, body {
     0 0 20px rgba(236, 198, 114, 0.36);
 }
 
-/* 1. Full-Screen "Paani ki Lahar" Sunlit Water-Refraction Waves (Button -> Past Header!) */
+/* 1. High-Contrast Full-Viewport Water-Crest Ripple (Button -> Past DHARATATVA Header!) */
 .dt-water-core {
   position: fixed;
   width: 68px;
@@ -14178,117 +14178,122 @@ html, body {
   z-index: 990;
   background: radial-gradient(
     circle,
-    rgba(255, 250, 236, 0.56) 0%,
-    rgba(218, 176, 98, 0.26) 44%,
-    rgba(45, 72, 50, 0.10) 70%,
+    rgba(255, 253, 245, 0.72) 0%,
+    rgba(196, 152, 72, 0.32) 44%,
+    rgba(38, 62, 42, 0.20) 70%,
     transparent 100%
   );
   will-change: transform, opacity;
-  animation: dtWaterCoreSplash 0.66s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
+  animation: dtWaterCoreSplash 0.62s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
 }
 @keyframes dtWaterCoreSplash {
   0% { opacity: 0.96; transform: scale(0.32); }
-  45% { opacity: 0.52; }
-  100% { opacity: 0; transform: scale(3.4); }
+  45% { opacity: 0.56; }
+  100% { opacity: 0; transform: scale(3.2); }
 }
 
+/* 720px High-Res Optical Water-Crest Ring (only scales ~2.4x to reach top Header -> razor-crisp on every paper!) */
 .dt-water-wave {
   position: fixed;
-  width: 240px;
-  height: 240px;
-  margin-left: -120px;
-  margin-top: -120px;
+  width: 720px;
+  height: 720px;
+  margin-left: -360px;
+  margin-top: -360px;
   border-radius: 50%;
   pointer-events: none;
   z-index: 991;
   opacity: 0;
-  /* Pure multi-stop optical water-crest refraction ring (stays razor-crisp even at 7x viewport scale!) */
+  border: 1.5px solid rgba(255, 253, 246, 0.80);
+  box-shadow:
+    0 0 0 2px rgba(42, 58, 38, 0.22),
+    0 0 18px 2px rgba(46, 36, 18, 0.18),
+    inset 0 0 16px rgba(255, 253, 246, 0.44);
+  /* Dual-tone water refraction profile: dark olive-umber trough framing bright sunlit ivory crest */
   background: radial-gradient(
     circle,
-    transparent 84%,
-    rgba(96, 70, 34, 0.08) 89.5%,
-    rgba(255, 252, 242, 0.58) 93.8%,
-    rgba(214, 170, 88, 0.36) 96.4%,
-    rgba(42, 68, 46, 0.14) 98.4%,
+    transparent 91.5%,
+    rgba(42, 56, 36, 0.24) 94.6%,
+    rgba(255, 254, 248, 0.86) 96.8%,
+    rgba(154, 114, 46, 0.36) 98.4%,
+    rgba(38, 52, 34, 0.28) 99.4%,
     transparent 100%
   );
   will-change: transform, opacity;
-  animation: dtWaterWaveSweep 1.18s cubic-bezier(0.16, 0.72, 0.28, 1) forwards;
+  animation: dtWaterWaveSweep 1.12s cubic-bezier(0.18, 0.70, 0.30, 1) forwards;
 }
 .dt-water-wave.is-w2 {
+  border-color: rgba(255, 252, 244, 0.68);
+  box-shadow:
+    0 0 0 1.6px rgba(42, 58, 38, 0.18),
+    0 0 14px 1px rgba(46, 36, 18, 0.14),
+    inset 0 0 12px rgba(255, 253, 246, 0.34);
   background: radial-gradient(
     circle,
-    transparent 85.5%,
-    rgba(42, 68, 46, 0.09) 90.8%,
-    rgba(255, 252, 244, 0.46) 94.5%,
-    rgba(196, 152, 72, 0.28) 97.2%,
+    transparent 92.2%,
+    rgba(46, 62, 40, 0.20) 95.2%,
+    rgba(255, 253, 246, 0.72) 97.2%,
+    rgba(148, 108, 42, 0.30) 98.8%,
     transparent 100%
   );
 }
 .dt-water-wave.is-w3 {
+  border-color: rgba(255, 252, 242, 0.56);
+  box-shadow:
+    0 0 0 1.3px rgba(56, 44, 26, 0.15),
+    inset 0 0 10px rgba(255, 253, 246, 0.26);
   background: radial-gradient(
     circle,
-    transparent 87%,
-    rgba(182, 138, 60, 0.10) 91.5%,
-    rgba(255, 250, 236, 0.36) 95.2%,
-    rgba(45, 72, 50, 0.12) 98.0%,
-    transparent 100%
-  );
-}
-.dt-water-wave.is-w4 {
-  background: radial-gradient(
-    circle,
-    transparent 88.5%,
-    rgba(255, 250, 238, 0.26) 94.5%,
-    rgba(196, 152, 72, 0.18) 97.6%,
+    transparent 93.0%,
+    rgba(56, 44, 24, 0.16) 95.8%,
+    rgba(255, 253, 245, 0.58) 97.6%,
+    rgba(42, 62, 40, 0.20) 99.1%,
     transparent 100%
   );
 }
 
+/* Holds clear contrast right past the top DHARATATVA Header before gently dissipating */
 @keyframes dtWaterWaveSweep {
   0% {
-    opacity: 0.08;
-    transform: scale(0.14);
+    opacity: 0.12;
+    transform: scale(0.055);
   }
   12% {
     opacity: 0.96;
   }
-  58% {
-    opacity: 0.62;
+  64% {
+    opacity: 0.80;
   }
-  86% {
-    opacity: 0.24;
+  84% {
+    opacity: 0.54;
   }
   100% {
     opacity: 0;
-    transform: scale(var(--wscale, 7.2));
+    transform: scale(var(--wscale, 2.55));
   }
 }
 
-/* 2. Subtle Wave-Pass Micro-Kampan (Mid-Screen Cards -> Top DHARATATVA Header) */
+/* 2. Subtle Buoyant Water-Crest Lift Flow (Mid-Screen Cards -> Top DHARATATVA Header) */
 .is-wave-kampan-mid {
-  animation: dtKampanMid 0.40s cubic-bezier(0.22, 0.85, 0.36, 1);
+  animation: dtKampanMid 0.44s cubic-bezier(0.22, 0.85, 0.36, 1);
 }
 @keyframes dtKampanMid {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  22%  { transform: translate3d(0.6px, -1.4px, 0) scale(1.005); }
-  46%  { transform: translate3d(-0.6px, 0.9px, 0) scale(0.998); }
-  72%  { transform: translate3d(0.3px, -0.5px, 0) scale(1.002); }
+  30%  { transform: translate3d(0, -2.2px, 0) scale(1.006); }
+  62%  { transform: translate3d(0, 0.8px, 0) scale(0.999); }
   100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .is-wave-kampan-head {
-  animation: dtKampanHead 0.38s cubic-bezier(0.22, 0.85, 0.36, 1);
+  animation: dtKampanHead 0.42s cubic-bezier(0.22, 0.85, 0.36, 1);
 }
 @keyframes dtKampanHead {
   0%   { transform: translate3d(0, 0, 0); }
-  24%  { transform: translate3d(0, -1.5px, 0); }
-  50%  { transform: translate3d(0.5px, 0.8px, 0); }
-  76%  { transform: translate3d(-0.3px, -0.4px, 0); }
+  30%  { transform: translate3d(0, -2.0px, 0); }
+  64%  { transform: translate3d(0, 0.6px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
 
-/* 3. Bonus Touch: Silky Fading Golden Comet-Mist Ribbon Trail Behind Floating Orb */
+/* 3. Silky Fading Golden Comet-Mist Ribbon Trail Behind Floating Orb */
 .dt-comet-mist {
   position: fixed;
   width: 26px;
@@ -14342,7 +14347,7 @@ html, body {
   100% { opacity: 0; transform: scale(0.2); }
 }
 
-/* 4. Tight In-Place Antique-Brass & Deep-Olive Engraved Leaf Dissolve (ZERO Cartoon · ZERO Falling!) */
+/* 4. Tight In-Place Realistic Natural Leaf & Saffron Dissolve (Exact Size & 520ms Fade · ZERO Falling!) */
 .dt-cart-halo {
   position: fixed;
   width: 54px;
@@ -14354,9 +14359,9 @@ html, body {
   z-index: 995;
   background: radial-gradient(
     circle,
-    rgba(255, 248, 224, 0.55) 0%,
+    rgba(255, 248, 224, 0.56) 0%,
     rgba(196, 152, 72, 0.28) 46%,
-    rgba(45, 72, 50, 0.14) 74%,
+    rgba(45, 72, 50, 0.16) 74%,
     transparent 100%
   );
   border: 1px solid rgba(182, 137, 56, 0.48);
@@ -14376,6 +14381,7 @@ html, body {
   justify-content: center;
   pointer-events: none;
   z-index: 997;
+  filter: drop-shadow(0 2px 3.5px rgba(20, 16, 8, 0.28));
   will-change: transform, opacity;
   animation: dtBotanicalDissolve 0.52s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
 }
@@ -14389,11 +14395,11 @@ html, body {
     transform: translate3d(0, 0, 0) scale(0.24) rotate(var(--lr0, 0deg));
   }
   34% {
-    opacity: 0.96;
+    opacity: 0.98;
     transform: translate3d(var(--lx), var(--ly), 0) scale(1.06) rotate(var(--lr1, 10deg));
   }
   68% {
-    opacity: 0.78;
+    opacity: 0.82;
     transform: translate3d(calc(var(--lx) * 1.07), calc(var(--ly) * 1.07), 0) scale(0.98) rotate(var(--lr1, 10deg));
   }
   100% {
