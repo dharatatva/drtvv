@@ -1938,7 +1938,35 @@
     return units;
   }
 
-  function resetCurtainUnits(units) {
+  var PDP_CURTAIN_SHELL_SEL = ".dt-det-masthead, .dt-hairline-32-grid, .dt-arch-card, .dt-journey-card, .dt-specs-sheet, .dt-monograph-sheet, .dt-ing-deep-card, .dt-qa-card";
+
+  function resetCurtainShells(panelEl) {
+    if (!panelEl) return;
+    panelEl.querySelectorAll(PDP_CURTAIN_SHELL_SEL).forEach(function (sh) {
+      sh.classList.add("dt-curtain-shell");
+      sh.classList.remove("is-shell-shown");
+    });
+    if (panelEl === dom.pdpPanelFaq) {
+      panelEl.classList.add("is-curtain-pending");
+    }
+  }
+
+  function revealAncestorsShell(el, panelEl) {
+    if (!el) return;
+    var cur = el;
+    while (cur && cur !== panelEl && cur !== document.body) {
+      if (cur.classList && cur.classList.contains("dt-curtain-shell")) {
+        cur.classList.add("is-shell-shown");
+      }
+      cur = cur.parentElement;
+    }
+    if (panelEl === dom.pdpPanelFaq && panelEl.classList.contains("is-curtain-pending")) {
+      panelEl.classList.remove("is-curtain-pending");
+    }
+  }
+
+  function resetCurtainUnits(units, panelEl) {
+    if (panelEl) resetCurtainShells(panelEl);
     (units || []).forEach(function (el) {
       el.classList.remove("is-unfolded", "is-curtain-open", "is-curtain-done", "dt-unfold-item", "dt-ink-line", "dt-line-rise", "dt-stagger-row");
       el.classList.add("dt-curtain-item");
@@ -1948,7 +1976,7 @@
   function resetAllPdpCurtains() {
     clearPdpUnfold();
     [dom.pdpPanelDetails, dom.pdpPanelIngredients, dom.pdpPanelReviews, dom.pdpPanelFaq].forEach(function (pEl) {
-      if (pEl) resetCurtainUnits(collectPdpRevealUnits(pEl, false));
+      if (pEl) resetCurtainUnits(collectPdpRevealUnits(pEl, false), pEl);
     });
     if (dom.pdpSwipeHint) resetCurtainUnits([dom.pdpSwipeHint]);
   }
@@ -1961,8 +1989,17 @@
     var units = customUnits || collectPdpRevealUnits(panelEl, true);
     if (!units.length) return;
 
-    // Reset ALL units cleanly to masked-out curtain state (zero stale pre-loaded items!)
-    resetCurtainUnits(units);
+    // Reset ALL units & section shells cleanly to masked-out state (zero premature dividers, boxes, or ? marks!)
+    resetCurtainUnits(units, customUnits ? null : panelEl);
+    if (customUnits) {
+      customUnits.forEach(function (u) {
+        var sh = u.closest ? u.closest(PDP_CURTAIN_SHELL_SEL) : null;
+        if (sh) {
+          sh.classList.add("dt-curtain-shell");
+          sh.classList.remove("is-shell-shown");
+        }
+      });
+    }
     void panelEl.offsetWidth;
 
     var startDelay = (opts && typeof opts.startDelay === "number") ? opts.startDelay : 190;
@@ -1973,6 +2010,7 @@
 
     function openSingleUnit(el) {
       if (!el || el.classList.contains("is-curtain-open")) return;
+      revealAncestorsShell(el, panelEl);
       el.classList.add("is-curtain-open");
       pdpUnfoldTimers.push(setTimeout(function () {
         if (el.classList.contains("is-curtain-open")) {
@@ -2145,7 +2183,7 @@
         pair[1].hidden = !show;
         pair[1].classList.remove("is-enter-fwd", "is-enter-rev");
         if (show) activePanelEl = pair[1];
-        else resetCurtainUnits(collectPdpRevealUnits(pair[1], false));
+        else resetCurtainUnits(collectPdpRevealUnits(pair[1], false), pair[1]);
       });
 
       positionOverlayCurvedNotch(tabName);
@@ -2154,15 +2192,32 @@
 
       if (landAtBottom) {
         // Reverse-pull back into previous tab: position at bottom FIRST, then lazy-curtain ONLY the visible viewport!
-        resetCurtainUnits(collectPdpRevealUnits(activePanelEl, true));
+        resetCurtainUnits(collectPdpRevealUnits(activePanelEl, true), activePanelEl);
         requestAnimationFrame(function () {
           dom.pdpOverlayScroll.scrollTop = Math.max(0, dom.pdpOverlayScroll.scrollHeight - dom.pdpOverlayScroll.clientHeight);
           runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, { startDelay: 80, stepMs: 175 });
         });
       } else {
-        dom.pdpOverlayScroll.scrollTop = 0;
+        // Kill leftover touch-fling momentum from pull-up tab switch so FAQ/Details/Ingredients ALWAYS start flush at scrollTop=0!
+        var scEl = dom.pdpOverlayScroll;
+        scEl.style.overflowY = "hidden";
+        scEl.scrollTop = 0;
+        void scEl.offsetHeight;
+        var cancelTopLock = false;
+        var onFreshTouch = function () { cancelTopLock = true; };
+        scEl.addEventListener("touchstart", onFreshTouch, { passive: true, once: true });
+        requestAnimationFrame(function () {
+          if (!cancelTopLock) scEl.scrollTop = 0;
+          scEl.style.overflowY = "";
+          requestAnimationFrame(function () {
+            if (!cancelTopLock) scEl.scrollTop = 0;
+          });
+        });
+        pdpUnfoldTimers.push(setTimeout(function () {
+          if (!cancelTopLock && state.pdpActiveTab === tabName) scEl.scrollTop = 0;
+        }, 70));
         if (activePanelEl) {
-          runProgressiveUnfold(activePanelEl, dom.pdpOverlayScroll, { startDelay: delayMs, stepMs: 185 });
+          runProgressiveUnfold(activePanelEl, scEl, { startDelay: delayMs, stepMs: 185 });
         }
       }
 
@@ -2594,13 +2649,21 @@
           { author: "Meenakshi D.", city: "Nagpur", rating: 5, date: "Sep 2026", text: "Pehle fine powder lene mein dikkat hoti thi par ye granular texture game changer hai. Taste bhi natural earthy hai aur results steady milte hain.", tags: ["Zero Fillers", "Steady Results"] }
         ]
       : [
-          { author: "Ananya R.", city: "Indore", rating: 5, date: "Dec 2026", text: "Pehli baar aisa product mila jismein koi synthetic perfume ya chipchipahat nahi hai. Do hafte ke regular use mein hi natural calm aur softness dikhne lagi.", tags: ["Repeat Buyer", "Zero Chemicals"] },
+          { author: "Prerna V.", city: "Lucknow", rating: 5, date: "Dec 2026", text: "Pehli baar aisa product mila jismein koi synthetic perfume ya chipchipahat nahi hai. Do hafte ke regular use mein hi natural calm aur softness dikhne lagi.", tags: ["Repeat Buyer", "Zero Chemicals"] },
           { author: "Harshvardhan P.", city: "Jaipur", rating: 5, date: "Nov 2026", text: "Packaging bilkul leak-proof aayi thi aur batch date ekdum fresh thi. Natural earthy aroma bahut soothing lagta hai, roz ke routine mein aasaani se fit ho gaya.", tags: ["Fresh Batch", "Daily Ritual"] },
           { author: "Neha G.", city: "Pune", rating: 4, date: "Oct 2026", text: "Sensitive skin par bina kisi irritation ke kaam karta hai. Thodi si quantity hi kaafi hoti hai isliye bottle aaram se mahine bhar se zyada chal jaati hai.", tags: ["Sensitive Safe", "Great Value"] },
           { author: "Karanveer B.", city: "Chandigarh", rating: 5, date: "Sep 2026", text: "Chemical wale brands chhod kar Dharatatva par switch kiya aur honestly farq saaf dikhta hai. Koi artificial foam ya shine nahi, sirf shuddh botanical care.", tags: ["100% Natural", "Verified"] }
         ];
 
+    var usedFirstNames = {};
+    raw.forEach(function (r) {
+      var fn = String((r && r.author) || "").trim().split(/\s+/)[0].toLowerCase();
+      if (fn) usedFirstNames[fn] = true;
+    });
     for (var ei = 0; ei < extraReviews.length && raw.length < 6; ei++) {
+      var candFn = String(extraReviews[ei].author || "").trim().split(/\s+/)[0].toLowerCase();
+      if (candFn && usedFirstNames[candFn]) continue;
+      if (candFn) usedFirstNames[candFn] = true;
       raw.push(extraReviews[ei]);
     }
 
@@ -3388,7 +3451,10 @@
       dom.pdpMetaGrid.innerHTML = "";
       var metaObj = Object.assign({}, prod.meta || {});
       if (prod.batchNo && !metaObj.Batch) metaObj.Batch = prod.batchNo;
-      Object.keys(metaObj).forEach(function (k) {
+      var metaKeys = Object.keys(metaObj);
+      dom.pdpMetaGrid.classList.toggle("is-odd-count", metaKeys.length % 2 === 1);
+      dom.pdpMetaGrid.classList.toggle("is-single", metaKeys.length === 1);
+      metaKeys.forEach(function (k) {
         var row = document.createElement("div");
         row.className = "dt-spec-row";
         row.innerHTML = "<small>" + esc(k) + "</small><strong>" + esc(metaObj[k]) + "</strong>";
@@ -4112,6 +4178,7 @@
       if (uBar) uBar.hidden = true;
     }
     dom.chkErrorMsg.hidden = true;
+    clearAllCheckoutFieldErrors();
 
     // Optional Email/State stays collapsed unless user expands it
     if (dom.chkOptionalWrap) dom.chkOptionalWrap.hidden = true;
@@ -4222,9 +4289,42 @@
     syncAccountUI();
   }
 
+  function setCheckoutFieldError(inputEl, msg) {
+    if (!inputEl) return;
+    var box = inputEl.closest ? inputEl.closest(".chk-field-box") : null;
+    if (!box) return;
+    box.classList.remove("is-field-shake");
+    void box.offsetWidth;
+    box.classList.add("is-field-error", "is-field-shake");
+    inputEl.setAttribute("aria-invalid", "true");
+    var errEl = box.querySelector(".chk-field-err");
+    if (errEl) {
+      errEl.textContent = msg || "Required";
+      errEl.hidden = false;
+    }
+  }
+
+  function clearCheckoutFieldError(inputEl) {
+    if (!inputEl) return;
+    var box = inputEl.closest ? inputEl.closest(".chk-field-box") : null;
+    if (!box) return;
+    box.classList.remove("is-field-error", "is-field-shake");
+    inputEl.removeAttribute("aria-invalid");
+    var errEl = box.querySelector(".chk-field-err");
+    if (errEl) {
+      errEl.textContent = "";
+      errEl.hidden = true;
+    }
+  }
+
+  function clearAllCheckoutFieldErrors() {
+    [dom.chkName, dom.chkPhone, dom.chkPincode, dom.chkCity, dom.chkAddress].forEach(clearCheckoutFieldError);
+  }
+
   function handleCheckoutSubmit(ev) {
     if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
     dom.chkErrorMsg.hidden = true;
+    clearAllCheckoutFieldErrors();
 
     var name = (dom.chkName.value || "").trim();
     var phone = (dom.chkPhone.value || "").replace(/\D/g, "").slice(-10);
@@ -4234,9 +4334,36 @@
     var stateName = (dom.chkState.value || "").trim();
     var pincode = (dom.chkPincode.value || "").replace(/\D/g, "");
 
-    if (!name || phone.length !== 10 || !address || !city || pincode.length !== 6) {
-      dom.chkErrorMsg.textContent = "Naam, 10-digit mobile, pincode, city aur address sahi daalein.";
-      dom.chkErrorMsg.hidden = false;
+    var badFields = [];
+    if (!name) badFields.push({ el: dom.chkName, msg: "Enter full name" });
+    if (phone.length !== 10) badFields.push({ el: dom.chkPhone, msg: "Enter 10-digit mobile" });
+    if (pincode.length !== 6) badFields.push({ el: dom.chkPincode, msg: "Enter 6-digit pincode", manual: true });
+    if (!city) badFields.push({ el: dom.chkCity, msg: "Enter city", manual: true });
+    if (!address) badFields.push({ el: dom.chkAddress, msg: "Enter house, street & landmark", manual: true });
+
+    if (badFields.length) {
+      var needManual = badFields.some(function (f) { return f.manual; });
+      var manualWrap = $("chkManualAddrWrap");
+      if (needManual && manualWrap && manualWrap.hidden) {
+        manualWrap.hidden = false;
+        var savedWrap = $("chkSavedAddrWrap");
+        if (savedWrap) savedWrap.hidden = true;
+      }
+      badFields.forEach(function (f) { setCheckoutFieldError(f.el, f.msg); });
+      try { if (navigator.vibrate) navigator.vibrate([12, 35, 12]); } catch (e) {}
+      var firstBad = badFields[0].el;
+      if (firstBad) {
+        var targetBox = firstBad.closest ? firstBad.closest(".chk-field-box") : firstBad;
+        if (dom.cartScrollBody && targetBox) {
+          var sRect = dom.cartScrollBody.getBoundingClientRect();
+          var bRect = targetBox.getBoundingClientRect();
+          var nextTop = Math.max(0, dom.cartScrollBody.scrollTop + (bRect.top - sRect.top) - 46);
+          dom.cartScrollBody.scrollTo({ top: nextTop, behavior: "smooth" });
+        }
+        setTimeout(function () {
+          try { firstBad.focus({ preventScroll: true }); } catch (e) { try { firstBad.focus(); } catch (e2) {} }
+        }, 220);
+      }
       return;
     }
 
@@ -4845,8 +4972,11 @@
         dom.pdpPanelFaq.hidden = true;
         dom.pdpOverlayScroll.scrollTop = 0;
         var dragUnits = collectPdpRevealUnits(dom.pdpPanelDetails, true);
-        resetCurtainUnits(dragUnits);
-        if (dragUnits[0]) dragUnits[0].classList.add("is-curtain-open");
+        resetCurtainUnits(dragUnits, dom.pdpPanelDetails);
+        if (dragUnits[0]) {
+          revealAncestorsShell(dragUnits[0], dom.pdpPanelDetails);
+          dragUnits[0].classList.add("is-curtain-open");
+        }
       }
     }
 
@@ -4955,7 +5085,8 @@
       var hasNext = curIdx < PDP_TAB_ORDER.length - 1;
 
       if (dy < -10 && (ovBotAtStart || atBot) && hasNext) {
-        // Elastic Pull-Up for Next Tab
+        // Elastic Pull-Up for Next Tab (prevent native momentum bleed into the next tab!)
+        if (e.cancelable) e.preventDefault();
         ovPullDir = 1;
         ovPullDist = Math.min(110, -dy);
         var damp = Math.min(26, ovPullDist * 0.24);
@@ -4988,7 +5119,7 @@
           dom.pdpPullCueTop.classList.toggle("is-armed", dy >= PULL_THRESHOLD);
         }
       }
-    }, { passive: true });
+    }, { passive: false });
 
     dom.pdpTabOverlay.addEventListener("touchend", function () {
       if (!state.pdpOpen || !state.pdpActiveTab) { clearPdpLiveDragStyles(); return; }
@@ -5123,13 +5254,9 @@
     closeAllPopups();
     if (state.view !== "grid") switchView("grid");
 
-    // Fast-skip intro if arrived via direct deep link, ?wa_auth= return link, OR installed standalone PWA (avoids Android double splash icon!)
-    var isStandalonePwa = false;
-    try {
-      isStandalonePwa = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
-    } catch (e) {}
+    // Always play full loader on normal web & installed PWA app launches; only fast-skip direct product/page deep links or WhatsApp auth return!
     var hasWaReturn = (window.location.search || "").indexOf("wa_auth=") !== -1;
-    if (!isReplay && (pendingDeepLinkId || pendingDeepPage || hasWaReturn || isStandalonePwa)) {
+    if (!isReplay && (pendingDeepLinkId || pendingDeepPage || hasWaReturn)) {
       finishLoaderImmediately();
       return;
     }
@@ -5558,6 +5685,10 @@
         if (willShow && dom.chkCouponInput) setTimeout(function () { dom.chkCouponInput.focus(); }, 40);
       });
     }
+    [dom.chkName, dom.chkPhone, dom.chkPincode, dom.chkCity, dom.chkAddress].forEach(function (inp) {
+      if (!inp) return;
+      inp.addEventListener("input", function () { clearCheckoutFieldError(inp); });
+    });
     if (dom.chkPincode) {
       dom.chkPincode.addEventListener("input", syncPincodeCodState);
       dom.chkPincode.addEventListener("blur", syncPincodeCodState);
@@ -5659,7 +5790,7 @@
       openInfoSheet: openInfoSheet,
       openCartDrawer: openCartDrawer,
       closeUserMenu: function () { closeUserMenu(false, false); },
-      syncPincodeCodState: syncPincodeCodState,
+      syncPincodeCodState: function () { clearAllCheckoutFieldErrors(); syncPincodeCodState(); },
       setCartStep: setCartStep,
       applyRewardVoucher: function (voucher) {
         if (!voucher || !voucher.code) return;
