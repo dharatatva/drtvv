@@ -777,38 +777,158 @@
     }
   }
 
-  // Fine-line Engraved Antique-Brass & Deep-Olive Ayurvedic Botanical Silhouettes (Zero Cartoon Look!)
-  var AYUR_LEAVES = [
-    // 1. Engraved Neem Lance Leaf (Deep Forest Olive)
-    {
-      size: 19,
-      svg: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2.2 C15.2 5.6 16.8 10.6 15.3 15.8 C14.3 19.0 12.9 20.8 12 21.6 C11.1 20.8 9.7 19.0 8.7 15.8 C7.2 10.6 8.8 5.6 12 2.2 Z" fill="rgba(45, 72, 50, 0.24)" stroke="#2A4430" stroke-width="1.05" stroke-linejoin="round"/><path d="M12 3.8 L12 21.4 M12 8.4 L14.4 6.9 M12 12.2 L9.6 10.7 M12 15.8 L14.1 14.3" stroke="#2A4430" stroke-width="0.85" stroke-linecap="round" fill="none"/></svg>'
-    },
-    // 2. Engraved Tulsi Ovate Leaf (Brushed Antique Brass)
-    {
-      size: 16,
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.0 C16.4 6.0 18.6 10.8 17.0 15.4 C15.9 18.4 13.8 20.4 12 21.0 C10.2 20.4 8.1 18.4 7.0 15.4 C5.4 10.8 7.6 6.0 12 3.0 Z" fill="rgba(182, 137, 56, 0.22)" stroke="#9B6F24" stroke-width="1.05" stroke-linejoin="round"/><path d="M12 4.8 L12 20.6 M12 10.2 L14.9 8.7 M12 14.0 L9.1 12.5" stroke="#9B6F24" stroke-width="0.82" stroke-linecap="round" fill="none"/></svg>'
-    },
-    // 3. Delicate Amla Twin-Leaflet Sprig (Deep Forest Olive)
-    {
-      size: 18,
-      svg: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5.5 19.5 Q11.5 12.5 18.5 4.8" stroke="#2F4C35" stroke-width="1.0" stroke-linecap="round" fill="none"/><path d="M11.6 12.0 C8.2 11.4 6.2 9.4 6.4 6.6 C9.4 6.8 11.4 8.8 11.6 12.0 Z" fill="rgba(47, 76, 53, 0.22)" stroke="#2F4C35" stroke-width="0.95"/><path d="M13.2 10.8 C16.6 10.4 18.8 12.4 18.6 15.2 C15.6 15.0 13.4 13.2 13.2 10.8 Z" fill="rgba(182, 137, 56, 0.20)" stroke="#9B6F24" stroke-width="0.95"/></svg>'
-    },
-    // 4. Lotus / Botanical Petal Etching (Brushed Antique Brass)
-    {
-      size: 15,
-      svg: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.4 C15.8 7.4 16.8 13.4 14.6 18.2 C13.7 20.0 12.8 20.9 12 21.4 C11.2 20.9 10.3 20.0 9.4 18.2 C7.2 13.4 8.2 7.4 12 3.4 Z" fill="rgba(198, 152, 68, 0.22)" stroke="#A87B2D" stroke-width="1.0"/><path d="M12 6.0 L12 19.2" stroke="#A87B2D" stroke-width="0.78" stroke-linecap="round"/></svg>'
-    },
-    // 5. Slender Bhringraj Curved Leaf (Deep Forest Olive)
-    {
-      size: 17,
-      svg: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M17.5 3.2 C11.4 5.4 7.0 10.4 6.6 16.8 C6.5 18.6 6.8 19.8 7.2 20.6 C8.0 20.2 9.4 19.6 11.0 18.6 C16.0 15.4 18.6 9.8 17.5 3.2 Z" fill="rgba(45, 72, 50, 0.22)" stroke="#2C4732" stroke-width="1.0"/><path d="M7.6 19.8 Q12.2 12.4 16.6 4.8" stroke="#2C4732" stroke-width="0.8" stroke-linecap="round" fill="none"/></svg>'
-    },
-    // 6. Fine Herb Bud Etching (Brushed Antique Brass)
-    {
-      size: 14,
-      svg: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 20.6 L12 13.2" stroke="#8C6320" stroke-width="1.0" stroke-linecap="round"/><path d="M12 4.2 C15.2 6.8 16.0 10.6 12 14.0 C8.0 10.6 8.8 6.8 12 4.2 Z" fill="rgba(196, 150, 66, 0.24)" stroke="#9B6F24" stroke-width="1.0"/></svg>'
+  // Realistic Macro-Shaded Natural Ayurvedic Leaves & Herbs (Unique Gradients · Dual-Half Blade Depth · Zero Cartoon!)
+  var leafGradSeq = 0;
+
+  function buildRealLeafSvg(kind, uid) {
+    var gA = "dtLfA" + uid;
+    var gB = "dtLfB" + uid;
+
+    if (kind === "neem") {
+      // 1. Fresh Serrated Neem Leaf (Rich Chlorophyll Sunlit Half vs Deep Forest Shadow Half + Veins)
+      return (
+        '<svg viewBox="0 0 28 28" width="21" height="21" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="' + gA + '" x1="18%" y1="8%" x2="80%" y2="92%">' +
+              '<stop offset="0%" stop-color="#6A9B43"/>' +
+              '<stop offset="52%" stop-color="#3E6E2B"/>' +
+              '<stop offset="100%" stop-color="#24471A"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="' + gB + '" x1="25%" y1="10%" x2="88%" y2="95%">' +
+              '<stop offset="0%" stop-color="#3B6829"/>' +
+              '<stop offset="55%" stop-color="#224518"/>' +
+              '<stop offset="100%" stop-color="#13290E"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<path d="M14.2 2.2 C12.4 5.0 10.6 7.0 10.1 8.4 C10.8 8.7 9.3 10.6 8.9 12.1 C9.6 12.6 8.6 14.8 8.7 16.5 C9.3 17.0 9.4 19.3 10.7 21.1 C11.9 22.7 13.3 23.6 14.0 24.0 L14.2 2.2 Z" fill="url(#' + gA + ')"/>' +
+          '<path d="M14.2 2.2 C16.0 5.0 17.8 7.0 18.3 8.4 C17.6 8.7 19.1 10.6 19.5 12.1 C18.8 12.6 19.8 14.8 19.7 16.5 C19.1 17.0 19.0 19.3 17.7 21.1 C16.5 22.7 15.1 23.6 14.0 24.0 L14.2 2.2 Z" fill="url(#' + gB + ')"/>' +
+          '<path d="M14.1 3.4 L14.0 26.2" stroke="#A7C97E" stroke-width="0.95" stroke-linecap="round"/>' +
+          '<path d="M14.1 8.8 L11.1 7.2 M14.1 12.6 L10.3 10.9 M14.1 16.5 L10.4 14.8 M14.1 20.0 L11.5 18.7" stroke="#8FB867" stroke-width="0.62" stroke-linecap="round" opacity="0.72"/>' +
+          '<path d="M14.1 9.6 L17.1 8.0 M14.1 13.4 L17.8 11.7 M14.1 17.2 L17.6 15.5 M14.1 20.5 L16.6 19.2" stroke="#537D3B" stroke-width="0.58" stroke-linecap="round" opacity="0.65"/>' +
+        '</svg>'
+      );
     }
+
+    if (kind === "tulsi") {
+      // 2. Sacred Tulsi Ovate Leaf (Lush Folded Herbal Blade + Dewy Sunlit Specular Sheen)
+      return (
+        '<svg viewBox="0 0 28 28" width="19" height="19" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="' + gA + '" x1="15%" y1="6%" x2="82%" y2="90%">' +
+              '<stop offset="0%" stop-color="#76A64E"/>' +
+              '<stop offset="50%" stop-color="#487B32"/>' +
+              '<stop offset="100%" stop-color="#28501E"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="' + gB + '" x1="20%" y1="12%" x2="85%" y2="92%">' +
+              '<stop offset="0%" stop-color="#467630"/>' +
+              '<stop offset="58%" stop-color="#274E1C"/>' +
+              '<stop offset="100%" stop-color="#173110"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<path d="M14 2.6 C9.6 5.8 6.4 10.8 7.4 16.4 C8.2 20.4 11.2 22.8 14 23.8 L14 2.6 Z" fill="url(#' + gA + ')"/>' +
+          '<path d="M14 2.6 C18.4 5.8 21.6 10.8 20.6 16.4 C19.8 20.4 16.8 22.8 14 23.8 L14 2.6 Z" fill="url(#' + gB + ')"/>' +
+          '<path d="M10.4 8.2 C9.0 11.4 9.0 15.2 10.6 18.2 C10.0 14.8 10.3 11.4 11.8 8.8 Z" fill="rgba(218, 240, 178, 0.24)"/>' +
+          '<path d="M14 4.0 L14 26.0" stroke="#B6D68B" stroke-width="0.92" stroke-linecap="round"/>' +
+          '<path d="M14 10.4 L9.6 8.4 M14 14.6 L8.9 12.6 M14 18.6 L10.2 17.0 M14 11.2 L18.4 9.2 M14 15.4 L18.9 13.4 M14 19.2 L17.6 17.6" stroke="#97BE6E" stroke-width="0.58" stroke-linecap="round" opacity="0.65"/>' +
+        '</svg>'
+      );
+    }
+
+    if (kind === "amla") {
+      // 3. Natural Amla Feather-Leaflet Sprig (Delicate Twig with Paired Shaded Leaflets)
+      return (
+        '<svg viewBox="0 0 28 28" width="20" height="20" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="' + gA + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#6E9E47"/>' +
+              '<stop offset="100%" stop-color="#29521E"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="' + gB + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#4A7A33"/>' +
+              '<stop offset="100%" stop-color="#1D3E16"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<path d="M5.4 23.6 Q13.2 14.8 22.0 5.4" stroke="#566935" stroke-width="1.05" stroke-linecap="round" fill="none"/>' +
+          '<path d="M10.4 17.8 C6.4 17.0 4.4 14.8 4.8 12.2 C8.0 12.4 10.0 14.6 10.4 17.8 Z" fill="url(#' + gA + ')"/>' +
+          '<path d="M11.8 16.4 C15.6 16.0 17.8 18.0 17.6 20.6 C14.4 20.4 12.2 18.6 11.8 16.4 Z" fill="url(#' + gB + ')"/>' +
+          '<path d="M15.4 12.6 C11.8 11.8 10.0 9.8 10.4 7.4 C13.2 7.6 15.0 9.6 15.4 12.6 Z" fill="url(#' + gA + ')"/>' +
+          '<path d="M16.8 11.2 C20.2 10.8 22.2 12.6 22.0 15.0 C19.2 14.8 17.2 13.2 16.8 11.2 Z" fill="url(#' + gB + ')"/>' +
+          '<path d="M20.2 7.4 C19.2 4.6 21.0 2.6 23.4 2.4 C23.6 4.8 22.4 6.8 20.2 7.4 Z" fill="url(#' + gA + ')"/>' +
+        '</svg>'
+      );
+    }
+
+    if (kind === "kesar") {
+      // 4. Real Kashmiri Kesar (Saffron) Crimson-Amber Stigma Filaments
+      return (
+        '<svg viewBox="0 0 28 28" width="17" height="17" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="' + gA + '" x1="0%" y1="100%" x2="100%" y2="0%">' +
+              '<stop offset="0%" stop-color="#D9982A"/>' +
+              '<stop offset="38%" stop-color="#BD3215"/>' +
+              '<stop offset="100%" stop-color="#7A1308"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<path d="M7.2 22.4 C9.4 16.6 13.4 11.4 20.8 5.2" stroke="url(#' + gA + ')" stroke-width="1.65" stroke-linecap="round" fill="none"/>' +
+          '<path d="M9.6 23.4 C13.0 18.4 17.6 14.4 23.4 10.8" stroke="url(#' + gA + ')" stroke-width="1.35" stroke-linecap="round" fill="none"/>' +
+          '<path d="M6.4 19.6 C7.6 13.8 10.2 8.8 14.8 4.4" stroke="url(#' + gA + ')" stroke-width="1.25" stroke-linecap="round" fill="none"/>' +
+          '<circle cx="21.0" cy="5.0" r="1.25" fill="#8C180B"/>' +
+          '<circle cx="23.5" cy="10.7" r="1.05" fill="#9E1E0F"/>' +
+          '<circle cx="14.9" cy="4.3" r="0.95" fill="#9E1E0F"/>' +
+        '</svg>'
+      );
+    }
+
+    if (kind === "bhringraj") {
+      // 5. Curved Fresh Bhringraj / Mint Blade (Deep Emerald Fold + Highlighted Rib)
+      return (
+        '<svg viewBox="0 0 28 28" width="19" height="19" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="' + gA + '" x1="80%" y1="8%" x2="18%" y2="92%">' +
+              '<stop offset="0%" stop-color="#608F3F"/>' +
+              '<stop offset="55%" stop-color="#356125"/>' +
+              '<stop offset="100%" stop-color="#1E3D16"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="' + gB + '" x1="85%" y1="15%" x2="25%" y2="95%">' +
+              '<stop offset="0%" stop-color="#315B22"/>' +
+              '<stop offset="100%" stop-color="#142C0F"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<path d="M21.4 3.4 C13.6 5.6 8.0 11.4 6.8 19.2 C6.6 21.0 7.0 22.4 7.6 23.4 C11.4 16.0 15.8 10.2 21.4 3.4 Z" fill="url(#' + gA + ')"/>' +
+          '<path d="M21.4 3.4 C22.4 11.2 18.8 18.0 11.8 21.8 C10.0 22.8 8.4 23.3 7.6 23.4 C11.4 16.0 15.8 10.2 21.4 3.4 Z" fill="url(#' + gB + ')"/>' +
+          '<path d="M6.4 24.6 Q12.8 14.6 20.4 4.8" stroke="#A4C97A" stroke-width="0.9" stroke-linecap="round" fill="none"/>' +
+        '</svg>'
+      );
+    }
+
+    // 6. Sun-Cured Apothecary Olive-Gold Herb Leaf
+    return (
+      '<svg viewBox="0 0 28 28" width="17" height="17" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="' + gA + '" x1="15%" y1="10%" x2="82%" y2="90%">' +
+            '<stop offset="0%" stop-color="#9EB154"/>' +
+            '<stop offset="58%" stop-color="#677A30"/>' +
+            '<stop offset="100%" stop-color="#3E4D1B"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="' + gB + '" x1="20%" y1="12%" x2="88%" y2="92%">' +
+            '<stop offset="0%" stop-color="#62752D"/>' +
+            '<stop offset="100%" stop-color="#2D3913"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<path d="M14 3.2 C10.2 6.6 8.2 12.2 9.4 17.8 C10.2 21.0 12.2 22.8 14 23.6 L14 3.2 Z" fill="url(#' + gA + ')"/>' +
+        '<path d="M14 3.2 C17.8 6.6 19.8 12.2 18.6 17.8 C17.8 21.0 15.8 22.8 14 23.6 L14 3.2 Z" fill="url(#' + gB + ')"/>' +
+        '<path d="M14 4.6 L14 25.4" stroke="#D1DE93" stroke-width="0.82" stroke-linecap="round"/>' +
+      '</svg>'
+    );
+  }
+
+  var AYUR_LEAVES = [
+    { kind: "neem", size: 21 },
+    { kind: "tulsi", size: 19 },
+    { kind: "amla", size: 20 },
+    { kind: "kesar", size: 17 },
+    { kind: "bhringraj", size: 19 },
+    { kind: "olive", size: 17 }
   ];
 
   var kampanTimers = [];
@@ -816,9 +936,7 @@
   function triggerWaveKampan() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Graded fading water-ripple haptic in palm
-    try { if (navigator.vibrate) navigator.vibrate([18, 34, 12, 44, 8, 52, 5]); } catch (e) {}
-
+    // Visual-only buoyant wave-lift flow (Single haptic pulse is already fired once on click!)
     kampanTimers.forEach(function (id) { clearTimeout(id); });
     kampanTimers.length = 0;
 
@@ -839,17 +957,17 @@
       }, durMs));
     }
 
-    // 1. Mid-screen wave pass (~75ms after tap)
+    // 1. Mid-screen buoyant wave pass (~95ms after tap)
     if (midEl) {
       kampanTimers.push(setTimeout(function () {
-        pulseClass(midEl, "is-wave-kampan-mid", 440);
-      }, 75));
+        pulseClass(midEl, "is-wave-kampan-mid", 480);
+      }, 95));
     }
-    // 2. Top header arrival pass (~255ms as leading water wave crosses DHARATATVA header)
+    // 2. Top header arrival pass (~300ms as crisp water crest sweeps across DHARATATVA header)
     if (headEl) {
       kampanTimers.push(setTimeout(function () {
-        pulseClass(headEl, "is-wave-kampan-head", 420);
-      }, 255));
+        pulseClass(headEl, "is-wave-kampan-head", 460);
+      }, 300));
     }
   }
 
@@ -857,25 +975,24 @@
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var vw = window.innerWidth || 390;
     var vh = window.innerHeight || 844;
-    // Exact distance from tap point to the farthest corner (guarantees reaching past top Header!)
+    // Exact distance from tap point to the farthest corner (sweeps cleanly all the way past top Header!)
     var maxDist = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
-    var baseRadius = 120; // Matches 240px x 240px base wave element
-    var fullScale = Math.max(4.4, (maxDist / baseRadius) * 1.14);
+    var baseRadius = 360; // Matches 720px x 720px high-resolution wave element (stays razor-crisp to top!)
+    var fullScale = Math.max(1.55, (maxDist / baseRadius) * 1.18);
 
-    // 1. Soft sunlit splash core right at tap point
+    // 1. Crisp sunlit water-droplet splash core at tap point
     var core = document.createElement("span");
     core.className = "dt-water-core";
     core.style.left = cx.toFixed(1) + "px";
     core.style.top = cy.toFixed(1) + "px";
     document.body.appendChild(core);
-    setTimeout(function () { if (core.parentNode) core.parentNode.removeChild(core); }, 720);
+    setTimeout(function () { if (core.parentNode) core.parentNode.removeChild(core); }, 700);
 
-    // 2. 4 Concentric Full-Viewport Sunlit Water Waves sweeping from button up past Header
+    // 2. 3 Crisp High-Contrast Water-Crest Waves sweeping from ADD button all the way past DHARATATVA Header!
     var waveConfigs = [
-      { cls: "is-w1", delay: 0,   dur: 1180, mul: 1.02 },
-      { cls: "is-w2", delay: 135, dur: 1320, mul: 0.98 },
-      { cls: "is-w3", delay: 275, dur: 1460, mul: 0.94 },
-      { cls: "is-w4", delay: 425, dur: 1580, mul: 0.88 }
+      { cls: "is-w1", delay: 0,   dur: 1120, mul: 1.04 },
+      { cls: "is-w2", delay: 155, dur: 1260, mul: 1.00 },
+      { cls: "is-w3", delay: 320, dur: 1400, mul: 0.96 }
     ];
 
     for (var i = 0; i < waveConfigs.length; i++) {
@@ -928,7 +1045,7 @@
     var cx = rect && rect.width ? (rect.left + rect.width * 0.5) : (vw - 28);
     var cy = rect && rect.height ? (rect.top + rect.height * 0.5) : 34;
 
-    // 1. Crisp tight antique-gold landing halo right around Cart icon (dissolves in 460ms)
+    // 1. Crisp tight warm-gold landing halo right around Cart icon (dissolves in 460ms)
     var halo = document.createElement("span");
     halo.className = "dt-cart-halo";
     halo.style.left = cx.toFixed(1) + "px";
@@ -936,8 +1053,7 @@
     document.body.appendChild(halo);
     setTimeout(function () { if (halo.parentNode) halo.parentNode.removeChild(halo); }, 520);
 
-    // 2. 6 Fine-Line Engraved Antique-Brass & Deep-Olive Leaves — Tight In-Place Bloom & Dissolve (ZERO Falling!)
-    // Angles arranged in a refined inward radial halo around Cart icon so 100% stays crisp inside screen
+    // 2. 6 Realistic Shaded Natural Ayurvedic Leaves & Saffron — Exact Tight In-Place Bloom & Dissolve (ZERO Falling!)
     var nearRight = cx > vw * 0.65;
     var nearTop = cy < 110;
     var angles = (nearRight && nearTop)
@@ -946,13 +1062,14 @@
 
     for (var i = 0; i < AYUR_LEAVES.length; i++) {
       var item = AYUR_LEAVES[i];
+      leafGradSeq += 1;
       var leaf = document.createElement("span");
       leaf.className = "dt-herb-leaf";
       leaf.style.width = item.size + "px";
       leaf.style.height = item.size + "px";
       leaf.style.marginLeft = (-item.size * 0.5) + "px";
       leaf.style.marginTop = (-item.size * 0.5) + "px";
-      leaf.innerHTML = item.svg;
+      leaf.innerHTML = buildRealLeafSvg(item.kind, leafGradSeq);
 
       var deg = angles[i] + (Math.random() - 0.5) * 8;
       var rad = (deg * Math.PI) / 180;
@@ -960,11 +1077,10 @@
       var tx = Math.cos(rad) * dist;
       var ty = Math.sin(rad) * dist;
 
-      // Keep every etched leaf safely inside viewport edges (never touches top bar or clips right edge)
+      // Keep every leaf cleanly inside viewport edges
       if (cx + tx > vw - 12) tx = (vw - 12) - cx;
       if (cy + ty < 12) ty = 12 - cy;
 
-      // Orient leaf gracefully outward along its radial bloom vector
       var baseRot = Math.round(deg + 90 + (Math.random() - 0.5) * 18);
       var endRot = baseRot + (i % 2 === 0 ? 12 : -12);
 
@@ -981,7 +1097,7 @@
       })(leaf);
     }
 
-    // 3. 5 Micro Antique-Gold Dust Motes blooming tightly & vanishing in place
+    // 3. 5 Micro Golden-Pollen Dust Motes blooming tightly & vanishing in place
     for (var m = 0; m < 5; m++) {
       var dust = document.createElement("span");
       dust.className = "dt-cart-dust";
@@ -1013,7 +1129,6 @@
 
     if (reduced || !targetBtn || !prod || !prod.image) {
       sfx("cartAdd");
-      try { if (navigator.vibrate) navigator.vibrate([10, 20, 8]); } catch (e) {}
       updateCartBadge();
       triggerBagBounce(targetBtn, targetBadge);
       if (typeof onLand === "function") onLand();
@@ -1034,7 +1149,7 @@
     var x2 = tRect.left + tRect.width * 0.5;
     var y2 = tRect.top + tRect.height * 0.5;
 
-    // 1. Full-Screen Sunlit Water-Wave Ripple (Button -> Header) + Subtle Wave-Pass Kampan!
+    // 1. High-Contrast Full-Viewport Water-Wave Ripple (Button -> Past Header) + Subtle Buoyant Wave-Lift!
     spawnFullWaterRipple(x0, y0);
     if (!state.cartOpen) triggerWaveKampan();
     sfx("tarangLaunch");
@@ -1103,7 +1218,6 @@
       } else {
         if (orb.parentNode) orb.parentNode.removeChild(orb);
         sfx("cartAdd");
-        try { if (navigator.vibrate) navigator.vibrate([10, 22, 6]); } catch (err) {}
         updateCartBadge();
         triggerBagBounce(targetBtn, targetBadge);
         burstHerbalLeafBloom(targetBtn);
@@ -4441,7 +4555,7 @@
     }
   }
 
-  function openCartDrawer() {
+  function openCartDrawer(silentHaptic) {
     if (loaderActive || state.cartOpen) return;
     clearActiveBlooms();
     clearListTimers(cartCloseTimers);
@@ -4454,7 +4568,9 @@
     cartOpenedAt = performance.now();
     pushOverlayHistory("cart", "#cart");
     setCartStep("bag");
-    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    if (silentHaptic !== true) {
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    }
 
     var aRect = dom.cartDrawerAnchor.getBoundingClientRect();
     var fullW = Math.round(aRect.width || (metrics.shellW - 16));
@@ -4948,7 +5064,8 @@
     }
     state.lastAddedCartKey = key;
     try { localStorage.setItem("dt_cart", JSON.stringify(state.cart)); } catch (e) {}
-    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    // Strictly ONE crisp single haptic pulse for the entire Add-to-Bag journey!
+    try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
 
     var autoOpen = !(opts && opts.openDrawer === false);
     var srcEl = (opts && opts.sourceEl) || null;
@@ -4962,7 +5079,7 @@
       animateFlyToCart(prod, srcEl, function () {
         if (autoOpen && !state.cartOpen) {
           cartFlyOpenTimer = setTimeout(function () {
-            if (!state.cartOpen) openCartDrawer();
+            if (!state.cartOpen) openCartDrawer(true);
           }, 600);
         }
       });
@@ -6114,7 +6231,6 @@
       if (!state.pdpProduct) return;
       var info = getActivePdpPrice();
       if (info.stockQty <= 0) { showToast(t("outOfStock")); return; }
-      try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
       var q = state.pdpQty;
       state.pdpQty = 1;
       syncPdpCardValues();

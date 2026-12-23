@@ -134,21 +134,25 @@
   }
 
   var SOUNDS = {
-    // 0. Full-Screen Water-Wave Launch: Deep liquid droplet + sweeping resonant shimmer
+    // 0. Full-Screen Water-Wave Launch: Authentic liquid droplet plip + outward water-ripple wash
     tarangLaunch: function (ac, now) {
-      playTone(ac, { start: now, freq: 185, freqEnd: 432, glideDur: 0.15, dur: 0.36, attack: 0.008, gain: 0.078, type: "sine", lpf: 1300 });
-      playTone(ac, { start: now + 0.03, freq: 132, freqEnd: 98, glideDur: 0.24, dur: 0.32, attack: 0.015, gain: 0.055, type: "sine", lpf: 420 });
-      playTone(ac, { start: now + 0.05, freq: 396, dur: 0.86, attack: 0.045, gain: 0.048, type: "sine" });
-      playTone(ac, { start: now + 0.11, freq: 594, dur: 0.72, attack: 0.055, gain: 0.024, type: "sine" });
-      playTone(ac, { start: now + 0.17, freq: 792, dur: 0.58, attack: 0.050, gain: 0.014, type: "sine" });
+      // Crisp liquid droplet plip (classic upward pitch bend of a water drop)
+      playTone(ac, { start: now, freq: 210, freqEnd: 560, glideDur: 0.095, dur: 0.145, attack: 0.005, gain: 0.072, type: "sine", lpf: 1500 });
+      // Outward sweeping water-wave crest wash (filtered pink noise rising & settling like liquid ripple)
+      playFilteredNoise(ac, { start: now + 0.025, freq: 340, freqEnd: 1380, q: 2.1, dur: 0.38, attack: 0.06, gain: 0.058 });
+      playFilteredNoise(ac, { start: now + 0.24, freq: 1220, freqEnd: 410, q: 1.7, dur: 0.44, attack: 0.05, gain: 0.044 });
+      // Subtle grounded water resonance harmonic underneath
+      playTone(ac, { start: now + 0.04, freq: 396, dur: 0.78, attack: 0.055, gain: 0.032, type: "sine" });
+      playTone(ac, { start: now + 0.11, freq: 594, dur: 0.62, attack: 0.060, gain: 0.016, type: "sine" });
     },
 
-    // 1. Add to Cart: Ceramic/wood micro-tap + 528Hz Kansa bronze singing-bowl harmonic
+    // 1. Add to Cart Landing: Delicate botanical leaf-whisper + warm 528Hz Kansa bronze chime
     cartAdd: function (ac, now) {
-      playTone(ac, { start: now, freq: 390, freqEnd: 175, dur: 0.042, attack: 0.003, gain: 0.085, type: "triangle", lpf: 900 });
-      playTone(ac, { start: now + 0.018, freq: 528, dur: 0.68, attack: 0.014, gain: 0.135, type: "sine" });
-      playTone(ac, { start: now + 0.020, freq: 530.8, dur: 0.62, attack: 0.022, gain: 0.055, type: "sine" });
-      playTone(ac, { start: now + 0.022, freq: 1056, dur: 0.34, attack: 0.010, gain: 0.036, type: "sine" });
+      playFilteredNoise(ac, { start: now, freq: 2200, freqEnd: 3500, q: 1.8, dur: 0.115, attack: 0.014, gain: 0.038 });
+      playTone(ac, { start: now + 0.010, freq: 390, freqEnd: 175, dur: 0.040, attack: 0.003, gain: 0.068, type: "triangle", lpf: 900 });
+      playTone(ac, { start: now + 0.020, freq: 528, dur: 0.66, attack: 0.014, gain: 0.125, type: "sine" });
+      playTone(ac, { start: now + 0.022, freq: 530.8, dur: 0.60, attack: 0.022, gain: 0.050, type: "sine" });
+      playTone(ac, { start: now + 0.024, freq: 1056, dur: 0.32, attack: 0.010, gain: 0.032, type: "sine" });
     },
 
     // 2. Soft Wooden Bead Click: Qty +/- & Size Variant Pills
