@@ -777,109 +777,172 @@
     }
   }
 
+  // Fine-line Engraved Antique-Brass & Deep-Olive Ayurvedic Botanical Silhouettes (Zero Cartoon Look!)
   var AYUR_LEAVES = [
-    // 1. Large Neem Leaf (slender serrated lance leaf with delicate midrib)
+    // 1. Engraved Neem Lance Leaf (Deep Forest Olive)
     {
-      size: 23,
-      svg: '<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 1.8 C15.4 5.2 17.6 10.4 16 16.0 C14.9 19.4 13.1 21.2 12 22.0 C10.9 21.2 9.1 19.4 8 16.0 C6.4 10.4 8.6 5.2 12 1.8 Z" fill="#2B5E38" stroke="#16361F" stroke-width="0.9"/><path d="M12 3.5 L12 21.8 M12 8.2 L14.8 6.5 M12 12.0 L9.1 10.2 M12 15.6 L14.6 13.9" stroke="#CFE7CA" stroke-width="0.9" stroke-linecap="round" fill="none"/></svg>'
+      size: 19,
+      svg: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2.2 C15.2 5.6 16.8 10.6 15.3 15.8 C14.3 19.0 12.9 20.8 12 21.6 C11.1 20.8 9.7 19.0 8.7 15.8 C7.2 10.6 8.8 5.6 12 2.2 Z" fill="rgba(45, 72, 50, 0.24)" stroke="#2A4430" stroke-width="1.05" stroke-linejoin="round"/><path d="M12 3.8 L12 21.4 M12 8.4 L14.4 6.9 M12 12.2 L9.6 10.7 M12 15.8 L14.1 14.3" stroke="#2A4430" stroke-width="0.85" stroke-linecap="round" fill="none"/></svg>'
     },
-    // 2. Sacred Tulsi Leaf (classic rounded ovate basil leaf)
-    {
-      size: 18,
-      svg: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.6 C16.8 5.5 19.3 10.5 17.6 15.5 C16.4 18.8 14 20.8 12 21.4 C10 20.8 7.6 18.8 6.4 15.5 C4.7 10.5 7.2 5.5 12 2.6 Z" fill="#41814F" stroke="#204A2A" stroke-width="0.9"/><path d="M12 4.2 L12 21.2 M12 9.8 L15.4 8.2 M12 13.8 L8.5 12" stroke="#DCF0D7" stroke-width="0.85" stroke-linecap="round" fill="none"/></svg>'
-    },
-    // 3. Bhringraj / Pudina Twin Sprout
-    {
-      size: 21,
-      svg: '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 21.2 C12 16.4 11.4 13.2 8.8 10.8" stroke="#366238" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M11.6 15.8 C7.4 14.8 4.4 11.4 4.2 7.2 C8.4 7.0 11.6 9.8 11.8 14.4 Z" fill="#589049" stroke="#2A5026" stroke-width="0.8"/><path d="M12.2 14.8 C12.4 10.0 15.6 6.4 20.0 6.2 C19.8 10.8 16.8 14.2 12.4 15.2 Z" fill="#397040" stroke="#1E4223" stroke-width="0.8"/></svg>'
-    },
-    // 4. Amla / Curry Pinnate Sprig
-    {
-      size: 22,
-      svg: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4.8 20.2 Q11 12 19.2 3.8" stroke="#375F32" stroke-width="1.15" stroke-linecap="round" fill="none"/><ellipse cx="10.0" cy="11.2" rx="3.6" ry="1.8" transform="rotate(-52 10.0 11.2)" fill="#4D7E42"/><ellipse cx="14.2" cy="11.8" rx="3.6" ry="1.8" transform="rotate(24 14.2 11.8)" fill="#356638"/><ellipse cx="14.2" cy="6.8" rx="3.2" ry="1.6" transform="rotate(-52 14.2 6.8)" fill="#649653"/><ellipse cx="17.8" cy="7.5" rx="3.0" ry="1.5" transform="rotate(20 17.8 7.5)" fill="#4A7A3F"/></svg>'
-    },
-    // 5. Kashmiri Kesar / Saffron Crimson-Gold Threads
-    {
-      size: 18,
-      svg: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20 C11.5 14 9 9.5 6 5.5" stroke="#B6371F" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M12 20 C12.2 13.5 12.6 8.5 12.4 3.5" stroke="#CC4522" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M12 20 C13.2 14.2 15.8 9.8 18.6 6.2" stroke="#D96B27" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="6" cy="5.2" r="1.4" fill="#E3972E"/><circle cx="12.4" cy="3.2" r="1.5" fill="#C4331A"/><circle cx="18.8" cy="6.0" r="1.3" fill="#E3972E"/></svg>'
-    },
-    // 6. Haldi / Turmeric Golden Petal
-    {
-      size: 15,
-      svg: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2.8 C16.2 7.2 17.2 13.6 14.8 18.6 C13.8 20.5 12.8 21.4 12 21.8 C11.2 21.4 10.2 20.5 9.2 18.6 C6.8 13.6 7.8 7.2 12 2.8 Z" fill="#E2A43A" stroke="#9B6615" stroke-width="0.85"/><path d="M12 5.4 L12 19.6" stroke="#FFF4CC" stroke-width="0.85" stroke-linecap="round"/></svg>'
-    },
-    // 7. Gulab / Damask Rose Petal
+    // 2. Engraved Tulsi Ovate Leaf (Brushed Antique Brass)
     {
       size: 16,
-      svg: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4.2 C16.8 3.6 20 8.2 18.2 13.8 C16.8 18.2 13.6 20.4 12 21.2 C10.4 20.4 7.2 18.2 5.8 13.8 C4 8.2 7.2 3.6 12 4.2 Z" fill="#C97365" stroke="#854137" stroke-width="0.85"/><path d="M12 8.2 C13.6 10.8 13.8 14.4 12 18.4" stroke="#FAE0D9" stroke-width="0.8" stroke-linecap="round" fill="none"/></svg>'
+      svg: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.0 C16.4 6.0 18.6 10.8 17.0 15.4 C15.9 18.4 13.8 20.4 12 21.0 C10.2 20.4 8.1 18.4 7.0 15.4 C5.4 10.8 7.6 6.0 12 3.0 Z" fill="rgba(182, 137, 56, 0.22)" stroke="#9B6F24" stroke-width="1.05" stroke-linejoin="round"/><path d="M12 4.8 L12 20.6 M12 10.2 L14.9 8.7 M12 14.0 L9.1 12.5" stroke="#9B6F24" stroke-width="0.82" stroke-linecap="round" fill="none"/></svg>'
     },
-    // 8. Tender Ashwagandha Baby Leaf (small accent leaf)
+    // 3. Delicate Amla Twin-Leaflet Sprig (Deep Forest Olive)
+    {
+      size: 18,
+      svg: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5.5 19.5 Q11.5 12.5 18.5 4.8" stroke="#2F4C35" stroke-width="1.0" stroke-linecap="round" fill="none"/><path d="M11.6 12.0 C8.2 11.4 6.2 9.4 6.4 6.6 C9.4 6.8 11.4 8.8 11.6 12.0 Z" fill="rgba(47, 76, 53, 0.22)" stroke="#2F4C35" stroke-width="0.95"/><path d="M13.2 10.8 C16.6 10.4 18.8 12.4 18.6 15.2 C15.6 15.0 13.4 13.2 13.2 10.8 Z" fill="rgba(182, 137, 56, 0.20)" stroke="#9B6F24" stroke-width="0.95"/></svg>'
+    },
+    // 4. Lotus / Botanical Petal Etching (Brushed Antique Brass)
+    {
+      size: 15,
+      svg: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.4 C15.8 7.4 16.8 13.4 14.6 18.2 C13.7 20.0 12.8 20.9 12 21.4 C11.2 20.9 10.3 20.0 9.4 18.2 C7.2 13.4 8.2 7.4 12 3.4 Z" fill="rgba(198, 152, 68, 0.22)" stroke="#A87B2D" stroke-width="1.0"/><path d="M12 6.0 L12 19.2" stroke="#A87B2D" stroke-width="0.78" stroke-linecap="round"/></svg>'
+    },
+    // 5. Slender Bhringraj Curved Leaf (Deep Forest Olive)
+    {
+      size: 17,
+      svg: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M17.5 3.2 C11.4 5.4 7.0 10.4 6.6 16.8 C6.5 18.6 6.8 19.8 7.2 20.6 C8.0 20.2 9.4 19.6 11.0 18.6 C16.0 15.4 18.6 9.8 17.5 3.2 Z" fill="rgba(45, 72, 50, 0.22)" stroke="#2C4732" stroke-width="1.0"/><path d="M7.6 19.8 Q12.2 12.4 16.6 4.8" stroke="#2C4732" stroke-width="0.8" stroke-linecap="round" fill="none"/></svg>'
+    },
+    // 6. Fine Herb Bud Etching (Brushed Antique Brass)
     {
       size: 14,
-      svg: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3.2 C16.0 6.0 18.2 11.0 16.4 15.8 C15.2 19.0 13.4 20.6 12 21.2 C10.6 20.6 8.8 19.0 7.6 15.8 C5.8 11.0 8.0 6.0 12 3.2 Z" fill="#639356" stroke="#31582C" stroke-width="0.9"/><path d="M12 5.2 L12 20.4" stroke="#E2F2DC" stroke-width="0.9" stroke-linecap="round"/></svg>'
+      svg: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 20.6 L12 13.2" stroke="#8C6320" stroke-width="1.0" stroke-linecap="round"/><path d="M12 4.2 C15.2 6.8 16.0 10.6 12 14.0 C8.0 10.6 8.8 6.8 12 4.2 Z" fill="rgba(196, 150, 66, 0.24)" stroke="#9B6F24" stroke-width="1.0"/></svg>'
     }
   ];
 
-  function spawnPranaTarang(cx, cy, isMini) {
+  var kampanTimers = [];
+
+  function triggerWaveKampan() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!isMini) {
-      var aura = document.createElement("span");
-      aura.className = "dt-tarang-aura";
-      aura.style.left = cx.toFixed(1) + "px";
-      aura.style.top = cy.toFixed(1) + "px";
-      document.body.appendChild(aura);
-      setTimeout(function () { if (aura.parentNode) aura.parentNode.removeChild(aura); }, 1150);
+
+    // Graded fading water-ripple haptic in palm
+    try { if (navigator.vibrate) navigator.vibrate([18, 34, 12, 44, 8, 52, 5]); } catch (e) {}
+
+    kampanTimers.forEach(function (id) { clearTimeout(id); });
+    kampanTimers.length = 0;
+
+    var midEl = state.pdpOpen
+      ? (!state.pdpActiveTab ? dom.pdpMediaFrame : null)
+      : (state.view === "list" ? dom.listHeroStage : dom.ribbonLayer);
+    var headEl = state.pdpOpen
+      ? (dom.pdpPage ? dom.pdpPage.querySelector(".pdp-top-chrome") : null)
+      : dom.siteHeader;
+
+    function pulseClass(el, cls, durMs) {
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+      kampanTimers.push(setTimeout(function () {
+        el.classList.remove(cls);
+      }, durMs));
     }
 
-    var rings = isMini ? 2 : 3;
-    for (var i = 0; i < rings; i++) {
-      var ring = document.createElement("span");
-      ring.className = "dt-tarang-ring is-r" + (i + 1) + (isMini ? " is-mini" : "");
-      ring.style.left = cx.toFixed(1) + "px";
-      ring.style.top = cy.toFixed(1) + "px";
-      ring.style.animationDelay = (i * (isMini ? 105 : 135)) + "ms";
-      document.body.appendChild(ring);
-      (function (el) {
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1650);
-      })(ring);
+    // 1. Mid-screen wave pass (~75ms after tap)
+    if (midEl) {
+      kampanTimers.push(setTimeout(function () {
+        pulseClass(midEl, "is-wave-kampan-mid", 440);
+      }, 75));
+    }
+    // 2. Top header arrival pass (~255ms as leading water wave crosses DHARATATVA header)
+    if (headEl) {
+      kampanTimers.push(setTimeout(function () {
+        pulseClass(headEl, "is-wave-kampan-head", 420);
+      }, 255));
     }
   }
 
-  function spawnGlideTrailMote(x, y, idx) {
-    var mote = document.createElement("span");
-    var isBig = idx % 3 === 1;
-    mote.className = "dt-glide-trail" + (isBig ? " is-glow" : "");
-    var ox = (Math.random() - 0.5) * 14;
-    var oy = (Math.random() - 0.5) * 14;
-    var driftX = (Math.random() - 0.5) * 18;
-    mote.style.left = (x + ox).toFixed(1) + "px";
-    mote.style.top = (y + oy).toFixed(1) + "px";
-    mote.style.setProperty("--tx", driftX.toFixed(1) + "px");
-    document.body.appendChild(mote);
-    setTimeout(function () { if (mote.parentNode) mote.parentNode.removeChild(mote); }, 780);
+  function spawnFullWaterRipple(cx, cy) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var vw = window.innerWidth || 390;
+    var vh = window.innerHeight || 844;
+    // Exact distance from tap point to the farthest corner (guarantees reaching past top Header!)
+    var maxDist = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
+    var baseRadius = 120; // Matches 240px x 240px base wave element
+    var fullScale = Math.max(4.4, (maxDist / baseRadius) * 1.14);
+
+    // 1. Soft sunlit splash core right at tap point
+    var core = document.createElement("span");
+    core.className = "dt-water-core";
+    core.style.left = cx.toFixed(1) + "px";
+    core.style.top = cy.toFixed(1) + "px";
+    document.body.appendChild(core);
+    setTimeout(function () { if (core.parentNode) core.parentNode.removeChild(core); }, 720);
+
+    // 2. 4 Concentric Full-Viewport Sunlit Water Waves sweeping from button up past Header
+    var waveConfigs = [
+      { cls: "is-w1", delay: 0,   dur: 1180, mul: 1.02 },
+      { cls: "is-w2", delay: 135, dur: 1320, mul: 0.98 },
+      { cls: "is-w3", delay: 275, dur: 1460, mul: 0.94 },
+      { cls: "is-w4", delay: 425, dur: 1580, mul: 0.88 }
+    ];
+
+    for (var i = 0; i < waveConfigs.length; i++) {
+      var cfg = waveConfigs[i];
+      var wave = document.createElement("span");
+      wave.className = "dt-water-wave " + cfg.cls;
+      wave.style.left = cx.toFixed(1) + "px";
+      wave.style.top = cy.toFixed(1) + "px";
+      wave.style.setProperty("--wscale", (fullScale * cfg.mul).toFixed(3));
+      wave.style.animationDuration = cfg.dur + "ms";
+      wave.style.animationDelay = cfg.delay + "ms";
+      document.body.appendChild(wave);
+      (function (el, ttl) {
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ttl);
+      })(wave, cfg.dur + cfg.delay + 120);
+    }
+  }
+
+  function spawnCometMist(x, y, angleDeg, isSpark) {
+    var mist = document.createElement("span");
+    mist.className = "dt-comet-mist";
+    mist.style.left = x.toFixed(1) + "px";
+    mist.style.top = y.toFixed(1) + "px";
+    mist.style.setProperty("--ca", angleDeg.toFixed(1) + "deg");
+    document.body.appendChild(mist);
+    setTimeout(function () { if (mist.parentNode) mist.parentNode.removeChild(mist); }, 540);
+
+    if (isSpark) {
+      var sp = document.createElement("span");
+      sp.className = "dt-comet-spark";
+      var ox = (Math.random() - 0.5) * 14;
+      var oy = (Math.random() - 0.5) * 14;
+      sp.style.left = (x + ox).toFixed(1) + "px";
+      sp.style.top = (y + oy).toFixed(1) + "px";
+      document.body.appendChild(sp);
+      setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 560);
+    }
+  }
+
+  function clearActiveBlooms() {
+    document.querySelectorAll(".dt-herb-leaf, .dt-cart-dust, .dt-cart-halo").forEach(function (el) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
   }
 
   function burstHerbalLeafBloom(anchorEl) {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var rect = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
-    var cx = rect && rect.width ? (rect.left + rect.width * 0.5) : (window.innerWidth - 30);
+    var vw = window.innerWidth || 390;
+    var cx = rect && rect.width ? (rect.left + rect.width * 0.5) : (vw - 28);
     var cy = rect && rect.height ? (rect.top + rect.height * 0.5) : 34;
 
-    // Gentle double mini-tarang right on the cart icon
-    spawnPranaTarang(cx, cy, true);
+    // 1. Crisp tight antique-gold landing halo right around Cart icon (dissolves in 460ms)
+    var halo = document.createElement("span");
+    halo.className = "dt-cart-halo";
+    halo.style.left = cx.toFixed(1) + "px";
+    halo.style.top = cy.toFixed(1) + "px";
+    document.body.appendChild(halo);
+    setTimeout(function () { if (halo.parentNode) halo.parentNode.removeChild(halo); }, 520);
 
-    // Screen coords: 90° = straight DOWN, 180° = straight LEFT.
-    // Strictly keep every leaf inside the screen with a downward-inward fan (zero status-bar clipping!)
-    var nearRight = cx > window.innerWidth * 0.62;
-    var nearTop = cy < window.innerHeight * 0.30;
-    var leafAnglesDeg;
-    if (nearRight && nearTop) {
-      leafAnglesDeg = [98, 114, 128, 141, 152, 163, 173, 106];
-    } else if (nearTop) {
-      leafAnglesDeg = [38, 56, 74, 92, 110, 128, 144, 65];
-    } else {
-      leafAnglesDeg = [20, 65, 110, 155, 200, 245, 290, 335];
-    }
+    // 2. 6 Fine-Line Engraved Antique-Brass & Deep-Olive Leaves — Tight In-Place Bloom & Dissolve (ZERO Falling!)
+    // Angles arranged in a refined inward radial halo around Cart icon so 100% stays crisp inside screen
+    var nearRight = cx > vw * 0.65;
+    var nearTop = cy < 110;
+    var angles = (nearRight && nearTop)
+      ? [112, 134, 156, 178, 200, 92]
+      : [15, 75, 135, 195, 255, 315];
 
     for (var i = 0; i < AYUR_LEAVES.length; i++) {
       var item = AYUR_LEAVES[i];
@@ -891,56 +954,53 @@
       leaf.style.marginTop = (-item.size * 0.5) + "px";
       leaf.innerHTML = item.svg;
 
-      var deg = leafAnglesDeg[i] + (Math.random() - 0.5) * 9;
+      var deg = angles[i] + (Math.random() - 0.5) * 8;
       var rad = (deg * Math.PI) / 180;
-      var dist = 42 + Math.random() * 34;
+      var dist = 26 + (i % 2) * 8 + Math.random() * 5;
       var tx = Math.cos(rad) * dist;
       var ty = Math.sin(rad) * dist;
-      if (nearTop && ty < 8) ty = 10 + Math.random() * 14;
-      if (nearRight && tx > -4) tx = -(6 + Math.random() * 14);
 
-      var swayDir = i % 2 === 0 ? 1 : -1;
-      var sway1 = tx + swayDir * (14 + Math.random() * 10);
-      var sway2 = tx - swayDir * (10 + Math.random() * 10);
-      var fallY = ty + 34 + Math.random() * 20;
-      var rot0 = Math.round((Math.random() - 0.5) * 44);
-      var rotMid = rot0 + swayDir * (42 + Math.round(Math.random() * 28));
-      var rotEnd = rotMid - swayDir * (34 + Math.round(Math.random() * 24));
+      // Keep every etched leaf safely inside viewport edges (never touches top bar or clips right edge)
+      if (cx + tx > vw - 12) tx = (vw - 12) - cx;
+      if (cy + ty < 12) ty = 12 - cy;
+
+      // Orient leaf gracefully outward along its radial bloom vector
+      var baseRot = Math.round(deg + 90 + (Math.random() - 0.5) * 18);
+      var endRot = baseRot + (i % 2 === 0 ? 12 : -12);
 
       leaf.style.left = cx.toFixed(1) + "px";
       leaf.style.top = cy.toFixed(1) + "px";
       leaf.style.setProperty("--lx", tx.toFixed(1) + "px");
       leaf.style.setProperty("--ly", ty.toFixed(1) + "px");
-      leaf.style.setProperty("--ls1", sway1.toFixed(1) + "px");
-      leaf.style.setProperty("--ls2", sway2.toFixed(1) + "px");
-      leaf.style.setProperty("--ly2", fallY.toFixed(1) + "px");
-      leaf.style.setProperty("--lr0", rot0 + "deg");
-      leaf.style.setProperty("--lrm", rotMid + "deg");
-      leaf.style.setProperty("--lr1", rotEnd + "deg");
-      leaf.style.animationDelay = (i * 38) + "ms";
+      leaf.style.setProperty("--lr0", (baseRot - 14) + "deg");
+      leaf.style.setProperty("--lr1", endRot + "deg");
+      leaf.style.animationDelay = (i * 22) + "ms";
       document.body.appendChild(leaf);
       (function (el) {
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1750);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 660);
       })(leaf);
     }
 
-    // 5 warm golden prana pollen motes drifting inward/downward with the leaves
+    // 3. 5 Micro Antique-Gold Dust Motes blooming tightly & vanishing in place
     for (var m = 0; m < 5; m++) {
-      var pMote = document.createElement("span");
-      pMote.className = "dt-spark-mote";
-      var pDeg = (nearRight && nearTop ? (102 + m * 17) : (48 + m * 24)) + (Math.random() - 0.5) * 10;
-      var pRad = (pDeg * Math.PI) / 180;
-      var pDist = 30 + Math.random() * 34;
-      pMote.style.left = cx.toFixed(1) + "px";
-      pMote.style.top = cy.toFixed(1) + "px";
-      pMote.style.setProperty("--sx", (Math.cos(pRad) * pDist).toFixed(1) + "px");
-      pMote.style.setProperty("--sy", (Math.sin(pRad) * pDist).toFixed(1) + "px");
-      pMote.style.setProperty("--sr", "140deg");
-      pMote.style.animationDelay = (m * 42 + 20) + "ms";
-      document.body.appendChild(pMote);
+      var dust = document.createElement("span");
+      dust.className = "dt-cart-dust";
+      var dDeg = (nearRight && nearTop ? (100 + m * 24) : (36 + m * 72)) + (Math.random() - 0.5) * 10;
+      var dRad = (dDeg * Math.PI) / 180;
+      var dDist = 20 + Math.random() * 16;
+      var dx = Math.cos(dRad) * dDist;
+      var dy = Math.sin(dRad) * dDist;
+      if (cx + dx > vw - 10) dx = (vw - 10) - cx;
+      if (cy + dy < 10) dy = 10 - cy;
+      dust.style.left = cx.toFixed(1) + "px";
+      dust.style.top = cy.toFixed(1) + "px";
+      dust.style.setProperty("--dx", dx.toFixed(1) + "px");
+      dust.style.setProperty("--dy", dy.toFixed(1) + "px");
+      dust.style.animationDelay = (m * 24 + 15) + "ms";
+      document.body.appendChild(dust);
       (function (el) {
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1150);
-      })(pMote);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 560);
+      })(dust);
     }
   }
 
@@ -974,67 +1034,76 @@
     var x2 = tRect.left + tRect.width * 0.5;
     var y2 = tRect.top + tRect.height * 0.5;
 
-    // 1. Wide Brahmand / Water-Ripple "Prana Tarang" Vibration Rings on Tap!
-    spawnPranaTarang(x0, y0, false);
+    // 1. Full-Screen Sunlit Water-Wave Ripple (Button -> Header) + Subtle Wave-Pass Kampan!
+    spawnFullWaterRipple(x0, y0);
+    if (!state.cartOpen) triggerWaveKampan();
     sfx("tarangLaunch");
 
-    // 2. Two-Stage Calm Float: 150ms gentle lift out of the ripple -> graceful ~970ms sweeping glide
-    var liftY = y0 - 22;
-    var x1 = (x0 + x2) * 0.5 + (x0 > x2 ? 54 : -72);
-    var y1 = Math.min(liftY, y2) - Math.min(148, Math.max(72, Math.abs(liftY - y2) * 0.30));
+    // 2. Two-Stage Calm Float (150ms gentle lift + serene curved arc) + Golden Comet-Mist Ribbon
+    var liftY = y0 - 20;
+    var x1 = (x0 + x2) * 0.5 + (x0 > x2 ? 52 : -70);
+    var y1 = Math.min(liftY, y2) - Math.min(144, Math.max(70, Math.abs(liftY - y2) * 0.29));
 
     var orb = document.createElement("div");
     orb.className = "dt-fly-orb";
     orb.innerHTML = '<img src="' + esc(prod.image) + '" alt="" />';
     document.body.appendChild(orb);
 
-    var durMs = state.cartOpen ? 580 : 1120;
+    var durMs = state.cartOpen ? 560 : 1080;
     var liftFrac = state.cartOpen ? 0.12 : 0.14;
     var tStart = performance.now();
-    var trailMarks = [0.16, 0.24, 0.33, 0.42, 0.51, 0.60, 0.69, 0.78, 0.87];
-    var trailIdx = 0;
+    var prevX = x0;
+    var prevY = y0;
+    var lastMistTs = tStart + 120;
+    var mistCount = 0;
 
     function step(now) {
       var p = Math.min(1, (now - tStart) / durMs);
       var cx, cy, sc, rot, op;
 
       if (p < liftFrac) {
-        // Gentle levitation straight out of the expanding Tarang center
         var lp = p / liftFrac;
         var le = 1 - Math.pow(1 - lp, 3);
         cx = x0;
         cy = y0 + (liftY - y0) * le;
-        sc = 0.54 + le * 0.60;
-        rot = -10 * (1 - le);
-        op = Math.min(1, lp * 1.8);
+        sc = 0.56 + le * 0.54;
+        rot = -8 * (1 - le);
+        op = Math.min(1, lp * 1.9);
       } else {
-        // Serene curving float into the cart
         var gp = (p - liftFrac) / (1 - liftFrac);
         var e = 0.5 - 0.5 * Math.cos(Math.PI * gp);
         var inv = 1 - e;
         cx = inv * inv * x0 + 2 * inv * e * x1 + e * e * x2;
         cy = inv * inv * liftY + 2 * inv * e * y1 + e * e * y2;
-        sc = 1.14 - Math.pow(gp, 1.35) * 0.80;
-        rot = e * 22;
-        op = gp > 0.86 ? Math.max(0, 1 - (gp - 0.86) / 0.14) : 1;
+        sc = 1.10 - Math.pow(gp, 1.35) * 0.78;
+        rot = e * 18;
+        op = gp > 0.87 ? Math.max(0, 1 - (gp - 0.87) / 0.13) : 1;
       }
 
       orb.style.transform =
-        "translate3d(" + (cx - 25).toFixed(1) + "px," + (cy - 25).toFixed(1) + "px,0) " +
+        "translate3d(" + (cx - 24).toFixed(1) + "px," + (cy - 24).toFixed(1) + "px,0) " +
         "scale(" + sc.toFixed(3) + ") rotate(" + rot.toFixed(1) + "deg)";
       orb.style.opacity = op.toFixed(2);
 
-      if (trailIdx < trailMarks.length && p >= trailMarks[trailIdx]) {
-        spawnGlideTrailMote(cx, cy, trailIdx);
-        trailIdx += 1;
+      // Silky fading golden comet-mist ribbon aligned along tangent vector
+      if (p >= liftFrac && p < 0.90 && (now - lastMistTs) >= 36) {
+        var vx = cx - prevX;
+        var vy = cy - prevY;
+        var ang = (Math.abs(vx) + Math.abs(vy) > 0.2) ? (Math.atan2(vy, vx) * 180 / Math.PI) : -65;
+        mistCount += 1;
+        spawnCometMist(cx, cy, ang, mistCount % 3 === 1);
+        lastMistTs = now;
       }
+
+      prevX = cx;
+      prevY = cy;
 
       if (p < 1) {
         requestAnimationFrame(step);
       } else {
         if (orb.parentNode) orb.parentNode.removeChild(orb);
         sfx("cartAdd");
-        try { if (navigator.vibrate) navigator.vibrate([12, 26, 8]); } catch (err) {}
+        try { if (navigator.vibrate) navigator.vibrate([10, 22, 6]); } catch (err) {}
         updateCartBadge();
         triggerBagBounce(targetBtn, targetBadge);
         burstHerbalLeafBloom(targetBtn);
@@ -4374,6 +4443,7 @@
 
   function openCartDrawer() {
     if (loaderActive || state.cartOpen) return;
+    clearActiveBlooms();
     clearListTimers(cartCloseTimers);
     closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeInfoSheet();
 
@@ -4893,7 +4963,7 @@
         if (autoOpen && !state.cartOpen) {
           cartFlyOpenTimer = setTimeout(function () {
             if (!state.cartOpen) openCartDrawer();
-          }, 680);
+          }, 600);
         }
       });
     }
