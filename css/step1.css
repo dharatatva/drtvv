@@ -14152,136 +14152,223 @@ html, body {
 }
 
 /* ==========================================================================
-   V58 WIDE PRANA TARANG · CALM 1.12s FLOAT · GOLDEN POLLEN WAKE · BREEZY HERBAL FLUTTER · ADD ✓ TICK
+   V59 FULL-SCREEN WATER RIPPLE · SUBTLE WAVE-PASS KAMPAN · GOLDEN COMET-MIST · ANTIQUE IN-PLACE BOTANICAL DISSOLVE
    ========================================================================== */
 
 /* Luminous Floating Product Orb */
 .dt-fly-orb {
-  width: 50px;
-  height: 50px;
-  border: 2px solid #DCB15E;
+  width: 48px;
+  height: 48px;
+  border: 1.8px solid #D4A754;
   box-shadow:
-    0 16px 32px -6px rgba(28, 18, 8, 0.34),
-    0 0 0 5px rgba(220, 177, 94, 0.26),
-    0 0 22px rgba(45, 95, 58, 0.26);
+    0 14px 28px -6px rgba(28, 18, 8, 0.34),
+    0 0 0 4px rgba(212, 167, 84, 0.24),
+    0 0 20px rgba(236, 198, 114, 0.36);
 }
 
-/* 1. Wide Brahmand / Water-Ripple "Prana Tarang" Concentric Rings (~240-290px span!) */
-.dt-tarang-aura {
+/* 1. Full-Screen "Paani ki Lahar" Sunlit Water-Refraction Waves (Button -> Past Header!) */
+.dt-water-core {
   position: fixed;
-  width: 44px;
-  height: 44px;
-  margin-left: -22px;
-  margin-top: -22px;
+  width: 68px;
+  height: 68px;
+  margin-left: -34px;
+  margin-top: -34px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 990;
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 236, 0.56) 0%,
+    rgba(218, 176, 98, 0.26) 44%,
+    rgba(45, 72, 50, 0.10) 70%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+  animation: dtWaterCoreSplash 0.66s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
+}
+@keyframes dtWaterCoreSplash {
+  0% { opacity: 0.96; transform: scale(0.32); }
+  45% { opacity: 0.52; }
+  100% { opacity: 0; transform: scale(3.4); }
+}
+
+.dt-water-wave {
+  position: fixed;
+  width: 240px;
+  height: 240px;
+  margin-left: -120px;
+  margin-top: -120px;
   border-radius: 50%;
   pointer-events: none;
   z-index: 991;
-  background: radial-gradient(circle, rgba(220, 177, 94, 0.34) 0%, rgba(45, 95, 58, 0.16) 46%, transparent 72%);
-  will-change: transform, opacity;
-  animation: dtTarangAuraWave 1.05s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
-}
-@keyframes dtTarangAuraWave {
-  0% { opacity: 0.92; transform: scale(0.45); }
-  45% { opacity: 0.48; }
-  100% { opacity: 0; transform: scale(5.4); }
-}
-
-.dt-tarang-ring {
-  position: fixed;
-  width: 34px;
-  height: 34px;
-  margin-left: -17px;
-  margin-top: -17px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 992;
   opacity: 0;
-  border: 1.5px solid rgba(196, 146, 56, 0.86);
-  box-shadow:
-    0 0 12px rgba(220, 177, 94, 0.36),
-    inset 0 0 10px rgba(45, 95, 58, 0.12);
+  /* Pure multi-stop optical water-crest refraction ring (stays razor-crisp even at 7x viewport scale!) */
+  background: radial-gradient(
+    circle,
+    transparent 84%,
+    rgba(96, 70, 34, 0.08) 89.5%,
+    rgba(255, 252, 242, 0.58) 93.8%,
+    rgba(214, 170, 88, 0.36) 96.4%,
+    rgba(42, 68, 46, 0.14) 98.4%,
+    transparent 100%
+  );
   will-change: transform, opacity;
-  animation: dtTarangWide1 1.24s cubic-bezier(0.14, 0.82, 0.26, 1) forwards;
+  animation: dtWaterWaveSweep 1.18s cubic-bezier(0.16, 0.72, 0.28, 1) forwards;
 }
-.dt-tarang-ring.is-r2 {
-  border-width: 1.35px;
-  border-color: rgba(45, 95, 58, 0.72);
-  box-shadow: 0 0 10px rgba(45, 95, 58, 0.24);
-  animation-name: dtTarangWide2;
-  animation-duration: 1.34s;
+.dt-water-wave.is-w2 {
+  background: radial-gradient(
+    circle,
+    transparent 85.5%,
+    rgba(42, 68, 46, 0.09) 90.8%,
+    rgba(255, 252, 244, 0.46) 94.5%,
+    rgba(196, 152, 72, 0.28) 97.2%,
+    transparent 100%
+  );
 }
-.dt-tarang-ring.is-r3 {
-  border-width: 1.1px;
-  border-color: rgba(212, 169, 89, 0.58);
-  animation-name: dtTarangWide3;
-  animation-duration: 1.44s;
+.dt-water-wave.is-w3 {
+  background: radial-gradient(
+    circle,
+    transparent 87%,
+    rgba(182, 138, 60, 0.10) 91.5%,
+    rgba(255, 250, 236, 0.36) 95.2%,
+    rgba(45, 72, 50, 0.12) 98.0%,
+    transparent 100%
+  );
 }
-.dt-tarang-ring.is-mini {
-  width: 24px;
-  height: 24px;
-  margin-left: -12px;
-  margin-top: -12px;
-  animation-name: dtTarangMini;
-  animation-duration: 0.88s;
-}
-.dt-tarang-ring.is-mini.is-r2 {
-  animation-name: dtTarangMiniOuter;
-  animation-duration: 1.00s;
-}
-
-@keyframes dtTarangWide1 {
-  0% { opacity: 0.94; transform: scale(0.45); }
-  36% { opacity: 0.62; }
-  100% { opacity: 0; transform: scale(6.1); }
-}
-@keyframes dtTarangWide2 {
-  0% { opacity: 0.86; transform: scale(0.48); }
-  38% { opacity: 0.52; }
-  100% { opacity: 0; transform: scale(7.35); }
-}
-@keyframes dtTarangWide3 {
-  0% { opacity: 0.72; transform: scale(0.52); }
-  40% { opacity: 0.42; }
-  100% { opacity: 0; transform: scale(8.55); }
-}
-@keyframes dtTarangMini {
-  0% { opacity: 0.90; transform: scale(0.55); }
-  100% { opacity: 0; transform: scale(3.0); }
-}
-@keyframes dtTarangMiniOuter {
-  0% { opacity: 0.74; transform: scale(0.65); }
-  100% { opacity: 0; transform: scale(3.85); }
+.dt-water-wave.is-w4 {
+  background: radial-gradient(
+    circle,
+    transparent 88.5%,
+    rgba(255, 250, 238, 0.26) 94.5%,
+    rgba(196, 152, 72, 0.18) 97.6%,
+    transparent 100%
+  );
 }
 
-/* 2. Luminous Golden-Pollen Wake Trail behind Floating Orb */
-.dt-glide-trail {
+@keyframes dtWaterWaveSweep {
+  0% {
+    opacity: 0.08;
+    transform: scale(0.14);
+  }
+  12% {
+    opacity: 0.96;
+  }
+  58% {
+    opacity: 0.62;
+  }
+  86% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(var(--wscale, 7.2));
+  }
+}
+
+/* 2. Subtle Wave-Pass Micro-Kampan (Mid-Screen Cards -> Top DHARATATVA Header) */
+.is-wave-kampan-mid {
+  animation: dtKampanMid 0.40s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+@keyframes dtKampanMid {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  22%  { transform: translate3d(0.6px, -1.4px, 0) scale(1.005); }
+  46%  { transform: translate3d(-0.6px, 0.9px, 0) scale(0.998); }
+  72%  { transform: translate3d(0.3px, -0.5px, 0) scale(1.002); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.is-wave-kampan-head {
+  animation: dtKampanHead 0.38s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+@keyframes dtKampanHead {
+  0%   { transform: translate3d(0, 0, 0); }
+  24%  { transform: translate3d(0, -1.5px, 0); }
+  50%  { transform: translate3d(0.5px, 0.8px, 0); }
+  76%  { transform: translate3d(-0.3px, -0.4px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* 3. Bonus Touch: Silky Fading Golden Comet-Mist Ribbon Trail Behind Floating Orb */
+.dt-comet-mist {
   position: fixed;
-  width: 5.5px;
-  height: 5.5px;
-  margin-left: -2.75px;
-  margin-top: -2.75px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #FFF8D6 0%, #DCA33E 70%, rgba(220, 163, 62, 0) 100%);
-  box-shadow: 0 0 9px rgba(220, 163, 62, 0.85);
+  width: 26px;
+  height: 10px;
+  margin-left: -13px;
+  margin-top: -5px;
+  border-radius: 999px;
   pointer-events: none;
   z-index: 993;
+  background: linear-gradient(
+    90deg,
+    rgba(220, 177, 94, 0) 0%,
+    rgba(224, 178, 88, 0.36) 46%,
+    rgba(255, 248, 222, 0.72) 100%
+  );
+  filter: blur(1.2px);
   will-change: transform, opacity;
-  animation: dtGlideTrailFade 0.72s ease-out forwards;
+  animation: dtCometMistFade 0.48s ease-out forwards;
 }
-.dt-glide-trail.is-glow {
-  width: 7.5px;
-  height: 7.5px;
-  margin-left: -3.75px;
-  margin-top: -3.75px;
-  box-shadow: 0 0 12px rgba(235, 185, 76, 0.92);
-}
-@keyframes dtGlideTrailFade {
-  0% { opacity: 0.95; transform: scale(1.1) translate3d(0, 0, 0); }
-  55% { opacity: 0.55; transform: scale(0.75) translate3d(calc(var(--tx, 0px) * 0.5), 8px, 0); }
-  100% { opacity: 0; transform: scale(0.22) translate3d(var(--tx, 0px), 18px, 0); }
+@keyframes dtCometMistFade {
+  0% {
+    opacity: 0.92;
+    transform: rotate(var(--ca, -60deg)) scaleX(1.05) scaleY(1);
+  }
+  55% {
+    opacity: 0.46;
+    transform: rotate(var(--ca, -60deg)) scaleX(1.38) scaleY(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ca, -60deg)) scaleX(1.65) scaleY(0.32);
+  }
 }
 
-/* 3. Breezy Downward Ayurvedic Herbal Leaf Flutter at Cart Icon (100% Inside Viewport!) */
+.dt-comet-spark {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  margin-top: -2px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 994;
+  background: radial-gradient(circle, #FFFDF0 0%, #D9A13B 75%, transparent 100%);
+  box-shadow: 0 0 7px rgba(226, 176, 78, 0.88);
+  will-change: transform, opacity;
+  animation: dtCometSparkFade 0.52s ease-out forwards;
+}
+@keyframes dtCometSparkFade {
+  0% { opacity: 0.95; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(0.2); }
+}
+
+/* 4. Tight In-Place Antique-Brass & Deep-Olive Engraved Leaf Dissolve (ZERO Cartoon · ZERO Falling!) */
+.dt-cart-halo {
+  position: fixed;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  margin-top: -27px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 995;
+  background: radial-gradient(
+    circle,
+    rgba(255, 248, 224, 0.55) 0%,
+    rgba(196, 152, 72, 0.28) 46%,
+    rgba(45, 72, 50, 0.14) 74%,
+    transparent 100%
+  );
+  border: 1px solid rgba(182, 137, 56, 0.48);
+  will-change: transform, opacity;
+  animation: dtCartHaloDissolve 0.46s cubic-bezier(0.18, 0.84, 0.30, 1) forwards;
+}
+@keyframes dtCartHaloDissolve {
+  0% { opacity: 0.92; transform: scale(0.38); }
+  45% { opacity: 0.65; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+
 .dt-herb-leaf {
   position: fixed;
   display: inline-flex;
@@ -14289,38 +14376,53 @@ html, body {
   justify-content: center;
   pointer-events: none;
   z-index: 997;
-  filter: drop-shadow(0 3px 6px rgba(28, 20, 10, 0.24));
   will-change: transform, opacity;
-  animation: dtHerbalFlutter 1.38s cubic-bezier(0.18, 0.78, 0.30, 1) forwards;
+  animation: dtBotanicalDissolve 0.52s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
 }
 .dt-herb-leaf svg {
   display: block;
   overflow: visible;
 }
-@keyframes dtHerbalFlutter {
+@keyframes dtBotanicalDissolve {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.22) rotate(var(--lr0, 0deg));
+    transform: translate3d(0, 0, 0) scale(0.24) rotate(var(--lr0, 0deg));
   }
-  20% {
-    opacity: 1;
-    transform: translate3d(calc(var(--lx) * 0.68), calc(var(--ly) * 0.68), 0) scale(1.14) rotate(calc((var(--lr0) + var(--lrm)) * 0.45));
-  }
-  54% {
+  34% {
     opacity: 0.96;
-    transform: translate3d(var(--ls1), calc(var(--ly) + 16px), 0) scale(1.0) rotate(var(--lrm, 38deg));
+    transform: translate3d(var(--lx), var(--ly), 0) scale(1.06) rotate(var(--lr1, 10deg));
   }
-  80% {
-    opacity: 0.68;
-    transform: translate3d(var(--ls2), calc(var(--ly2) * 0.85), 0) scale(0.86) rotate(calc((var(--lrm) + var(--lr1)) * 0.52));
+  68% {
+    opacity: 0.78;
+    transform: translate3d(calc(var(--lx) * 1.07), calc(var(--ly) * 1.07), 0) scale(0.98) rotate(var(--lr1, 10deg));
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--ls2), var(--ly2), 0) scale(0.66) rotate(var(--lr1, 15deg));
+    transform: translate3d(calc(var(--lx) * 1.12), calc(var(--ly) * 1.12), 0) scale(0.82) rotate(var(--lr1, 10deg));
   }
 }
 
-/* 4. Subtle 1-Second ✓ Tick Feedback on ADD Pill (Replaces Black Top Toast!) */
+.dt-cart-dust {
+  position: fixed;
+  width: 3.5px;
+  height: 3.5px;
+  margin-left: -1.75px;
+  margin-top: -1.75px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 996;
+  background: radial-gradient(circle, #FFFBF0 0%, #C6953B 75%, transparent 100%);
+  box-shadow: 0 0 6px rgba(198, 149, 59, 0.78);
+  will-change: transform, opacity;
+  animation: dtCartDustDissolve 0.44s cubic-bezier(0.18, 0.84, 0.30, 1) forwards;
+}
+@keyframes dtCartDustDissolve {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  38% { opacity: 0.95; transform: translate3d(var(--dx), var(--dy), 0) scale(1.1); }
+  100% { opacity: 0; transform: translate3d(calc(var(--dx) * 1.12), calc(var(--dy) * 1.12), 0) scale(0.35); }
+}
+
+/* 5. Subtle 1-Second ✓ Tick Feedback on ADD Pill (Replaces Black Top Toast!) */
 .solid-add-pill.is-added-tick {
   background: linear-gradient(145deg, #258A4E 0%, #195E35 100%) !important;
   box-shadow:
