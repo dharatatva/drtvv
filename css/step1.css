@@ -14152,7 +14152,7 @@ html, body {
 }
 
 /* ==========================================================================
-   V60 HIGH-CONTRAST FULL-VIEWPORT WATER WAVE · SINGLE HAPTIC · BUOYANT LIFT · REAL MACRO LEAVES
+   V61 SEAMLESS LIQUID WATER FLOW · CALM ROYAL ORB FLOAT · MORPHED MACRO LEAVES · SINGLE HAPTIC
    ========================================================================== */
 
 /* Luminous Floating Product Orb */
@@ -14166,33 +14166,34 @@ html, body {
     0 0 20px rgba(236, 198, 114, 0.36);
 }
 
-/* 1. High-Contrast Full-Viewport Water-Crest Ripple (Button -> Past DHARATATVA Header!) */
+/* 1. Seamless, Feathered, Borderless Liquid Water-Swell Waves (ZERO hard wireframe lines!) */
 .dt-water-core {
   position: fixed;
-  width: 68px;
-  height: 68px;
-  margin-left: -34px;
-  margin-top: -34px;
+  width: 76px;
+  height: 76px;
+  margin-left: -38px;
+  margin-top: -38px;
   border-radius: 50%;
   pointer-events: none;
   z-index: 990;
   background: radial-gradient(
     circle,
-    rgba(255, 253, 245, 0.72) 0%,
-    rgba(196, 152, 72, 0.32) 44%,
-    rgba(38, 62, 42, 0.20) 70%,
+    rgba(255, 253, 245, 0.56) 0%,
+    rgba(218, 182, 110, 0.24) 44%,
+    rgba(42, 66, 44, 0.12) 72%,
     transparent 100%
   );
+  filter: blur(2.2px);
   will-change: transform, opacity;
-  animation: dtWaterCoreSplash 0.62s cubic-bezier(0.16, 0.84, 0.30, 1) forwards;
+  animation: dtWaterCoreSplash 0.74s cubic-bezier(0.18, 0.80, 0.32, 1) forwards;
 }
 @keyframes dtWaterCoreSplash {
-  0% { opacity: 0.96; transform: scale(0.32); }
-  45% { opacity: 0.56; }
-  100% { opacity: 0; transform: scale(3.2); }
+  0% { opacity: 0.90; transform: scale(0.32); }
+  45% { opacity: 0.48; }
+  100% { opacity: 0; transform: scale(3.4); }
 }
 
-/* 720px High-Res Optical Water-Crest Ring (only scales ~2.4x to reach top Header -> razor-crisp on every paper!) */
+/* Wide, soft optical liquid swell — zero solid border, zero hard box-shadow ring! */
 .dt-water-wave {
   position: fixed;
   width: 720px;
@@ -14200,96 +14201,92 @@ html, body {
   margin-left: -360px;
   margin-top: -360px;
   border-radius: 50%;
+  border: none;
+  box-shadow: none;
   pointer-events: none;
   z-index: 991;
   opacity: 0;
-  border: 1.5px solid rgba(255, 253, 246, 0.80);
-  box-shadow:
-    0 0 0 2px rgba(42, 58, 38, 0.22),
-    0 0 18px 2px rgba(46, 36, 18, 0.18),
-    inset 0 0 16px rgba(255, 253, 246, 0.44);
-  /* Dual-tone water refraction profile: dark olive-umber trough framing bright sunlit ivory crest */
+  /* Broad feathered liquid trough -> sunlit translucent crest -> soft outer trough (flows seamlessly!) */
   background: radial-gradient(
     circle,
-    transparent 91.5%,
-    rgba(42, 56, 36, 0.24) 94.6%,
-    rgba(255, 254, 248, 0.86) 96.8%,
-    rgba(154, 114, 46, 0.36) 98.4%,
-    rgba(38, 52, 34, 0.28) 99.4%,
+    transparent 69%,
+    rgba(46, 62, 40, 0.05) 75%,
+    rgba(46, 62, 40, 0.15) 81.5%,
+    rgba(255, 253, 244, 0.62) 88.2%,
+    rgba(214, 178, 108, 0.28) 92.4%,
+    rgba(46, 62, 40, 0.14) 95.8%,
     transparent 100%
   );
+  filter: blur(2.6px);
   will-change: transform, opacity;
-  animation: dtWaterWaveSweep 1.12s cubic-bezier(0.18, 0.70, 0.30, 1) forwards;
+  animation: dtWaterWaveSweep 1.48s cubic-bezier(0.20, 0.66, 0.32, 1) forwards;
 }
 .dt-water-wave.is-w2 {
-  border-color: rgba(255, 252, 244, 0.68);
-  box-shadow:
-    0 0 0 1.6px rgba(42, 58, 38, 0.18),
-    0 0 14px 1px rgba(46, 36, 18, 0.14),
-    inset 0 0 12px rgba(255, 253, 246, 0.34);
   background: radial-gradient(
     circle,
-    transparent 92.2%,
-    rgba(46, 62, 40, 0.20) 95.2%,
-    rgba(255, 253, 246, 0.72) 97.2%,
-    rgba(148, 108, 42, 0.30) 98.8%,
+    transparent 71%,
+    rgba(46, 62, 40, 0.04) 77%,
+    rgba(46, 62, 40, 0.12) 83%,
+    rgba(255, 253, 244, 0.50) 89.2%,
+    rgba(202, 166, 96, 0.22) 93.4%,
+    rgba(46, 62, 40, 0.11) 96.6%,
     transparent 100%
   );
+  filter: blur(3.0px);
 }
 .dt-water-wave.is-w3 {
-  border-color: rgba(255, 252, 242, 0.56);
-  box-shadow:
-    0 0 0 1.3px rgba(56, 44, 26, 0.15),
-    inset 0 0 10px rgba(255, 253, 246, 0.26);
   background: radial-gradient(
     circle,
-    transparent 93.0%,
-    rgba(56, 44, 24, 0.16) 95.8%,
-    rgba(255, 253, 245, 0.58) 97.6%,
-    rgba(42, 62, 40, 0.20) 99.1%,
+    transparent 73%,
+    rgba(56, 48, 30, 0.04) 79%,
+    rgba(46, 62, 40, 0.10) 84.5%,
+    rgba(255, 252, 242, 0.38) 90.2%,
+    rgba(188, 150, 82, 0.18) 94.4%,
+    rgba(46, 62, 40, 0.08) 97.2%,
     transparent 100%
   );
+  filter: blur(3.4px);
 }
 
-/* Holds clear contrast right past the top DHARATATVA Header before gently dissipating */
+/* Smooth continuous liquid expansion past the top DHARATATVA Header before dissolving seamlessly */
 @keyframes dtWaterWaveSweep {
   0% {
-    opacity: 0.12;
-    transform: scale(0.055);
+    opacity: 0;
+    transform: scale(0.06);
   }
-  12% {
-    opacity: 0.96;
+  14% {
+    opacity: 0.88;
   }
-  64% {
-    opacity: 0.80;
+  58% {
+    opacity: 0.72;
   }
-  84% {
-    opacity: 0.54;
+  82% {
+    opacity: 0.42;
   }
   100% {
     opacity: 0;
-    transform: scale(var(--wscale, 2.55));
+    transform: scale(var(--wscale, 2.65));
   }
 }
 
 /* 2. Subtle Buoyant Water-Crest Lift Flow (Mid-Screen Cards -> Top DHARATATVA Header) */
 .is-wave-kampan-mid {
-  animation: dtKampanMid 0.44s cubic-bezier(0.22, 0.85, 0.36, 1);
+  animation: dtKampanMid 0.50s cubic-bezier(0.22, 0.85, 0.36, 1);
 }
 @keyframes dtKampanMid {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  30%  { transform: translate3d(0, -2.2px, 0) scale(1.006); }
-  62%  { transform: translate3d(0, 0.8px, 0) scale(0.999); }
+  32%  { transform: translate3d(0, -2.0px, 0) scale(1.005); }
+  66%  { transform: translate3d(0, 0.6px, 0) scale(0.999); }
   100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .is-wave-kampan-head {
-  animation: dtKampanHead 0.42s cubic-bezier(0.22, 0.85, 0.36, 1);
+  animation: dtKampanHead 0.48s cubic-bezier(0.22, 0.85, 0.36, 1);
 }
 @keyframes dtKampanHead {
   0%   { transform: translate3d(0, 0, 0); }
-  30%  { transform: translate3d(0, -2.0px, 0); }
-  64%  { transform: translate3d(0, 0.6px, 0); }
+  32%  { transform: translate3d(0, -1.8px, 0); }
+  66%  { transform: translate3d(0, 0.5px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
 
@@ -14306,20 +14303,20 @@ html, body {
   background: linear-gradient(
     90deg,
     rgba(220, 177, 94, 0) 0%,
-    rgba(224, 178, 88, 0.36) 46%,
-    rgba(255, 248, 222, 0.72) 100%
+    rgba(224, 178, 88, 0.34) 46%,
+    rgba(255, 248, 222, 0.70) 100%
   );
-  filter: blur(1.2px);
+  filter: blur(1.4px);
   will-change: transform, opacity;
-  animation: dtCometMistFade 0.48s ease-out forwards;
+  animation: dtCometMistFade 0.54s ease-out forwards;
 }
 @keyframes dtCometMistFade {
   0% {
-    opacity: 0.92;
+    opacity: 0.90;
     transform: rotate(var(--ca, -60deg)) scaleX(1.05) scaleY(1);
   }
   55% {
-    opacity: 0.46;
+    opacity: 0.44;
     transform: rotate(var(--ca, -60deg)) scaleX(1.38) scaleY(0.72);
   }
   100% {
@@ -14340,7 +14337,7 @@ html, body {
   background: radial-gradient(circle, #FFFDF0 0%, #D9A13B 75%, transparent 100%);
   box-shadow: 0 0 7px rgba(226, 176, 78, 0.88);
   will-change: transform, opacity;
-  animation: dtCometSparkFade 0.52s ease-out forwards;
+  animation: dtCometSparkFade 0.56s ease-out forwards;
 }
 @keyframes dtCometSparkFade {
   0% { opacity: 0.95; transform: scale(1.1); }
