@@ -18188,5 +18188,442 @@ html, body {
   font-weight: 800;
 }
 
+
+/* ==========================================================================
+   V74 COMPLETE POLISH:
+   1. Place Order: Unified Single Row ([Product Circles Left | + Add extra? Right] -> Expands Left In-Place & Auto-Closes on Product Scroll) + Taller Product Showcase Card
+   2. Customer Sanctuary: Separate Upper Floating Card + Downward Curved Pointer Beak + Separate Bottom Morphing Glass Nav Pill + Slow-Motion Tab Reveal
+   3. Keyboard Guard: Hides Bottom Sanctuary Nav When Typing So It Never Rides Up Over Save Profile / Keyboard
+   4. Orders Tab: Unified Inline Horizontal Process Bar (Dates + Track ↗ + Help Directly Under Each Stage Node) + Multi-Thumbnail Product Strip
+   5. Profile Tab: Frosted Botanical-Green Circular Help Button (Left) Opposite Red Morphing Glass Logout (Right)
+   ========================================================================== */
+
+/* ---- 1. PLACE ORDER: UNIFIED THUMBS (LEFT) + ADD EXTRA (RIGHT, EXPANDS LEFT) + TALLER PRODUCT CARD ---- */
+.cart-drawer-panel.is-checkout-open .cart-nature-stage {
+  padding-top: 4px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-showcase-track {
+  padding: 36px 8% 20px 8% !important;
+}
+/* Taller, Fuller Product Showcase Card Utilizing Freed Vertical Space */
+.cart-drawer-panel.is-checkout-open .cart-royal-card {
+  min-height: 264px !important;
+  padding: 17px 18px 16px 18px !important;
+  gap: 12px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-zone {
+  min-height: 144px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-left {
+  width: 49% !important;
+  max-width: 49% !important;
+  padding-top: 10px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-title {
+  margin-top: 12px !important;
+  font-size: 19.5px !important;
+  line-height: 1.18 !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-weight-wrap {
+  margin-top: 12px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+  top: -28px !important;
+  right: -13px !important;
+  bottom: 62px !important;
+  width: 51% !important;
+}
+
+@media (max-height: 760px) {
+  .cart-drawer-panel.is-checkout-open .cart-royal-card {
+    min-height: 214px !important;
+    padding: 14px 16px 13px 16px !important;
+    gap: 9px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .crc-upper-zone {
+    min-height: 110px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+    top: -22px !important;
+    bottom: 52px !important;
+    width: 47% !important;
+  }
+}
+
+/* Unified Horizontal Row Below Showcase Card: [Product Circles Left] ... [+ Add extra? Right] */
+.cart-thumbs-upsell-bar {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  min-height: 38px;
+  margin-top: -8px;
+  padding: 2px 14px 4px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+}
+.cart-thumbs-upsell-bar .cart-stage-thumbs {
+  margin-top: 0 !important;
+  padding: 3px 2px !important;
+  min-height: 34px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: flex-start !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 7px !important;
+}
+.cart-thumbs-upsell-bar .cart-stage-thumbs::-webkit-scrollbar { display: none; }
+
+.cart-thumbs-upsell-bar .cart-bag-extras {
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  max-width: 100%;
+}
+.cart-thumbs-upsell-bar .cart-upsell-toggle-row {
+  padding: 0 !important;
+  justify-content: flex-end !important;
+}
+.cart-thumbs-upsell-bar .cart-upsell-toggle-btn {
+  height: 32px !important;
+  padding: 0 11px 0 6px !important;
+  font-size: 10.6px !important;
+  gap: 5px !important;
+  white-space: nowrap;
+}
+
+/* When User Taps "+ Add extra?": Expands Right-to-Left In-Place Across The Same Row! */
+.cart-thumbs-upsell-bar.is-upsell-open .cart-stage-thumbs,
+.cart-thumbs-upsell-bar.is-upsell-open .cart-upsell-toggle-row {
+  display: none !important;
+}
+.cart-thumbs-upsell-bar.is-upsell-open .cart-bag-extras {
+  width: 100% !important;
+  flex: 1 1 100% !important;
+  margin: 0 !important;
+}
+.cart-thumbs-upsell-bar .cart-upsell-block {
+  width: 100%;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  animation: dtUpsellSlideLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+.cart-thumbs-upsell-bar .cart-upsell-block[hidden] {
+  display: none !important;
+}
+.cart-thumbs-upsell-bar .cart-upsell-strip {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding: 2px 0 !important;
+  gap: 8px !important;
+}
+.cart-thumbs-upsell-bar .upsell-mini-card {
+  flex: 0 0 176px !important;
+  padding: 5px 8px !important;
+  border-radius: 13px !important;
+}
+.cart-thumbs-upsell-bar .upsell-mini-card img {
+  width: 30px !important;
+  height: 30px !important;
+}
+.cart-upsell-x {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: rgba(15, 31, 21, 0.78);
+  border: 1px solid rgba(255, 252, 240, 0.30);
+  color: #FFFDF7;
+  font-size: 17px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+@keyframes dtUpsellSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(54%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---- 2. CUSTOMER SANCTUARY: SEPARATE UPPER FLOATING CARD + SEPARATE LOWER MORPHING GLASS MENU ---- */
+.user-menu-panel.is-farmaan-scroll.is-member-app {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 13px !important;
+  padding: 2px 2px 4px 2px !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  transform: translate3d(0, 14px, 0) scale(0.96) !important;
+  opacity: 0;
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    visibility 0s linear 0.38s !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app.is-open {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 1;
+  transition:
+    transform 0.50s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease,
+    visibility 0s linear 0s !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app.is-closing {
+  transform: translate3d(0, 16px, 0) scale(0.96) !important;
+  opacity: 0;
+  transition:
+    transform 0.34s cubic-bezier(0.36, 0, 0.22, 1),
+    opacity 0.24s ease,
+    visibility 0s linear 0.36s !important;
+}
+
+/* Upper Floating Theme Content Card (Distinct Rounded Sheet Floating ABOVE Bottom Menu!) */
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
+  position: relative !important;
+  flex: 1 1 0% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 15px 15px 12px 15px !important;
+  border-radius: 26px !important;
+  background-color: var(--day-paper, #F4EFE6) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255, 254, 251, 0.58) 0%, rgba(var(--day-rgb, 234, 227, 213), 0.26) 100%),
+    var(--paper-grain),
+    var(--paper-mottle) !important;
+  border: 1px solid rgba(45, 64, 48, 0.14) !important;
+  box-shadow:
+    0 22px 48px -18px rgba(14, 24, 17, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .user-morph-body {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border-radius: 0 0 18px 18px;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-tabs-scroll {
+  padding-bottom: 12px !important;
+}
+
+/* Curved Downward Pointer Beak Attached to Bottom Border of Floating Card (Just Like PDP & 1000135500.png!) */
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-card-beak {
+  position: absolute !important;
+  left: 0 !important;
+  bottom: -10px !important;
+  top: auto !important;
+  width: 30px !important;
+  height: 11px !important;
+  margin-left: -15px !important;
+  pointer-events: none;
+  z-index: 9;
+  transform: translate3d(72px, 0, 0);
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  filter: drop-shadow(0 4px 4px rgba(18, 28, 20, 0.12));
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-card-beak svg {
+  display: block;
+  width: 30px;
+  height: 11px;
+}
+
+/* Separate Floating Morphing Glass Bottom Menu Pill (OUTSIDE Upper Card!) */
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-slide-nav.is-floating-dock {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  margin: 0 auto 2px auto !important;
+  width: min(302px, calc(100% - 8px)) !important;
+  height: 54px !important;
+}
+
+/* Slow-Motion Smooth Tab Content Load (Matches PDP Tab Drawer Feel!) */
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-tab-panel.is-tab-entering {
+  animation: dtSanctuarySlowReveal 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dtSanctuarySlowReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---- 3. KEYBOARD GUARD: HIDE BOTTOM MENU WHEN TYPING SO IT NEVER JUMPS OVER SAVE PROFILE ---- */
+.user-menu-anchor.is-kb-open #accTabsBar,
+.user-menu-anchor.is-kb-open #accNavNotch,
+.user-menu-panel.is-input-focused #accTabsBar,
+.user-menu-panel.is-input-focused #accNavNotch {
+  display: none !important;
+}
+
+/* ---- 4. HORIZONTAL 5-STEP PROCESS BAR WITH INLINE DATES + TRACK + HELP + MULTI-THUMB STRIP ---- */
+.acc-chart-bar.is-clickable-stages {
+  cursor: pointer;
+}
+.acc-chart-bar.is-dates-open {
+  padding-bottom: 2px;
+}
+.acc-chart-bar.is-dates-open .acc-chart-node {
+  gap: 3px;
+}
+.acc-stage-dt {
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #7D8980;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+  animation: dtChkInlineIn 0.24s var(--ease-silk);
+}
+.acc-stage-dt.is-done {
+  color: #2B4534;
+  font-weight: 700;
+}
+.acc-stage-act {
+  margin-top: 2px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+.acc-stage-act:active {
+  transform: scale(0.93);
+}
+.acc-stage-act.is-track {
+  background: #195A36;
+  color: #FFFDF8;
+  box-shadow: 0 4px 10px -5px rgba(25, 90, 54, 0.55);
+}
+.acc-stage-act.is-help {
+  background: rgba(25, 90, 54, 0.12);
+  border: 1px solid rgba(25, 90, 54, 0.28);
+  color: #164C2E;
+}
+
+/* Multi-Product Side-by-Side Spaced Thumbnails on Order Preview Row */
+.ord-prev-thumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.ord-prev-thumbs.is-multi .ord-prev-img {
+  width: 34px;
+  height: 37px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ord-chart-awb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(45, 64, 48, 0.16);
+  font-size: 11px;
+  color: #36453A;
+}
+
+/* ---- 5. PROFILE BOTTOM BAR: FROSTED GREEN CIRCULAR HELP (LEFT) + RED MORPHING GLASS LOGOUT (RIGHT) ---- */
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-prof-bottom {
+  justify-content: space-between !important;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.fm-help-circle-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: #164C2E;
+  padding: 2px 4px;
+  transition: transform 0.14s ease, opacity 0.16s ease;
+}
+.fm-help-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    rgba(36, 146, 87, 0.22) 0%,
+    rgba(21, 98, 57, 0.36) 100%
+  );
+  border: 1.25px solid rgba(220, 250, 232, 0.72);
+  color: #124829;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    0 10px 22px -8px rgba(21, 98, 57, 0.42),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.76),
+    inset 0 -2px 6px rgba(15, 72, 42, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.26s ease, background 0.22s ease;
+}
+.fm-help-circle-btn:active .fm-help-ring {
+  transform: scale(0.90);
+  border-radius: 38%;
+  background: linear-gradient(
+    145deg,
+    rgba(36, 146, 87, 0.46) 0%,
+    rgba(21, 98, 57, 0.60) 100%
+  );
+  color: #FFFDFB;
+}
+.fm-help-lbl {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: #164C2E;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

@@ -4512,14 +4512,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=73";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=74";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=73";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=74";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=73")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=74")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -5297,6 +5297,9 @@
   }
 
   function syncCartUpsellUI() {
+    if (dom.cartThumbsUpsellBar) {
+      dom.cartThumbsUpsellBar.classList.toggle("is-upsell-open", state.cartUpsellOpen);
+    }
     if (dom.cartUpsellToggleBtn) {
       dom.cartUpsellToggleBtn.setAttribute("aria-expanded", String(state.cartUpsellOpen));
       dom.cartUpsellToggleBtn.classList.toggle("is-open", state.cartUpsellOpen);
@@ -5520,6 +5523,7 @@
       if (dom.cartStageCounter) dom.cartStageCounter.hidden = true;
       if (dom.cartStageSwipeCue) dom.cartStageSwipeCue.hidden = true;
       if (dom.cartStageThumbs) dom.cartStageThumbs.hidden = true;
+      if (dom.cartThumbsUpsellBar) dom.cartThumbsUpsellBar.hidden = true;
       if (dom.cartStageEmpty) dom.cartStageEmpty.hidden = false;
       if (dom.cartNatureBgImg) dom.cartNatureBgImg.style.transform = "translate3d(0,0,0) scale(1.02)";
       return;
@@ -5601,6 +5605,7 @@
     });
 
     // Build Compact Circular Thumbnails Strip for 1-Tap Jump across multi-item carts
+    if (dom.cartThumbsUpsellBar) dom.cartThumbsUpsellBar.hidden = count <= 0;
     if (dom.cartStageThumbs) {
       dom.cartStageThumbs.innerHTML = "";
       dom.cartStageThumbs.hidden = count <= 1;
@@ -6573,7 +6578,7 @@
       "cartScrollBody", "cartNatureStage", "cartStageCounter", "cartStageCurNum", "cartStageTotNum", "cartShowcaseTrack", "cartStageDetails",
       "cartStageName", "cartStageSize", "cartStageSale", "cartStageMrp", "cartStageOff", "cartStageLineTotal", "cartStageQtyDec", "cartStageQtyVal", "cartStageQtyInc", "cartStageSwipeCue", "cartStageThumbs", "cartStageEmpty", "cartEmptyExploreBtn",
       "cartChkCompactWrap", "cartChkCompactBtn", "cartChkMiniThumbs", "cartChkCompactCount", "cartChkCompactSub", "cartChkCompactChev",
-      "cartItemsList", "cartBagExtras", "cartUpsellToggleRow", "cartUpsellToggleBtn", "cartUpsellCount", "cartUpsellBlock", "cartUpsellStrip", "cartPromiseNotes",
+      "cartItemsList", "cartThumbsUpsellBar", "cartBagExtras", "cartUpsellToggleRow", "cartUpsellToggleBtn", "cartUpsellCloseBtn", "cartUpsellCount", "cartUpsellBlock", "cartUpsellStrip", "cartPromiseNotes",
       "cartCheckoutBody", "checkoutForm", "chkName", "chkPhone", "chkEmail", "chkAddress", "chkCity", "chkPincode", "chkState",
       "chkOptToggle", "chkOptionalWrap", "chkCouponSection", "chkCouponToggleBtn", "chkCouponToggleTxt", "chkCouponExpand", "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payUpiBadge", "payUpiHint", "payCardCod", "payCodHint", "payCodNotice",
       "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt", "chkPlaceTotalVal",
@@ -6655,6 +6660,20 @@
     });
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", syncFarmaanKeyboardViewport, { passive: true });
+    }
+    if (dom.userMenuPanel) {
+      dom.userMenuPanel.addEventListener("focusin", function (ev) {
+        if (ev.target && ev.target.matches && ev.target.matches("input, textarea, select")) {
+          dom.userMenuPanel.classList.add("is-input-focused");
+        }
+      });
+      dom.userMenuPanel.addEventListener("focusout", function () {
+        setTimeout(function () {
+          var ae = document.activeElement;
+          var stillIn = Boolean(ae && dom.userMenuPanel.contains(ae) && ae.matches && ae.matches("input, textarea, select"));
+          dom.userMenuPanel.classList.toggle("is-input-focused", stillIn);
+        }, 120);
+      });
     }
 
     dom.headerLockup.addEventListener("click", function () {
@@ -6798,8 +6817,16 @@
     if (dom.cartEmptyExploreBtn) {
       dom.cartEmptyExploreBtn.addEventListener("click", function () { closeCartDrawer(false, false); });
     }
+    function autoCollapseUpsellOnShowcase() {
+      if (!state.cartUpsellOpen) return;
+      state.cartUpsellOpen = false;
+      syncCartUpsellUI();
+    }
     if (dom.cartShowcaseTrack) {
+      dom.cartShowcaseTrack.addEventListener("pointerdown", autoCollapseUpsellOnShowcase, { passive: true });
+      dom.cartShowcaseTrack.addEventListener("touchstart", autoCollapseUpsellOnShowcase, { passive: true });
       dom.cartShowcaseTrack.addEventListener("scroll", function () {
+        autoCollapseUpsellOnShowcase();
         if (cartStageScrollRaf) return;
         cartStageScrollRaf = true;
         requestAnimationFrame(function () {
@@ -6815,11 +6842,13 @@
         try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
         state.cartUpsellOpen = !state.cartUpsellOpen;
         syncCartUpsellUI();
-        if (state.cartUpsellOpen && dom.cartScrollBody) {
-          requestAnimationFrame(function () {
-            dom.cartScrollBody.scrollTo({ top: dom.cartScrollBody.scrollHeight, behavior: "smooth" });
-          });
-        }
+      });
+    }
+    if (dom.cartUpsellCloseBtn) {
+      dom.cartUpsellCloseBtn.addEventListener("click", function () {
+        sfx("cartStep");
+        state.cartUpsellOpen = false;
+        syncCartUpsellUI();
       });
     }
     if (dom.cartChkCompactBtn) {

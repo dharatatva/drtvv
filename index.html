@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=73" />
+  <link rel="stylesheet" href="css/step1.css?v=74" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -489,7 +489,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v73 · DIRECT PLACE ORDER · MORPHING GLASS SANCTUARY · CLICKABLE ORDER STAGES · ADMIN PRANA RULES) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v74 · UNIFIED THUMBS+UPSELL · SEPARATE FLOATING SANCTUARY NAV · HORIZONTAL ORDER STAGES · PROFILE HELP) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -779,8 +779,16 @@
                   </form>
                 </div>
 
-                <!-- Bottom-Right Circular Unlock/Logout Icon (Open Bag removed per v70!) -->
+                <!-- Profile Bottom Bar: Frosted Green Help Circle (Left) + Red Morphing Glass Logout Circle (Right) -->
                 <div class="acc-prof-bottom-bar fm-prof-bottom">
+                  <button type="button" id="accProfHelpBtn" class="fm-help-circle-btn" aria-label="WhatsApp Care &amp; Help" title="Help &amp; Care">
+                    <span class="fm-help-ring" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path>
+                      </svg>
+                    </span>
+                    <span class="fm-help-lbl">Help</span>
+                  </button>
                   <button type="button" id="authLogoutBtn" class="fm-logout-circle-btn" aria-label="Logout" title="Logout">
                     <span class="fm-logout-ring" aria-hidden="true">
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -794,36 +802,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- V73 MORPHING FROSTED-GLASS BOTTOM PILL + UPWARD CURVED NOTCH -->
-            <nav id="accTabsBar" class="acc-slide-nav is-morph-glass-nav" role="tablist" aria-label="Customer Sanctuary Navigation" data-active-idx="0">
-              <span id="accNavNotch" class="dt-ov-curved-notch is-upward acc-nav-notch" aria-hidden="true">
-                <svg width="28" height="10" viewBox="0 0 28 10" fill="none">
-                  <path d="M 0 10 C 8 10, 10.5 5.8, 14 1.2 C 17.5 5.8, 20 10, 28 10 Z" fill="rgba(255,254,251,0.92)"></path>
-                  <path d="M 0.5 9.6 C 8 9.6, 10.6 5.6, 14 1.2 C 17.4 5.6, 20 9.6, 27.5 9.6" stroke="rgba(45,64,48,0.18)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
-                </svg>
-              </span>
-              <span id="accNavSlider" class="acc-nav-slider" aria-hidden="true"></span>
-              <button type="button" class="acc-snav-btn is-active" data-acc-tab="home" data-tab-idx="0" role="tab" aria-selected="true">
-                <span class="acc-snav-ico" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>
-                </span>
-                <span class="acc-snav-lbl">DATA</span>
-              </button>
-              <button type="button" class="acc-snav-btn" data-acc-tab="orders" data-tab-idx="1" role="tab" aria-selected="false">
-                <span class="acc-snav-ico" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
-                  <em id="accOrdTabBadge" class="acc-snav-dot" hidden></em>
-                </span>
-                <span class="acc-snav-lbl">ORDERS</span>
-              </button>
-              <button type="button" class="acc-snav-btn" data-acc-tab="profile" data-tab-idx="2" role="tab" aria-selected="false">
-                <span class="acc-snav-ico" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
-                </span>
-                <span class="acc-snav-lbl">PROFILE</span>
-              </button>
-            </nav>
 
             <!-- SMART REFILL DISMISS CONFIRMATION POPUP (Yes / No Dialog when customer taps × on Refill Card!) -->
             <div id="accRefillConfirmModal" class="acc-confirm-scrim" hidden role="alertdialog" aria-modal="true" aria-label="Hide refill reminder">
@@ -844,7 +822,7 @@
                   <img id="accRevProdImg" src="assets/logo.svg" alt="" />
                   <div>
                     <strong id="accRevProdName">Product Name</strong>
-                    <small>Earn +10 Prana Points for verified feedback</small>
+                    <small>Share your verified Ayurvedic experience</small>
                   </div>
                 </div>
                 <button type="button" id="accRevCloseBtn" class="auth-mini-x" aria-label="Close review">×</button>
@@ -926,7 +904,38 @@
             </div>
           </div>
         </div>
+        <!-- Curved Speech-Bubble Pointer Beak on Bottom Edge of Floating Sanctuary Card (Glides Above Active Tab!) -->
+        <span id="accNavNotch" class="dt-ov-curved-notch acc-card-beak" hidden aria-hidden="true">
+          <svg width="30" height="11" viewBox="0 0 30 11" fill="none">
+            <path d="M 0 0 C 8.5 0, 11.2 4.6, 15 9.6 C 18.8 4.6, 21.5 0, 30 0 Z" fill="var(--day-paper, #F4EFE6)"></path>
+            <path d="M 0.5 0.5 C 8.6 0.5, 11.3 4.8, 15 9.6 C 18.7 4.8, 21.4 0.5, 29.5 0.5" stroke="rgba(45,64,48,0.16)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          </svg>
+        </span>
       </div>
+
+      <!-- V74 SEPARATE FLOATING MORPHING FROSTED-GLASS BOTTOM MENU (Outside Upper Card · Hidden When Guest or Keyboard Open!) -->
+      <nav id="accTabsBar" class="acc-slide-nav is-morph-glass-nav is-floating-dock" role="tablist" aria-label="Customer Sanctuary Navigation" data-active-idx="0" hidden>
+        <span id="accNavSlider" class="acc-nav-slider" aria-hidden="true"></span>
+        <button type="button" class="acc-snav-btn is-active" data-acc-tab="home" data-tab-idx="0" role="tab" aria-selected="true">
+          <span class="acc-snav-ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>
+          </span>
+          <span class="acc-snav-lbl">DATA</span>
+        </button>
+        <button type="button" class="acc-snav-btn" data-acc-tab="orders" data-tab-idx="1" role="tab" aria-selected="false">
+          <span class="acc-snav-ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+            <em id="accOrdTabBadge" class="acc-snav-dot" hidden></em>
+          </span>
+          <span class="acc-snav-lbl">ORDERS</span>
+        </button>
+        <button type="button" class="acc-snav-btn" data-acc-tab="profile" data-tab-idx="2" role="tab" aria-selected="false">
+          <span class="acc-snav-ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+          </span>
+          <span class="acc-snav-lbl">PROFILE</span>
+        </button>
+      </nav>
 
       <!-- Bottom Antique Paper Roll (Lazy-Loaded WebP on first Profile tap!) -->
       <div class="farmaan-roll-bot" aria-hidden="true">
@@ -1423,8 +1432,23 @@
             <!-- Horizontal Peek-Edge Royal Frosted Glass Cards with 3D Half-Overflowing Transparent Cutouts! -->
             <div id="cartShowcaseTrack" class="cart-showcase-track" aria-label="Swipe products in your cart"></div>
 
-            <!-- Quick 1-Tap Mini Circular Thumbnails (Jump straight to any item in a multi-item cart!) -->
-            <div id="cartStageThumbs" class="cart-stage-thumbs" hidden aria-label="Quick switch cart items"></div>
+            <!-- V74 Unified Single Row: Mini Product Circles (Left) + "+ Add extra?" (Right, Expands Left In-Place & Auto-Closes on Card Scroll!) -->
+            <div id="cartThumbsUpsellBar" class="cart-thumbs-upsell-bar">
+              <div id="cartStageThumbs" class="cart-stage-thumbs" hidden aria-label="Quick switch cart items"></div>
+              <div id="cartBagExtras" class="cart-bag-extras">
+                <div id="cartUpsellToggleRow" class="cart-upsell-toggle-row" hidden>
+                  <button type="button" id="cartUpsellToggleBtn" class="cart-upsell-toggle-btn" aria-expanded="false">
+                    <span class="cutb-plus" aria-hidden="true">+</span>
+                    <span data-i18n="addToRitual">Add extra?</span>
+                    <em id="cartUpsellCount" class="cutb-cnt">4</em>
+                  </button>
+                </div>
+                <div id="cartUpsellBlock" class="cart-upsell-block" hidden>
+                  <div id="cartUpsellStrip" class="cart-upsell-strip"></div>
+                  <button type="button" id="cartUpsellCloseBtn" class="cart-upsell-x" aria-label="Close extras">×</button>
+                </div>
+              </div>
+            </div>
 
             <!-- Serene Empty Cart State Over Sunlit Valley -->
             <div id="cartStageEmpty" class="cart-stage-empty" hidden>
@@ -1433,7 +1457,7 @@
             </div>
           </section>
 
-          <!-- B. SMART COLLAPSED ORDER SUMMARY BAR (Appears ONLY in Checkout Step · Tap to Expand Items!) -->
+          <!-- B. SMART COLLAPSED ORDER SUMMARY BAR (Hidden in Direct Place Order) -->
           <div id="cartChkCompactWrap" class="cart-chk-compact-wrap" hidden>
             <button type="button" id="cartChkCompactBtn" class="cart-chk-compact-bar" aria-expanded="false">
               <div id="cartChkMiniThumbs" class="cart-chk-mini-thumbs" aria-hidden="true"></div>
@@ -1445,27 +1469,8 @@
             </button>
           </div>
 
-          <!-- Classic Itemized List (Hidden in Nature Bag view; Expands cleanly inside Checkout when tapped!) -->
+          <!-- Classic Itemized List -->
           <div id="cartItemsList" class="cart-items-list" hidden></div>
-
-          <!-- BAG EXTRAS (Right-Aligned Expandable Pill keeps Bottom-Left Stone Khalbatta 100% Crystal-Clear!) -->
-          <div id="cartBagExtras" class="cart-bag-extras">
-            <div id="cartUpsellToggleRow" class="cart-upsell-toggle-row" hidden>
-              <button type="button" id="cartUpsellToggleBtn" class="cart-upsell-toggle-btn" aria-expanded="false">
-                <span class="cutb-plus" aria-hidden="true">+</span>
-                <span data-i18n="addToRitual">Add extra?</span>
-                <em id="cartUpsellCount" class="cutb-cnt">4</em>
-                <span class="cutb-chev" aria-hidden="true">▾</span>
-              </button>
-            </div>
-            <div id="cartUpsellBlock" class="cart-upsell-block" hidden>
-              <div class="cart-upsell-head">
-                <span class="pdp-sec-label" data-i18n="addToRitual">ADD SOMETHING EXTRA?</span>
-                <small class="cart-upsell-sub">Optional · Tap + to add</small>
-              </div>
-              <div id="cartUpsellStrip" class="cart-upsell-strip"></div>
-            </div>
-          </div>
 
           <!-- IN-PLACE CHECKOUT FORM (Appears right below Cart Items on the SAME page when CHECKOUT is tapped!) -->
           <div id="cartCheckoutBody" class="cart-checkout-inline" hidden>
@@ -1845,10 +1850,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=73"></script>
-  <script defer src="js/step1.js?v=73"></script>
-  <script defer src="js/customer-auth.js?v=73"></script>
+  <script defer src="js/sfx.js?v=74"></script>
+  <script defer src="js/step1.js?v=74"></script>
+  <script defer src="js/customer-auth.js?v=74"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=73"></script>
+  <script defer src="js/quill.js?v=74"></script>
 </body>
 </html>

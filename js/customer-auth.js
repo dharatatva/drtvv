@@ -28,8 +28,7 @@
     ordCatFilter: "all",
     ordSearchQuery: "",
     activeReceiptId: "",
-    expandedOrderCharts: {},
-    expandedOrderStages: {},
+    expandedOrders: {},
     addrLabel: "Home",
     chkSaveLabel: "Home",
     selectedChkAddrId: "",
@@ -248,6 +247,8 @@
     if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
     if ($("accRefreshBtn")) $("accRefreshBtn").hidden = !auth.loggedIn;
     if ($("userTopPtsBtn")) $("userTopPtsBtn").hidden = !auth.loggedIn;
+    if ($("accTabsBar")) $("accTabsBar").hidden = !auth.loggedIn;
+    if ($("accNavNotch")) $("accNavNotch").hidden = !auth.loggedIn;
     if ($("userTopKicker")) {
       if (auth.loggedIn && auth.account) {
         var topSub = [auth.account.phone ? ("+91 " + auth.account.phone) : "", auth.account.email || ""].filter(Boolean)[0] || "VERIFIED PATRON";
@@ -770,22 +771,31 @@
   /* Sliding 3-Tab Switcher (0: home, 1: orders, 2: profile) */
   function positionAccNavNotch() {
     var nav = $("accTabsBar");
+    var card = $("userMenuInner");
     var notch = $("accNavNotch");
-    if (!nav || !notch) return;
+    if (!nav || !card || !notch || nav.hidden) return;
     var activeBtn = nav.querySelector(".acc-snav-btn.is-active");
     if (!activeBtn) return;
-    var navRect = nav.getBoundingClientRect();
+    var cardRect = card.getBoundingClientRect();
     var btnRect = activeBtn.getBoundingClientRect();
-    if (!navRect.width || !btnRect.width) return;
-    var cx = (btnRect.left - navRect.left) + (btnRect.width * 0.5);
-    var clamped = Math.max(24, Math.min(navRect.width - 24, cx));
+    if (!cardRect.width || !btnRect.width) return;
+    var cx = (btnRect.left - cardRect.left) + (btnRect.width * 0.5);
+    var clamped = Math.max(32, Math.min(cardRect.width - 32, cx));
     notch.style.transform = "translate3d(" + clamped.toFixed(1) + "px, 0, 0)";
   }
 
   function scheduleAccNavNotch() {
     requestAnimationFrame(positionAccNavNotch);
-    setTimeout(positionAccNavNotch, 160);
-    setTimeout(positionAccNavNotch, 340);
+    setTimeout(positionAccNavNotch, 120);
+    setTimeout(positionAccNavNotch, 280);
+    setTimeout(positionAccNavNotch, 440);
+  }
+
+  function animateSanctuaryPanel(el) {
+    if (!el) return;
+    el.classList.remove("is-tab-entering");
+    void el.offsetWidth;
+    el.classList.add("is-tab-entering");
   }
 
   function setAccountTab(tab) {
@@ -804,16 +814,25 @@
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", String(on));
     });
-    if ($("accPanelHome")) $("accPanelHome").hidden = validTab !== "home";
-    if ($("accPanelOrders")) $("accPanelOrders").hidden = validTab !== "orders";
-    if ($("accPanelProfile")) $("accPanelProfile").hidden = validTab !== "profile";
+
+    var pHome = $("accPanelHome");
+    var pOrd = $("accPanelOrders");
+    var pProf = $("accPanelProfile");
+    if (pHome) pHome.hidden = validTab !== "home";
+    if (pOrd) pOrd.hidden = validTab !== "orders";
+    if (pProf) pProf.hidden = validTab !== "profile";
     if ($("accAppScroll")) $("accAppScroll").scrollTop = 0;
 
-    if (validTab === "home") renderAccountDashboard();
-    else if (validTab === "orders") renderAccountOrders();
-    else if (validTab === "profile") {
+    if (validTab === "home") {
+      renderAccountDashboard();
+      animateSanctuaryPanel(pHome);
+    } else if (validTab === "orders") {
+      renderAccountOrders();
+      animateSanctuaryPanel(pOrd);
+    } else if (validTab === "profile") {
       renderLoyaltyCard();
       renderAccountAddresses();
+      animateSanctuaryPanel(pProf);
     }
     scheduleAccNavNotch();
   }
@@ -1050,6 +1069,20 @@
     }
   }
 
+  function fmtTinyStageDate(raw) {
+    if (!raw) return "";
+    var str = String(raw).trim();
+    var iso = str.indexOf("T") !== -1 ? str : str.replace(" ", "T");
+    if (!/[zZ]|[+-]\d\d:?\d\d$/.test(iso)) iso += "Z";
+    var dt = new Date(iso);
+    if (isNaN(dt.getTime())) return str.slice(5, 10);
+    try {
+      return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    } catch (e) {
+      return str.slice(5, 10);
+    }
+  }
+
   function buildThirdPartyTrackUrl(courierRaw, awbRaw) {
     var c = String(courierRaw || "").toLowerCase().trim();
     var awb = encodeURIComponent(String(awbRaw || "").trim());
@@ -1085,9 +1118,19 @@
     }, 180);
   }
 
-  function buildVisualOrderChart(statusRaw, isClickable) {
-    var st = String(statusRaw || "pending").toLowerCase();
+  /**
+   * Horizontal 5-Step Process Bar (Placed -> Confirmed -> Packed -> Shipped -> Delivered)
+   * Stays in ONE single horizontal row!
+   * When opts.showDates is true, shows compact date directly underneath each stage in the same row.
+   * When opts.showActions is true, shows compact Track ↗ directly under Shipped & Help directly under Delivered.
+   */
+  function buildVisualOrderChart(orderOrStatus, opts) {
+    opts = opts || {};
+    var isObj = orderOrStatus && typeof orderOrStatus === "object";
+    var orderObj = isObj ? orderOrStatus : null;
+    var st = String((isObj ? orderObj.order_status : orderOrStatus) || "pending").toLowerCase();
     if (st === "cancelled") return '<div class="acc-ord-awb" style="color:#9B2C2C;">Order Cancelled</div>';
+
     var steps = [
       { k: "pending", l: "Placed" },
       { k: "confirmed", l: "Confirmed" },
@@ -1097,78 +1140,44 @@
     ];
     var curIdx = Math.max(0, steps.findIndex(function (s) { return s.k === st; }));
     var pct = Math.round((curIdx / (steps.length - 1)) * 100);
+
+    var createdTiny = orderObj ? fmtTinyStageDate(orderObj.created_at || orderObj.date || "") : "";
+    var updatedTiny = orderObj ? fmtTinyStageDate(orderObj.updated_at || orderObj.created_at || "") : "";
+    var deliveredTiny = orderObj ? fmtTinyStageDate(orderObj.delivered_at || orderObj.updated_at || "") : "";
+    var trackUrl = (orderObj && orderObj.awb_number) ? buildThirdPartyTrackUrl(orderObj.courier_name, orderObj.awb_number) : "";
+
+    function dateForStep(idx) {
+      if (idx > curIdx) return "—";
+      if (idx === 0) return createdTiny || "Done";
+      if (idx === 4) return deliveredTiny || updatedTiny || createdTiny || "Done";
+      if (idx === curIdx) return updatedTiny || createdTiny || "Done";
+      return createdTiny || updatedTiny || "Done";
+    }
+
     return (
-      '<div class="acc-chart-bar' + (isClickable ? ' is-clickable-stages' : '') + '"' + (isClickable ? ' role="button" tabindex="0" aria-label="Tap to view order stage dates and tracking"' : '') + '>' +
+      '<div class="acc-chart-bar' + (opts.clickable ? ' is-clickable-stages' : '') + (opts.showDates ? ' is-dates-open' : '') + '"' +
+        (opts.clickable ? ' role="button" tabindex="0" aria-label="Tap to expand order dates, tracking and bill"' : '') + '>' +
         '<div class="acc-chart-line"><div class="acc-chart-fill" style="width:' + pct + '%;"></div></div>' +
         steps.map(function (s, idx) {
           var done = idx <= curIdx;
-          return '<div class="acc-chart-node' + (done ? ' is-done' : '') + (idx === curIdx ? ' is-current' : '') + '"><span class="acc-chart-dot">' + (done ? '✓' : '') + '</span><span>' + esc(s.l) + '</span></div>';
-        }).join("") +
-      '</div>'
-    );
-  }
-
-  function buildOrderStageDetailsHtml(orderObj) {
-    var st = String(orderObj.order_status || "pending").toLowerCase();
-    if (st === "cancelled") return "";
-    var orderRank = { pending: 0, confirmed: 1, packed: 2, dispatched: 3, delivered: 4 };
-    var curIdx = orderRank[st] !== undefined ? orderRank[st] : 0;
-
-    var createdDt = fmtShortOrderDate(orderObj.created_at || orderObj.date || "");
-    var updatedDt = fmtShortOrderDate(orderObj.updated_at || orderObj.created_at || "");
-    var deliveredDt = fmtShortOrderDate(orderObj.delivered_at || orderObj.updated_at || "");
-
-    function stageDateFor(idx) {
-      if (idx > curIdx) return "Pending";
-      if (idx === 0) return createdDt || "Recorded";
-      if (idx === 4) return deliveredDt || updatedDt || createdDt;
-      if (idx === curIdx) return updatedDt || createdDt;
-      return createdDt || updatedDt;
-    }
-
-    var trackUrl = orderObj.awb_number ? buildThirdPartyTrackUrl(orderObj.courier_name, orderObj.awb_number) : "";
-    var stages = [
-      { idx: 0, label: "Placed", date: stageDateFor(0), extra: "" },
-      { idx: 1, label: "Confirmed", date: stageDateFor(1), extra: "" },
-      { idx: 2, label: "Packed", date: stageDateFor(2), extra: "" },
-      {
-        idx: 3,
-        label: "Shipped",
-        date: stageDateFor(3),
-        extra: (curIdx >= 3 || orderObj.awb_number)
-          ? (
-              '<div class="ord-stage-actions">' +
-                (orderObj.awb_number
-                  ? ('<span class="ord-stage-awb">' + esc(orderObj.courier_name || "Courier") + ' · ' + esc(orderObj.awb_number) + '</span>' +
-                     '<button type="button" class="ord-stage-chip is-track" data-ext-track="' + esc(trackUrl) + '">Track ↗</button>' +
-                     '<button type="button" class="ord-stage-chip" data-copy-awb="' + esc(orderObj.awb_number) + '">Copy</button>')
-                  : '<button type="button" class="ord-stage-chip is-track" data-fallback-track="' + esc(orderObj.id) + '">Track ↗</button>') +
-              '</div>'
-            )
-          : ""
-      },
-      {
-        idx: 4,
-        label: "Delivered",
-        date: stageDateFor(4),
-        extra: '<div class="ord-stage-actions"><button type="button" class="ord-stage-chip is-help" data-stage-help="' + esc(orderObj.id) + '">Help</button></div>'
-      }
-    ];
-
-    return (
-      '<div class="ord-stage-timeline">' +
-        stages.map(function (s) {
-          var done = s.idx <= curIdx;
+          var extraHtml = "";
+          if (opts.showDates) {
+            extraHtml += '<em class="acc-stage-dt' + (done ? ' is-done' : '') + '">' + esc(dateForStep(idx)) + '</em>';
+          }
+          if (opts.showActions && orderObj) {
+            if (idx === 3 && (curIdx >= 3 || orderObj.awb_number)) {
+              extraHtml += orderObj.awb_number
+                ? '<button type="button" class="acc-stage-act is-track" data-ext-track="' + esc(trackUrl) + '">Track ↗</button>'
+                : '<button type="button" class="acc-stage-act is-track" data-fallback-track="' + esc(orderObj.id) + '">Track ↗</button>';
+            } else if (idx === 4) {
+              extraHtml += '<button type="button" class="acc-stage-act is-help" data-stage-help="' + esc(orderObj.id) + '">Help</button>';
+            }
+          }
           return (
-            '<div class="ord-st-row' + (done ? ' is-done' : ' is-wait') + '">' +
-              '<span class="ord-st-bullet" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
-              '<div class="ord-st-body">' +
-                '<div class="ord-st-top">' +
-                  '<strong>' + esc(s.label) + '</strong>' +
-                  '<span class="ord-st-date">' + esc(s.date) + '</span>' +
-                '</div>' +
-                s.extra +
-              '</div>' +
+            '<div class="acc-chart-node' + (done ? ' is-done' : '') + (idx === curIdx ? ' is-current' : '') + '">' +
+              '<span class="acc-chart-dot">' + (done ? '✓' : '') + '</span>' +
+              '<span class="acc-chart-lbl">' + esc(s.l) + '</span>' +
+              extraHtml +
             '</div>'
           );
         }).join("") +
@@ -1199,6 +1208,10 @@
     }).join("");
 
     var addr = [orderObj.address_line, orderObj.city, orderObj.pincode].filter(Boolean).join(", ");
+    var awbRow = orderObj.awb_number
+      ? '<div class="ord-chart-awb"><span>' + esc(orderObj.courier_name || "Courier") + ' · AWB: <strong>' + esc(orderObj.awb_number) + '</strong></span><button type="button" class="ord-stage-chip" data-copy-awb="' + esc(orderObj.awb_number) + '">Copy</button></div>'
+      : '';
+
     return (
       '<div class="ord-inline-chart">' +
         itemsRows +
@@ -1208,6 +1221,7 @@
           : '') +
         '<div class="ord-chart-line"><span>Shipping</span><strong>' + (Number(orderObj.shipping_fee) > 0 ? esc(fmtPrice(orderObj.shipping_fee)) : 'FREE') + '</strong></div>' +
         '<div class="ord-chart-line is-total"><span>Paid (' + esc(orderObj.payment_mode || "UPI") + ')</span><strong>' + esc(fmtPrice(orderObj.total_amount || orderObj.total)) + '</strong></div>' +
+        awbRow +
         (addr ? '<div class="ord-chart-addr">Deliver to: ' + esc(addr) + '</div>' : '') +
       '</div>'
     );
@@ -1264,7 +1278,7 @@
       $("accOrdTabBadge").hidden = list.length <= 0;
     }
 
-    // 1. Recent / Active Order Stage (Line-by-Line Tracker · Zero Points Card · Zero Wardrobe!)
+    // 1. Recent / Active Order Stage — Dates Always Shown Under Each Stage · Zero Track/WhatsApp Buttons!
     var activeOrd = list.find(function (o) {
       var st = String(o.order_status || "pending").toLowerCase();
       return st === "pending" || st === "confirmed" || st === "packed" || st === "dispatched";
@@ -1287,22 +1301,7 @@
             '<strong class="fm-order-ref">#' + esc(activeOrd.id) + '</strong>' +
           '</div>' +
           (itemPreview ? ('<div class="fm-order-brief">' + esc(itemPreview) + '</div>') : '') +
-          buildVisualOrderChart(activeOrd.order_status, false) +
-          '<div class="fm-inline-action-bar">' +
-            '<button type="button" class="fm-inline-act is-primary" id="accActTrackBtn">Track Parcel →</button>' +
-            '<button type="button" class="fm-inline-act" id="accActWaBtn">WhatsApp Help →</button>' +
-          '</div>';
-
-        var tb = $("accActTrackBtn");
-        if (tb) tb.addEventListener("click", function () {
-          if (activeOrd.awb_number) {
-            window.open(buildThirdPartyTrackUrl(activeOrd.courier_name, activeOrd.awb_number), "_blank", "noopener");
-          } else {
-            setAccountTab("orders");
-          }
-        });
-        var wb = $("accActWaBtn");
-        if (wb) wb.addEventListener("click", function () { openWaSupportForOrder(activeOrd); });
+          buildVisualOrderChart(activeOrd, { showDates: true, showActions: false, clickable: false });
       } else {
         activeBox.hidden = true;
       }
@@ -1380,7 +1379,7 @@
     if ($("accFirstOrderCta")) $("accFirstOrderCta").hidden = valid.length > 0;
   }
 
-  /* --- TAB 2: V73 CLEAN ORDERS (Clickable Stage Dates + 3rd-Party Track + Eye Inline Chart + Direct Product -> PDP!) --- */
+  /* --- TAB 2: V74 ORDERS (Unified Expand: Eye OR Stage Bar Expands Inline Horizontal Dates/Track/Help + Bill Chart Together! Multi-Thumb Preview!) --- */
   function renderReceiptPreview() {}
 
   function renderAccountOrders() {
@@ -1413,36 +1412,43 @@
       var items = Array.isArray(o.items) ? o.items : [];
       var firstItem = items[0] || null;
       var moreCount = Math.max(0, items.length - 1);
-      var stageOpen = Boolean(auth.expandedOrderStages[o.id]);
-      var chartOpen = Boolean(auth.expandedOrderCharts[o.id]);
+      var isExpanded = Boolean(auth.expandedOrders[o.id]);
 
       var card = document.createElement("div");
-      card.className = "acc-ord-card is-v73-card";
+      card.className = "acc-ord-card is-v73-card" + (isExpanded ? " is-expanded" : "");
 
       var previewHtml = "";
       if (firstItem) {
-        var meta = resolveItemMeta(firstItem);
+        // Show 1 image if 1 product, 2 spaced images if 2 products, up to 3 spaced images if 3+ products!
+        var thumbItems = items.slice(0, 3);
+        var thumbsHtml = '<div class="ord-prev-thumbs' + (thumbItems.length > 1 ? ' is-multi' : '') + '">' +
+          thumbItems.map(function (it, tIdx) {
+            var m = resolveItemMeta(it);
+            return '<img class="ord-prev-img" src="' + esc(m.image) + '" alt="" loading="lazy" data-open-prod-idx="' + tIdx + '" />';
+          }).join("") +
+        '</div>';
+
         var subLine = moreCount > 0
           ? ("+" + moreCount + (moreCount === 1 ? " more product" : " more products"))
           : ((firstItem.variant_label ? (firstItem.variant_label + " · ") : "") + "Qty " + (firstItem.qty || 1));
 
         previewHtml =
           '<div class="ord-preview-row">' +
-            '<img class="ord-prev-img" src="' + esc(meta.image) + '" alt="" loading="lazy" />' +
+            thumbsHtml +
             '<div class="ord-prev-copy">' +
               '<button type="button" class="ord-prod-link is-main" data-open-prod-idx="0">' + esc(firstItem.product_name) + '</button>' +
               '<small class="ord-prev-more' + (moreCount > 0 ? ' is-multi' : '') + '">' + esc(subLine) + '</small>' +
             '</div>' +
-            '<button type="button" class="ord-eye-btn' + (chartOpen ? ' is-open' : '') + '" data-toggle-chart="' + esc(o.id) + '" aria-expanded="' + String(chartOpen) + '" aria-label="View order bill summary">' +
-              (chartOpen ? eyeOffSvg : eyeSvg) +
+            '<button type="button" class="ord-eye-btn' + (isExpanded ? ' is-open' : '') + '" data-toggle-order="' + esc(o.id) + '" aria-expanded="' + String(isExpanded) + '" aria-label="View order details and stage dates">' +
+              (isExpanded ? eyeOffSvg : eyeSvg) +
             '</button>' +
           '</div>';
       } else {
         previewHtml =
           '<div class="ord-preview-row">' +
             '<div class="ord-prev-copy"><strong>' + esc(o.itemsText || "Dharatatva Order") + '</strong></div>' +
-            '<button type="button" class="ord-eye-btn' + (chartOpen ? ' is-open' : '') + '" data-toggle-chart="' + esc(o.id) + '" aria-expanded="' + String(chartOpen) + '" aria-label="View order bill summary">' +
-              (chartOpen ? eyeOffSvg : eyeSvg) +
+            '<button type="button" class="ord-eye-btn' + (isExpanded ? ' is-open' : '') + '" data-toggle-order="' + esc(o.id) + '" aria-expanded="' + String(isExpanded) + '" aria-label="View order details">' +
+              (isExpanded ? eyeOffSvg : eyeSvg) +
             '</button>' +
           '</div>';
       }
@@ -1452,32 +1458,22 @@
           '<div><span class="acc-ord-id">#' + esc(o.id) + '</span><span class="acc-ord-date">' + esc(fmtShortOrderDate(o.created_at || o.date || "")) + ' · ' + esc(o.payment_mode || "UPI") + '</span></div>' +
           '<div><div class="acc-ord-total">' + esc(fmtPrice(o.total_amount || o.total)) + '</div><span class="acc-ord-status">' + esc(status) + '</span></div>' +
         '</div>' +
-        '<div class="ord-stage-trigger-wrap" data-toggle-stages="' + esc(o.id) + '">' +
-          buildVisualOrderChart(status, true) +
-          '<span class="ord-stage-hint">' + (stageOpen ? 'Hide timeline ▴' : 'Tap stage for dates &amp; tracking ▾') + '</span>' +
+        '<div class="ord-stage-trigger-wrap" data-toggle-order="' + esc(o.id) + '">' +
+          buildVisualOrderChart(o, { showDates: isExpanded, showActions: isExpanded, clickable: true }) +
         '</div>' +
-        (stageOpen ? buildOrderStageDetailsHtml(o) : '') +
         previewHtml +
-        (chartOpen ? buildInlineOrderChartHtml(o) : '');
+        (isExpanded ? buildInlineOrderChartHtml(o) : '');
 
-      var stWrap = card.querySelector("[data-toggle-stages]");
-      if (stWrap) {
-        stWrap.addEventListener("click", function () {
-          try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
-          auth.expandedOrderStages[o.id] = !auth.expandedOrderStages[o.id];
-          renderAccountOrders();
-        });
+      function toggleUnifiedOrder(ev) {
+        if (ev) ev.stopPropagation();
+        try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+        auth.expandedOrders[o.id] = !auth.expandedOrders[o.id];
+        renderAccountOrders();
       }
 
-      var eyeBtn = card.querySelector("[data-toggle-chart]");
-      if (eyeBtn) {
-        eyeBtn.addEventListener("click", function (ev) {
-          ev.stopPropagation();
-          try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
-          auth.expandedOrderCharts[o.id] = !auth.expandedOrderCharts[o.id];
-          renderAccountOrders();
-        });
-      }
+      card.querySelectorAll("[data-toggle-order]").forEach(function (el) {
+        el.addEventListener("click", toggleUnifiedOrder);
+      });
 
       card.querySelectorAll("[data-open-prod-idx]").forEach(function (pb) {
         pb.addEventListener("click", function (ev) {
@@ -1928,6 +1924,8 @@
 
     guestView.hidden = auth.loggedIn;
     memberView.hidden = !auth.loggedIn;
+    if ($("accTabsBar")) $("accTabsBar").hidden = !auth.loggedIn;
+    if ($("accNavNotch")) $("accNavNotch").hidden = !auth.loggedIn;
 
     var panel = $("userMenuPanel");
     if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
@@ -2228,6 +2226,10 @@
       if (auth.loggedIn) positionAccNavNotch();
     }, { passive: true });
     if ($("accHeaderSupportBtn")) $("accHeaderSupportBtn").addEventListener("click", function () { openWaSupportForOrder(null); });
+    if ($("accProfHelpBtn")) $("accProfHelpBtn").addEventListener("click", function () {
+      try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+      openWaSupportForOrder(null);
+    });
     if ($("accClaimRewardBtn")) $("accClaimRewardBtn").addEventListener("click", handleLoyaltyClaim);
     if ($("accHowEarnBtn")) {
       $("accHowEarnBtn").addEventListener("click", function () {
