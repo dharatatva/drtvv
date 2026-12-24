@@ -18625,5 +18625,300 @@ html, body {
   color: #164C2E;
 }
 
+
+/* ==========================================================================
+   V75 FINAL VISUAL POLISH:
+   1. Place Order: Flush Left/Right Margins on [Product Circles | + Add extra?] + Bigger Luxury Product Image & Taller Card Covering Middle Gap
+   2. Sanctuary Background: True Fine-Grain Handmade Paper Texture Matching Storefront Daily Theme 100% (Fixes Solid Flat Wash!)
+   3. Seamless Molded Pointer Beak (Zero Border Seam / Cut Line Between Card & Bottom Nav!)
+   4. Orders Horizontal Process Line: Top-Aligned Nodes (`align-items: flex-start`) So Circles NEVER Drop Below Connector Line When Expanded!
+   5. Orders Top Preview Title: Plain Non-Link Text (Only Expanded Bill Items Navigate to Product Detail Page!)
+   6. DATA Tab: Giant Right-Side Namaste Watermark + Centered Big Round Avatar + Left-Aligned Name/Phone/Prana Hero + Clean Minimal Top Bar
+   ========================================================================== */
+
+/* ---- 1. PLACE ORDER: TIGHT LEFT/RIGHT EDGE ALIGNMENT + BIGGER LUXURY PRODUCT CARD & IMAGE ---- */
+.cart-drawer-panel.is-checkout-open .cart-nature-stage {
+  padding-top: 2px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-showcase-track {
+  padding: 38px 7.5% 24px 7.5% !important;
+}
+/* Grand Luxury Product Showcase Card & Enlarged 3D Cutout Image Covering the Middle Gap */
+.cart-drawer-panel.is-checkout-open .cart-royal-card {
+  min-height: clamp(292px, 37.5dvh, 338px) !important;
+  padding: 18px 18px 16px 18px !important;
+  gap: 12px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-zone {
+  min-height: clamp(166px, 21.5dvh, 202px) !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-left {
+  width: 45% !important;
+  max-width: 45% !important;
+  padding-top: 12px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-title {
+  margin-top: 13px !important;
+  font-size: 20.5px !important;
+  line-height: 1.18 !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-weight-wrap {
+  margin-top: 14px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+  top: -30px !important;
+  right: -15px !important;
+  bottom: 68px !important;
+  width: 56% !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-img {
+  border-radius: 18px !important;
+}
+
+/* Flush Left & Right Alignment for [Round Product Circles | + ADD SOMETHING EXTRA?] Row */
+.cart-drawer-panel.is-checkout-open .cart-thumbs-upsell-bar {
+  margin-top: -10px !important;
+  padding: 2px 10px 4px 10px !important;
+  gap: 8px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-thumbs-upsell-bar .cart-stage-thumbs {
+  padding: 3px 0 !important;
+  gap: 6px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-thumbs-upsell-bar .cart-upsell-toggle-row {
+  padding: 0 !important;
+  justify-content: flex-end !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-thumbs-upsell-bar .cart-upsell-toggle-btn {
+  margin-right: 0 !important;
+}
+
+@media (max-height: 760px) {
+  .cart-drawer-panel.is-checkout-open .cart-royal-card {
+    min-height: 238px !important;
+    padding: 15px 16px 14px 16px !important;
+    gap: 9px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .crc-upper-zone {
+    min-height: 128px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+    top: -24px !important;
+    bottom: 56px !important;
+    width: 52% !important;
+  }
+}
+
+/* ---- 2. CUSTOMER SANCTUARY: 100% AUTHENTIC STOREFRONT HANDMADE PAPER TEXTURE ---- */
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
+  background-color: var(--day-paper, #EFE6D4) !important;
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb, 86, 70, 50), 0.05) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb, 86, 70, 50), 0.05) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb, 86, 70, 50), 0.045) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle) !important;
+  background-size: auto, auto, 220px 220px, 160px 160px, 200px 200px, 340px 340px !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
+  border: 1px solid rgba(45, 64, 48, 0.14) !important;
+  box-shadow:
+    0 22px 48px -18px rgba(14, 24, 17, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 10px 0 20px -15px rgba(var(--day-edge-rgb, 86, 70, 50), 0.08),
+    inset -10px 0 20px -15px rgba(var(--day-edge-rgb, 86, 70, 50), 0.08) !important;
+}
+
+/* ---- 3. SEAMLESS MOLDED CURVED POINTER BEAK (ZERO BORDER SEAM / ZERO CUT!) ---- */
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-card-beak {
+  bottom: -10.5px !important;
+  width: 38px !important;
+  height: 13px !important;
+  margin-left: -19px !important;
+  filter: drop-shadow(0 5px 5px rgba(18, 28, 20, 0.10)) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-card-beak svg {
+  width: 38px !important;
+  height: 13px !important;
+}
+
+/* ---- 4. HORIZONTAL 5-STEP PROCESS LINE: LOCK DOTS DEAD-CENTER ON LINE IN BOTH COLLAPSED & EXPANDED STATES! ---- */
+.acc-chart-bar {
+  align-items: flex-start !important;
+  padding: 8px 6px 4px 6px !important;
+}
+.acc-chart-line {
+  top: 16.5px !important;
+  left: 26px !important;
+  right: 26px !important;
+}
+.acc-chart-node {
+  flex: 1 1 0%;
+  min-width: 0 !important;
+}
+.acc-chart-dot {
+  flex-shrink: 0;
+}
+.acc-chart-lbl {
+  font-size: 8.2px !important;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+.acc-chart-node.is-done .acc-chart-lbl {
+  color: var(--forest-deep);
+}
+
+/* ---- 5. ORDERS TOP PREVIEW TITLE (NON-LINK PLAIN TEXT — ONLY EXPANDED ITEMS OPEN PDP!) ---- */
+.ord-prev-title {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-sans);
+  font-size: 12.4px;
+  font-weight: 700;
+  color: #18261C;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ord-prev-thumbs.is-multi .ord-prev-img {
+  cursor: default !important;
+}
+
+/* ---- 6. DATA TAB: CLEAN TOP BAR + GIANT RIGHT-SIDE NAMASTE WATERMARK + BIG ROUND AVATAR + LEFT-ALIGNED HERO ---- */
+/* Hide redundant small left avatar/name in top bar when on DATA or PROFILE tab (keep on ORDERS!) */
+.user-menu-panel.is-farmaan-scroll.is-member-app[data-acc-active="home"] .user-top-id,
+.user-menu-panel.is-farmaan-scroll.is-member-app[data-acc-active="profile"] .user-top-id {
+  display: none !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app[data-acc-active="home"] .farmaan-header,
+.user-menu-panel.is-farmaan-scroll.is-member-app[data-acc-active="profile"] .farmaan-header {
+  border-bottom: none !important;
+  padding-bottom: 4px !important;
+  min-height: 36px;
+}
+.user-tab-kicker {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #556358;
+  text-transform: uppercase;
+}
+
+/* DATA Panel Container & Giant Subtle Right-Side Namaste Watermark (Like FAQ's '?') */
+.user-menu-panel.is-farmaan-scroll.is-member-app #accPanelHome.is-v75-data {
+  position: relative;
+  min-height: 100%;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app #accPanelHome.is-v75-data > *:not(.acc-namaste-watermark) {
+  position: relative;
+  z-index: 2;
+}
+.acc-namaste-watermark {
+  position: absolute;
+  right: -34px;
+  bottom: -14px;
+  width: 248px;
+  height: 248px;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  color: rgba(45, 64, 48, 0.11);
+}
+.acc-namaste-watermark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Patron Hero Block: Big Centered Round Photo/Icon + Left-Aligned Name, Phone & Prana Pts */
+.acc-data-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 2px 12px 2px;
+  border-bottom: 1px dashed rgba(45, 64, 48, 0.18);
+}
+.acc-data-big-avatar {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #2D4A36 0%, #192E1F 100%);
+  color: #FAF6ED;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 700;
+  border: 3px solid rgba(255, 254, 250, 0.92);
+  box-shadow: 0 14px 26px -12px rgba(20, 40, 26, 0.44);
+}
+.acc-data-big-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.acc-data-id-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.acc-data-id-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1px;
+  min-width: 0;
+}
+.acc-data-namaste-lbl {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: #7D5A36;
+  text-transform: uppercase;
+}
+.acc-data-name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.14;
+  color: #162119;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.acc-data-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #556358;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.user-top-pts-chip.is-hero-pts {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  box-shadow: 0 4px 10px -6px rgba(25, 90, 54, 0.35);
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

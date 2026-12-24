@@ -249,6 +249,7 @@
     if ($("userTopPtsBtn")) $("userTopPtsBtn").hidden = !auth.loggedIn;
     if ($("accTabsBar")) $("accTabsBar").hidden = !auth.loggedIn;
     if ($("accNavNotch")) $("accNavNotch").hidden = !auth.loggedIn;
+    if ($("userTabKicker") && !auth.loggedIn) $("userTabKicker").hidden = true;
     if ($("userTopKicker")) {
       if (auth.loggedIn && auth.account) {
         var topSub = [auth.account.phone ? ("+91 " + auth.account.phone) : "", auth.account.email || ""].filter(Boolean)[0] || "VERIFIED PATRON";
@@ -808,6 +809,13 @@
 
     var nav = $("accTabsBar");
     if (nav) nav.setAttribute("data-active-idx", String(idx));
+    var panelEl = $("userMenuPanel");
+    if (panelEl) panelEl.setAttribute("data-acc-active", validTab);
+    var tkEl = $("userTabKicker");
+    if (tkEl) {
+      tkEl.hidden = !(auth.loggedIn && (validTab === "home" || validTab === "profile"));
+      tkEl.textContent = validTab === "profile" ? "YOUR PROFILE" : "DHARATATVA · SANCTUARY";
+    }
 
     document.querySelectorAll("#accTabsBar [data-acc-tab]").forEach(function (b) {
       var on = b.getAttribute("data-acc-tab") === validTab;
@@ -882,6 +890,7 @@
     // Sync Header Prana Points badge right alongside Name & Mobile!
     if ($("userTopPtsBtn")) $("userTopPtsBtn").hidden = !auth.loggedIn;
     if ($("userTopPtsVal")) $("userTopPtsVal").textContent = String(bal);
+    if ($("accDataPtsVal")) $("accDataPtsVal").textContent = String(bal);
 
     if ($("accLoyaltyPts")) $("accLoyaltyPts").textContent = String(bal);
     if ($("accLoyaltyTier")) $("accLoyaltyTier").textContent = loy.tier || "Earth Seeker";
@@ -1422,9 +1431,9 @@
         // Show 1 image if 1 product, 2 spaced images if 2 products, up to 3 spaced images if 3+ products!
         var thumbItems = items.slice(0, 3);
         var thumbsHtml = '<div class="ord-prev-thumbs' + (thumbItems.length > 1 ? ' is-multi' : '') + '">' +
-          thumbItems.map(function (it, tIdx) {
+          thumbItems.map(function (it) {
             var m = resolveItemMeta(it);
-            return '<img class="ord-prev-img" src="' + esc(m.image) + '" alt="" loading="lazy" data-open-prod-idx="' + tIdx + '" />';
+            return '<img class="ord-prev-img" src="' + esc(m.image) + '" alt="" loading="lazy" />';
           }).join("") +
         '</div>';
 
@@ -1436,7 +1445,7 @@
           '<div class="ord-preview-row">' +
             thumbsHtml +
             '<div class="ord-prev-copy">' +
-              '<button type="button" class="ord-prod-link is-main" data-open-prod-idx="0">' + esc(firstItem.product_name) + '</button>' +
+              '<strong class="ord-prev-title">' + esc(firstItem.product_name) + '</strong>' +
               '<small class="ord-prev-more' + (moreCount > 0 ? ' is-multi' : '') + '">' + esc(subLine) + '</small>' +
             '</div>' +
             '<button type="button" class="ord-eye-btn' + (isExpanded ? ' is-open' : '') + '" data-toggle-order="' + esc(o.id) + '" aria-expanded="' + String(isExpanded) + '" aria-label="View order details and stage dates">' +
@@ -1938,8 +1947,18 @@
       var firstName = effName.trim().split(/\s+/)[0] || "Patron";
       var subText = [effPhone ? ("+91 " + effPhone) : "", a.email || ""].filter(Boolean).join(" · ") || "Verified Patron";
 
-      if ($("accountNameLabel")) $("accountNameLabel").textContent = "Namasté, " + firstName;
+      if ($("accountNameLabel")) $("accountNameLabel").textContent = effName || "Patron";
       if ($("accountSubLabel")) $("accountSubLabel").textContent = subText;
+      var dataAv = $("accDataAvatar");
+      if (dataAv) {
+        if (a.avatar_url) {
+          dataAv.innerHTML = '<img src="' + esc(a.avatar_url) + '" alt="" />';
+        } else if (effName) {
+          dataAv.textContent = initialsOf(effName);
+        } else {
+          dataAv.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>';
+        }
+      }
       if ($("userTopName")) $("userTopName").textContent = effName || "Patron";
       if ($("userTopKicker")) $("userTopKicker").textContent = (effPhone ? ("+91 " + effPhone) : (a.email || "VERIFIED PATRON"));
       if ($("accProfDisplayName")) $("accProfDisplayName").textContent = effName || "Patron";
@@ -2207,21 +2226,21 @@
       });
     });
     if ($("accRefreshBtn")) $("accRefreshBtn").addEventListener("click", function () { fetchAccountOrders(true); });
-    if ($("userTopPtsBtn")) {
-      $("userTopPtsBtn").addEventListener("click", function () {
-        try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
-        setAccountTab("profile");
-        setTimeout(function () {
-          var card = $("accProfPranaCard");
-          if (card) {
-            card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            card.classList.remove("is-pulse");
-            void card.offsetWidth;
-            card.classList.add("is-pulse");
-          }
-        }, 120);
-      });
+    function jumpToProfilePrana() {
+      try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+      setAccountTab("profile");
+      setTimeout(function () {
+        var card = $("accProfPranaCard");
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          card.classList.remove("is-pulse");
+          void card.offsetWidth;
+          card.classList.add("is-pulse");
+        }
+      }, 120);
     }
+    if ($("userTopPtsBtn")) $("userTopPtsBtn").addEventListener("click", jumpToProfilePrana);
+    if ($("accDataPtsBtn")) $("accDataPtsBtn").addEventListener("click", jumpToProfilePrana);
     window.addEventListener("resize", function () {
       if (auth.loggedIn) positionAccNavNotch();
     }, { passive: true });
