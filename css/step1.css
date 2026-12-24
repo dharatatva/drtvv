@@ -15991,5 +15991,434 @@ html, body {
   .dt-quill-float, .dt-dawat-float, .dt-ink-drop { display: none !important; }
 }
 
+
+/* ==========================================================================
+   V69 COMPLETE POLISH:
+   1. Checkout: Zero Bottom Dead Gap · Always-Open Email & City/State Pair · Full-Width Payment Cards · Upward-Expandable Bill Strip
+   2. Farmaan Login Scroll: Zero-Cut GPU-Synced Unroll · Soft Theme-Blended Parchment & Airy Bottom · Seamless Roll Header · No Duplicate Greeting · Keyboard Lift
+   3. Mor-Pankh Quill: Sleeker 42px Nib · Zero Text Overlap
+   ========================================================================== */
+
+/* ---- 1A. CHECKOUT: BALANCED FULL-HEIGHT CARD (ELIMINATES DEAD BOTTOM GAP) ---- */
+.cart-drawer-panel.is-checkout-open .cart-scroll-body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 14px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-checkout-inline {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  margin: 4px 12px 8px 12px !important;
+  padding: 15px 15px 13px 15px !important;
+}
+.cart-drawer-panel.is-checkout-open .chk-form {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px !important;
+}
+.cart-drawer-panel.is-checkout-open .chk-fields-compact {
+  gap: 9px !important;
+}
+.cart-drawer-panel.is-checkout-open .chk-manual-addr-wrap {
+  gap: 9px !important;
+}
+.cart-drawer-panel.is-checkout-open .chk-legal-note {
+  margin-top: auto !important;
+  padding-top: 6px;
+}
+
+/* ---- 1B. FULL-WIDTH BALANCED PAYMENT MODE CARDS (REPLACES CRAMPED 50-50 SPLIT) ---- */
+.chk-pay-full-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.chk-pay-grid-v69 {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+}
+.chk-pay-grid-v69 .chk-pay-card {
+  padding: 11px 11px !important;
+  border-radius: 15px !important;
+  gap: 8px !important;
+  align-items: flex-start !important;
+  background: rgba(255, 253, 249, 0.72) !important;
+  border: 1.4px solid rgba(68, 48, 26, 0.22) !important;
+  box-shadow: 0 6px 14px -10px rgba(24, 34, 22, 0.16);
+  transition: border-color 0.20s ease, background-color 0.20s ease, transform 0.14s ease, box-shadow 0.20s ease;
+}
+.chk-pay-grid-v69 .chk-pay-card:active {
+  transform: scale(0.98);
+}
+.chk-pay-grid-v69 .chk-pay-card.is-selected {
+  background: rgba(43, 92, 66, 0.11) !important;
+  border-color: #215E3C !important;
+  box-shadow: 0 8px 18px -10px rgba(21, 94, 60, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.70);
+}
+.chk-pay-grid-v69 .chk-pay-card input {
+  margin-top: 2px;
+  width: 15px;
+  height: 15px;
+  accent-color: #215E3C;
+  flex-shrink: 0;
+}
+.chk-pay-grid-v69 .chk-pay-info {
+  gap: 3px;
+}
+.chk-pay-grid-v69 .chk-pay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.chk-pay-grid-v69 .chk-pay-card strong {
+  font-size: 12.6px !important;
+  line-height: 1.18;
+  color: #182218;
+}
+.chk-pay-grid-v69 .chk-pay-card small {
+  font-size: 10.6px !important;
+  line-height: 1.25;
+  color: #4A5446;
+}
+.chk-pay-grid-v69 .chk-save-tag {
+  font-size: 8.8px !important;
+  padding: 2px 6.5px !important;
+  background: #215E3C !important;
+  color: #FAF6ED !important;
+}
+
+/* ---- 1C. UPWARD-EXPANDABLE BILL BREAKUP STRIP ABOVE PLACE ORDER BAR ---- */
+.chk-foot-bill-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chk-bill-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition: grid-template-rows 0.30s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.chk-bill-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+.chk-bill-drawer-inner {
+  overflow: hidden;
+}
+.chk-bill-drawer .cart-chk-summary {
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: rgba(251, 247, 237, 0.96);
+  border: 1px solid rgba(255, 253, 246, 0.88);
+  box-shadow: 0 -10px 26px -12px rgba(8, 22, 13, 0.42), inset 0 1px 0 #FFFFFF;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.chk-bill-drawer .chk-foot-line {
+  font-size: 12px;
+  color: #3D3326;
+}
+.chk-bill-drawer .chk-foot-line.chk-line-save {
+  color: #166B3B;
+  font-weight: 800;
+}
+.chk-bill-drawer .chk-foot-total-row {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(56, 42, 26, 0.24);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.chk-bill-drawer .chk-foot-total-row span {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #1D251C;
+}
+.chk-bill-drawer .chk-foot-total-row strong {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: #164C2E;
+  font-variant-numeric: tabular-nums;
+}
+
+.chk-bill-strip-btn {
+  width: 100%;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 13px;
+  background: rgba(251, 247, 237, 0.92);
+  border: 1px solid rgba(255, 253, 246, 0.78);
+  box-shadow: 0 6px 16px -8px rgba(8, 20, 12, 0.34);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #1E251D;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+.chk-bill-strip-btn:active {
+  transform: scale(0.99);
+}
+.chk-bs-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.chk-bs-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5C5244;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+.chk-bs-amt {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 800;
+  color: #164C2E;
+  font-variant-numeric: tabular-nums;
+}
+.chk-bs-save {
+  font-size: 9.8px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(22, 107, 59, 0.13);
+  color: #146336;
+  white-space: nowrap;
+}
+.chk-bs-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #1B5A37;
+  flex-shrink: 0;
+}
+.chk-bs-chev {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.chk-bill-strip-btn.is-open .chk-bs-chev {
+  transform: rotate(180deg);
+}
+
+/* ---- 2. FARMAAN SCROLL LOGIN: ZERO-CUT GPU UNROLL · THEME-BLENDED PARCHMENT · AIRY BOTTOM · SEAMLESS HEADER ---- */
+
+/* 2A. Theme-Adaptive Frosted Blur Scrim (Mixes current daily paper tone gently into backdrop!) */
+.farmaan-scrim {
+  background: radial-gradient(
+    ellipse 92% 82% at 50% 48%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.18) 0%,
+    rgba(24, 28, 22, 0.54) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(11px) saturate(0.92) !important;
+  backdrop-filter: blur(11px) saturate(0.92) !important;
+}
+
+/* 2B. Keyboard-Aware Anchor (Keeps Google & Email OTP 100% visible when mobile keyboard opens!) */
+.user-menu-anchor.is-farmaan-anchor {
+  transition: height 0.22s ease;
+}
+.user-menu-anchor.is-farmaan-anchor.is-kb-open {
+  align-items: flex-start !important;
+  padding-top: 6px;
+  overflow-y: auto;
+}
+.user-menu-anchor.is-farmaan-anchor.is-kb-open .auth-namaste-ico {
+  display: none !important;
+}
+.user-menu-anchor.is-farmaan-anchor.is-kb-open .auth-welcome-sub {
+  margin-bottom: 2px;
+  font-size: 11.8px !important;
+}
+.user-menu-anchor.is-farmaan-anchor.is-kb-open .auth-guest-view {
+  gap: 10px !important;
+}
+.user-menu-anchor.is-farmaan-anchor.is-kb-open .farmaan-body {
+  padding-top: 16px !important;
+  padding-bottom: 18px !important;
+}
+
+/* 2C. Soft Diffused Shadow (Eliminates Heavy Black Bottom!) + Clean Pure-Unroll Reveal (Zero Competing Scale!) */
+.user-menu-panel.is-farmaan-scroll {
+  --fm-half: 145px;
+  filter: drop-shadow(0 12px 22px rgba(24, 22, 18, 0.24)) !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 0;
+  transition:
+    opacity 0.20s ease,
+    visibility 0s linear 0.36s !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-open {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 1;
+  transition:
+    opacity 0.16s ease,
+    visibility 0s linear 0s !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-closing {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 0;
+  transition:
+    opacity 0.16s ease 0.16s,
+    visibility 0s linear 0.34s !important;
+}
+
+/* 2D. Exact 1:1 Synchronized Roll Travel + Seamless -16px Overlap + Reserved Aspect Ratio (Zero Jump/Cut!) */
+.farmaan-roll-top,
+.farmaan-roll-bot {
+  z-index: 6 !important;
+  will-change: transform;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.farmaan-roll-top {
+  margin-bottom: -16px !important;
+  aspect-ratio: 480 / 83;
+  transform: translate3d(0, var(--fm-half, 145px), 0) !important;
+}
+.farmaan-roll-bot {
+  margin-top: -16px !important;
+  aspect-ratio: 480 / 82;
+  transform: translate3d(0, calc(var(--fm-half, 145px) * -1), 0) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-open .farmaan-roll-top,
+.user-menu-panel.is-farmaan-scroll.is-open .farmaan-roll-bot {
+  transform: translate3d(0, 0, 0) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-closing .farmaan-roll-top {
+  transform: translate3d(0, var(--fm-half, 145px), 0) !important;
+  transition: transform 0.32s cubic-bezier(0.36, 0, 0.22, 1) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-closing .farmaan-roll-bot {
+  transform: translate3d(0, calc(var(--fm-half, 145px) * -1), 0) !important;
+  transition: transform 0.32s cubic-bezier(0.36, 0, 0.22, 1) !important;
+}
+
+/* 2E. Middle Parchment Sheet: Pure GPU clip-path Unroll (NO scaleY text squish, ZERO gap/cut!) + Soft Theme Glaze */
+.user-menu-panel.is-farmaan-scroll .farmaan-body {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  padding: 20px 26px 22px 26px !important;
+  transform: none !important;
+  opacity: 1 !important;
+  clip-path: inset(50% 0 50% 0);
+  -webkit-clip-path: inset(50% 0 50% 0);
+  will-change: clip-path;
+  transition: clip-path 0.48s cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path 0.48s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  /* Soft inner roll-crease gradients + gentle theme-blending wash layered cleanly over scroll-mid.webp */
+  background-image:
+    linear-gradient(180deg, rgba(44, 34, 22, 0.14) 0%, rgba(44, 34, 22, 0) 24px, rgba(44, 34, 22, 0) calc(100% - 24px), rgba(44, 34, 22, 0.13) 100%),
+    linear-gradient(180deg, rgba(var(--day-rgb, 234, 227, 213), 0.14) 0%, rgba(var(--day-rgb, 234, 227, 213), 0.18) 100%),
+    var(--farmaan-mid-url, none) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100% !important;
+  background-repeat: no-repeat !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-open .farmaan-body {
+  clip-path: inset(0% 0 0% 0);
+  -webkit-clip-path: inset(0% 0 0% 0);
+}
+.user-menu-panel.is-farmaan-scroll.is-closing .farmaan-body {
+  clip-path: inset(50% 0 50% 0);
+  -webkit-clip-path: inset(50% 0 50% 0);
+  transition: clip-path 0.32s cubic-bezier(0.36, 0, 0.22, 1), -webkit-clip-path 0.32s cubic-bezier(0.36, 0, 0.22, 1) !important;
+}
+
+/* Subtle Per-Day Theme Tone Harmony on Scroll Rolls so Parchment Adapts Calmly to Active Theme */
+:root[data-day="wed"] .farmaan-roll-img { filter: saturate(0.84) hue-rotate(14deg) brightness(1.03); }
+:root[data-day="mon"] .farmaan-roll-img { filter: saturate(0.76) brightness(1.05); }
+:root[data-day="sat"] .farmaan-roll-img { filter: saturate(0.74) hue-rotate(-8deg) brightness(1.03); }
+:root[data-day="sun"] .farmaan-roll-img { filter: saturate(0.80) hue-rotate(-10deg) brightness(1.04); }
+:root[data-day="fri"] .farmaan-roll-img { filter: saturate(0.86) hue-rotate(-6deg) brightness(1.04); }
+:root[data-day="tue"] .farmaan-roll-img { filter: saturate(0.90) brightness(1.02); }
+:root[data-day="thu"] .farmaan-roll-img { filter: saturate(0.94) brightness(1.03); }
+
+/* 2F. Seamless Top Header + Remove Duplicate "Hi, Guest" + Botanical WhatsApp OTP Tone */
+.user-menu-panel.is-farmaan-scroll .farmaan-header {
+  padding: 2px 0 9px 0 !important;
+  min-height: 42px;
+  border-bottom: 1px dashed rgba(86, 62, 34, 0.26) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.user-menu-panel.is-farmaan-scroll .auth-welcome-title {
+  display: none !important;
+}
+.user-menu-panel.is-farmaan-scroll .auth-welcome-block {
+  padding: 2px 6px 0 6px !important;
+  gap: 8px !important;
+}
+.user-menu-panel.is-farmaan-scroll .auth-namaste-ico {
+  width: 50px !important;
+  height: 50px !important;
+  margin-bottom: 0 !important;
+  background: radial-gradient(circle, rgba(255, 250, 238, 0.62) 0%, rgba(132, 94, 48, 0.12) 100%);
+  border-color: rgba(112, 78, 38, 0.34);
+  color: #63401B;
+}
+.user-menu-panel.is-farmaan-scroll .auth-namaste-ico svg {
+  width: 34px;
+  height: 34px;
+}
+.user-menu-panel.is-farmaan-scroll .auth-welcome-sub {
+  font-size: 12.4px !important;
+  color: #46331F;
+}
+.user-menu-panel.is-farmaan-scroll .auth-guest-view {
+  gap: 13px !important;
+}
+.user-menu-panel.is-farmaan-scroll #authWaBtn.auth-wa-pill {
+  background: linear-gradient(145deg, #256E48 0%, #174B30 100%) !important;
+  box-shadow: 0 8px 18px -7px rgba(23, 75, 48, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+.user-menu-panel.is-farmaan-scroll #authGoogleBtn.auth-elevated-pill.is-google-pill,
+.user-menu-panel.is-farmaan-scroll #authEmailToggleBtn.auth-elevated-pill.is-email-pill {
+  background: rgba(255, 252, 244, 0.72) !important;
+  border-color: rgba(86, 62, 34, 0.24) !important;
+}
+
+/* ---- 3. SLEEKER 42px MOR-PANKH QUILL & 19px DAWAT ---- */
+.dt-quill-float {
+  width: 42px !important;
+  height: 42px !important;
+  margin-left: -2px !important;
+  margin-top: -42px !important;
+  transform-origin: 2px 42px !important;
+  filter: drop-shadow(1px 4px 4px rgba(28, 15, 6, 0.26)) !important;
+}
+.dt-quill-svg {
+  width: 42px !important;
+  height: 42px !important;
+  transform-origin: 2px 42px !important;
+}
+.dt-dawat-float {
+  width: 19px !important;
+  height: 19px !important;
+  margin-left: -9.5px !important;
+  margin-top: -9.5px !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

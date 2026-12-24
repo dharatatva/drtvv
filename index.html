@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=68" />
+  <link rel="stylesheet" href="css/step1.css?v=69" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -489,7 +489,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v68 · 3-SLICE TRANSPARENT WEBP + MOR-PANKH) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v69 · SYNCED THEME-BLENDED SCROLL + CALIBRATED QUILL) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -546,7 +546,7 @@
             <div class="auth-phone-row">
               <div class="chk-line-field auth-phone-field">
                 <span class="auth-cc-prefix">+91</span>
-                <input type="tel" id="authPhoneInput" class="chk-line-input" maxlength="10" inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel" />
+                <input type="tel" id="authPhoneInput" class="chk-line-input" maxlength="10" inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel" data-no-quill="true" />
                 <span class="chk-line-bar" aria-hidden="true"></span>
               </div>
               <button type="button" id="authWaBtn" class="auth-wa-pill">
@@ -1512,7 +1512,6 @@
                   <span class="pdp-sec-label" data-i18n="chkDelivery">QUICK DELIVERY</span>
                   <div class="chk-top-actions">
                     <button type="button" id="chkAddrModeBtn" class="chk-opt-link" hidden>+ New Address</button>
-                    <button type="button" id="chkOptToggle" class="chk-opt-link" aria-expanded="false">+ Email / State</button>
                   </div>
                 </div>
 
@@ -1533,6 +1532,15 @@
                       <span class="chk-line-bar" aria-hidden="true"></span>
                     </div>
                     <span class="chk-field-err" data-err-for="chkPhone" hidden></span>
+                  </div>
+                </div>
+
+                <!-- Row 2: Email (Always Visible for Invoice & Live Updates) -->
+                <div class="chk-field-wrap" data-wrap-for="chkEmail">
+                  <div class="chk-line-field">
+                    <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
+                    <input type="email" id="chkEmail" class="chk-line-input" maxlength="100" placeholder="Email (optional — for invoice &amp; updates)" autocomplete="email" />
+                    <span class="chk-line-bar" aria-hidden="true"></span>
                   </div>
                 </div>
 
@@ -1568,26 +1576,6 @@
 
                 <!-- Manual Address Inputs (Shown for first-time guests OR when adding a new address!) -->
                 <div id="chkManualAddrWrap" class="chk-manual-addr-wrap">
-                  <!-- Row 2: Pincode (Auto City/State!) + City -->
-                  <div class="chk-two-col">
-                    <div class="chk-field-wrap" data-wrap-for="chkPincode">
-                      <div class="chk-line-field">
-                        <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
-                        <input type="text" id="chkPincode" class="chk-line-input" maxlength="6" inputmode="numeric" placeholder="Pincode *" autocomplete="postal-code" required />
-                        <span class="chk-line-bar" aria-hidden="true"></span>
-                      </div>
-                      <span class="chk-field-err" data-err-for="chkPincode" hidden></span>
-                    </div>
-                    <div class="chk-field-wrap" data-wrap-for="chkCity">
-                      <div class="chk-line-field">
-                        <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
-                        <input type="text" id="chkCity" class="chk-line-input" maxlength="60" placeholder="City *" autocomplete="address-level2" required />
-                        <span class="chk-line-bar" aria-hidden="true"></span>
-                      </div>
-                      <span class="chk-field-err" data-err-for="chkCity" hidden></span>
-                    </div>
-                  </div>
-
                   <!-- Row 3: House / Street / Landmark -->
                   <div class="chk-field-wrap" data-wrap-for="chkAddress">
                     <div class="chk-line-field">
@@ -1598,17 +1586,32 @@
                     <span class="chk-field-err" data-err-for="chkAddress" hidden></span>
                   </div>
 
-                  <!-- Optional Expandable Row -->
-                  <div id="chkOptionalWrap" class="chk-two-col chk-optional-row" hidden>
+                  <!-- Row 4: Pincode (Auto-fills City & State!) -->
+                  <div class="chk-field-wrap" data-wrap-for="chkPincode">
                     <div class="chk-line-field">
-                      <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
-                      <input type="email" id="chkEmail" class="chk-line-input" maxlength="100" placeholder="Email (optional)" autocomplete="email" />
+                      <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
+                      <input type="text" id="chkPincode" class="chk-line-input" maxlength="6" inputmode="numeric" placeholder="Pincode * (auto-fills City &amp; State)" autocomplete="postal-code" required />
                       <span class="chk-line-bar" aria-hidden="true"></span>
                     </div>
-                    <div class="chk-line-field">
-                      <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8"></path></svg>
-                      <input type="text" id="chkState" class="chk-line-input" maxlength="60" placeholder="State (optional)" autocomplete="address-level1" />
-                      <span class="chk-line-bar" aria-hidden="true"></span>
+                    <span class="chk-field-err" data-err-for="chkPincode" hidden></span>
+                  </div>
+
+                  <!-- Row 5: City + State Side-by-Side (Always Open!) -->
+                  <div class="chk-two-col">
+                    <div class="chk-field-wrap" data-wrap-for="chkCity">
+                      <div class="chk-line-field">
+                        <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
+                        <input type="text" id="chkCity" class="chk-line-input" maxlength="60" placeholder="City *" autocomplete="address-level2" required />
+                        <span class="chk-line-bar" aria-hidden="true"></span>
+                      </div>
+                      <span class="chk-field-err" data-err-for="chkCity" hidden></span>
+                    </div>
+                    <div class="chk-field-wrap" data-wrap-for="chkState">
+                      <div class="chk-line-field">
+                        <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8"></path></svg>
+                        <input type="text" id="chkState" class="chk-line-input" maxlength="60" placeholder="State" autocomplete="address-level1" />
+                        <span class="chk-line-bar" aria-hidden="true"></span>
+                      </div>
                     </div>
                   </div>
 
@@ -1640,47 +1643,29 @@
                 </div>
               </div>
 
-              <!-- Side-by-Side Compact Payment Grid (Left) + Live Order Totals & Savings (Right) -->
-              <div class="chk-section chk-pay-summary-section">
-                <div class="chk-pay-summary-split">
-                  <div class="chk-pay-col">
-                    <span class="pdp-sec-label" data-i18n="chkPayment">PAYMENT MODE</span>
-                    <div class="chk-pay-grid" role="radiogroup" aria-label="Payment method">
-                      <label class="chk-pay-card is-selected" id="payCardUpi">
-                        <input type="radio" name="payMode" value="UPI" checked />
-                        <div class="chk-pay-info">
-                          <div class="chk-pay-head">
-                            <strong>UPI / Online</strong>
-                            <span id="payUpiBadge" class="chk-save-tag" hidden>Save ₹0</span>
-                          </div>
-                          <small id="payUpiHint">Instant · ₹0 Extra</small>
-                        </div>
-                      </label>
-                      <label class="chk-pay-card" id="payCardCod">
-                        <input type="radio" name="payMode" value="COD" />
-                        <div class="chk-pay-info">
-                          <div class="chk-pay-head">
-                            <strong>Cash on Delivery</strong>
-                          </div>
-                          <small id="payCodHint">+₹40 COD extra</small>
-                        </div>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div class="chk-totals-col">
-                    <span class="pdp-sec-label" data-i18n="totalPayable">ORDER TOTAL</span>
-                    <div id="cartChkSummary" class="cart-summary-lines cart-chk-summary">
-                      <div class="chk-foot-line"><span data-i18n="subtotal">Subtotal</span><span id="chkSubVal">₹0</span></div>
-                      <div class="chk-foot-line chk-line-save" id="chkOnlineDiscRow" hidden><span>Online Off</span><span id="chkOnlineDiscVal">-₹0</span></div>
-                      <div class="chk-foot-line chk-line-save" id="chkDiscRow" hidden><span>Coupon</span><span id="chkDiscVal">-₹0</span></div>
-                      <div class="chk-foot-line"><span id="chkShipLabel">Shipping</span><span id="chkShipVal">FREE</span></div>
-                      <div class="chk-foot-total-row">
-                        <span>Total</span>
-                        <strong id="chkTotalVal">₹0</strong>
+              <!-- Full-Width Balanced Payment Mode Cards (v69 · Order Total docked cleanly above Place Order bar!) -->
+              <div class="chk-section chk-pay-full-section">
+                <span class="pdp-sec-label" data-i18n="chkPayment">PAYMENT MODE</span>
+                <div class="chk-pay-grid chk-pay-grid-v69" role="radiogroup" aria-label="Payment method">
+                  <label class="chk-pay-card is-selected" id="payCardUpi">
+                    <input type="radio" name="payMode" value="UPI" checked />
+                    <div class="chk-pay-info">
+                      <div class="chk-pay-head">
+                        <strong>UPI / Online</strong>
+                        <span id="payUpiBadge" class="chk-save-tag" hidden>Save ₹0</span>
                       </div>
+                      <small id="payUpiHint">Instant · ₹0 Extra</small>
                     </div>
-                  </div>
+                  </label>
+                  <label class="chk-pay-card" id="payCardCod">
+                    <input type="radio" name="payMode" value="COD" />
+                    <div class="chk-pay-info">
+                      <div class="chk-pay-head">
+                        <strong>Cash on Delivery</strong>
+                      </div>
+                      <small id="payCodHint">+₹40 COD extra</small>
+                    </div>
+                  </label>
                 </div>
                 <div id="payCodNotice" class="chk-cod-notice" hidden></div>
               </div>
@@ -1771,6 +1756,35 @@
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="13 6 19 12 13 18"></polyline>
               </svg>
+            </button>
+          </div>
+
+          <!-- V69 Upward-Expandable Bill Breakup Strip docked right above Place Order bar -->
+          <div id="chkFooterBillWrap" class="chk-foot-bill-wrap" hidden>
+            <div id="chkBillDrawer" class="chk-bill-drawer" aria-hidden="true">
+              <div class="chk-bill-drawer-inner">
+                <div id="cartChkSummary" class="cart-summary-lines cart-chk-summary">
+                  <div class="chk-foot-line"><span data-i18n="subtotal">Subtotal</span><span id="chkSubVal">₹0</span></div>
+                  <div class="chk-foot-line chk-line-save" id="chkOnlineDiscRow" hidden><span>Online Payment Off</span><span id="chkOnlineDiscVal">-₹0</span></div>
+                  <div class="chk-foot-line chk-line-save" id="chkDiscRow" hidden><span>Coupon Savings</span><span id="chkDiscVal">-₹0</span></div>
+                  <div class="chk-foot-line"><span id="chkShipLabel">Shipping</span><span id="chkShipVal">FREE</span></div>
+                  <div class="chk-foot-total-row">
+                    <span data-i18n="totalPayable">Total Payable</span>
+                    <strong id="chkTotalVal">₹0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="chkBillToggleBtn" class="chk-bill-strip-btn" aria-expanded="false" aria-controls="chkBillDrawer">
+              <span class="chk-bs-left">
+                <span class="chk-bs-lbl">Total</span>
+                <strong id="chkStripTotalVal" class="chk-bs-amt">₹0</strong>
+                <span id="chkStripSaveBadge" class="chk-bs-save" hidden></span>
+              </span>
+              <span class="chk-bs-right">
+                <span id="chkStripHint">Breakup</span>
+                <svg class="chk-bs-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+              </span>
             </button>
           </div>
 
@@ -1889,10 +1903,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=68"></script>
-  <script defer src="js/step1.js?v=68"></script>
-  <script defer src="js/customer-auth.js?v=68"></script>
+  <script defer src="js/sfx.js?v=69"></script>
+  <script defer src="js/step1.js?v=69"></script>
+  <script defer src="js/customer-auth.js?v=69"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=68"></script>
+  <script defer src="js/quill.js?v=69"></script>
 </body>
 </html>

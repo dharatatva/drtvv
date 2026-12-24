@@ -574,6 +574,7 @@
     cartActiveIdx: 0,
     cartChkItemsExpanded: false,
     cartUpsellOpen: false,
+    chkBillOpen: false,
     lastAddedCartKey: "",
     appliedCoupon: null,
     paymentMode: "UPI",
@@ -1503,10 +1504,11 @@
       dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
     }
     if (dom.userMenuAnchor && dom.userMenuInner) {
-      var uw = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (sw - 16));
+      var uw = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (sw - 12));
       dom.userMenuInner.style.width = uw + "px";
       dom.userMenuPanel.style.width = uw + "px";
-      dom.userMenuPanel.style.height = "auto";
+      dom.userMenuPanel.style.height = "";
+      syncFarmaanScrollMetrics();
     }
     if (dom.cartDrawerAnchor && dom.cartDrawerInner) {
       var cRect = dom.cartDrawerAnchor.getBoundingClientRect();
@@ -4473,13 +4475,48 @@
     }, 350));
   }
 
+  function syncFarmaanScrollMetrics() {
+    if (!dom.userMenuPanel || !dom.userMenuInner) return;
+    var bodyH = dom.userMenuInner.offsetHeight || dom.userMenuInner.scrollHeight || 320;
+    // 32px = 16px top overlap + 16px bottom overlap so rolls touch cleanly at exact center
+    var halfTravel = Math.max(36, Math.round((bodyH - 32) * 0.5));
+    dom.userMenuPanel.style.setProperty("--fm-half", halfTravel + "px");
+  }
+
+  function syncFarmaanKeyboardViewport() {
+    if (!dom.userMenuAnchor) return;
+    if (!state.userOpen || !window.visualViewport) {
+      dom.userMenuAnchor.classList.remove("is-kb-open");
+      dom.userMenuAnchor.style.height = "";
+      dom.userMenuAnchor.style.bottom = "";
+      return;
+    }
+    var vv = window.visualViewport;
+    var kbOpen = (window.innerHeight - vv.height) > 120;
+    dom.userMenuAnchor.classList.toggle("is-kb-open", kbOpen);
+    if (kbOpen) {
+      dom.userMenuAnchor.style.height = Math.max(260, Math.round(vv.height - 12)) + "px";
+      dom.userMenuAnchor.style.bottom = "auto";
+    } else {
+      dom.userMenuAnchor.style.height = "";
+      dom.userMenuAnchor.style.bottom = "";
+    }
+    syncFarmaanScrollMetrics();
+  }
+
   function ensureUserScrollAssetsLoaded() {
     if (userScrollAssetsLoaded) return;
     userScrollAssetsLoaded = true;
-    if (dom.userScrollTopImg) dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=68";
-    if (dom.userScrollBotImg) dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=68";
+    if (dom.userScrollTopImg) {
+      dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=69";
+    }
+    if (dom.userScrollBotImg) {
+      dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=69";
+    }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=68")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=69")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -4504,27 +4541,40 @@
     var fullW = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 12));
     dom.userMenuInner.style.width = fullW + "px";
     dom.userMenuPanel.style.width = fullW + "px";
-    dom.userMenuPanel.style.height = "auto";
+    dom.userMenuPanel.style.height = "";
 
-    dom.userMenuPanel.classList.remove("is-closing");
+    dom.userMenuPanel.classList.remove("is-closing", "is-open");
+    syncFarmaanScrollMetrics();
     void dom.userMenuPanel.offsetWidth;
 
     document.body.classList.add("is-user-open");
     dom.userMenuScrim.classList.add("is-open");
-    dom.userMenuPanel.classList.add("is-open");
     dom.userMenuPanel.setAttribute("aria-hidden", "false");
     dom.userToggleBtn.setAttribute("aria-expanded", "true");
+
+    requestAnimationFrame(function () {
+      if (!state.userOpen) return;
+      syncFarmaanScrollMetrics();
+      dom.userMenuPanel.classList.add("is-open");
+      syncFarmaanKeyboardViewport();
+    });
   }
 
   function closeUserMenu(fromScrim, immediate) {
     if (!state.userOpen && !state.userClosing) return;
-    if (fromScrim === true && performance.now() - userOpenedAt < 240) return;
+    // v69: Never close Farmaan scroll from accidental backdrop tap
+    if (fromScrim === true) return;
     if (window.DT_QUILL && typeof window.DT_QUILL.hide === "function") window.DT_QUILL.hide();
 
     clearListTimers(userCloseTimers);
     state.userOpen = false;
     dom.userToggleBtn.setAttribute("aria-expanded", "false");
     clearOverlayHashIfMatches("#account");
+    if (dom.userMenuAnchor) {
+      dom.userMenuAnchor.classList.remove("is-kb-open");
+      dom.userMenuAnchor.style.height = "";
+      dom.userMenuAnchor.style.bottom = "";
+    }
 
     if (immediate) {
       state.userClosing = false;
@@ -4536,6 +4586,7 @@
     }
 
     hapticClose();
+    syncFarmaanScrollMetrics();
     state.userClosing = true;
     dom.userMenuPanel.classList.add("is-closing");
     dom.userMenuPanel.classList.remove("is-open");
@@ -4546,7 +4597,7 @@
     userCloseTimers.push(setTimeout(function () {
       dom.userMenuPanel.classList.remove("is-closing");
       state.userClosing = false;
-    }, 350));
+    }, 360));
   }
 
   /* ==================== 7. FULL-SCREEN NATURE SHOWCASE CART + SMART COLLAPSE CHECKOUT (v62) ==================== */
@@ -4559,6 +4610,21 @@
     dom.cartNatureBgImg.src = "assets/images/cart-nature-stage.webp?v=67";
     if (dom.cartNatureBgImg.complete && dom.cartNatureBgImg.naturalWidth > 0) {
       if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
+    }
+  }
+
+  function setChkBillDrawerOpen(open) {
+    state.chkBillOpen = Boolean(open);
+    if (dom.chkBillDrawer) {
+      dom.chkBillDrawer.classList.toggle("is-open", state.chkBillOpen);
+      dom.chkBillDrawer.setAttribute("aria-hidden", String(!state.chkBillOpen));
+    }
+    if (dom.chkBillToggleBtn) {
+      dom.chkBillToggleBtn.setAttribute("aria-expanded", String(state.chkBillOpen));
+      dom.chkBillToggleBtn.classList.toggle("is-open", state.chkBillOpen);
+    }
+    if (dom.chkStripHint) {
+      dom.chkStripHint.textContent = state.chkBillOpen ? "Hide" : "Breakup";
     }
   }
 
@@ -4586,7 +4652,9 @@
     dom.cartBackToBagBtn.hidden = true;
 
     if (dom.cartBagSummary) dom.cartBagSummary.hidden = true;
-    if (dom.cartChkSummary) dom.cartChkSummary.hidden = !isChk;
+    if (dom.chkFooterBillWrap) dom.chkFooterBillWrap.hidden = !isChk;
+    if (dom.cartChkSummary) dom.cartChkSummary.hidden = false;
+    setChkBillDrawerOpen(false);
     if (dom.cartBagBtns) dom.cartBagBtns.hidden = !isBag;
     if (dom.cartChkBtns) dom.cartChkBtns.hidden = !isChk;
     if (dom.chkErrorMsg && !isChk) dom.chkErrorMsg.hidden = true;
@@ -4819,12 +4887,7 @@
     dom.chkErrorMsg.hidden = true;
     clearAllCheckoutFieldErrors();
 
-    // Optional Email/State stays collapsed unless user expands it
-    if (dom.chkOptionalWrap) dom.chkOptionalWrap.hidden = true;
-    if (dom.chkOptToggle) {
-      dom.chkOptToggle.setAttribute("aria-expanded", "false");
-      dom.chkOptToggle.textContent = "+ Email / State";
-    }
+    // v69: Email & State are always open by default (no hidden toggle)
 
     // Admin-controlled Coupon visibility (always starts collapsed as plain text!)
     if (dom.chkCouponSection) {
@@ -4866,6 +4929,18 @@
     dom.chkShipVal.textContent = pr.shipping <= 0 ? "FREE" : fmtPrice(pr.shipping);
     dom.chkTotalVal.textContent = fmtPrice(pr.total);
     if (dom.chkPlaceTotalVal) dom.chkPlaceTotalVal.textContent = fmtPrice(pr.total);
+    if (dom.chkStripTotalVal) dom.chkStripTotalVal.textContent = fmtPrice(pr.total);
+    if (dom.chkStripSaveBadge) {
+      if (pr.discount > 0) {
+        dom.chkStripSaveBadge.textContent = "Saved " + fmtPrice(pr.discount);
+        dom.chkStripSaveBadge.hidden = false;
+      } else if (pr.shipping <= 0) {
+        dom.chkStripSaveBadge.textContent = "FREE Ship";
+        dom.chkStripSaveBadge.hidden = false;
+      } else {
+        dom.chkStripSaveBadge.hidden = true;
+      }
+    }
     dom.payCardUpi.classList.toggle("is-selected", state.paymentMode === "UPI");
     dom.payCardCod.classList.toggle("is-selected", state.paymentMode === "COD");
   }
@@ -6479,7 +6554,7 @@
       "chkOptToggle", "chkOptionalWrap", "chkCouponSection", "chkCouponToggleBtn", "chkCouponToggleTxt", "chkCouponExpand", "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payUpiBadge", "payUpiHint", "payCardCod", "payCodHint", "payCodNotice",
       "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt", "chkPlaceTotalVal",
       "cartSuccessBody", "successOrderIdLine", "successSummaryBox", "successWaBtn", "successTrackBtn", "successContinueBtn",
-      "cartFooter", "cartBagSummary", "cartChkSummary", "cartBagBtns", "cartChkBtns", "cartChkBackBtn", "cartSubtotalVal", "cartCheckoutTotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
+      "cartFooter", "cartBagSummary", "cartChkSummary", "chkFooterBillWrap", "chkBillDrawer", "chkBillToggleBtn", "chkStripTotalVal", "chkStripSaveBadge", "chkStripHint", "cartBagBtns", "cartChkBtns", "cartChkBackBtn", "cartSubtotalVal", "cartCheckoutTotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetKicker", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
       "dtToast",
       "loaderOverlay", "loaderWash", "loaderPortalOuter", "loaderPortalInner", "skipBtn",
@@ -6550,7 +6625,13 @@
 
     dom.userToggleBtn.addEventListener("click", openUserMenu);
     dom.userCloseBtn.addEventListener("click", function () { closeUserMenu(false, false); });
-    dom.userMenuScrim.addEventListener("click", function () { closeUserMenu(true, false); });
+    dom.userMenuScrim.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      // v69: Cross (×) button only closes Farmaan Login modal
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncFarmaanKeyboardViewport, { passive: true });
+    }
 
     dom.headerLockup.addEventListener("click", function () {
       closeAllPopups();
@@ -6733,12 +6814,26 @@
       setCartStep("checkout");
     });
 
-    if (dom.chkOptToggle && dom.chkOptionalWrap) {
-      dom.chkOptToggle.addEventListener("click", function () {
-        var willShow = dom.chkOptionalWrap.hidden;
-        dom.chkOptionalWrap.hidden = !willShow;
-        dom.chkOptToggle.setAttribute("aria-expanded", String(willShow));
-        dom.chkOptToggle.textContent = willShow ? "− Hide optional" : "+ Email / State";
+    if (dom.chkBillToggleBtn) {
+      dom.chkBillToggleBtn.addEventListener("click", function () {
+        sfx("cartStep");
+        try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+        setChkBillDrawerOpen(!state.chkBillOpen);
+      });
+    }
+    if (dom.cartCheckoutBody && dom.cartScrollBody) {
+      dom.cartCheckoutBody.addEventListener("focusin", function (ev) {
+        var inp = ev.target;
+        if (!inp || !inp.matches || !inp.matches("input, textarea")) return;
+        setTimeout(function () {
+          if (state.cartStep !== "checkout" || !dom.cartScrollBody) return;
+          var scRect = dom.cartScrollBody.getBoundingClientRect();
+          var inRect = inp.getBoundingClientRect();
+          if (inRect.bottom > scRect.bottom - 20 || inRect.top < scRect.top + 14) {
+            var targetTop = dom.cartScrollBody.scrollTop + (inRect.top - scRect.top) - (scRect.height * 0.30);
+            dom.cartScrollBody.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+          }
+        }, 260);
       });
     }
     if (dom.chkCouponToggleBtn && dom.chkCouponExpand) {
@@ -6861,6 +6956,7 @@
       pushOverlayHistory: pushOverlayHistory,
       clearOverlayHashIfMatches: clearOverlayHashIfMatches,
       closeUserMenu: function () { closeUserMenu(false, false); },
+      syncFarmaanMetrics: syncFarmaanScrollMetrics,
       syncPincodeCodState: syncPincodeCodState,
       setCartStep: setCartStep,
       applyRewardVoucher: function (voucher) {

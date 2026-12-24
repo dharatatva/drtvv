@@ -549,6 +549,7 @@
     if ($("authAltRow")) $("authAltRow").hidden = Boolean(open);
     if ($("authEmailExpand")) $("authEmailExpand").hidden = !open;
     if ($("authEmailToggleBtn")) $("authEmailToggleBtn").setAttribute("aria-expanded", String(Boolean(open)));
+    if (bridge().syncFarmaanMetrics) requestAnimationFrame(bridge().syncFarmaanMetrics);
     if (open) {
       stopWaPoll();
       if ($("authWaVerifyBox")) $("authWaVerifyBox").hidden = true;
@@ -1812,6 +1813,7 @@
       renderAccountOrders();
       renderAccountAddresses();
     }
+    if (bridge().syncFarmaanMetrics) requestAnimationFrame(bridge().syncFarmaanMetrics);
   }
 
   /* ==================== 6. CHECKOUT SAVED-ADDRESS SLIDER & RETURNING-USER INLINE UNLOCK ==================== */

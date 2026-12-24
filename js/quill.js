@@ -1,9 +1,8 @@
 /**
- * Dharatatva v68 — Live Mor-Pankh (Peacock Feather Quill) & Brass Dawat Typing Engine
- * - Tracks exact caret (x, y) in real time for <input> & <textarea> (zero layout jank)
- * - Lightweight inline SVG Mor-Pankh nib floats at the typing tip, angled up-right so text & mobile keyboard stay 100% clear
- * - Alternating organic handwriting stroke tilt + tiny sepia ink shimmer + soft Web Audio quillScratch SFX
- * - Antique Brass Dawat (Inkpot) appears at the right edge of focused field; quill gently rests at dawat after 1.6s idle
+ * Dharatatva v69 — Calibrated Mor-Pankh (Peacock Feather Quill) & Brass Dawat Typing Engine
+ * - Respects data-no-quill="true" & OTP inputs so compact login mobile fields stay 100% unobstructed
+ * - Measures exact sub-pixel text width via unpadded inline span & places nib at +9px right offset (zero letter overlap!)
+ * - Sleeker 42x42 Mor-Pankh nib + soft idle fade-out after resting so it never lingers over typed text
  */
 (function () {
   "use strict";
@@ -13,7 +12,9 @@
   var quillEl = null;
   var dawatEl = null;
   var mirrorEl = null;
+  var mirrorTextEl = null;
   var idleTimer = null;
+  var fadeTimer = null;
   var rafId = null;
   var strokeFlip = false;
   var resting = false;
@@ -26,6 +27,7 @@
 
   function isEligibleInput(el) {
     if (!el || el.disabled || el.readOnly) return false;
+    if (el.getAttribute && el.getAttribute("data-no-quill") === "true") return false;
     if (el.classList && el.classList.contains("dt-otp-digit")) return false;
     var tag = (el.tagName || "").toUpperCase();
     if (tag === "TEXTAREA") return true;
@@ -37,9 +39,9 @@
   }
 
   function buildMorPankhSvg() {
-    // Nib tip is anchored at bottom-left (2, 54) in viewBox 0 0 56 56 so translate3d(x, y) lands the exact tip on the caret!
+    // Nib tip anchored cleanly at bottom-left (2, 54) in viewBox 0 0 56 56, rendered at sleek 42x42
     return (
-      '<svg class="dt-quill-svg" viewBox="0 0 56 56" width="54" height="54" aria-hidden="true">' +
+      '<svg class="dt-quill-svg" viewBox="0 0 56 56" width="42" height="42" aria-hidden="true">' +
         '<defs>' +
           '<linearGradient id="dtQShaft" x1="0%" y1="100%" x2="100%" y2="0%">' +
             '<stop offset="0%" stop-color="#3A220F"/>' +
@@ -64,8 +66,8 @@
             '<stop offset="100%" stop-color="#0B1D42"/>' +
           '</radialGradient>' +
         '</defs>' +
-        '<path d="M13 42 C16 26 26 11 47 4 C53 2 54 6 51 12 C45 26 32 37 16 43 Z" fill="url(#dtQPlume)" opacity="0.96"/>' +
-        '<path d="M18 35 L22 25 M23 30 L28 19 M29 25 L35 14 M36 21 L44 13 M24 36 L34 32 M31 31 L41 25" stroke="#8CE0BA" stroke-width="0.7" stroke-linecap="round" opacity="0.48"/>' +
+        '<path d="M13 42 C16 26 26 11 47 4 C53 2 54 6 51 12 C45 26 32 37 16 43 Z" fill="url(#dtQPlume)" opacity="0.95"/>' +
+        '<path d="M18 35 L22 25 M23 30 L28 19 M29 25 L35 14 M36 21 L44 13 M24 36 L34 32 M31 31 L41 25" stroke="#8CE0BA" stroke-width="0.7" stroke-linecap="round" opacity="0.46"/>' +
         '<ellipse cx="41.5" cy="13.5" rx="7.2" ry="5.0" transform="rotate(-38 41.5 13.5)" fill="url(#dtQEyeGold)"/>' +
         '<ellipse cx="41.8" cy="13.2" rx="4.6" ry="3.2" transform="rotate(-38 41.8 13.2)" fill="url(#dtQEyeBlue)"/>' +
         '<ellipse cx="41.2" cy="13.8" rx="2.1" ry="1.5" transform="rotate(-38 41.2 13.8)" fill="#0A1228"/>' +
@@ -73,14 +75,14 @@
         '<path d="M3.5 52.5 Q22 33 48 6.5" stroke="url(#dtQShaft)" stroke-width="2.1" stroke-linecap="round" fill="none"/>' +
         '<path d="M1.8 54.2 L7.2 46.6 L10.2 49.4 Z" fill="#C49244" stroke="#3D2410" stroke-width="0.7" stroke-linejoin="round"/>' +
         '<path d="M1.8 54.2 L5.8 50.2" stroke="#1E1007" stroke-width="1.1" stroke-linecap="round"/>' +
-        '<circle cx="2.0" cy="54.0" r="1.2" fill="#2A1408"/>' +
+        '<circle cx="2.0" cy="54.0" r="1.15" fill="#2A1408"/>' +
       '</svg>'
     );
   }
 
   function buildDawatSvg() {
     return (
-      '<svg class="dt-dawat-svg" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">' +
+      '<svg class="dt-dawat-svg" viewBox="0 0 28 28" width="19" height="19" aria-hidden="true">' +
         '<defs>' +
           '<linearGradient id="dtDBrass" x1="0%" y1="0%" x2="100%" y2="100%">' +
             '<stop offset="0%" stop-color="#F2D48E"/>' +
@@ -119,11 +121,19 @@
       mirrorEl.setAttribute("aria-hidden", "true");
       document.body.appendChild(mirrorEl);
     }
+    if (!mirrorTextEl) {
+      mirrorTextEl = document.createElement("span");
+      mirrorTextEl.className = "dt-quill-mirror";
+      mirrorTextEl.setAttribute("aria-hidden", "true");
+      mirrorTextEl.style.padding = "0";
+      mirrorTextEl.style.whiteSpace = "pre";
+      document.body.appendChild(mirrorTextEl);
+    }
   }
 
   function measureCaretCoords(el) {
     var rect = el.getBoundingClientRect();
-    if (!rect || rect.width < 12 || rect.height < 12) return null;
+    if (!rect || rect.width < 16 || rect.height < 12) return null;
 
     var cs = window.getComputedStyle(el);
     var isTextarea = el.tagName === "TEXTAREA";
@@ -142,20 +152,19 @@
     var bdrT = parseFloat(cs.borderTopWidth) || 0;
     var fontSize = parseFloat(cs.fontSize) || 14;
 
-    mirrorEl.style.fontFamily = cs.fontFamily;
-    mirrorEl.style.fontSize = cs.fontSize;
-    mirrorEl.style.fontWeight = cs.fontWeight;
-    mirrorEl.style.fontStyle = cs.fontStyle;
-    mirrorEl.style.letterSpacing = cs.letterSpacing;
-    mirrorEl.style.textTransform = cs.textTransform;
-    mirrorEl.style.lineHeight = cs.lineHeight;
-    mirrorEl.style.paddingLeft = cs.paddingLeft;
-    mirrorEl.style.paddingRight = cs.paddingRight;
-    mirrorEl.style.paddingTop = cs.paddingTop;
-    mirrorEl.style.paddingBottom = cs.paddingBottom;
-
     var cx, cy;
     if (isTextarea) {
+      mirrorEl.style.fontFamily = cs.fontFamily;
+      mirrorEl.style.fontSize = cs.fontSize;
+      mirrorEl.style.fontWeight = cs.fontWeight;
+      mirrorEl.style.fontStyle = cs.fontStyle;
+      mirrorEl.style.letterSpacing = cs.letterSpacing;
+      mirrorEl.style.textTransform = cs.textTransform;
+      mirrorEl.style.lineHeight = cs.lineHeight;
+      mirrorEl.style.paddingLeft = cs.paddingLeft;
+      mirrorEl.style.paddingRight = cs.paddingRight;
+      mirrorEl.style.paddingTop = cs.paddingTop;
+      mirrorEl.style.paddingBottom = cs.paddingBottom;
       mirrorEl.style.width = el.clientWidth + "px";
       mirrorEl.style.whiteSpace = "pre-wrap";
       mirrorEl.style.wordWrap = "break-word";
@@ -164,35 +173,39 @@
       marker.textContent = "\u200b";
       mirrorEl.appendChild(marker);
 
-      cx = rect.left + bdrL + marker.offsetLeft - el.scrollLeft;
-      cy = rect.top + bdrT + marker.offsetTop - el.scrollTop + fontSize * 0.92;
+      cx = rect.left + bdrL + marker.offsetLeft - el.scrollLeft + 9;
+      cy = rect.top + bdrT + marker.offsetTop - el.scrollTop + fontSize * 0.85;
     } else {
-      mirrorEl.style.width = "auto";
-      mirrorEl.style.whiteSpace = "pre";
-      mirrorEl.style.wordWrap = "normal";
-      mirrorEl.textContent = textBefore;
-      var textW = mirrorEl.scrollWidth - padL - padR;
+      mirrorTextEl.style.fontFamily = cs.fontFamily;
+      mirrorTextEl.style.fontSize = cs.fontSize;
+      mirrorTextEl.style.fontWeight = cs.fontWeight;
+      mirrorTextEl.style.fontStyle = cs.fontStyle;
+      mirrorTextEl.style.letterSpacing = cs.letterSpacing;
+      mirrorTextEl.style.textTransform = cs.textTransform;
+      mirrorTextEl.textContent = textBefore;
+      var textW = mirrorTextEl.getBoundingClientRect().width;
 
       var align = cs.textAlign || "left";
       var baseOffset = padL;
       if (align === "center") {
         baseOffset = Math.max(padL, (el.clientWidth - textW) * 0.5);
       }
-      cx = rect.left + bdrL + baseOffset + Math.max(0, textW) - el.scrollLeft;
-      cy = rect.top + rect.height * 0.5 + fontSize * 0.34;
+      // Exact +9px right offset so nib NEVER touches or covers the typed characters!
+      cx = rect.left + bdrL + baseOffset + Math.max(0, textW) - el.scrollLeft + 9;
+      cy = rect.top + rect.height * 0.5 + fontSize * 0.24;
     }
 
-    var minX = rect.left + padL + 4;
-    var maxX = rect.right - Math.max(padR, 26);
-    var minY = rect.top + 10;
-    var maxY = rect.bottom - 4;
+    var minX = rect.left + padL + 8;
+    var maxX = rect.right - Math.max(padR, 22);
+    var minY = rect.top + 8;
+    var maxY = rect.bottom - 3;
     cx = Math.max(minX, Math.min(maxX, cx));
     cy = Math.max(minY, Math.min(maxY, cy));
 
     return {
       x: cx,
       y: cy,
-      dawatX: rect.right - 13,
+      dawatX: rect.right - 10,
       dawatY: rect.top + rect.height * 0.5
     };
   }
@@ -200,17 +213,17 @@
   function spawnInkDrop(x, y) {
     if (reducedMotion) return;
     var now = performance.now();
-    if (now - lastSparkTs < 55) return;
+    if (now - lastSparkTs < 65) return;
     lastSparkTs = now;
 
     var dot = document.createElement("span");
     dot.className = "dt-ink-drop";
-    dot.style.left = x.toFixed(1) + "px";
+    dot.style.left = (x - 4).toFixed(1) + "px";
     dot.style.top = y.toFixed(1) + "px";
     document.body.appendChild(dot);
     setTimeout(function () {
       if (dot.parentNode) dot.parentNode.removeChild(dot);
-    }, 380);
+    }, 360);
   }
 
   function positionQuill(triggerStroke) {
@@ -253,18 +266,23 @@
     });
   }
 
-  function resetIdleRest() {
+  function resetIdleTimers() {
     clearTimeout(idleTimer);
+    clearTimeout(fadeTimer);
     resting = false;
     idleTimer = setTimeout(function () {
       if (!activeEl) return;
       resting = true;
       schedulePosition(false);
-    }, 1650);
+    }, 700);
+    fadeTimer = setTimeout(function () {
+      if (quillEl) quillEl.classList.remove("is-visible");
+    }, 1550);
   }
 
   function hideQuill() {
     clearTimeout(idleTimer);
+    clearTimeout(fadeTimer);
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     activeEl = null;
     resting = false;
@@ -282,10 +300,14 @@
         return;
       }
       activeEl = target;
-      resting = false;
-      resetIdleRest();
+      resting = true;
       schedulePosition(false);
-      setTimeout(function () { if (activeEl === target) schedulePosition(false); }, 180);
+      clearTimeout(idleTimer);
+      clearTimeout(fadeTimer);
+      // On pure focus (before typing), park gently at dawat & keep text 100% clear
+      fadeTimer = setTimeout(function () {
+        if (quillEl && resting) quillEl.classList.remove("is-visible");
+      }, 1100);
     }, true);
 
     document.addEventListener("focusout", function (ev) {
@@ -300,35 +322,28 @@
 
     document.addEventListener("input", function (ev) {
       if (ev.target !== activeEl) return;
-      resetIdleRest();
+      resetIdleTimers();
       schedulePosition(true);
     }, true);
 
     document.addEventListener("keyup", function (ev) {
       if (ev.target !== activeEl) return;
       if (ev.key === "ArrowLeft" || ev.key === "ArrowRight" || ev.key === "Home" || ev.key === "End") {
-        resetIdleRest();
-        schedulePosition(false);
-      }
-    }, true);
-
-    document.addEventListener("click", function (ev) {
-      if (ev.target === activeEl) {
-        resetIdleRest();
+        resetIdleTimers();
         schedulePosition(false);
       }
     }, true);
 
     document.addEventListener("scroll", function () {
-      if (activeEl) schedulePosition(false);
+      if (activeEl && quillEl && quillEl.classList.contains("is-visible")) schedulePosition(false);
     }, true);
 
     window.addEventListener("resize", function () {
-      if (activeEl) schedulePosition(false);
+      if (activeEl && quillEl && quillEl.classList.contains("is-visible")) schedulePosition(false);
     }, { passive: true });
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", function () {
-        if (activeEl) schedulePosition(false);
+        if (activeEl && quillEl && quillEl.classList.contains("is-visible")) schedulePosition(false);
       }, { passive: true });
     }
   }
