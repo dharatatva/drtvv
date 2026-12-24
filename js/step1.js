@@ -4509,14 +4509,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=71";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=72";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=71";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=72";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=71")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=72")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -4594,10 +4594,11 @@
     dom.userMenuPanel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("is-user-open");
 
+    var isMemberSheet = dom.userMenuPanel && dom.userMenuPanel.classList.contains("is-member-app");
     userCloseTimers.push(setTimeout(function () {
       dom.userMenuPanel.classList.remove("is-closing");
       state.userClosing = false;
-    }, 660));
+    }, isMemberSheet ? 380 : 660));
   }
 
   /* ==================== 7. FULL-SCREEN NATURE SHOWCASE CART + SMART COLLAPSE CHECKOUT (v62) ==================== */
@@ -4641,7 +4642,6 @@
     dom.cartBackToBagBtn.hidden = true;
 
     if (dom.cartBagSummary) dom.cartBagSummary.hidden = true;
-    if (dom.chkFooterBillWrap) dom.chkFooterBillWrap.hidden = !isChk;
     if (dom.cartChkSummary) dom.cartChkSummary.hidden = false;
     setChkBillDrawerOpen(false);
     if (dom.cartBagBtns) dom.cartBagBtns.hidden = !isBag;
@@ -4657,15 +4657,31 @@
       if (prevStep === "checkout" && dom.cartCheckoutBody && !dom.cartCheckoutBody.hidden) {
         dom.cartCheckoutBody.classList.remove("is-slide-in");
         dom.cartCheckoutBody.classList.add("is-slide-out");
+        if (dom.chkFooterBillWrap && !dom.chkFooterBillWrap.hidden) {
+          dom.chkFooterBillWrap.classList.remove("is-slide-in");
+          dom.chkFooterBillWrap.classList.add("is-slide-out");
+        }
         cartCheckoutExitTimer = setTimeout(function () {
-          if (state.cartStep === "bag" && dom.cartCheckoutBody) {
-            dom.cartCheckoutBody.hidden = true;
-            dom.cartCheckoutBody.classList.remove("is-slide-out");
+          if (state.cartStep === "bag") {
+            if (dom.cartCheckoutBody) {
+              dom.cartCheckoutBody.hidden = true;
+              dom.cartCheckoutBody.classList.remove("is-slide-out");
+            }
+            if (dom.chkFooterBillWrap) {
+              dom.chkFooterBillWrap.hidden = true;
+              dom.chkFooterBillWrap.classList.remove("is-slide-out");
+            }
           }
         }, 260);
-      } else if (dom.cartCheckoutBody) {
-        dom.cartCheckoutBody.hidden = true;
-        dom.cartCheckoutBody.classList.remove("is-slide-in", "is-slide-out");
+      } else {
+        if (dom.cartCheckoutBody) {
+          dom.cartCheckoutBody.hidden = true;
+          dom.cartCheckoutBody.classList.remove("is-slide-in", "is-slide-out");
+        }
+        if (dom.chkFooterBillWrap) {
+          dom.chkFooterBillWrap.hidden = true;
+          dom.chkFooterBillWrap.classList.remove("is-slide-in", "is-slide-out");
+        }
       }
 
       renderCartDrawer();
@@ -4681,9 +4697,16 @@
       if (dom.cartCheckoutBody) {
         dom.cartCheckoutBody.hidden = false;
         dom.cartCheckoutBody.classList.remove("is-slide-out", "is-slide-in");
-        void dom.cartCheckoutBody.offsetWidth;
-        dom.cartCheckoutBody.classList.add("is-slide-in");
       }
+      if (dom.chkFooterBillWrap) {
+        dom.chkFooterBillWrap.hidden = false;
+        dom.chkFooterBillWrap.classList.remove("is-slide-out", "is-slide-in");
+      }
+      // Single synchronous reflow so customer info AND price bill slide from right in exact unison
+      if (dom.cartCheckoutBody) void dom.cartCheckoutBody.offsetWidth;
+      if (dom.chkFooterBillWrap) void dom.chkFooterBillWrap.offsetWidth;
+      if (dom.cartCheckoutBody) dom.cartCheckoutBody.classList.add("is-slide-in");
+      if (dom.chkFooterBillWrap) dom.chkFooterBillWrap.classList.add("is-slide-in");
 
       renderCartDrawer();
       prefillCheckoutForm();
@@ -4693,6 +4716,10 @@
       if (dom.cartCheckoutBody) {
         dom.cartCheckoutBody.hidden = true;
         dom.cartCheckoutBody.classList.remove("is-slide-in", "is-slide-out");
+      }
+      if (dom.chkFooterBillWrap) {
+        dom.chkFooterBillWrap.hidden = true;
+        dom.chkFooterBillWrap.classList.remove("is-slide-in", "is-slide-out");
       }
       dom.cartDrawerKicker.textContent = t("confirmedKicker");
       dom.cartSuccessBody.scrollTop = 0;

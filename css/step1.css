@@ -17210,5 +17210,354 @@ html, body {
   border: 1.2px solid #F7EEDB !important;
 }
 
+
+/* ==========================================================================
+   V72 COMPLETE POLISH:
+   1. PDP Bottom Tabs: Gently Increased Balanced Spacing (DETAILS · INGREDIENTS · REVIEWS · FAQ)
+   2. Checkout Synced Right-Slide: Customer Info Card + Price Bill Card Slide Together in 1:1 Unison
+   3. Checkout Product Card Balance: Less Shrunken / Less Pushed Up — Eliminates Awkward Middle Gap
+   4. Product Card Seamless Edges: Removes Top White Specular Line & Top Cutout Clipping (100% Flawless)
+   5. Logged-In User Sanctuary: Expands From Center Into Clean Normal Theme-Matched Sheet (Parchment Scroll Reserved For Guest Login Only!)
+   6. Voucher Code Readability Fix: High-Contrast Forest Ink on Sage Tint
+   ========================================================================== */
+
+/* ---- 1. PDP BOTTOM TABS: GENTLE BALANCED BREATHING SPACE ---- */
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  justify-content: flex-start !important;
+  gap: 10.5px !important;
+  padding-right: 2px !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  padding: 0 9.5px !important;
+  flex-shrink: 0;
+}
+@media (max-width: 390px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 8.5px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 8px !important;
+  }
+}
+@media (max-width: 355px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 6px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 6px !important;
+  }
+}
+
+/* ---- 2. SYNCED RIGHT-SLIDE FOR BOTTOM PRICING BILL CARD (MATCHES CUSTOMER INFO CARD 1:1!) ---- */
+.cart-drawer-panel.is-nature-bag .cart-sheet-footer {
+  overflow-x: hidden;
+}
+.chk-foot-bill-wrap {
+  will-change: transform, opacity;
+  animation: none;
+}
+.chk-foot-bill-wrap.is-slide-in {
+  animation: dtChkSlideInRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.chk-foot-bill-wrap.is-slide-out {
+  transform: translate3d(104%, 0, 0);
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.55, 0, 0.22, 1), opacity 0.20s ease;
+  pointer-events: none;
+}
+
+/* ---- 3. PRODUCT CARD: 100% SEAMLESS TOP/BOTTOM/LEFT/RIGHT EDGES (ZERO TOP LINING OR CLIPPING!) ---- */
+.cart-showcase-track {
+  padding: 48px 8.5% 46px 8.5%;
+}
+.cart-royal-glass {
+  border: 1px solid rgba(255, 254, 248, 0.16) !important;
+  box-shadow:
+    0 18px 34px -16px rgba(8, 22, 13, 0.40),
+    0 6px 14px -8px rgba(8, 22, 13, 0.24) !important;
+}
+.cart-royal-cutout-img {
+  border: none !important;
+  filter: none !important;
+  box-shadow:
+    -8px 14px 24px -6px rgba(7, 20, 11, 0.42),
+    0 2px 10px -2px rgba(7, 20, 11, 0.16) !important;
+}
+
+/* ---- 4. CHECKOUT PRODUCT CARD: LESS PUSHED UP & FULLER PROPORTION (NO AWKWARD MIDDLE GAP!) ---- */
+.cart-drawer-panel.is-checkout-open .cart-scroll-body {
+  gap: 8px !important;
+  padding-bottom: 8px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-nature-stage {
+  padding-top: 10px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-showcase-track {
+  padding: 32px 8.5% 24px 8.5% !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-card {
+  min-height: 204px !important;
+  padding: 15px 17px 14px 17px !important;
+  gap: 10px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-zone {
+  min-height: 104px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-left {
+  width: 54% !important;
+  max-width: 54% !important;
+  padding-top: 5px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-cat-pill {
+  font-size: 9px !important;
+  padding: 3.5px 9px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-title {
+  margin-top: 8px !important;
+  font-size: 17.5px !important;
+  line-height: 1.18 !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-weight-wrap {
+  margin-top: 9px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-size-pill {
+  padding: 3px 9px !important;
+  font-size: 9.5px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+  top: -22px !important;
+  right: -12px !important;
+  bottom: 54px !important;
+  width: 45% !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-img {
+  border-radius: 16px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-sale {
+  font-size: 21px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-qty-stepper {
+  height: 32px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-stage-thumbs {
+  margin-top: -12px !important;
+  padding: 5px 16px 4px 16px !important;
+  min-height: 36px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-checkout-inline {
+  margin: 10px 12px 6px 12px !important;
+}
+
+@media (max-height: 760px) {
+  .cart-drawer-panel.is-checkout-open .cart-nature-stage {
+    padding-top: 4px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .cart-showcase-track {
+    padding: 26px 8.5% 20px 8.5% !important;
+  }
+  .cart-drawer-panel.is-checkout-open .cart-royal-card {
+    min-height: 170px !important;
+    padding: 12px 15px 11px 15px !important;
+    gap: 8px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .crc-upper-zone {
+    min-height: 84px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+    top: -18px !important;
+    bottom: 48px !important;
+    width: 42% !important;
+  }
+}
+
+/* ---- 5. LOGGED-IN USER SANCTUARY: CLEAN NORMAL THEME-MATCHED SHEET (PARCHMENT SCROLL FOR LOGIN ONLY!) ---- */
+.user-menu-panel.is-farmaan-scroll.is-member-app {
+  filter: none !important;
+  border-radius: 22px !important;
+  overflow: hidden !important;
+  background-color: var(--day-paper, #F4EFE6) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255, 254, 251, 0.56) 0%, rgba(var(--day-rgb, 234, 227, 213), 0.24) 100%),
+    var(--paper-grain),
+    var(--paper-mottle) !important;
+  border: 1px solid rgba(45, 64, 48, 0.14) !important;
+  box-shadow:
+    0 24px 52px -18px rgba(14, 24, 17, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  transform-origin: center center !important;
+  transform: translate3d(0, 0, 0) scale(0.95) !important;
+  clip-path: inset(0 12% 0 12% round 26px);
+  -webkit-clip-path: inset(0 12% 0 12% round 26px);
+  opacity: 0;
+  transition:
+    clip-path 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-clip-path 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease,
+    visibility 0s linear 0.38s !important;
+  --ink-scroll: #1A241C;
+  --ink-scroll-soft: #4B584E;
+  --ink-scroll-muted: #6C786E;
+  --ink-forest: #195A36;
+  --fm-card-bg: rgba(255, 254, 251, 0.88);
+  --fm-card-bg-strong: rgba(255, 255, 253, 0.95);
+  --fm-card-border: rgba(45, 64, 48, 0.11);
+  --fm-card-shadow: 0 8px 20px -14px rgba(18, 32, 22, 0.20), inset 0 1px 0 #FFFFFF;
+  --emboss: none;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app.is-open {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  clip-path: inset(0 0 0 0 round 22px);
+  -webkit-clip-path: inset(0 0 0 0 round 22px);
+  opacity: 1;
+  transition:
+    clip-path 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-clip-path 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    visibility 0s linear 0s !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app.is-closing {
+  transform: translate3d(0, 0, 0) scale(0.95) !important;
+  clip-path: inset(0 10% 0 10% round 26px);
+  -webkit-clip-path: inset(0 10% 0 10% round 26px);
+  opacity: 0;
+  transition:
+    clip-path 0.34s cubic-bezier(0.36, 0, 0.22, 1),
+    -webkit-clip-path 0.34s cubic-bezier(0.36, 0, 0.22, 1),
+    transform 0.34s cubic-bezier(0.36, 0, 0.22, 1),
+    opacity 0.24s ease 0.06s,
+    visibility 0s linear 0.36s !important;
+}
+
+/* Hide Antique Wooden Scroll Rollers Once Logged In */
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-roll-top,
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-roll-bot {
+  display: none !important;
+}
+
+/* Replace Heavy Brown Parchment Body With Serene Theme Surface */
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
+  height: 100% !important;
+  padding: 16px 16px 14px 16px !important;
+  background-image: none !important;
+  background-color: transparent !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  text-shadow: none !important;
+  color: #1A241C !important;
+}
+
+/* Clean Theme Header Bar */
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-header {
+  padding: 0 0 11px 0 !important;
+  border-bottom: 1px solid rgba(45, 64, 48, 0.11) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-top-name {
+  color: #162119 !important;
+  text-shadow: none !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .corner-menu-kicker {
+  color: #556358 !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .morph-close-btn {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(45, 64, 48, 0.14) !important;
+  color: #1B261E !important;
+  box-shadow: 0 4px 10px -6px rgba(18, 30, 22, 0.20) !important;
+}
+
+/* Clean Theme Cards Across DATA, ORDERS & PROFILE */
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-sec-kicker {
+  color: #4D5E51 !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-sec-sub {
+  color: #6B796E !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-credit-ledger,
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-active-banner,
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-upcoming-refills,
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-refill-stack,
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-purchased-drawer,
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-ord-card,
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-addr-card,
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-prof-edit-card {
+  background: rgba(255, 254, 251, 0.88) !important;
+  border: 1px solid rgba(45, 64, 48, 0.11) !important;
+  box-shadow: 0 8px 20px -14px rgba(18, 32, 22, 0.18), inset 0 1px 0 #FFFFFF !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-refill-row,
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-ord-item-row {
+  background: rgba(var(--day-rgb, 234, 227, 213), 0.34) !important;
+  border: 1px solid rgba(45, 64, 48, 0.08) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-refill-thumb,
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-ord-item-row img {
+  border-color: rgba(45, 64, 48, 0.14) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-ord-search-bar {
+  background: rgba(255, 254, 251, 0.88) !important;
+  border: 1px solid rgba(45, 64, 48, 0.13) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-cat-chip {
+  background: rgba(255, 254, 251, 0.78) !important;
+  border: 1px solid rgba(45, 64, 48, 0.13) !important;
+  color: #36453A !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-cat-chip.is-active {
+  background: #1B4E31 !important;
+  border-color: #1B4E31 !important;
+  color: #FFFDF8 !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-ord-awb {
+  background: rgba(var(--day-rgb, 234, 227, 213), 0.42) !important;
+  color: #2A382E !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-wardrobe-grid {
+  background: rgba(255, 254, 251, 0.82) !important;
+  border: 1px solid rgba(45, 64, 48, 0.12) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-w-cell:not(:last-child) {
+  border-right-color: rgba(45, 64, 48, 0.10) !important;
+}
+
+/* Fix Pale Invisible Voucher Code ("PRANACE7825") -> Crisp Readable Forest Ink */
+.user-menu-panel.is-farmaan-scroll .acc-voucher-pill {
+  background: rgba(25, 90, 54, 0.08) !important;
+  border: 1px dashed rgba(25, 90, 54, 0.36) !important;
+  color: #263A2D !important;
+}
+.user-menu-panel.is-farmaan-scroll .acc-voucher-pill strong {
+  color: #144D2D !important;
+  font-weight: 800 !important;
+}
+
+/* Clean Theme-Matched Floating Bottom Nav for Member Sanctuary */
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-slide-nav {
+  background: rgba(45, 64, 48, 0.09) !important;
+  border: 1px solid rgba(45, 64, 48, 0.13) !important;
+  box-shadow: 0 8px 20px -14px rgba(16, 28, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-snav-btn {
+  color: #4A5A4E !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-snav-btn.is-active {
+  background: #FFFFFF !important;
+  color: #164C2E !important;
+  box-shadow: 0 5px 14px -8px rgba(18, 36, 24, 0.28), inset 0 1px 0 #FFFFFF !important;
+}
+
+/* Clean Profile Avatar & Unlock Logout Accent on Normal Theme */
+.user-menu-panel.is-farmaan-scroll.is-member-app .acc-prof-big-avatar {
+  border-color: rgba(25, 90, 54, 0.28) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-prof-bottom {
+  border-top-color: rgba(45, 64, 48, 0.12) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .fm-logout-ring {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(154, 43, 27, 0.34);
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
