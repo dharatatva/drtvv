@@ -453,7 +453,9 @@
     pages_json: "",
     paper_theme_mode: "auto",
     google_client_id: "",
-    whatsapp_auth_number: ""
+    whatsapp_auth_number: "",
+    loyalty_spend_unit: 100,
+    loyalty_pts_per_unit: 1
   };
 
   var LIVE_COUPONS = [
@@ -550,6 +552,8 @@
     if (s.show_coupon_on_checkout !== undefined) STORE_SETTINGS.show_coupon_on_checkout = parseBoolSetting(s.show_coupon_on_checkout, true);
     if (s.free_shipping_min !== undefined) STORE_SETTINGS.free_shipping_min = Math.max(0, Number(s.free_shipping_min) || 0);
     if (s.shipping_fee !== undefined) STORE_SETTINGS.shipping_fee = Math.max(0, Number(s.shipping_fee) || 0);
+    if (s.loyalty_spend_unit !== undefined) STORE_SETTINGS.loyalty_spend_unit = Math.max(10, Number(s.loyalty_spend_unit) || 100);
+    if (s.loyalty_pts_per_unit !== undefined) STORE_SETTINGS.loyalty_pts_per_unit = Math.max(0, Number(s.loyalty_pts_per_unit) || 0);
     if (s.ambient_audio_url !== undefined) STORE_SETTINGS.ambient_audio_url = String(s.ambient_audio_url || "").trim();
     if (s.sanctum_hours) STORE_SETTINGS.sanctum_hours = String(s.sanctum_hours);
     if (s.care_email) STORE_SETTINGS.care_email = String(s.care_email);
@@ -1299,8 +1303,7 @@
       if (window.DT_PHASE2 && window.DT_PHASE2.isPassportOpen()) {
         window.DT_PHASE2.closeBatchPassport();
       } else if (state.cartOpen) {
-        if (state.cartStep === "checkout") setCartStep("bag");
-        else closeCartDrawer(false, false);
+        closeCartDrawer(false, false);
       } else if (state.infoOpen) {
         closeInfoSheet();
       } else if (state.menuOpen) {
@@ -4509,14 +4512,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=72";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=73";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=72";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=73";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=72")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=73")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -4636,7 +4639,7 @@
     dom.cartScrollBody.hidden = isSuc;
     if (dom.cartNatureStage) dom.cartNatureStage.hidden = !keepNatureStage;
     if (dom.cartChkCompactWrap) dom.cartChkCompactWrap.hidden = true;
-    if (dom.cartBagExtras) dom.cartBagExtras.hidden = !isBag;
+    if (dom.cartBagExtras) dom.cartBagExtras.hidden = !(keepNatureStage && state.cart.length);
     dom.cartSuccessBody.hidden = !isSuc;
     dom.cartFooter.hidden = isSuc || !state.cart.length;
     dom.cartBackToBagBtn.hidden = true;
@@ -4688,10 +4691,11 @@
       dom.cartScrollBody.scrollTop = 0;
     } else if (isChk) {
       state.cartChkItemsExpanded = false;
-      state.cartUpsellOpen = false;
+      if (prevStep !== "checkout") state.cartUpsellOpen = false;
+      renderCartUpsell();
       syncCartUpsellUI();
       if (dom.cartItemsList) dom.cartItemsList.hidden = true;
-      dom.cartDrawerKicker.textContent = t("checkoutKicker");
+      dom.cartDrawerKicker.textContent = "PLACE ORDER";
       ensureCartNatureBgLoaded();
 
       if (dom.cartCheckoutBody) {
@@ -4740,7 +4744,7 @@
     pushOverlayHistory("cart", "#cart");
     state.cartUpsellOpen = false;
     ensureCartNatureBgLoaded();
-    setCartStep("bag");
+    setCartStep(state.cart.length ? "checkout" : "bag");
     if (silentHaptic !== true) {
       try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
     }
@@ -5324,6 +5328,10 @@
         '<button type="button" class="related-add-mini" aria-label="Add ' + esc(p.name) + '">+</button>';
       card.querySelector(".related-add-mini").addEventListener("click", function (ev) {
         addToCart(p, null, null, 1, { openDrawer: false, sourceEl: ev.currentTarget });
+        if (state.cartOpen && state.cartStep === "checkout") {
+          renderCartUpsell();
+          updateCheckoutTotals();
+        }
       });
       dom.cartUpsellStrip.appendChild(card);
     });
@@ -6884,7 +6892,7 @@
     });
     dom.checkoutForm.addEventListener("submit", handleCheckoutSubmit);
     if (dom.cartChkBackBtn) {
-      dom.cartChkBackBtn.addEventListener("click", function () { setCartStep("bag"); });
+      dom.cartChkBackBtn.addEventListener("click", function () { closeCartDrawer(false, false); });
     }
     if (dom.chkPlaceOrderBtn) {
       dom.chkPlaceOrderBtn.addEventListener("click", function () { handleCheckoutSubmit(); });

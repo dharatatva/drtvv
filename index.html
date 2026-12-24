@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=72" />
+  <link rel="stylesheet" href="css/step1.css?v=73" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -489,7 +489,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v72 · NORMAL THEME SANCTUARY · SYNCED CHECKOUT SLIDE · SEAMLESS PRODUCT CARD · PDP TAB BALANCE) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v73 · DIRECT PLACE ORDER · MORPHING GLASS SANCTUARY · CLICKABLE ORDER STAGES · ADMIN PRANA RULES) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -505,7 +505,14 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
             </span>
             <div class="farmaan-top-copy">
-              <strong id="userTopName" class="farmaan-top-name">Namasté, Guest</strong>
+              <div class="farmaan-top-name-row">
+                <strong id="userTopName" class="farmaan-top-name">Namasté, Guest</strong>
+                <button type="button" id="userTopPtsBtn" class="user-top-pts-chip" hidden aria-label="View Prana Points in Profile">
+                  <span aria-hidden="true">✦</span>
+                  <strong id="userTopPtsVal">0</strong>
+                  <span>Pts</span>
+                </button>
+              </div>
               <span id="userTopKicker" class="corner-menu-kicker" data-i18n="accountKicker">YOUR ACCOUNT</span>
             </div>
           </div>
@@ -642,7 +649,7 @@
           <div id="authMemberView" class="auth-member-view" hidden>
             <div id="accAppScroll" class="acc-tabs-scroll">
 
-              <!-- TAB 1: V70 ROYAL MANUSCRIPT LEDGER (One-Liner Credit · Live Order Stage · Upcoming Refills · Bottom 4-Col Wardrobe) -->
+              <!-- TAB 1: V73 CLEAN DATA (Recent Order Stage + Refill Alerts & Upcoming Refills · Zero Points Card · Zero Wardrobe!) -->
               <div id="accPanelHome" class="acc-tab-panel fm-data-ledger">
                 <div class="acc-dash-greet-row" hidden>
                   <div class="acc-dash-greet-copy">
@@ -652,61 +659,18 @@
                   <button type="button" id="accHeaderSupportBtn" class="acc-hdr-wa-btn" aria-label="WhatsApp Care"></button>
                 </div>
 
-                <!-- 1. ONE-LINER PRANA CREDIT LEDGER (No bulky graph, no pills — written directly on parchment!) -->
-                <div class="fm-credit-ledger">
-                  <div class="fm-credit-line">
-                    <div class="fm-credit-left">
-                      <span class="fm-credit-star" aria-hidden="true">✦</span>
-                      <strong id="accLoyaltyPts">5</strong>
-                      <span class="fm-credit-unit">Prana Pts</span>
-                      <span class="fm-credit-dot" aria-hidden="true">·</span>
-                      <em id="accLoyaltyTier" class="fm-credit-tier">Earth Seeker</em>
-                    </div>
-                    <div class="fm-credit-right">
-                      <button type="button" id="accClaimRewardBtn" class="fm-ink-link is-forest"><span>Claim ₹25 →</span></button>
-                      <button type="button" id="accHowEarnBtn" class="fm-ink-link is-muted">Rules</button>
-                    </div>
-                  </div>
-                  <small id="accLoyaltyHint" class="fm-credit-sub" hidden></small>
-                  <div id="accLoyaltyVoucherRow" class="acc-loy-voucher-row" hidden></div>
-                  <div id="accEarnGuide" class="acc-earn-guide is-glass-guide" hidden>
-                    <div><span>Every ₹100 Order</span><strong>+1 Pt (₹1)</strong></div>
-                    <div><span>Sanctuary Welcome</span><strong>+5 Pts</strong></div>
-                    <div><span>Complete Profile &amp; DOB</span><strong>+10 Pts</strong></div>
-                    <div><span>Verified Product Review</span><strong>+10 Pts</strong></div>
-                  </div>
-                </div>
-
-                <!-- 2. PRIMARY FOCUS: RECENT ORDER STAGE (Line-by-Line Ink Timeline · No Card Box) -->
+                <!-- 1. RECENT ORDER LIVE STAGE -->
                 <div id="accActiveOrderCard" class="acc-active-banner fm-ledger-section" hidden></div>
 
-                <!-- 3. UPCOMING & DUE REFILLS (Clean Hairline Finishing Schedule · No Cards/Pills) -->
+                <!-- 2. DUE SOON & UPCOMING REFILLS -->
                 <div id="accRefillAlertsBox" class="acc-refill-stack fm-ledger-section" hidden></div>
                 <div id="accUpcomingRefillsBox" class="fm-upcoming-refills fm-ledger-section" hidden></div>
 
                 <!-- Clean First-Order Invitation (Shown ONLY if 0 orders yet) -->
                 <div id="accFirstOrderCta" class="acc-glass-empty-cta fm-ledger-section" hidden>
                   <strong>Begin Your Pure Ayurvedic Ritual</strong>
-                  <p>As you order across Men, Women, Kids &amp; Health, your live order progress &amp; refill reminders appear inscribed right here.</p>
+                  <p>Once you place an order, live delivery progress and smart refill reminders will appear right here.</p>
                   <button type="button" id="accExploreStoreBtn" class="fm-ink-stamp-btn">Explore Apothecary →</button>
-                </div>
-
-                <!-- 4. ON-DEMAND PURCHASED RITUALS (Hidden by default · Opens cleanly when user taps Men/Women/Kids/Health below!) -->
-                <div id="accPurchasedBlock" class="acc-sec-block fm-purchased-drawer" hidden>
-                  <div class="acc-sec-head">
-                    <span id="accPurchasedTitle" class="acc-sec-kicker">YOUR RITUALS</span>
-                    <button type="button" id="accShowAllPurchasedBtn" class="fm-ink-link is-muted">Close ×</button>
-                  </div>
-                  <div id="accPurchasedGrid" class="fm-purchased-list"></div>
-                </div>
-
-                <!-- 5. SINGLE-ROW 4-COLUMN HAIRLINE WARDROBE STRIP (Anchored cleanly right above bottom menu · Zero background!) -->
-                <div class="fm-wardrobe-dock">
-                  <div class="acc-sec-head fm-wardrobe-head">
-                    <span class="acc-sec-kicker">AYURVEDIC WARDROBE</span>
-                    <small id="accWardrobeSub" class="acc-sec-sub">Tap to view</small>
-                  </div>
-                  <div id="accCategoryIconRow" class="fm-wardrobe-grid"></div>
                 </div>
               </div>
 
@@ -718,15 +682,6 @@
                   <button type="button" id="accOrderSearchClear" class="acc-search-x" hidden aria-label="Clear search">×</button>
                 </div>
 
-                <div id="accOrdCatChips" class="acc-ord-chips" role="tablist" aria-label="Filter orders by category">
-                  <button type="button" class="acc-cat-chip is-active" data-ocat="all">All</button>
-                  <button type="button" class="acc-cat-chip" data-ocat="men">Men</button>
-                  <button type="button" class="acc-cat-chip" data-ocat="women">Women</button>
-                  <button type="button" class="acc-cat-chip" data-ocat="kids">Kids</button>
-                  <button type="button" class="acc-cat-chip" data-ocat="health">Health</button>
-                </div>
-
-                <div id="accReceiptView" class="acc-receipt-card" hidden></div>
                 <div id="accountOrdersList" class="acc-live-orders-list"></div>
               </div>
 
@@ -744,8 +699,22 @@
                   <p id="accProfDisplaySub" class="acc-prof-sub-line">Verified Patron</p>
                 </div>
 
-                <div class="acc-prof-bonus-note" id="accProfBonusBanner">
-                  <span>✨ Tap ✎ above to complete Mobile &amp; Birthday for <strong>+10 Prana Points</strong></span>
+                <!-- Prana Points Detail Card (Order-Only · Admin Configurable Rate · Redeem Vouchers) -->
+                <div id="accProfPranaCard" class="acc-prof-prana-card">
+                  <div class="acc-prana-head">
+                    <div class="acc-prana-balance">
+                      <span class="fm-credit-star" aria-hidden="true">✦</span>
+                      <strong id="accLoyaltyPts">0</strong>
+                      <span class="fm-credit-unit">Prana Points</span>
+                      <em id="accLoyaltyTier" class="fm-credit-tier">Earth Seeker</em>
+                    </div>
+                    <button type="button" id="accClaimRewardBtn" class="fm-ink-link is-forest" hidden><span>Claim ₹25 →</span></button>
+                  </div>
+                  <div class="acc-prana-meta-row">
+                    <span id="accPranaRuleTxt">Every ₹100 order = +1 Pt (1 Pt = ₹1)</span>
+                    <small id="accLoyaltyHint">25 pts unlocks ₹25 Off</small>
+                  </div>
+                  <div id="accLoyaltyVoucherRow" class="acc-loy-voucher-row" hidden></div>
                 </div>
 
                 <!-- Collapsible Inline Profile Editor (Opens smoothly when Pencil ✎ is tapped!) -->
@@ -826,8 +795,14 @@
               </div>
             </div>
 
-            <!-- SLIDING 3-TAB BOTANICAL SAGE & WHITE CAPSULE BOTTOM NAVIGATION (Inspired by 1000135136.png!) -->
-            <nav id="accTabsBar" class="acc-slide-nav" role="tablist" aria-label="Customer Sanctuary Navigation" data-active-idx="0">
+            <!-- V73 MORPHING FROSTED-GLASS BOTTOM PILL + UPWARD CURVED NOTCH -->
+            <nav id="accTabsBar" class="acc-slide-nav is-morph-glass-nav" role="tablist" aria-label="Customer Sanctuary Navigation" data-active-idx="0">
+              <span id="accNavNotch" class="dt-ov-curved-notch is-upward acc-nav-notch" aria-hidden="true">
+                <svg width="28" height="10" viewBox="0 0 28 10" fill="none">
+                  <path d="M 0 10 C 8 10, 10.5 5.8, 14 1.2 C 17.5 5.8, 20 10, 28 10 Z" fill="rgba(255,254,251,0.92)"></path>
+                  <path d="M 0.5 9.6 C 8 9.6, 10.6 5.6, 14 1.2 C 17.4 5.6, 20 9.6, 27.5 9.6" stroke="rgba(45,64,48,0.18)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                </svg>
+              </span>
               <span id="accNavSlider" class="acc-nav-slider" aria-hidden="true"></span>
               <button type="button" class="acc-snav-btn is-active" data-acc-tab="home" data-tab-idx="0" role="tab" aria-selected="true">
                 <span class="acc-snav-ico" aria-hidden="true">
@@ -921,7 +896,7 @@
               </div>
 
               <div class="acc-rev-foot">
-                <button type="button" id="accRevSubmitBtn" class="auth-elevated-pill is-wa-style acc-full-pill">✓ Post Review &amp; Earn +10 Pts</button>
+                <button type="button" id="accRevSubmitBtn" class="auth-elevated-pill is-wa-style acc-full-pill">✓ Post Verified Review</button>
               </div>
             </div>
 
@@ -1764,11 +1739,7 @@
           <!-- Checkout Buttons: <- BACK (left)   [clean space]   PLACE ORDER -> (right, no duplicate amount) -->
           <div id="cartChkBtns" class="cart-chk-footer-bar" hidden>
             <button type="button" id="cartChkBackBtn" class="cart-back-pill">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="11 18 5 12 11 6"></polyline>
-              </svg>
-              <span data-i18n="backBtn">BACK</span>
+              <span data-i18n="shopMore">SHOP MORE</span>
             </button>
             <button type="button" id="chkPlaceOrderBtn" class="cart-place-pill">
               <span id="chkPlaceOrderTxt" data-i18n="placeOrder">PLACE ORDER</span>
@@ -1874,10 +1845,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=72"></script>
-  <script defer src="js/step1.js?v=72"></script>
-  <script defer src="js/customer-auth.js?v=72"></script>
+  <script defer src="js/sfx.js?v=73"></script>
+  <script defer src="js/step1.js?v=73"></script>
+  <script defer src="js/customer-auth.js?v=73"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=72"></script>
+  <script defer src="js/quill.js?v=73"></script>
 </body>
 </html>

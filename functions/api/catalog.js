@@ -17,6 +17,8 @@ const PUBLIC_SETTING_KEYS = new Set([
   "paper_theme_mode",
   "google_client_id",
   "whatsapp_auth_number",
+  "loyalty_spend_unit",
+  "loyalty_pts_per_unit",
 ]);
 
 export async function onRequestGet({ env }) {

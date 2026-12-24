@@ -76,6 +76,8 @@
       cod_fee: "40",
       free_shipping_min: "499",
       shipping_fee: "50",
+      loyalty_spend_unit: "100",
+      loyalty_pts_per_unit: "1",
       gstin: "URP",
       sender_address: "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016",
       ambient_audio_url: "",
@@ -1859,6 +1861,11 @@
     $("setOnlineDisc").value = s.online_discount || "0";
     $("setFreeShip").value = s.free_shipping_min || "499";
     $("setShipFee").value = s.shipping_fee || "50";
+    if ($("setLoyaltySpendUnit")) $("setLoyaltySpendUnit").value = s.loyalty_spend_unit || "100";
+    if ($("setLoyaltyPtsPerUnit")) $("setLoyaltyPtsPerUnit").value = s.loyalty_pts_per_unit ?? "1";
+    if ($("loyaltyRulePreview")) {
+      $("loyaltyRulePreview").textContent = `₹${s.loyalty_spend_unit || "100"} = ${s.loyalty_pts_per_unit ?? "1"} Pt`;
+    }
     $("setAmbientAudio").value = s.ambient_audio_url || "";
     $("ambientAudioPreview").hidden = !$("setAmbientAudio").value;
     if ($("setAmbientAudio").value) $("ambientAudioPreview").src = resolveAssetSrc($("setAmbientAudio").value);
@@ -2102,8 +2109,13 @@
         online_discount: $("setOnlineDisc").value,
         free_shipping_min: $("setFreeShip").value,
         shipping_fee: $("setShipFee").value,
+        loyalty_spend_unit: $("setLoyaltySpendUnit") ? String(Math.max(10, Number($("setLoyaltySpendUnit").value) || 100)) : "100",
+        loyalty_pts_per_unit: $("setLoyaltyPtsPerUnit") ? String(Math.max(0, Number($("setLoyaltyPtsPerUnit").value) || 0)) : "1",
         ambient_audio_url: $("setAmbientAudio").value.trim()
       });
+      if ($("loyaltyRulePreview") && $("setLoyaltySpendUnit") && $("setLoyaltyPtsPerUnit")) {
+        $("loyaltyRulePreview").textContent = `₹${$("setLoyaltySpendUnit").value || 100} = ${$("setLoyaltyPtsPerUnit").value || 0} Pt`;
+      }
       showToast("Checkout settings saved live!");
     });
     $("profileForm").addEventListener("submit", async (e) => {

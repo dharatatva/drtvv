@@ -532,11 +532,33 @@ export async function sendWhatsAppReply(env, toPhoneWithCc, textBody) {
   return r.ok;
 }
 export async function getCustomerLoyalty(db, acc) {
+  // Read Admin-configured order points rate from settings table (default: ₹100 = 1 Pt)
+  let spendUnit = 100;
+  let ptsPerUnit = 1;
+  if (db) {
+    try {
+      const sr = await db.prepare(
+        "SELECT key, value FROM settings WHERE key IN ('loyalty_spend_unit', 'loyalty_pts_per_unit')"
+      ).all();
+      for (const row of sr.results || []) {
+        if (row.key === "loyalty_spend_unit") {
+          const n = Number(row.value);
+          if (Number.isFinite(n) && n >= 10) spendUnit = Math.round(n);
+        } else if (row.key === "loyalty_pts_per_unit") {
+          const n = Number(row.value);
+          if (Number.isFinite(n) && n >= 0) ptsPerUnit = Math.round(n * 100) / 100;
+        }
+      }
+    } catch {}
+  }
+
   if (!db || !acc || !acc.id) {
     return {
       balance: 0,
       earned_total: 0,
       tier: "Earth Seeker",
+      spend_unit: spendUnit,
+      pts_per_unit: ptsPerUnit,
       next_reward_at: 25,
       can_redeem_25: false,
       can_redeem_50: false,
@@ -547,7 +569,7 @@ export async function getCustomerLoyalty(db, acc) {
   }
   await ensureAuthSchema(db);
 
-  // 1. Order points: EXACTLY ₹100 = 1 Point (1 Pt = ₹1) on non-cancelled orders
+  // Order-only points: Admin configurable (default ₹100 = 1 Pt, ZERO welcome/profile/review bonus!)
   let orderPts = 0;
   let orderCount = 0;
   try {
@@ -571,30 +593,17 @@ export async function getCustomerLoyalty(db, acc) {
     }
     const rows = (r && r.results) || [];
     orderCount = rows.length;
-    for (const o of rows) {
-      orderPts += Math.floor((Number(o.total_amount) || 0) / 100);
+    if (ptsPerUnit > 0 && spendUnit > 0) {
+      for (const o of rows) {
+        orderPts += Math.floor((Number(o.total_amount) || 0) / spendUnit) * ptsPerUnit;
+      }
     }
   } catch {}
+  orderPts = Math.floor(orderPts);
 
-  // 2. Profile completion bonus (+10 pts when name + phone + dob are filled)
   const profileComplete = Boolean(acc.name && acc.phone && acc.dob);
-  const profilePts = profileComplete ? 10 : 0;
 
-  // 3. Verified review points (+10 pts each)
-  let reviewPts = 0;
-  let reviewCount = 0;
-  try {
-    const rr = await db.prepare(
-      "SELECT COUNT(*) AS cnt FROM product_reviews WHERE account_id = ?"
-    ).bind(acc.id).first();
-    reviewCount = Number(rr && rr.cnt) || 0;
-    reviewPts = reviewCount * 10;
-  } catch {}
-
-  // 4. Welcome bonus (+5 pts for joining Dharatatva Sanctuary)
-  const welcomePts = 5;
-
-  // 5. Ledger adjustments (redemptions are negative points)
+  // Ledger adjustments (redemptions are negative points)
   let ledgerDelta = 0;
   let activeVouchers = [];
   try {
@@ -618,7 +627,7 @@ export async function getCustomerLoyalty(db, acc) {
     }
   } catch {}
 
-  const earnedTotal = welcomePts + profilePts + orderPts + reviewPts;
+  const earnedTotal = orderPts;
   const balance = Math.max(0, earnedTotal + ledgerDelta);
   const tier = earnedTotal >= 150 ? "Sanctuary Elder" : earnedTotal >= 60 ? "Ayurvedic Patron" : "Earth Seeker";
   const nextRewardAt = balance >= 100 ? 100 : balance >= 50 ? 100 : balance >= 25 ? 50 : 25;
@@ -627,8 +636,9 @@ export async function getCustomerLoyalty(db, acc) {
     balance,
     earned_total: earnedTotal,
     tier,
+    spend_unit: spendUnit,
+    pts_per_unit: ptsPerUnit,
     order_count: orderCount,
-    review_count: reviewCount,
     profile_complete: profileComplete,
     next_reward_at: nextRewardAt,
     can_redeem_25: balance >= 25,

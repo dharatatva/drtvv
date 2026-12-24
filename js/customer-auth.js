@@ -28,6 +28,8 @@
     ordCatFilter: "all",
     ordSearchQuery: "",
     activeReceiptId: "",
+    expandedOrderCharts: {},
+    expandedOrderStages: {},
     addrLabel: "Home",
     chkSaveLabel: "Home",
     selectedChkAddrId: "",
@@ -245,6 +247,7 @@
     var panel = $("userMenuPanel");
     if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
     if ($("accRefreshBtn")) $("accRefreshBtn").hidden = !auth.loggedIn;
+    if ($("userTopPtsBtn")) $("userTopPtsBtn").hidden = !auth.loggedIn;
     if ($("userTopKicker")) {
       if (auth.loggedIn && auth.account) {
         var topSub = [auth.account.phone ? ("+91 " + auth.account.phone) : "", auth.account.email || ""].filter(Boolean)[0] || "VERIFIED PATRON";
@@ -765,6 +768,26 @@
   }
 
   /* Sliding 3-Tab Switcher (0: home, 1: orders, 2: profile) */
+  function positionAccNavNotch() {
+    var nav = $("accTabsBar");
+    var notch = $("accNavNotch");
+    if (!nav || !notch) return;
+    var activeBtn = nav.querySelector(".acc-snav-btn.is-active");
+    if (!activeBtn) return;
+    var navRect = nav.getBoundingClientRect();
+    var btnRect = activeBtn.getBoundingClientRect();
+    if (!navRect.width || !btnRect.width) return;
+    var cx = (btnRect.left - navRect.left) + (btnRect.width * 0.5);
+    var clamped = Math.max(24, Math.min(navRect.width - 24, cx));
+    notch.style.transform = "translate3d(" + clamped.toFixed(1) + "px, 0, 0)";
+  }
+
+  function scheduleAccNavNotch() {
+    requestAnimationFrame(positionAccNavNotch);
+    setTimeout(positionAccNavNotch, 160);
+    setTimeout(positionAccNavNotch, 340);
+  }
+
   function setAccountTab(tab) {
     var validTab = (tab === "orders" || tab === "profile") ? tab : "home";
     var idx = validTab === "home" ? 0 : validTab === "orders" ? 1 : 2;
@@ -788,7 +811,11 @@
 
     if (validTab === "home") renderAccountDashboard();
     else if (validTab === "orders") renderAccountOrders();
-    else if (validTab === "profile") renderAccountAddresses();
+    else if (validTab === "profile") {
+      renderLoyaltyCard();
+      renderAccountAddresses();
+    }
+    scheduleAccNavNotch();
   }
 
   function fetchAccountOrders(showSpin) {
@@ -815,42 +842,58 @@
       .finally(function () { if (rBtn) rBtn.classList.remove("is-spin"); });
   }
 
-  /* --- GLASS PRANA CREDIT CARD (₹100 = 1 Pt, 1 Pt = ₹1, Equalizer Milestone Bars) --- */
+  /* --- V73 ORDER-ONLY PRANA POINTS (Header Badge + Profile Detail Card · Admin Configurable Rate!) --- */
+  function getPranaRuleConfig() {
+    var st = (bridge().getSettings && bridge().getSettings()) || {};
+    var loy = auth.loyalty || {};
+    var spendUnit = Math.max(10, Number(loy.spend_unit || st.loyalty_spend_unit) || 100);
+    var ptsPerUnit = Math.max(0, Number(loy.pts_per_unit !== undefined ? loy.pts_per_unit : (st.loyalty_pts_per_unit !== undefined ? st.loyalty_pts_per_unit : 1)));
+    return { spendUnit: spendUnit, ptsPerUnit: ptsPerUnit };
+  }
+
   function renderLoyaltyCard() {
+    var cfg = getPranaRuleConfig();
     var loy = auth.loyalty || {
-      balance: 5 + ((auth.account && auth.account.name && auth.account.phone && auth.account.dob) ? 10 : 0),
+      balance: 0,
       tier: "Earth Seeker",
       active_vouchers: []
     };
-    var bal = Number(loy.balance) || 0;
+    var bal = Math.max(0, Number(loy.balance) || 0);
+
+    // Sync Header Prana Points badge right alongside Name & Mobile!
+    if ($("userTopPtsBtn")) $("userTopPtsBtn").hidden = !auth.loggedIn;
+    if ($("userTopPtsVal")) $("userTopPtsVal").textContent = String(bal);
 
     if ($("accLoyaltyPts")) $("accLoyaltyPts").textContent = String(bal);
     if ($("accLoyaltyTier")) $("accLoyaltyTier").textContent = loy.tier || "Earth Seeker";
-
-    if ($("accLoyaltyHint")) {
-      if (bal >= 100) $("accLoyaltyHint").textContent = "Ready to unlock ₹100 or ₹50 Sanctuary Credit!";
-      else if (bal >= 50) $("accLoyaltyHint").textContent = "Ready! Unlock ₹50 Off (or save for ₹100)";
-      else if (bal >= 25) $("accLoyaltyHint").textContent = "Ready! Unlock ₹25 Off on your next order";
-      else $("accLoyaltyHint").textContent = (25 - bal) + " more pts to unlock ₹25 Credit";
+    if ($("accPranaRuleTxt")) {
+      $("accPranaRuleTxt").textContent = cfg.ptsPerUnit > 0
+        ? ("Every ₹" + cfg.spendUnit + " order = +" + cfg.ptsPerUnit + (cfg.ptsPerUnit === 1 ? " Pt" : " Pts") + " (1 Pt = ₹1)")
+        : "Prana Points earning is currently paused";
     }
 
-    // Mini Vertical Equalizer Bars (16 bars across 0..100 pts)
-    var barsWrap = $("accLoyaltyBars");
-    if (barsWrap) {
-      var heights = [28, 42, 34, 60, 48, 72, 54, 88, 66, 98, 78, 62, 84, 52, 70, 92];
-      var litCount = Math.min(heights.length, Math.max(1, Math.round((bal / 100) * heights.length)));
-      barsWrap.innerHTML = heights.map(function (h, i) {
-        return '<i style="height:' + h + '%;" class="' + (i < litCount ? 'is-lit' : '') + '"></i>';
-      }).join("");
+    if ($("accLoyaltyHint")) {
+      if (bal >= 100) $("accLoyaltyHint").textContent = "Ready! Claim ₹100 or ₹50 Off";
+      else if (bal >= 50) $("accLoyaltyHint").textContent = "Ready! Claim ₹50 Off (or save for ₹100)";
+      else if (bal >= 25) $("accLoyaltyHint").textContent = "Ready! Claim ₹25 Off on next order";
+      else $("accLoyaltyHint").textContent = (25 - bal) + " more pts to unlock ₹25 Off";
     }
 
     var claimBtn = $("accClaimRewardBtn");
     if (claimBtn) {
       claimBtn.disabled = false;
-      if (bal >= 100) claimBtn.innerHTML = "<span>Claim ₹100 →</span>";
-      else if (bal >= 50) claimBtn.innerHTML = "<span>Claim ₹50 →</span>";
-      else if (bal >= 25) claimBtn.innerHTML = "<span>Claim ₹25 →</span>";
-      else claimBtn.innerHTML = "<span>Earn +10 →</span>";
+      if (bal >= 100) {
+        claimBtn.hidden = false;
+        claimBtn.innerHTML = "<span>Claim ₹100 →</span>";
+      } else if (bal >= 50) {
+        claimBtn.hidden = false;
+        claimBtn.innerHTML = "<span>Claim ₹50 →</span>";
+      } else if (bal >= 25) {
+        claimBtn.hidden = false;
+        claimBtn.innerHTML = "<span>Claim ₹25 →</span>";
+      } else {
+        claimBtn.hidden = true;
+      }
     }
 
     var vRow = $("accLoyaltyVoucherRow");
@@ -867,30 +910,24 @@
         pill.querySelector(".acc-voucher-apply").addEventListener("click", function () {
           if (bridge().applyRewardVoucher) bridge().applyRewardVoucher(v);
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v.code).catch(function () {});
-          toast("Code " + v.code + " applied to Checkout!");
+          toast("Code " + v.code + " applied to Place Order!");
           if (bridge().closeUserMenu) bridge().closeUserMenu();
           if (bridge().openCartDrawer) bridge().openCartDrawer();
         });
         vRow.appendChild(pill);
       });
     }
-
-    if ($("accProfBonusBanner")) {
-      $("accProfBonusBanner").hidden = Boolean(auth.account && auth.account.name && auth.account.phone && auth.account.dob);
-    }
   }
 
   function handleLoyaltyClaim() {
     var bal = Number(auth.loyalty && auth.loyalty.balance) || 0;
     if (bal < 25) {
-      setAccountTab("profile");
-      setProfileEditOpen(true);
-      toast("Complete Mobile & Birthday for +10 Prana Points!");
+      toast("Order regularly to reach 25 Prana Points and unlock ₹25 Off!");
       return;
     }
     var pts = bal >= 100 ? 100 : bal >= 50 ? 50 : 25;
     var btn = $("accClaimRewardBtn");
-    if (btn) { btn.disabled = true; btn.textContent = "Generating code..."; }
+    if (btn) { btn.disabled = true; btn.textContent = "Generating..."; }
 
     fetch("/api/account/loyalty", {
       method: "POST",
@@ -908,7 +945,7 @@
         if (v && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v.code).catch(function () {});
         sfx("rewardChime");
         if (bridge().burstSparks) bridge().burstSparks($("accClaimRewardBtn"), 10);
-        toast("🎉 Voucher " + (v ? v.code : "") + " unlocked & applied!");
+        toast("Voucher " + (v ? v.code : "") + " unlocked & applied!");
       })
       .catch(function (err) { toast(err.message || "Redemption error."); })
       .finally(function () { renderLoyaltyCard(); });
@@ -999,7 +1036,56 @@
     }).catch(function () {});
   }
 
-  function buildVisualOrderChart(statusRaw) {
+  function fmtShortOrderDate(raw) {
+    if (!raw) return "";
+    var str = String(raw).trim();
+    var iso = str.indexOf("T") !== -1 ? str : str.replace(" ", "T");
+    if (!/[zZ]|[+-]\d\d:?\d\d$/.test(iso)) iso += "Z";
+    var dt = new Date(iso);
+    if (isNaN(dt.getTime())) return str.slice(0, 10);
+    try {
+      return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) {
+      return str.slice(0, 10);
+    }
+  }
+
+  function buildThirdPartyTrackUrl(courierRaw, awbRaw) {
+    var c = String(courierRaw || "").toLowerCase().trim();
+    var awb = encodeURIComponent(String(awbRaw || "").trim());
+    if (!awb) return "";
+    if (c.indexOf("dtdc") !== -1) return "https://www.dtdc.in/tracking/tracking_results.asp?strCnno=" + awb;
+    if (c.indexOf("delhivery") !== -1) return "https://www.delhivery.com/track-v2/package/" + awb;
+    if (c.indexOf("bluedart") !== -1 || c.indexOf("blue dart") !== -1) return "https://www.bluedart.com/tracking?trackFor=0&trackNo=" + awb;
+    if (c.indexOf("xpressbees") !== -1 || c.indexOf("xpress") !== -1) return "https://www.xpressbees.com/shipment/tracking?awbNo=" + awb;
+    if (c.indexOf("shiprocket") !== -1) return "https://shiprocket.co/tracking/" + awb;
+    if (c.indexOf("india post") !== -1 || c.indexOf("speed post") !== -1 || c.indexOf("indiapost") !== -1) return "https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx";
+    if (c.indexOf("ecom") !== -1) return "https://ecomexpress.in/tracking/?awb_field=" + awb;
+    if (c.indexOf("shadowfax") !== -1) return "https://tracker.shadowfax.in/#/track/" + awb;
+    if (c.indexOf("ekart") !== -1) return "https://ekartlogistics.com/shipmenttrack/" + awb;
+    if (c.indexOf("trackon") !== -1) return "https://trackon.in/data/singleShipment?id=" + awb;
+    return "https://t.17track.net/en#nums=" + awb;
+  }
+
+  function openProductFromOrderItem(itemObj) {
+    if (!itemObj) return;
+    var prods = (bridge().getProducts && bridge().getProducts()) || [];
+    var pid = String(itemObj.product_id || "").trim();
+    var pnm = String(itemObj.product_name || "").trim().toLowerCase();
+    var found = prods.find(function (p) { return pid && p.id === pid; })
+      || prods.find(function (p) { return pnm && String(p.name || "").toLowerCase() === pnm; })
+      || prods.find(function (p) { return pnm && String(p.name || "").toLowerCase().indexOf(pnm) !== -1; });
+    if (!found) {
+      toast("Product page not available right now.");
+      return;
+    }
+    if (bridge().closeUserMenu) bridge().closeUserMenu();
+    setTimeout(function () {
+      if (bridge().openProductPage) bridge().openProductPage(found, null, "account");
+    }, 180);
+  }
+
+  function buildVisualOrderChart(statusRaw, isClickable) {
     var st = String(statusRaw || "pending").toLowerCase();
     if (st === "cancelled") return '<div class="acc-ord-awb" style="color:#9B2C2C;">Order Cancelled</div>';
     var steps = [
@@ -1012,12 +1098,117 @@
     var curIdx = Math.max(0, steps.findIndex(function (s) { return s.k === st; }));
     var pct = Math.round((curIdx / (steps.length - 1)) * 100);
     return (
-      '<div class="acc-chart-bar">' +
+      '<div class="acc-chart-bar' + (isClickable ? ' is-clickable-stages' : '') + '"' + (isClickable ? ' role="button" tabindex="0" aria-label="Tap to view order stage dates and tracking"' : '') + '>' +
         '<div class="acc-chart-line"><div class="acc-chart-fill" style="width:' + pct + '%;"></div></div>' +
         steps.map(function (s, idx) {
           var done = idx <= curIdx;
-          return '<div class="acc-chart-node' + (done ? ' is-done' : '') + '"><span class="acc-chart-dot">' + (done ? '✓' : '') + '</span><span>' + esc(s.l) + '</span></div>';
+          return '<div class="acc-chart-node' + (done ? ' is-done' : '') + (idx === curIdx ? ' is-current' : '') + '"><span class="acc-chart-dot">' + (done ? '✓' : '') + '</span><span>' + esc(s.l) + '</span></div>';
         }).join("") +
+      '</div>'
+    );
+  }
+
+  function buildOrderStageDetailsHtml(orderObj) {
+    var st = String(orderObj.order_status || "pending").toLowerCase();
+    if (st === "cancelled") return "";
+    var orderRank = { pending: 0, confirmed: 1, packed: 2, dispatched: 3, delivered: 4 };
+    var curIdx = orderRank[st] !== undefined ? orderRank[st] : 0;
+
+    var createdDt = fmtShortOrderDate(orderObj.created_at || orderObj.date || "");
+    var updatedDt = fmtShortOrderDate(orderObj.updated_at || orderObj.created_at || "");
+    var deliveredDt = fmtShortOrderDate(orderObj.delivered_at || orderObj.updated_at || "");
+
+    function stageDateFor(idx) {
+      if (idx > curIdx) return "Pending";
+      if (idx === 0) return createdDt || "Recorded";
+      if (idx === 4) return deliveredDt || updatedDt || createdDt;
+      if (idx === curIdx) return updatedDt || createdDt;
+      return createdDt || updatedDt;
+    }
+
+    var trackUrl = orderObj.awb_number ? buildThirdPartyTrackUrl(orderObj.courier_name, orderObj.awb_number) : "";
+    var stages = [
+      { idx: 0, label: "Placed", date: stageDateFor(0), extra: "" },
+      { idx: 1, label: "Confirmed", date: stageDateFor(1), extra: "" },
+      { idx: 2, label: "Packed", date: stageDateFor(2), extra: "" },
+      {
+        idx: 3,
+        label: "Shipped",
+        date: stageDateFor(3),
+        extra: (curIdx >= 3 || orderObj.awb_number)
+          ? (
+              '<div class="ord-stage-actions">' +
+                (orderObj.awb_number
+                  ? ('<span class="ord-stage-awb">' + esc(orderObj.courier_name || "Courier") + ' · ' + esc(orderObj.awb_number) + '</span>' +
+                     '<button type="button" class="ord-stage-chip is-track" data-ext-track="' + esc(trackUrl) + '">Track ↗</button>' +
+                     '<button type="button" class="ord-stage-chip" data-copy-awb="' + esc(orderObj.awb_number) + '">Copy</button>')
+                  : '<button type="button" class="ord-stage-chip is-track" data-fallback-track="' + esc(orderObj.id) + '">Track ↗</button>') +
+              '</div>'
+            )
+          : ""
+      },
+      {
+        idx: 4,
+        label: "Delivered",
+        date: stageDateFor(4),
+        extra: '<div class="ord-stage-actions"><button type="button" class="ord-stage-chip is-help" data-stage-help="' + esc(orderObj.id) + '">Help</button></div>'
+      }
+    ];
+
+    return (
+      '<div class="ord-stage-timeline">' +
+        stages.map(function (s) {
+          var done = s.idx <= curIdx;
+          return (
+            '<div class="ord-st-row' + (done ? ' is-done' : ' is-wait') + '">' +
+              '<span class="ord-st-bullet" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
+              '<div class="ord-st-body">' +
+                '<div class="ord-st-top">' +
+                  '<strong>' + esc(s.label) + '</strong>' +
+                  '<span class="ord-st-date">' + esc(s.date) + '</span>' +
+                '</div>' +
+                s.extra +
+              '</div>' +
+            '</div>'
+          );
+        }).join("") +
+      '</div>'
+    );
+  }
+
+  function buildInlineOrderChartHtml(orderObj) {
+    var items = Array.isArray(orderObj.items) ? orderObj.items : [];
+    var isDelivered = String(orderObj.order_status || "").toLowerCase() === "delivered";
+    var itemsRows = items.map(function (it, idx) {
+      var lineAmt = it.line_total || ((Number(it.unit_price) || 0) * (Number(it.qty) || 1));
+      var varTxt = it.variant_label ? (' (' + esc(it.variant_label) + ')') : '';
+      var revChip = isDelivered
+        ? (it.reviewed
+            ? '<span class="acc-item-rev-done">✓ Reviewed</span>'
+            : '<button type="button" class="ord-rate-mini" data-rev-item-idx="' + idx + '">★ Rate</button>')
+        : '';
+      return (
+        '<div class="ord-chart-line">' +
+          '<div class="ord-chart-left">' +
+            '<button type="button" class="ord-prod-link" data-open-prod-idx="' + idx + '">' + esc(it.product_name) + varTxt + ' ×' + esc(it.qty || 1) + '</button>' +
+            revChip +
+          '</div>' +
+          '<strong class="ord-chart-rate">' + esc(fmtPrice(lineAmt)) + '</strong>' +
+        '</div>'
+      );
+    }).join("");
+
+    var addr = [orderObj.address_line, orderObj.city, orderObj.pincode].filter(Boolean).join(", ");
+    return (
+      '<div class="ord-inline-chart">' +
+        itemsRows +
+        '<div class="ord-chart-sep"></div>' +
+        (Number(orderObj.discount) > 0
+          ? '<div class="ord-chart-line is-save"><span>Savings</span><strong>-' + esc(fmtPrice(orderObj.discount)) + '</strong></div>'
+          : '') +
+        '<div class="ord-chart-line"><span>Shipping</span><strong>' + (Number(orderObj.shipping_fee) > 0 ? esc(fmtPrice(orderObj.shipping_fee)) : 'FREE') + '</strong></div>' +
+        '<div class="ord-chart-line is-total"><span>Paid (' + esc(orderObj.payment_mode || "UPI") + ')</span><strong>' + esc(fmtPrice(orderObj.total_amount || orderObj.total)) + '</strong></div>' +
+        (addr ? '<div class="ord-chart-addr">Deliver to: ' + esc(addr) + '</div>' : '') +
       '</div>'
     );
   }
@@ -1048,7 +1239,6 @@
       var elapsedDays = (refTs && !isNaN(refTs)) ? Math.max(0, Math.floor((nowMs - refTs) / 86400000)) : 0;
       var remainingDays = totalSupplyDays - elapsedDays;
 
-      // Delivered items with <= 5 days are already shown in Due Refills box
       if (rec.status === "delivered" && remainingDays <= 5) return;
 
       upcoming.push({
@@ -1074,7 +1264,7 @@
       $("accOrdTabBadge").hidden = list.length <= 0;
     }
 
-    // 1. Recent / Active Order Stage (Line-by-Line Ink Timeline)
+    // 1. Recent / Active Order Stage (Line-by-Line Tracker · Zero Points Card · Zero Wardrobe!)
     var activeOrd = list.find(function (o) {
       var st = String(o.order_status || "pending").toLowerCase();
       return st === "pending" || st === "confirmed" || st === "packed" || st === "dispatched";
@@ -1097,17 +1287,19 @@
             '<strong class="fm-order-ref">#' + esc(activeOrd.id) + '</strong>' +
           '</div>' +
           (itemPreview ? ('<div class="fm-order-brief">' + esc(itemPreview) + '</div>') : '') +
-          buildVisualOrderChart(activeOrd.order_status) +
+          buildVisualOrderChart(activeOrd.order_status, false) +
           '<div class="fm-inline-action-bar">' +
             '<button type="button" class="fm-inline-act is-primary" id="accActTrackBtn">Track Parcel →</button>' +
-            '<span class="fm-act-sep" aria-hidden="true"></span>' +
             '<button type="button" class="fm-inline-act" id="accActWaBtn">WhatsApp Help →</button>' +
           '</div>';
 
         var tb = $("accActTrackBtn");
         if (tb) tb.addEventListener("click", function () {
-          var ph = (auth.account && auth.account.phone) || activeOrd.customer_phone || "";
-          if (bridge().openInfoSheet) bridge().openInfoSheet("track", activeOrd.id, ph);
+          if (activeOrd.awb_number) {
+            window.open(buildThirdPartyTrackUrl(activeOrd.courier_name, activeOrd.awb_number), "_blank", "noopener");
+          } else {
+            setAccountTab("orders");
+          }
         });
         var wb = $("accActWaBtn");
         if (wb) wb.addEventListener("click", function () { openWaSupportForOrder(activeOrd); });
@@ -1151,7 +1343,7 @@
       }
     }
 
-    // 3. Upcoming Finishing Schedule (Clean hairline rows directly on parchment)
+    // 3. Upcoming Finishing Schedule
     var upcomingBox = $("accUpcomingRefillsBox");
     var upcomingList = computeUpcomingRefills(list);
     if (upcomingBox) {
@@ -1185,169 +1377,20 @@
       }
     }
 
-    // 4. Compute Category Counts + Purchased Products Map
-    var catCounts = { men: 0, women: 0, kids: 0, health: 0 };
-    var prodMap = {};
-
-    valid.forEach(function (o) {
-      (o.items || []).forEach(function (it) {
-        var q = Number(it.qty) || 1;
-        var meta = resolveItemMeta(it);
-        if (catCounts[meta.cat] !== undefined) catCounts[meta.cat] += q;
-        var pk = (it.product_id || it.product_name || "item") + "::" + (it.variant_label || "");
-        if (!prodMap[pk]) {
-          prodMap[pk] = {
-            product_id: it.product_id,
-            product_name: it.product_name,
-            variant_label: it.variant_label,
-            unit_price: it.unit_price || (meta.prod && meta.prod.price) || 0,
-            cat: meta.cat,
-            image: meta.image,
-            count: 0
-          };
-        }
-        prodMap[pk].count += q;
-      });
-    });
-
-    // 5. Single-Row 4-Column Hairline Wardrobe Grid (MEN | WOMEN | KIDS | HEALTH — Zero background!)
-    var bentoGrid = $("accCategoryIconRow");
-    if (bentoGrid) {
-      bentoGrid.innerHTML = "";
-      var totalCatsFilled = 0;
-
-      [
-        { id: "men", label: "MEN" },
-        { id: "women", label: "WOMEN" },
-        { id: "kids", label: "KIDS" },
-        { id: "health", label: "HEALTH" }
-      ].forEach(function (c) {
-        var cnt = catCounts[c.id] || 0;
-        var filled = cnt > 0;
-        if (filled) totalCatsFilled += 1;
-        var selected = auth.selectedWardrobeCat === c.id;
-
-        var cell = document.createElement("button");
-        cell.type = "button";
-        cell.className = "fm-w-cell is-" + c.id + (filled ? " is-filled" : "") + (selected ? " is-selected" : "");
-        cell.innerHTML =
-          '<span class="fm-w-ico" aria-hidden="true">' + (CAT_ICONS_SVG[c.id] || CAT_ICONS_SVG.health) + '</span>' +
-          '<span class="fm-w-lbl">' + esc(c.label) + '</span>' +
-          '<small class="fm-w-cnt">' + (filled ? (esc(cnt) + (cnt === 1 ? ' item' : ' items')) : '—') + '</small>';
-
-        cell.addEventListener("click", function () {
-          try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
-          if (filled) {
-            auth.selectedWardrobeCat = (auth.selectedWardrobeCat === c.id) ? "" : c.id;
-            renderAccountDashboard();
-          } else {
-            if (bridge().closeUserMenu) bridge().closeUserMenu();
-            toast("Explore our " + c.label + " rituals!");
-          }
-        });
-        bentoGrid.appendChild(cell);
-      });
-
-      if ($("accWardrobeSub")) {
-        $("accWardrobeSub").textContent = totalCatsFilled > 0
-          ? (totalCatsFilled + " of 4 active · Tap category")
-          : "Tap to explore";
-      }
-    }
-
-    // 6. On-Demand Purchased Rituals (Hidden by default until user taps a category in the 4-col bar!)
-    var allPurchased = Object.values(prodMap).sort(function (a, b) { return b.count - a.count; });
-    var chosenCat = auth.selectedWardrobeCat || "";
-    var shownItems = chosenCat
-      ? allPurchased.filter(function (x) { return x.cat === chosenCat; })
-      : [];
-
-    var pBlock = $("accPurchasedBlock");
-    var pGrid = $("accPurchasedGrid");
-    if (pBlock && pGrid) {
-      var showDrawer = Boolean(chosenCat && shownItems.length);
-      pBlock.hidden = !showDrawer;
-      if ($("accPurchasedTitle") && chosenCat) {
-        $("accPurchasedTitle").textContent = chosenCat.toUpperCase() + " · PURCHASED RITUALS";
-      }
-      if ($("accShowAllPurchasedBtn")) $("accShowAllPurchasedBtn").hidden = !showDrawer;
-      pGrid.innerHTML = "";
-      if (showDrawer) {
-        shownItems.forEach(function (item) {
-          var row = document.createElement("div");
-          row.className = "fm-refill-row";
-          row.innerHTML =
-            '<div class="fm-refill-thumb"><img src="' + esc(item.image) + '" alt="" loading="lazy" /></div>' +
-            '<div class="fm-refill-copy">' +
-              '<strong>' + esc(item.product_name) + '</strong>' +
-              '<small>' + esc(item.count) + (item.count === 1 ? ' time' : ' times') + '</small>' +
-            '</div>' +
-            '<div class="fm-refill-acts">' +
-              '<button type="button" class="fm-ink-link is-muted acc-pgrid-ritual">Ritual</button>' +
-              '<button type="button" class="fm-ink-link is-forest acc-pgrid-btn">+ Reorder</button>' +
-            '</div>';
-          row.querySelector(".acc-pgrid-ritual").addEventListener("click", function () { openRitualTimer(item); });
-          row.querySelector(".acc-pgrid-btn").addEventListener("click", function () { reorderSingleItem(item, false); });
-          pGrid.appendChild(row);
-        });
-      }
-    }
-
-    if ($("accFirstOrderCta")) $("accFirstOrderCta").hidden = allPurchased.length > 0;
+    if ($("accFirstOrderCta")) $("accFirstOrderCta").hidden = valid.length > 0;
   }
 
-  /* --- TAB 2: ORDERS + VISUAL CHART + DELIVERED ITEM REVIEW TRIGGER --- */
-  function renderReceiptPreview(orderObj) {
-    var box = $("accReceiptView");
-    if (!box) return;
-    if (!orderObj) { box.hidden = true; box.innerHTML = ""; return; }
-    box.hidden = false;
-    var itemsHtml = (orderObj.items || []).map(function (it) {
-      return '<div class="acc-rec-line"><span>' + esc(it.product_name) + ' (' + esc(it.variant_label) + ') ×' + esc(it.qty) + '</span><strong>' + esc(fmtPrice(it.line_total || (it.unit_price * it.qty))) + '</strong></div>';
-    }).join("");
-    var addr = [orderObj.address_line, orderObj.city, orderObj.pincode].filter(Boolean).join(", ");
-    box.innerHTML =
-      '<div class="acc-rec-head">' +
-        '<strong>Order Summary · #' + esc(orderObj.id) + '</strong>' +
-        '<button type="button" class="auth-mini-x" id="accRecCloseBtn" aria-label="Close receipt">×</button>' +
-      '</div>' +
-      buildVisualOrderChart(orderObj.order_status) +
-      itemsHtml +
-      (Number(orderObj.discount) > 0 ? '<div class="acc-rec-line" style="color:#14703D;"><span>Savings</span><span>-' + esc(fmtPrice(orderObj.discount)) + '</span></div>' : '') +
-      '<div class="acc-rec-line"><span>Shipping</span><span>' + (Number(orderObj.shipping_fee) > 0 ? esc(fmtPrice(orderObj.shipping_fee)) : 'FREE') + '</span></div>' +
-      '<div class="acc-rec-line acc-rec-total"><span>Paid (' + esc(orderObj.payment_mode || "UPI") + ')</span><span>' + esc(fmtPrice(orderObj.total_amount || orderObj.total)) + '</span></div>' +
-      (addr ? '<div style="font-size:11px;color:var(--ink-muted);padding-top:2px;">Deliver to: ' + esc(addr) + '</div>' : '');
-
-    var cb = $("accRecCloseBtn");
-    if (cb) cb.addEventListener("click", function () { auth.activeReceiptId = ""; renderReceiptPreview(null); });
-  }
+  /* --- TAB 2: V73 CLEAN ORDERS (Clickable Stage Dates + 3rd-Party Track + Eye Inline Chart + Direct Product -> PDP!) --- */
+  function renderReceiptPreview() {}
 
   function renderAccountOrders() {
     var wrap = $("accountOrdersList");
     if (!wrap) return;
     var allOrders = getActiveOrdersList();
 
-    var catCounts = { all: allOrders.length, men: 0, women: 0, kids: 0, health: 0 };
-    allOrders.forEach(function (o) {
-      var seen = {};
-      (o.items || []).forEach(function (it) {
-        var cid = resolveItemMeta(it).cat;
-        if (catCounts[cid] !== undefined && !seen[cid]) { catCounts[cid] += 1; seen[cid] = true; }
-      });
-    });
-    var chipLabels = { all: "All", men: "Men", women: "Women", kids: "Kids", health: "Health" };
-    document.querySelectorAll("#accOrdCatChips [data-ocat]").forEach(function (b) {
-      var k = b.getAttribute("data-ocat");
-      b.classList.toggle("is-active", k === auth.ordCatFilter);
-      b.textContent = chipLabels[k] + (catCounts[k] > 0 ? (" (" + catCounts[k] + ")") : "");
-    });
-
     var q = String(auth.ordSearchQuery || "").trim().toLowerCase();
     var filtered = allOrders.filter(function (o) {
       var items = o.items || [];
-      if (auth.ordCatFilter !== "all") {
-        if (!items.some(function (it) { return resolveItemMeta(it).cat === auth.ordCatFilter; })) return false;
-      }
       if (q) {
         var itemStr = items.map(function (it) { return (it.product_name || "") + " " + resolveItemMeta(it).cat; }).join(" ");
         var hay = (o.id + " " + (o.order_status || "") + " " + (o.city || "") + " " + (o.awb_number || "") + " " + itemStr + " " + (o.itemsText || "")).toLowerCase();
@@ -1356,114 +1399,136 @@
       return true;
     });
 
-    if (auth.activeReceiptId) {
-      var recOrd = allOrders.find(function (x) { return x.id === auth.activeReceiptId; });
-      renderReceiptPreview(recOrd || null);
-    } else renderReceiptPreview(null);
-
     if (!filtered.length) {
-      wrap.innerHTML = '<div class="acc-empty-box">' + (allOrders.length ? "No orders match this search or filter." : "No orders yet. Once you order, full delivery charts & 1-tap reviews appear here.") + '</div>';
+      wrap.innerHTML = '<div class="acc-empty-box">' + (allOrders.length ? "No orders match your search." : "No orders yet. Once you order, live delivery stages & bills will appear here.") + '</div>';
       return;
     }
+
+    var eyeSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+    var eyeOffSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.2 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.2 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
 
     wrap.innerHTML = "";
     filtered.forEach(function (o) {
       var status = (o.order_status || "pending").toLowerCase();
-      var isDelivered = status === "delivered";
+      var items = Array.isArray(o.items) ? o.items : [];
+      var firstItem = items[0] || null;
+      var moreCount = Math.max(0, items.length - 1);
+      var stageOpen = Boolean(auth.expandedOrderStages[o.id]);
+      var chartOpen = Boolean(auth.expandedOrderCharts[o.id]);
 
       var card = document.createElement("div");
-      card.className = "acc-ord-card";
+      card.className = "acc-ord-card is-v73-card";
 
-      var itemsHtml = "";
-      if (Array.isArray(o.items) && o.items.length) {
-        itemsHtml = '<div class="acc-ord-item-list">' + o.items.map(function (it, idx) {
-          var meta = resolveItemMeta(it);
-          var rightControl = "";
-          if (isDelivered) {
-            if (it.reviewed) {
-              rightControl = '<span class="acc-item-rev-done">✓ Reviewed</span>';
-            } else {
-              var revLbl = o.return_window_closed ? "★ Review +10" : "★ Rate +10";
-              rightControl = '<button type="button" class="acc-item-rev-btn" data-rev-item-idx="' + idx + '">' + revLbl + '</button>';
-            }
-          } else {
-            rightControl = '<button type="button" class="acc-item-plus-btn" data-add-item-idx="' + idx + '" aria-label="Add to bag">+</button>';
-          }
-          return (
-            '<div class="acc-ord-item-row">' +
-              '<img src="' + esc(meta.image) + '" alt="" loading="lazy" />' +
-              '<div class="acc-ord-item-copy">' +
-                '<strong>' + esc(it.product_name) + '</strong>' +
-                '<div class="acc-ord-item-sub">' +
-                  '<span class="acc-mini-cat-pill">' + esc(meta.cat) + '</span>' +
-                  '<span>' + esc(it.variant_label || "") + ' ×' + esc(it.qty || 1) + '</span>' +
-                '</div>' +
-              '</div>' +
-              rightControl +
-            '</div>'
-          );
-        }).join("") + '</div>';
+      var previewHtml = "";
+      if (firstItem) {
+        var meta = resolveItemMeta(firstItem);
+        var subLine = moreCount > 0
+          ? ("+" + moreCount + (moreCount === 1 ? " more product" : " more products"))
+          : ((firstItem.variant_label ? (firstItem.variant_label + " · ") : "") + "Qty " + (firstItem.qty || 1));
+
+        previewHtml =
+          '<div class="ord-preview-row">' +
+            '<img class="ord-prev-img" src="' + esc(meta.image) + '" alt="" loading="lazy" />' +
+            '<div class="ord-prev-copy">' +
+              '<button type="button" class="ord-prod-link is-main" data-open-prod-idx="0">' + esc(firstItem.product_name) + '</button>' +
+              '<small class="ord-prev-more' + (moreCount > 0 ? ' is-multi' : '') + '">' + esc(subLine) + '</small>' +
+            '</div>' +
+            '<button type="button" class="ord-eye-btn' + (chartOpen ? ' is-open' : '') + '" data-toggle-chart="' + esc(o.id) + '" aria-expanded="' + String(chartOpen) + '" aria-label="View order bill summary">' +
+              (chartOpen ? eyeOffSvg : eyeSvg) +
+            '</button>' +
+          '</div>';
       } else {
-        itemsHtml = '<div class="acc-ord-items">' + esc(o.itemsText || "Dharatatva Order") + '</div>';
+        previewHtml =
+          '<div class="ord-preview-row">' +
+            '<div class="ord-prev-copy"><strong>' + esc(o.itemsText || "Dharatatva Order") + '</strong></div>' +
+            '<button type="button" class="ord-eye-btn' + (chartOpen ? ' is-open' : '') + '" data-toggle-chart="' + esc(o.id) + '" aria-expanded="' + String(chartOpen) + '" aria-label="View order bill summary">' +
+              (chartOpen ? eyeOffSvg : eyeSvg) +
+            '</button>' +
+          '</div>';
       }
 
       card.innerHTML =
         '<div class="acc-ord-top">' +
-          '<div><span class="acc-ord-id">#' + esc(o.id) + '</span><span class="acc-ord-date">' + esc(String(o.created_at || o.date || "").slice(0, 16)) + ' · ' + esc(o.payment_mode || "UPI") + '</span></div>' +
+          '<div><span class="acc-ord-id">#' + esc(o.id) + '</span><span class="acc-ord-date">' + esc(fmtShortOrderDate(o.created_at || o.date || "")) + ' · ' + esc(o.payment_mode || "UPI") + '</span></div>' +
           '<div><div class="acc-ord-total">' + esc(fmtPrice(o.total_amount || o.total)) + '</div><span class="acc-ord-status">' + esc(status) + '</span></div>' +
         '</div>' +
-        buildVisualOrderChart(status) +
-        itemsHtml +
-        (o.awb_number
-          ? '<div class="acc-ord-awb"><span>' + esc(o.courier_name || "Courier") + ' · AWB: <strong>' + esc(o.awb_number) + '</strong></span><button type="button" class="acc-mini-btn" data-copy-awb="' + esc(o.awb_number) + '">Copy</button></div>'
-          : '') +
-        '<div class="acc-ord-actions-grid">' +
-          '<button type="button" class="acc-act-btn" data-track-oid="' + esc(o.id) + '">Track</button>' +
-          '<button type="button" class="acc-act-btn is-primary" data-reorder-oid="' + esc(o.id) + '">Reorder</button>' +
-          '<button type="button" class="acc-act-btn" data-receipt-oid="' + esc(o.id) + '">Chart</button>' +
-          '<button type="button" class="acc-act-btn is-wa" data-help-oid="' + esc(o.id) + '">Help</button>' +
-        '</div>';
+        '<div class="ord-stage-trigger-wrap" data-toggle-stages="' + esc(o.id) + '">' +
+          buildVisualOrderChart(status, true) +
+          '<span class="ord-stage-hint">' + (stageOpen ? 'Hide timeline ▴' : 'Tap stage for dates &amp; tracking ▾') + '</span>' +
+        '</div>' +
+        (stageOpen ? buildOrderStageDetailsHtml(o) : '') +
+        previewHtml +
+        (chartOpen ? buildInlineOrderChartHtml(o) : '');
 
-      card.querySelectorAll("[data-add-item-idx]").forEach(function (ib) {
-        ib.addEventListener("click", function () {
-          var i = Number(ib.getAttribute("data-add-item-idx"));
-          if (o.items && o.items[i]) reorderSingleItem(o.items[i], false);
+      var stWrap = card.querySelector("[data-toggle-stages]");
+      if (stWrap) {
+        stWrap.addEventListener("click", function () {
+          try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+          auth.expandedOrderStages[o.id] = !auth.expandedOrderStages[o.id];
+          renderAccountOrders();
+        });
+      }
+
+      var eyeBtn = card.querySelector("[data-toggle-chart]");
+      if (eyeBtn) {
+        eyeBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+          auth.expandedOrderCharts[o.id] = !auth.expandedOrderCharts[o.id];
+          renderAccountOrders();
+        });
+      }
+
+      card.querySelectorAll("[data-open-prod-idx]").forEach(function (pb) {
+        pb.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var idx = Number(pb.getAttribute("data-open-prod-idx"));
+          if (items[idx]) openProductFromOrderItem(items[idx]);
         });
       });
-      card.querySelectorAll("[data-rev-item-idx]").forEach(function (rb) {
-        rb.addEventListener("click", function () {
-          var i = Number(rb.getAttribute("data-rev-item-idx"));
-          if (o.items && o.items[i]) openReviewModal(o, o.items[i]);
+
+      card.querySelectorAll("[data-ext-track]").forEach(function (tb) {
+        tb.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var url = tb.getAttribute("data-ext-track");
+          if (url) window.open(url, "_blank", "noopener");
         });
       });
-      var cpBtn = card.querySelector("[data-copy-awb]");
-      if (cpBtn) {
-        cpBtn.addEventListener("click", function () {
-          var awb = cpBtn.getAttribute("data-copy-awb");
+      card.querySelectorAll("[data-fallback-track]").forEach(function (fb) {
+        fb.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var ph = (auth.account && auth.account.phone) || o.customer_phone || "";
+          if (bridge().openInfoSheet) bridge().openInfoSheet("track", o.id, ph);
+        });
+      });
+
+      card.querySelectorAll("[data-copy-awb]").forEach(function (cp) {
+        cp.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var awb = cp.getAttribute("data-copy-awb");
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(awb).then(function () { toast("AWB copied: " + awb); });
           else toast("AWB: " + awb);
         });
-      }
-      var trBtn = card.querySelector("[data-track-oid]");
-      if (trBtn) trBtn.addEventListener("click", function () {
-        var ph = (auth.account && auth.account.phone) || o.customer_phone || "";
-        if (bridge().openInfoSheet) bridge().openInfoSheet("track", o.id, ph);
       });
-      var roBtn = card.querySelector("[data-reorder-oid]");
-      if (roBtn) roBtn.addEventListener("click", function () { reorderFullOrder(o); });
-      var rcBtn = card.querySelector("[data-receipt-oid]");
-      if (rcBtn) rcBtn.addEventListener("click", function () {
-        auth.activeReceiptId = (auth.activeReceiptId === o.id) ? "" : o.id;
-        renderReceiptPreview(auth.activeReceiptId ? o : null);
-        if (auth.activeReceiptId && $("accAppScroll")) $("accAppScroll").scrollTo({ top: 0, behavior: "smooth" });
+
+      card.querySelectorAll("[data-stage-help]").forEach(function (hb) {
+        hb.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          openWaSupportForOrder(o);
+        });
       });
-      var hpBtn = card.querySelector("[data-help-oid]");
-      if (hpBtn) hpBtn.addEventListener("click", function () { openWaSupportForOrder(o); });
+
+      card.querySelectorAll("[data-rev-item-idx]").forEach(function (rb) {
+        rb.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var idx = Number(rb.getAttribute("data-rev-item-idx"));
+          if (items[idx]) openReviewModal(o, items[idx]);
+        });
+      });
 
       wrap.appendChild(card);
     });
   }
-
 
   /* --- GUIDED RITUAL COMPANION TIMER (DAILY RETENTION LOOP) --- */
   function getRitualTimerConfig(item) {
@@ -1747,7 +1812,7 @@
         toast(res.d.message || "Thank you! Review published.");
       })
       .catch(function (err) { toast(err.message || "Review submit failed."); })
-      .finally(function () { if (btn) { btn.disabled = false; btn.textContent = "✓ Post Review & Earn +10 Pts"; } });
+      .finally(function () { if (btn) { btn.disabled = false; btn.textContent = "✓ Post Verified Review"; } });
   }
 
   /* --- TAB 3: MODERN PROFILE + INTEGRATED SAVED ADDRESSES --- */
@@ -2144,6 +2209,24 @@
       });
     });
     if ($("accRefreshBtn")) $("accRefreshBtn").addEventListener("click", function () { fetchAccountOrders(true); });
+    if ($("userTopPtsBtn")) {
+      $("userTopPtsBtn").addEventListener("click", function () {
+        try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+        setAccountTab("profile");
+        setTimeout(function () {
+          var card = $("accProfPranaCard");
+          if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            card.classList.remove("is-pulse");
+            void card.offsetWidth;
+            card.classList.add("is-pulse");
+          }
+        }, 120);
+      });
+    }
+    window.addEventListener("resize", function () {
+      if (auth.loggedIn) positionAccNavNotch();
+    }, { passive: true });
     if ($("accHeaderSupportBtn")) $("accHeaderSupportBtn").addEventListener("click", function () { openWaSupportForOrder(null); });
     if ($("accClaimRewardBtn")) $("accClaimRewardBtn").addEventListener("click", handleLoyaltyClaim);
     if ($("accHowEarnBtn")) {
@@ -2409,6 +2492,7 @@
       renderAccountDrawer();
       if (auth.loggedIn) {
         setAccountTab(auth.activeTab || "home");
+        scheduleAccNavNotch();
         fetchAccountOrders();
       } else if (getGoogleClientId()) {
         ensureGsiScript();
