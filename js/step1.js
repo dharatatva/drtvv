@@ -573,6 +573,7 @@
     cartStep: "bag", // bag | checkout | success
     cartActiveIdx: 0,
     cartChkItemsExpanded: false,
+    cartUpsellOpen: false,
     lastAddedCartKey: "",
     appliedCoupon: null,
     paymentMode: "UPI",
@@ -4606,6 +4607,7 @@
     state.cartClosing = false;
     cartOpenedAt = performance.now();
     pushOverlayHistory("cart", "#cart");
+    state.cartUpsellOpen = false;
     ensureCartNatureBgLoaded();
     setCartStep("bag");
     if (silentHaptic !== true) {
@@ -5151,15 +5153,28 @@
     }
   }
 
+  function syncCartUpsellUI() {
+    if (dom.cartUpsellToggleBtn) {
+      dom.cartUpsellToggleBtn.setAttribute("aria-expanded", String(state.cartUpsellOpen));
+      dom.cartUpsellToggleBtn.classList.toggle("is-open", state.cartUpsellOpen);
+    }
+    if (dom.cartUpsellBlock) {
+      dom.cartUpsellBlock.hidden = !state.cartUpsellOpen;
+    }
+  }
+
   function renderCartUpsell() {
     var inCartIds = {};
     state.cart.forEach(function (c) { inCartIds[c.id] = true; });
     var picks = PRODUCTS.filter(function (p) { return !inCartIds[p.id] && p.featured && !isProductOutOfStock(p); }).slice(0, 4);
     if (!picks.length || !state.cart.length) {
-      dom.cartUpsellBlock.hidden = true;
+      state.cartUpsellOpen = false;
+      if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = true;
+      if (dom.cartUpsellBlock) dom.cartUpsellBlock.hidden = true;
       return;
     }
-    dom.cartUpsellBlock.hidden = false;
+    if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = false;
+    if (dom.cartUpsellCount) dom.cartUpsellCount.textContent = String(picks.length);
     dom.cartUpsellStrip.innerHTML = "";
     picks.forEach(function (p) {
       var card = document.createElement("div");
@@ -5174,6 +5189,7 @@
       dom.cartUpsellStrip.appendChild(card);
     });
     dom.cartUpsellStrip.scrollLeft = 0;
+    syncCartUpsellUI();
   }
 
   function resolveCartItemMrp(item) {
@@ -5264,6 +5280,8 @@
           ltEl.textContent = item.qty > 1 ? ("×" + item.qty + " = " + fmtPrice(lineTotal)) : "";
           ltEl.hidden = item.qty <= 1;
         }
+        var ctEl = sl.querySelector(".crc-craft-tag");
+        if (ctEl) ctEl.hidden = item.qty > 1;
       }
     }
     if (dom.cartStageThumbs) {
@@ -5364,31 +5382,34 @@
       sl.innerHTML =
         '<article class="cart-royal-card">' +
           '<div class="cart-royal-glass" aria-hidden="true"></div>' +
-          '<div class="cart-royal-info">' +
-            '<div class="crc-top-pills">' +
-              '<span class="crc-cat-pill">' + esc(catBadge) + '</span>' +
-              (item.size ? '<span class="crc-size-pill">' + esc(item.size) + '</span>' : '') +
-            '</div>' +
-            '<h3 class="crc-title">' + esc(item.name) + '</h3>' +
-            '<div class="crc-double-rule" aria-hidden="true"></div>' +
-            '<div class="crc-price-block">' +
-              '<div class="crc-price-main">' +
-                '<strong class="crc-sale">' + esc(fmtPrice(unitP)) + '</strong>' +
-                (unitMrp > unitP ? '<span class="crc-mrp">' + esc(fmtPrice(unitMrp)) + '</span>' : '') +
-                (discPct > 0 ? '<span class="crc-off">' + esc(discPct) + '% OFF</span>' : '') +
+          '<div class="crc-upper-zone">' +
+            '<div class="crc-upper-left">' +
+              '<div class="crc-top-pills">' +
+                '<span class="crc-cat-pill">' + esc(catBadge) + '</span>' +
+                (item.size ? '<span class="crc-size-pill">' + esc(item.size) + '</span>' : '') +
               '</div>' +
-              '<span class="crc-line-tot"' + (q <= 1 ? ' hidden' : '') + '>' + (q > 1 ? ('×' + esc(q) + ' = ' + esc(fmtPrice(lineTotal))) : '') + '</span>' +
+              '<h3 class="crc-title">' + esc(item.name) + '</h3>' +
             '</div>' +
-            '<div class="crc-qty-row">' +
+          '</div>' +
+          '<div class="cart-royal-cutout-stage" aria-hidden="true">' +
+            '<img class="cart-royal-cutout-img" src="' + esc(item.image) + '" alt="' + esc(item.name) + '" loading="eager" />' +
+          '</div>' +
+          '<div class="crc-double-rule" aria-hidden="true"></div>' +
+          '<div class="crc-lower-zone">' +
+            '<div class="crc-price-main">' +
+              '<strong class="crc-sale">' + esc(fmtPrice(unitP)) + '</strong>' +
+              (unitMrp > unitP ? '<span class="crc-mrp">' + esc(fmtPrice(unitMrp)) + '</span>' : '') +
+              (discPct > 0 ? '<span class="crc-off">' + esc(discPct) + '% OFF</span>' : '') +
+            '</div>' +
+            '<div class="crc-bottom-bar">' +
               '<div class="crc-qty-stepper" aria-label="Quantity">' +
                 '<button type="button" class="crc-qbtn" data-crc-dec="' + idx + '" aria-label="Decrease quantity">−</button>' +
                 '<span class="crc-qty-val">' + esc(q) + '</span>' +
                 '<button type="button" class="crc-qbtn" data-crc-inc="' + idx + '" aria-label="Increase quantity">+</button>' +
               '</div>' +
+              '<span class="crc-line-tot"' + (q <= 1 ? ' hidden' : '') + '>' + (q > 1 ? ('×' + esc(q) + ' = ' + esc(fmtPrice(lineTotal))) : '') + '</span>' +
+              '<span class="crc-craft-tag"' + (q > 1 ? ' hidden' : '') + '>100% Natural</span>' +
             '</div>' +
-          '</div>' +
-          '<div class="cart-royal-cutout-stage" aria-hidden="true">' +
-            '<img class="cart-royal-cutout-img" src="' + esc(item.image) + '" alt="' + esc(item.name) + '" loading="eager" />' +
           '</div>' +
         '</article>';
 
@@ -5465,6 +5486,7 @@
     if (!state.cart.length) {
       wrap.innerHTML = '<div class="cart-empty-msg">' + esc(t("emptyCart")) + '</div>';
       dom.cartFooter.hidden = true;
+      if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = true;
       dom.cartUpsellBlock.hidden = true;
       if (dom.cartChkCompactWrap) dom.cartChkCompactWrap.hidden = true;
       if (state.cartStep === "checkout") {
@@ -6384,7 +6406,7 @@
       "cartScrollBody", "cartNatureStage", "cartStageCounter", "cartStageCurNum", "cartStageTotNum", "cartShowcaseTrack", "cartStageDetails",
       "cartStageName", "cartStageSize", "cartStageSale", "cartStageMrp", "cartStageOff", "cartStageLineTotal", "cartStageQtyDec", "cartStageQtyVal", "cartStageQtyInc", "cartStageSwipeCue", "cartStageThumbs", "cartStageEmpty", "cartEmptyExploreBtn",
       "cartChkCompactWrap", "cartChkCompactBtn", "cartChkMiniThumbs", "cartChkCompactCount", "cartChkCompactSub", "cartChkCompactChev",
-      "cartItemsList", "cartBagExtras", "cartUpsellBlock", "cartUpsellStrip", "cartPromiseNotes",
+      "cartItemsList", "cartBagExtras", "cartUpsellToggleRow", "cartUpsellToggleBtn", "cartUpsellCount", "cartUpsellBlock", "cartUpsellStrip", "cartPromiseNotes",
       "cartCheckoutBody", "checkoutForm", "chkName", "chkPhone", "chkEmail", "chkAddress", "chkCity", "chkPincode", "chkState",
       "chkOptToggle", "chkOptionalWrap", "chkCouponSection", "chkCouponToggleBtn", "chkCouponToggleTxt", "chkCouponExpand", "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payUpiBadge", "payUpiHint", "payCardCod", "payCodHint", "payCodNotice",
       "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt",
@@ -6614,6 +6636,19 @@
       }, { passive: true });
     }
 
+    if (dom.cartUpsellToggleBtn) {
+      dom.cartUpsellToggleBtn.addEventListener("click", function () {
+        sfx("cartStep");
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+        state.cartUpsellOpen = !state.cartUpsellOpen;
+        syncCartUpsellUI();
+        if (state.cartUpsellOpen && dom.cartScrollBody) {
+          requestAnimationFrame(function () {
+            dom.cartScrollBody.scrollTo({ top: dom.cartScrollBody.scrollHeight, behavior: "smooth" });
+          });
+        }
+      });
+    }
     if (dom.cartChkCompactBtn) {
       dom.cartChkCompactBtn.addEventListener("click", function () {
         sfx("cartStep");

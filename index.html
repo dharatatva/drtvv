@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=63" />
+  <link rel="stylesheet" href="css/step1.css?v=64" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -1473,8 +1473,16 @@
           <!-- Classic Itemized List (Hidden in Nature Bag view; Expands cleanly inside Checkout when tapped!) -->
           <div id="cartItemsList" class="cart-items-list" hidden></div>
 
-          <!-- BAG EXTRAS (Pushed cleanly to bottom above footer so customer NEVER confuses suggestions with Cart items!) -->
+          <!-- BAG EXTRAS (Right-Aligned Expandable Pill keeps Bottom-Left Stone Khalbatta 100% Crystal-Clear!) -->
           <div id="cartBagExtras" class="cart-bag-extras">
+            <div id="cartUpsellToggleRow" class="cart-upsell-toggle-row" hidden>
+              <button type="button" id="cartUpsellToggleBtn" class="cart-upsell-toggle-btn" aria-expanded="false">
+                <span class="cutb-plus" aria-hidden="true">+</span>
+                <span data-i18n="addToRitual">Add extra?</span>
+                <em id="cartUpsellCount" class="cutb-cnt">4</em>
+                <span class="cutb-chev" aria-hidden="true">▾</span>
+              </button>
+            </div>
             <div id="cartUpsellBlock" class="cart-upsell-block" hidden>
               <div class="cart-upsell-head">
                 <span class="pdp-sec-label" data-i18n="addToRitual">ADD SOMETHING EXTRA?</span>
@@ -1860,7 +1868,7 @@
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
   <script defer src="js/sfx.js?v=60"></script>
-  <script defer src="js/step1.js?v=63"></script>
+  <script defer src="js/step1.js?v=64"></script>
   <script defer src="js/customer-auth.js?v=56"></script>
   <script defer src="js/phase2.js?v=57"></script>
 </body>
