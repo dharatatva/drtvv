@@ -4540,7 +4540,7 @@
     dom.cartNatureBgImg.addEventListener("load", function () {
       if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
     }, { once: true });
-    dom.cartNatureBgImg.src = "assets/images/cart-nature-stage.webp";
+    dom.cartNatureBgImg.src = "assets/images/cart-nature-stage.webp?v=65";
     if (dom.cartNatureBgImg.complete && dom.cartNatureBgImg.naturalWidth > 0) {
       if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
     }
@@ -4560,13 +4560,13 @@
     dom.cartScrollBody.hidden = isSuc;
     if (dom.cartNatureStage) dom.cartNatureStage.hidden = !isBag;
     if (dom.cartChkCompactWrap) dom.cartChkCompactWrap.hidden = !isChk || !state.cart.length;
-    if (dom.cartBagExtras) dom.cartBagExtras.hidden = !isBag;
+    if (dom.cartBagExtras) dom.cartBagExtras.hidden = true;
     dom.cartCheckoutBody.hidden = !isChk;
     dom.cartSuccessBody.hidden = !isSuc;
     dom.cartFooter.hidden = isSuc || !state.cart.length;
     dom.cartBackToBagBtn.hidden = true;
 
-    if (dom.cartBagSummary) dom.cartBagSummary.hidden = !isBag;
+    if (dom.cartBagSummary) dom.cartBagSummary.hidden = true;
     if (dom.cartChkSummary) dom.cartChkSummary.hidden = !isChk;
     if (dom.cartBagBtns) dom.cartBagBtns.hidden = !isBag;
     if (dom.cartChkBtns) dom.cartChkBtns.hidden = !isChk;
@@ -5164,32 +5164,10 @@
   }
 
   function renderCartUpsell() {
-    var inCartIds = {};
-    state.cart.forEach(function (c) { inCartIds[c.id] = true; });
-    var picks = PRODUCTS.filter(function (p) { return !inCartIds[p.id] && p.featured && !isProductOutOfStock(p); }).slice(0, 4);
-    if (!picks.length || !state.cart.length) {
-      state.cartUpsellOpen = false;
-      if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = true;
-      if (dom.cartUpsellBlock) dom.cartUpsellBlock.hidden = true;
-      return;
-    }
-    if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = false;
-    if (dom.cartUpsellCount) dom.cartUpsellCount.textContent = String(picks.length);
-    dom.cartUpsellStrip.innerHTML = "";
-    picks.forEach(function (p) {
-      var card = document.createElement("div");
-      card.className = "upsell-mini-card";
-      card.innerHTML =
-        '<img src="' + esc(p.image) + '" alt="" loading="eager" />' +
-        '<div class="upsell-mini-info"><strong>' + esc(p.name) + '</strong><small>' + esc(fmtPrice(p.price)) + '</small></div>' +
-        '<button type="button" class="related-add-mini" aria-label="Add ' + esc(p.name) + '">+</button>';
-      card.querySelector(".related-add-mini").addEventListener("click", function (ev) {
-        addToCart(p, null, null, 1, { openDrawer: false, sourceEl: ev.currentTarget });
-      });
-      dom.cartUpsellStrip.appendChild(card);
-    });
-    dom.cartUpsellStrip.scrollLeft = 0;
-    syncCartUpsellUI();
+    state.cartUpsellOpen = false;
+    if (dom.cartBagExtras) dom.cartBagExtras.hidden = true;
+    if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = true;
+    if (dom.cartUpsellBlock) dom.cartUpsellBlock.hidden = true;
   }
 
   function resolveCartItemMrp(item) {
@@ -5211,6 +5189,23 @@
     return "PURE HERBAL";
   }
 
+  function resolveCartItemHighlights(item) {
+    var prod = item ? PRODUCTS.find(function (p) { return p.id === item.id; }) : null;
+    var pts = [];
+    if (prod && Array.isArray(prod.herbs) && prod.herbs.length) {
+      pts.push(prod.herbs.slice(0, 3).join(" · "));
+    }
+    pts.push("100% Natural · Zero Preservatives");
+    if (prod && prod.category === "health") {
+      pts.push("Small-batch dark granular churna");
+    } else if (prod && prod.sizeLabel) {
+      pts.push("Small-batch Ayurvedic formulation");
+    } else {
+      pts.push("Handcrafted in small Indian batches");
+    }
+    return pts.slice(0, 3);
+  }
+
   function syncCartStageMeta(idx) {
     if (!state.cart.length) return;
     var safeIdx = Math.max(0, Math.min(state.cart.length - 1, idx));
@@ -5220,8 +5215,7 @@
     if (dom.cartStageTotNum) dom.cartStageTotNum.textContent = String(state.cart.length);
 
     if (dom.cartStageSwipeCue) {
-      dom.cartStageSwipeCue.hidden = state.cart.length <= 1;
-      dom.cartStageSwipeCue.textContent = (safeIdx < state.cart.length - 1) ? "Swipe for next →" : "← Swipe back";
+      dom.cartStageSwipeCue.hidden = true;
     }
 
     if (dom.cartShowcaseTrack) {
@@ -5240,9 +5234,10 @@
 
   function syncCartTotalsUI() {
     var sub = getCartSubtotal();
-    dom.cartSubtotalVal.textContent = fmtPrice(sub);
+    if (dom.cartSubtotalVal) dom.cartSubtotalVal.textContent = fmtPrice(sub);
+    if (dom.cartCheckoutTotalVal) dom.cartCheckoutTotalVal.textContent = fmtPrice(sub);
     var remFree = STORE_SETTINGS.free_shipping_min - sub;
-    dom.cartShipHint.textContent = remFree <= 0 ? "FREE" : ("Add " + fmtPrice(remFree) + " for FREE");
+    if (dom.cartShipHint) dom.cartShipHint.textContent = remFree <= 0 ? "FREE" : ("Add " + fmtPrice(remFree) + " for FREE");
     if (state.cartStep === "checkout") {
       renderCartCompactCheckoutBar(sub);
       updateCheckoutTotals();
@@ -5379,6 +5374,11 @@
       sl.className = "cart-stage-slide" + (idx === state.cartActiveIdx ? " is-centered" : "");
       sl.setAttribute("data-cidx", String(idx));
 
+      var highlights = resolveCartItemHighlights(item);
+      var bulletsHtml = highlights.map(function (pt) {
+        return '<li>' + esc(pt) + '</li>';
+      }).join("");
+
       sl.innerHTML =
         '<article class="cart-royal-card">' +
           '<div class="cart-royal-glass" aria-hidden="true"></div>' +
@@ -5389,6 +5389,12 @@
                 (item.size ? '<span class="crc-size-pill">' + esc(item.size) + '</span>' : '') +
               '</div>' +
               '<h3 class="crc-title">' + esc(item.name) + '</h3>' +
+              '<div class="crc-emblem-box" aria-hidden="true">' +
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+                  '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>' +
+                  '<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>' +
+                '</svg>' +
+              '</div>' +
             '</div>' +
           '</div>' +
           '<div class="cart-royal-cutout-stage" aria-hidden="true">' +
@@ -5401,6 +5407,7 @@
               (unitMrp > unitP ? '<span class="crc-mrp">' + esc(fmtPrice(unitMrp)) + '</span>' : '') +
               (discPct > 0 ? '<span class="crc-off">' + esc(discPct) + '% OFF</span>' : '') +
             '</div>' +
+            '<ul class="crc-notes-list">' + bulletsHtml + '</ul>' +
             '<div class="crc-bottom-bar">' +
               '<div class="crc-qty-stepper" aria-label="Quantity">' +
                 '<button type="button" class="crc-qbtn" data-crc-dec="' + idx + '" aria-label="Decrease quantity">−</button>' +
@@ -5408,7 +5415,7 @@
                 '<button type="button" class="crc-qbtn" data-crc-inc="' + idx + '" aria-label="Increase quantity">+</button>' +
               '</div>' +
               '<span class="crc-line-tot"' + (q <= 1 ? ' hidden' : '') + '>' + (q > 1 ? ('×' + esc(q) + ' = ' + esc(fmtPrice(lineTotal))) : '') + '</span>' +
-              '<span class="crc-craft-tag"' + (q > 1 ? ' hidden' : '') + '>100% Natural</span>' +
+              '<span class="crc-craft-tag"' + (q > 1 ? ' hidden' : '') + '>Pure Botanical</span>' +
             '</div>' +
           '</div>' +
         '</article>';
@@ -5546,9 +5553,10 @@
       });
     });
 
-    dom.cartSubtotalVal.textContent = fmtPrice(sub);
+    if (dom.cartSubtotalVal) dom.cartSubtotalVal.textContent = fmtPrice(sub);
+    if (dom.cartCheckoutTotalVal) dom.cartCheckoutTotalVal.textContent = fmtPrice(sub);
     var remFree = STORE_SETTINGS.free_shipping_min - sub;
-    dom.cartShipHint.textContent = remFree <= 0 ? "FREE" : ("Add " + fmtPrice(remFree) + " for FREE");
+    if (dom.cartShipHint) dom.cartShipHint.textContent = remFree <= 0 ? "FREE" : ("Add " + fmtPrice(remFree) + " for FREE");
     dom.cartFooter.hidden = state.cartStep === "success";
 
     if (state.cartStep === "bag") {
@@ -6354,7 +6362,7 @@
   function initPwa() {
     if ("serviceWorker" in navigator && window.location.protocol.indexOf("http") === 0) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
+        navigator.serviceWorker.register("./sw.js").then(function (r) { if (r && r.update) r.update().catch(function () {}); }).catch(function () {});
       });
     }
     window.addEventListener("beforeinstallprompt", function (e) {
@@ -6411,7 +6419,7 @@
       "chkOptToggle", "chkOptionalWrap", "chkCouponSection", "chkCouponToggleBtn", "chkCouponToggleTxt", "chkCouponExpand", "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payUpiBadge", "payUpiHint", "payCardCod", "payCodHint", "payCodNotice",
       "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt",
       "cartSuccessBody", "successOrderIdLine", "successSummaryBox", "successWaBtn", "successTrackBtn", "successContinueBtn",
-      "cartFooter", "cartBagSummary", "cartChkSummary", "cartBagBtns", "cartChkBtns", "cartChkBackBtn", "cartSubtotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
+      "cartFooter", "cartBagSummary", "cartChkSummary", "cartBagBtns", "cartChkBtns", "cartChkBackBtn", "cartSubtotalVal", "cartCheckoutTotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetKicker", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
       "dtToast",
       "loaderOverlay", "loaderWash", "loaderPortalOuter", "loaderPortalInner", "skipBtn",

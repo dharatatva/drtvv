@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=64" />
+  <link rel="stylesheet" href="css/step1.css?v=65" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -1474,7 +1474,7 @@
           <div id="cartItemsList" class="cart-items-list" hidden></div>
 
           <!-- BAG EXTRAS (Right-Aligned Expandable Pill keeps Bottom-Left Stone Khalbatta 100% Crystal-Clear!) -->
-          <div id="cartBagExtras" class="cart-bag-extras">
+          <div id="cartBagExtras" class="cart-bag-extras" hidden>
             <div id="cartUpsellToggleRow" class="cart-upsell-toggle-row" hidden>
               <button type="button" id="cartUpsellToggleBtn" class="cart-upsell-toggle-btn" aria-expanded="false">
                 <span class="cutb-plus" aria-hidden="true">+</span>
@@ -1747,6 +1747,8 @@
             <button type="button" id="cartShopMoreBtn" class="sheet-btn-secondary cart-shop-more-btn" data-i18n="shopMore">SHOP MORE</button>
             <button type="button" id="cartCheckoutBtn" class="sheet-btn-primary cart-checkout-btn">
               <span data-i18n="checkout">CHECKOUT</span>
+              <span class="cart-chk-dot" aria-hidden="true">·</span>
+              <strong id="cartCheckoutTotalVal" class="cart-chk-btn-total">₹0</strong>
               <svg class="cart-chk-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="13 6 19 12 13 18"></polyline>
@@ -1868,7 +1870,7 @@
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
   <script defer src="js/sfx.js?v=60"></script>
-  <script defer src="js/step1.js?v=64"></script>
+  <script defer src="js/step1.js?v=65"></script>
   <script defer src="js/customer-auth.js?v=56"></script>
   <script defer src="js/phase2.js?v=57"></script>
 </body>
