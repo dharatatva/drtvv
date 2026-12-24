@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=61" />
+  <link rel="stylesheet" href="css/step1.css?v=62" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -1410,6 +1410,12 @@
   <div id="cartScrim" class="overlay-scrim cart-scrim" aria-hidden="true"></div>
   <div id="cartDrawerAnchor" class="cart-drawer-anchor">
     <aside id="cartDrawerPanel" class="cart-drawer-panel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Your Cart">
+      <!-- On-Demand Lazy Nature Backdrop (Loaded ONLY on first Cart open & cached in SW Cache Storage!) -->
+      <div id="cartNatureBg" class="cart-nature-bg" aria-hidden="true">
+        <img id="cartNatureBgImg" class="cart-nature-bg-img" alt="" decoding="async" />
+        <div class="cart-nature-veil"></div>
+      </div>
+
       <div id="cartDrawerInner" class="cart-drawer-inner">
         <div class="cart-drawer-top">
           <div class="cart-drawer-title-group">
@@ -1425,10 +1431,68 @@
           </button>
         </div>
 
-        <!-- UNIFIED CART + IN-PLACE CHECKOUT SCROLL BODY (v24) -->
+        <!-- UNIFIED NATURE SHOWCASE CART + SMART COLLAPSING CHECKOUT BODY (v62) -->
         <div id="cartScrollBody" class="cart-scroll-body">
-          <!-- Cart Items stay visible at top during BOTH Bag & Checkout! -->
-          <div id="cartItemsList" class="cart-items-list"></div>
+          <!-- A. IMMERSIVE NATURE PODIUM CAROUSEL (Active in Bag Step · Fixed Background, Sliding Transparent Cutouts!) -->
+          <section id="cartNatureStage" class="cart-nature-stage" aria-label="Cart Product Showcase">
+            <!-- Top Center-Right Large Editorial Slide Counter (e.g. 1 / 5) -->
+            <div id="cartStageCounter" class="cart-stage-counter" aria-live="polite" hidden>
+              <strong id="cartStageCurNum">1</strong>
+              <span class="cart-stage-slash">/</span>
+              <span id="cartStageTotNum">1</span>
+            </div>
+
+            <!-- Horizontal Peek-Edge Cutout Product Slider Standing on Fixed Stone Podium -->
+            <div id="cartShowcaseTrack" class="cart-showcase-track" aria-label="Swipe products in your cart"></div>
+
+            <!-- Stylish Product Details Below Podium: Title · Cut MRP & Sale Price · Qty Stepper · Mini Circles -->
+            <div id="cartStageDetails" class="cart-stage-details" hidden>
+              <div class="cart-stage-title-row">
+                <h3 id="cartStageName" class="cart-stage-name">Product Name</h3>
+                <span id="cartStageSize" class="cart-stage-size">100 ml</span>
+              </div>
+
+              <div class="cart-stage-price-row">
+                <strong id="cartStageSale" class="cart-stage-sale">₹0</strong>
+                <span id="cartStageMrp" class="cart-stage-mrp" hidden>₹0</span>
+                <span id="cartStageOff" class="cart-stage-off" hidden>17% OFF</span>
+                <span id="cartStageLineTotal" class="cart-stage-line-tot" hidden></span>
+              </div>
+
+              <div class="cart-stage-controls-row">
+                <div class="cart-stage-qty" aria-label="Quantity">
+                  <button type="button" id="cartStageQtyDec" aria-label="Decrease quantity">−</button>
+                  <span id="cartStageQtyVal">1</span>
+                  <button type="button" id="cartStageQtyInc" aria-label="Increase quantity">+</button>
+                </div>
+                <span id="cartStageSwipeCue" class="cart-stage-swipe-cue" hidden>Swipe for next →</span>
+              </div>
+
+              <!-- Quick 1-Tap Mini Circular Thumbnails (Jump straight to any item in a 5-item cart!) -->
+              <div id="cartStageThumbs" class="cart-stage-thumbs" hidden aria-label="Quick switch cart items"></div>
+            </div>
+
+            <!-- Serene Empty Cart State Over Misty Forest Podium -->
+            <div id="cartStageEmpty" class="cart-stage-empty" hidden>
+              <p class="cart-stage-empty-txt" data-i18n="emptyCart">Your apothecary cart is currently empty.</p>
+              <button type="button" id="cartEmptyExploreBtn" class="cart-empty-explore-btn" data-i18n="shopMore">SHOP MORE</button>
+            </div>
+          </section>
+
+          <!-- B. SMART COLLAPSED ORDER SUMMARY BAR (Appears ONLY in Checkout Step · Tap to Expand Items!) -->
+          <div id="cartChkCompactWrap" class="cart-chk-compact-wrap" hidden>
+            <button type="button" id="cartChkCompactBtn" class="cart-chk-compact-bar" aria-expanded="false">
+              <div id="cartChkMiniThumbs" class="cart-chk-mini-thumbs" aria-hidden="true"></div>
+              <div class="cart-chk-compact-copy">
+                <strong id="cartChkCompactCount">0 Items</strong>
+                <small id="cartChkCompactSub">Subtotal ₹0 · Tap to view</small>
+              </div>
+              <span id="cartChkCompactChev" class="cart-chk-compact-chev" aria-hidden="true">▾</span>
+            </button>
+          </div>
+
+          <!-- Classic Itemized List (Hidden in Nature Bag view; Expands cleanly inside Checkout when tapped!) -->
+          <div id="cartItemsList" class="cart-items-list" hidden></div>
 
           <!-- BAG EXTRAS (Pushed cleanly to bottom above footer so customer NEVER confuses suggestions with Cart items!) -->
           <div id="cartBagExtras" class="cart-bag-extras">
@@ -1817,7 +1881,7 @@
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
   <script defer src="js/sfx.js?v=60"></script>
-  <script defer src="js/step1.js?v=61"></script>
+  <script defer src="js/step1.js?v=62"></script>
   <script defer src="js/customer-auth.js?v=56"></script>
   <script defer src="js/phase2.js?v=57"></script>
 </body>
