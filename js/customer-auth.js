@@ -245,7 +245,22 @@
     var panel = $("userMenuPanel");
     if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
     if ($("accRefreshBtn")) $("accRefreshBtn").hidden = !auth.loggedIn;
-    if ($("userTopKicker")) $("userTopKicker").textContent = auth.loggedIn ? "MY SANCTUARY" : "YOUR ACCOUNT";
+    if ($("userTopKicker")) {
+      if (auth.loggedIn && auth.account) {
+        var topSub = [auth.account.phone ? ("+91 " + auth.account.phone) : "", auth.account.email || ""].filter(Boolean)[0] || "VERIFIED PATRON";
+        $("userTopKicker").textContent = topSub;
+      } else {
+        $("userTopKicker").textContent = "DHARATATVA FARMAAN";
+      }
+    }
+    if ($("userTopName")) {
+      if (auth.loggedIn && auth.account) {
+        var topNm = auth.account.name || getDeviceProfile().name || (auth.account.phone ? ("+91 " + auth.account.phone) : "Patron");
+        $("userTopName").textContent = topNm;
+      } else {
+        $("userTopName").textContent = "Namasté, Guest";
+      }
+    }
 
     var topAv = $("userTopAvatar");
     if (topAv) {
@@ -1778,6 +1793,8 @@
 
       if ($("accountNameLabel")) $("accountNameLabel").textContent = "Namasté, " + firstName;
       if ($("accountSubLabel")) $("accountSubLabel").textContent = subText;
+      if ($("userTopName")) $("userTopName").textContent = effName || "Patron";
+      if ($("userTopKicker")) $("userTopKicker").textContent = (effPhone ? ("+91 " + effPhone) : (a.email || "VERIFIED PATRON"));
       if ($("accProfDisplayName")) $("accProfDisplayName").textContent = effName || "Patron";
       if ($("accProfDisplaySub")) $("accProfDisplaySub").textContent = subText;
 

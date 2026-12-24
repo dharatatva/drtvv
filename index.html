@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=66" />
+  <link rel="stylesheet" href="css/step1.css?v=68" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -489,18 +489,25 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ERGONOMIC AUTH SHEET & FULL APP-STYLE CUSTOMER SANCTUARY (v48) ==================== -->
-  <div id="userMenuScrim" class="overlay-scrim menu-scrim" aria-hidden="true"></div>
-  <div id="userMenuAnchor" class="user-menu-anchor">
-    <aside id="userMenuPanel" class="user-menu-panel" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
-      <div id="userMenuInner" class="user-menu-inner">
-        <div class="user-sheet-handle" aria-hidden="true"></div>
-        <div class="user-menu-top">
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v68 · 3-SLICE TRANSPARENT WEBP + MOR-PANKH) ==================== -->
+  <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
+  <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
+    <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
+      <!-- Top Antique Paper Roll (Lazy-Loaded WebP on first Profile tap!) -->
+      <div class="farmaan-roll-top" aria-hidden="true">
+        <img id="userScrollTopImg" class="farmaan-roll-img" alt="" decoding="async" />
+      </div>
+
+      <div id="userMenuInner" class="user-menu-inner farmaan-body">
+        <div class="user-menu-top farmaan-header">
           <div class="user-top-id">
             <span id="userTopAvatar" class="user-top-avatar" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
             </span>
-            <span id="userTopKicker" class="corner-menu-kicker" data-i18n="accountKicker">YOUR ACCOUNT</span>
+            <div class="farmaan-top-copy">
+              <strong id="userTopName" class="farmaan-top-name">Namasté, Guest</strong>
+              <span id="userTopKicker" class="corner-menu-kicker" data-i18n="accountKicker">YOUR ACCOUNT</span>
+            </div>
           </div>
           <div class="user-top-actions">
             <button type="button" id="accRefreshBtn" class="morph-close-btn acc-refresh-btn" aria-label="Sync account" hidden>
@@ -838,14 +845,14 @@
                 <span class="acc-snav-ico" aria-hidden="true">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>
                 </span>
-                <span class="acc-snav-lbl">DASHBOARD</span>
+                <span class="acc-snav-lbl">DATA</span>
               </button>
               <button type="button" class="acc-snav-btn" data-acc-tab="orders" data-tab-idx="1" role="tab" aria-selected="false">
                 <span class="acc-snav-ico" aria-hidden="true">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
                   <em id="accOrdTabBadge" class="acc-snav-dot" hidden></em>
                 </span>
-                <span class="acc-snav-lbl">ORDERS</span>
+                <span class="acc-snav-lbl">MY ORDERS</span>
               </button>
               <button type="button" class="acc-snav-btn" data-acc-tab="profile" data-tab-idx="2" role="tab" aria-selected="false">
                 <span class="acc-snav-ico" aria-hidden="true">
@@ -956,6 +963,11 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Bottom Antique Paper Roll (Lazy-Loaded WebP on first Profile tap!) -->
+      <div class="farmaan-roll-bot" aria-hidden="true">
+        <img id="userScrollBotImg" class="farmaan-roll-img" alt="" decoding="async" />
       </div>
     </aside>
   </div>
@@ -1628,29 +1640,47 @@
                 </div>
               </div>
 
-              <!-- Payment Mode with Online Savings & Smart Pincode COD Control -->
-              <div class="chk-section">
-                <span class="pdp-sec-label" data-i18n="chkPayment">PAYMENT MODE</span>
-                <div class="chk-pay-grid" role="radiogroup" aria-label="Payment method">
-                  <label class="chk-pay-card is-selected" id="payCardUpi">
-                    <input type="radio" name="payMode" value="UPI" checked />
-                    <div class="chk-pay-info">
-                      <div class="chk-pay-head">
-                        <strong>UPI / Online</strong>
-                        <span id="payUpiBadge" class="chk-save-tag" hidden>Save ₹0</span>
-                      </div>
-                      <small id="payUpiHint">Instant · ₹0 Extra</small>
+              <!-- Side-by-Side Compact Payment Grid (Left) + Live Order Totals & Savings (Right) -->
+              <div class="chk-section chk-pay-summary-section">
+                <div class="chk-pay-summary-split">
+                  <div class="chk-pay-col">
+                    <span class="pdp-sec-label" data-i18n="chkPayment">PAYMENT MODE</span>
+                    <div class="chk-pay-grid" role="radiogroup" aria-label="Payment method">
+                      <label class="chk-pay-card is-selected" id="payCardUpi">
+                        <input type="radio" name="payMode" value="UPI" checked />
+                        <div class="chk-pay-info">
+                          <div class="chk-pay-head">
+                            <strong>UPI / Online</strong>
+                            <span id="payUpiBadge" class="chk-save-tag" hidden>Save ₹0</span>
+                          </div>
+                          <small id="payUpiHint">Instant · ₹0 Extra</small>
+                        </div>
+                      </label>
+                      <label class="chk-pay-card" id="payCardCod">
+                        <input type="radio" name="payMode" value="COD" />
+                        <div class="chk-pay-info">
+                          <div class="chk-pay-head">
+                            <strong>Cash on Delivery</strong>
+                          </div>
+                          <small id="payCodHint">+₹40 COD extra</small>
+                        </div>
+                      </label>
                     </div>
-                  </label>
-                  <label class="chk-pay-card" id="payCardCod">
-                    <input type="radio" name="payMode" value="COD" />
-                    <div class="chk-pay-info">
-                      <div class="chk-pay-head">
-                        <strong>Cash on Delivery</strong>
+                  </div>
+
+                  <div class="chk-totals-col">
+                    <span class="pdp-sec-label" data-i18n="totalPayable">ORDER TOTAL</span>
+                    <div id="cartChkSummary" class="cart-summary-lines cart-chk-summary">
+                      <div class="chk-foot-line"><span data-i18n="subtotal">Subtotal</span><span id="chkSubVal">₹0</span></div>
+                      <div class="chk-foot-line chk-line-save" id="chkOnlineDiscRow" hidden><span>Online Off</span><span id="chkOnlineDiscVal">-₹0</span></div>
+                      <div class="chk-foot-line chk-line-save" id="chkDiscRow" hidden><span>Coupon</span><span id="chkDiscVal">-₹0</span></div>
+                      <div class="chk-foot-line"><span id="chkShipLabel">Shipping</span><span id="chkShipVal">FREE</span></div>
+                      <div class="chk-foot-total-row">
+                        <span>Total</span>
+                        <strong id="chkTotalVal">₹0</strong>
                       </div>
-                      <small id="payCodHint">+₹40 COD extra</small>
                     </div>
-                  </label>
+                  </div>
                 </div>
                 <div id="payCodNotice" class="chk-cod-notice" hidden></div>
               </div>
@@ -1728,18 +1758,6 @@
             </div>
           </div>
 
-          <!-- Checkout Live Summary -->
-          <div id="cartChkSummary" class="cart-summary-lines cart-chk-summary" hidden>
-            <div class="chk-foot-line"><span data-i18n="subtotal">Subtotal</span><span id="chkSubVal">₹0</span></div>
-            <div class="chk-foot-line chk-line-save" id="chkOnlineDiscRow" hidden><span data-i18n="onlineDiscLabel">Online Payment Savings</span><span id="chkOnlineDiscVal">-₹0</span></div>
-            <div class="chk-foot-line chk-line-save" id="chkDiscRow" hidden><span>Coupon Discount</span><span id="chkDiscVal">-₹0</span></div>
-            <div class="chk-foot-line"><span id="chkShipLabel" data-i18n="shippingLabel">Shipping &amp; Handling</span><span id="chkShipVal">FREE</span></div>
-            <div class="cart-subtotal-row chk-foot-total">
-              <span data-i18n="totalPayable">Total Payable</span>
-              <strong id="chkTotalVal">₹0</strong>
-            </div>
-          </div>
-
           <p id="chkErrorMsg" class="chk-error-msg" hidden></p>
 
           <!-- Bag Buttons: SHOP MORE | CHECKOUT -> -->
@@ -1767,7 +1785,9 @@
             </button>
             <button type="button" id="chkPlaceOrderBtn" class="cart-place-pill">
               <span id="chkPlaceOrderTxt" data-i18n="placeOrder">PLACE ORDER</span>
-              <svg class="cart-chk-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <span class="cart-chk-dot" aria-hidden="true">·</span>
+              <strong id="chkPlaceTotalVal" class="cart-chk-btn-total">₹0</strong>
+              <svg class="cart-chk-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="13 6 19 12 13 18"></polyline>
               </svg>
@@ -1869,9 +1889,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=60"></script>
-  <script defer src="js/step1.js?v=66"></script>
-  <script defer src="js/customer-auth.js?v=56"></script>
+  <script defer src="js/sfx.js?v=68"></script>
+  <script defer src="js/step1.js?v=68"></script>
+  <script defer src="js/customer-auth.js?v=68"></script>
   <script defer src="js/phase2.js?v=57"></script>
+  <script defer src="js/quill.js?v=68"></script>
 </body>
 </html>

@@ -220,6 +220,37 @@
     errorSoft: function (ac, now) {
       playTone(ac, { start: now, freq: 152, freqEnd: 112, dur: 0.10, attack: 0.006, gain: 0.11, type: "sine", lpf: 360 });
       playTone(ac, { start: now + 0.11, freq: 132, freqEnd: 96, dur: 0.13, attack: 0.006, gain: 0.10, type: "sine", lpf: 320 });
+    },
+
+    // 10. Soft Reed-Nib / Mor-Pankh Scratch on Handmade Parchment (Subtle Pitch Variance per Letter!)
+    quillScratch: function (ac, now) {
+      var jitter = 0.88 + Math.random() * 0.24;
+      playFilteredNoise(ac, {
+        start: now,
+        freq: 2350 * jitter,
+        freqEnd: 3450 * jitter,
+        q: 2.8,
+        dur: 0.044,
+        attack: 0.005,
+        gain: 0.026
+      });
+      playTone(ac, {
+        start: now + 0.004,
+        freq: 620 * jitter,
+        freqEnd: 420 * jitter,
+        dur: 0.024,
+        attack: 0.003,
+        gain: 0.012,
+        type: "triangle",
+        lpf: 1200
+      });
+    },
+
+    // 11. Antique Farmaan Scroll Unroll Rustle (Warm Paper Unfurl + Soft Wooden Roller Settle)
+    scrollUnroll: function (ac, now) {
+      playFilteredNoise(ac, { start: now, freq: 720, freqEnd: 1760, q: 1.4, dur: 0.28, attack: 0.045, gain: 0.056 });
+      playFilteredNoise(ac, { start: now + 0.14, freq: 1480, freqEnd: 880, q: 1.5, dur: 0.22, attack: 0.03, gain: 0.036 });
+      playTone(ac, { start: now + 0.06, freq: 192, freqEnd: 124, dur: 0.18, attack: 0.016, gain: 0.048, type: "sine", lpf: 340 });
     }
   };
 

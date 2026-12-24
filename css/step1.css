@@ -14470,14 +14470,15 @@ html, body {
 }
 
 /* ==========================================================================
-   V66 MERGED ROYAL GLASS PORTRAIT CART (BEST OF V64 + V65 + USER PRECISION REFINEMENTS)
-   - Slightly Lowered Centric Card Placement (Balanced Gentle Sky Space Above)
-   - Restored Left "Swipe for next →" Pill & Larger Right "2 / 7" Editorial Counter
-   - Enlarged 3D Product Cutout (Same Top/Right Breakout, Expanded Downward & Leftward!)
-   - Category Pill Alone on Top -> 3-Line Title -> Weight/Size Pill Below Title (Zero Bullet Clutter!)
-   - Seamless Card Bottom Shadow (ZERO Horizontal Clipping Line Above Mini Circles!)
-   - Restored Expandable Right-Aligned "+ ADD SOMETHING EXTRA?" Pill Above Footer (Khalbatta 100% Clear!)
-   - Compact Right-Aligned "CHECKOUT · ₹7,195 →" Pill + Compact Left "SHOP MORE" (Zero Subtotal/Shipping Wall!)
+   V67 ROYAL GLASS CARD PRECISION + UNIFIED NATURE-STAGE SLIDE-IN CHECKOUT
+   - Product Image Enlarged & Shifted Upward (Crisp Top + Right Breakout Over Glass!)
+   - Lowered Category Pill -> Lowered Product Name -> Generous Space -> Size Pill
+   - Qty Total Always Visible (1 × ₹469 even at qty 1 · No "100% Natural" Placeholder)
+   - Clicking CHECKOUT Keeps Exact Same Nature/Khalbatta Page:
+     * Top Royal Glass Card Smoothly Slides Slightly Up & Compacts (Still Swipeable!)
+     * Place Order Frosted Botanical Glass Card Slides In Smoothly From RIGHT Side!
+     * Side-by-Side Mini Grid: Compact UPI/COD (Left) | Live Order Totals & Savings (Right)
+     * Bottom Floating Bar Morphs Seamlessly: ← BACK (Left) | PLACE ORDER · ₹1,442 → (Right)
    ========================================================================== */
 
 /* 1. SEAMLESS EDGE-TO-EDGE FULL-SCREEN CART DRAWER */
@@ -14507,7 +14508,7 @@ html, body {
   padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-/* 2. Fixed Sunlit Himalayan Valley + Crystal-Clear Stone Khalbatta Backdrop */
+/* 2. Fixed Sunlit Himalayan Valley + Crystal-Clear Stone Khalbatta Backdrop (Active in Bag AND Checkout!) */
 .cart-nature-bg {
   position: absolute;
   inset: 0;
@@ -14539,7 +14540,6 @@ html, body {
 .cart-nature-bg.is-loaded .cart-nature-bg-img {
   opacity: 1;
 }
-/* 0% Veil across Middle & Stone Khalbatta — Only whisper-light fade at extreme top & bottom edges */
 .cart-nature-veil {
   position: absolute;
   inset: 0;
@@ -14579,11 +14579,12 @@ html, body {
   backdrop-filter: blur(8px);
 }
 
-/* Bag Scroll Body: Balanced Centric Card + Open Sunlit Khalbatta Window + Expandable Extras at Bottom! */
+/* Unified Scroll Body: Bag Showcase + Seamless Right-Slide Checkout */
 .cart-drawer-panel.is-nature-bag .cart-scroll-body {
   padding: 0 0 4px 0 !important;
   gap: 0 !important;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -14591,7 +14592,7 @@ html, body {
   display: none !important;
 }
 
-/* 3. Showcase Stage — Gently Lowered into Optical Center (Subtle Airy Sky Above) */
+/* 3. Showcase Stage — Centric in Bag Mode, Smoothly Slides Slightly Up in Checkout Mode! */
 .cart-nature-stage {
   position: relative;
   width: 100%;
@@ -14600,19 +14601,22 @@ html, body {
   flex-direction: column;
   justify-content: flex-start;
   gap: 0;
-  padding-top: clamp(14px, 2.7dvh, 26px);
+  padding-top: clamp(14px, 2.6dvh, 24px);
+  transition: padding-top 0.42s var(--ease-silk);
 }
 
-/* Restored Old Top Row: Left "Swipe for next →" + Right Larger "2 / 7" Editorial Counter! */
 .cart-stage-toprow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 18px 0 18px;
   min-height: 34px;
+  max-height: 44px;
   margin-bottom: 2px;
   position: relative;
   z-index: 8;
+  opacity: 1;
+  transition: max-height 0.36s var(--ease-silk), min-height 0.36s var(--ease-silk), opacity 0.24s ease, margin-bottom 0.36s var(--ease-silk);
 }
 .cart-stage-swipe-cue {
   font-size: 10.5px;
@@ -14663,7 +14667,7 @@ html, body {
   color: #3E5342;
 }
 
-/* 4. TALL PORTRAIT ROYAL 3D FROSTED GLASS CAROUSEL — ZERO SHADOW CLIPPING LINE! */
+/* 4. TALL PORTRAIT ROYAL 3D FROSTED GLASS CAROUSEL — TOP-BREAKING ENLARGED IMAGE + SEAMLESS SHADOW */
 .cart-showcase-track {
   position: relative;
   z-index: 5;
@@ -14679,8 +14683,9 @@ html, body {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   scrollbar-width: none;
-  /* Generous 46px bottom clearance lets card drop shadow fade 100% seamlessly with ZERO hard cut line! */
-  padding: 36px 8.5% 46px 8.5%;
+  /* 42px top clearance for upward-shifted 3D image breakout; 46px bottom clearance for 100% seamless shadow fade! */
+  padding: 42px 8.5% 46px 8.5%;
+  transition: padding 0.42s var(--ease-silk);
 }
 .cart-showcase-track::-webkit-scrollbar { display: none; }
 .cart-showcase-track.is-single {
@@ -14707,20 +14712,19 @@ html, body {
   opacity: 1;
 }
 
-/* Balanced Tall Portrait Card Driven by Enlarged Hero Product Image! */
 .cart-royal-card {
   position: relative;
   width: 100%;
-  min-height: clamp(368px, 47.5dvh, 434px);
+  min-height: clamp(374px, 48dvh, 438px);
   overflow: visible !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  padding: 22px 18px 20px 18px;
+  padding: 20px 18px 20px 18px;
+  transition: min-height 0.42s var(--ease-silk), padding 0.42s var(--ease-silk), gap 0.42s var(--ease-silk);
 }
 
-/* Luminous Translucent Ribbed Emerald Glass with Subtle Specular Corner Sheen */
 .cart-royal-glass {
   position: absolute;
   inset: 0;
@@ -14750,26 +14754,29 @@ html, body {
   -webkit-backdrop-filter: blur(18px) saturate(148%);
   backdrop-filter: blur(18px) saturate(148%);
   pointer-events: none;
+  transition: border-radius 0.42s var(--ease-silk);
 }
 
-/* UPPER HALF: Left 43% Category + 3-Line Title + Weight Pill Below | Right 58.5% Enlarged Product Cutout! */
+/* UPPER HALF: Lowered Category -> Lowered Title -> Generous Space -> Size Pill */
 .crc-upper-zone {
   position: relative;
   z-index: 4;
   flex: 1 0 auto;
-  min-height: clamp(206px, 27dvh, 246px);
+  min-height: clamp(214px, 27.5dvh, 250px);
   display: flex;
   align-items: flex-start;
+  transition: min-height 0.42s var(--ease-silk);
 }
 .crc-upper-left {
-  width: 43%;
-  max-width: 43%;
+  width: 41.5%;
+  max-width: 41.5%;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 0;
   text-align: left;
-  padding-top: 2px;
+  padding-top: 16px;
+  transition: padding-top 0.40s var(--ease-silk), width 0.40s var(--ease-silk), max-width 0.40s var(--ease-silk);
 }
 
 .crc-top-pills {
@@ -14792,10 +14799,11 @@ html, body {
 }
 
 .crc-title {
+  margin-top: 18px;
   font-family: var(--font-serif);
-  font-size: clamp(20.5px, 5.6vw, 25px);
+  font-size: clamp(20px, 5.4vw, 24px);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.17;
   letter-spacing: 0.15px;
   color: #FFFDF8;
   display: -webkit-box;
@@ -14803,13 +14811,14 @@ html, body {
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-shadow: 0 2px 14px rgba(8, 20, 12, 0.34);
+  transition: margin-top 0.40s var(--ease-silk), font-size 0.40s var(--ease-silk);
 }
 
-/* Weight / Size Pill Placed Cleanly Below Product Title with Comfortable Breathing Space */
 .crc-weight-wrap {
-  margin-top: 5px;
+  margin-top: 22px;
   display: flex;
   align-items: center;
+  transition: margin-top 0.40s var(--ease-silk);
 }
 .crc-size-pill {
   display: inline-flex;
@@ -14821,11 +14830,12 @@ html, body {
   text-transform: uppercase;
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(255, 253, 245, 0.14);
-  border: 1px solid rgba(255, 253, 245, 0.30);
+  background: rgba(255, 253, 245, 0.15);
+  border: 1px solid rgba(255, 253, 245, 0.32);
   color: #F6F0DF;
   line-height: 1.1;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: padding 0.36s var(--ease-silk), font-size 0.36s var(--ease-silk);
 }
 .crc-size-dot {
   width: 5px;
@@ -14835,39 +14845,41 @@ html, body {
   flex-shrink: 0;
 }
 
-/* ENLARGED 3D Product Stage — Same Top/Right Breakout, Expanded Downward & Leftward! */
+/* ENLARGED & UPWARD-SHIFTED 3D PRODUCT IMAGE — Clearly Breaks Out ABOVE Top & Right Glass Borders! */
 .cart-royal-cutout-stage {
   position: absolute;
   right: -18px;
   top: -32px;
-  bottom: 122px;
-  width: 58.5%;
+  bottom: 120px;
+  width: 60.5%;
   z-index: 6;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: flex-end;
   pointer-events: none;
+  transition: top 0.42s var(--ease-silk), right 0.42s var(--ease-silk), bottom 0.42s var(--ease-silk), width 0.42s var(--ease-silk);
 }
 .cart-royal-cutout-img {
   width: 100%;
-  max-height: 100%;
   height: auto;
-  object-fit: contain;
-  object-position: right bottom;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 253, 245, 0.28);
-  transform: translate3d(0, 4px, 0) scale(0.95);
+  max-height: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 19px;
+  border: 1px solid rgba(255, 253, 245, 0.32);
+  transform: translate3d(0, 0, 0) scale(0.96);
   filter:
-    drop-shadow(-12px 16px 20px rgba(7, 20, 11, 0.46))
+    drop-shadow(-12px 16px 22px rgba(7, 20, 11, 0.48))
     drop-shadow(-2px 5px 8px rgba(7, 20, 11, 0.24));
-  transition: transform 0.42s var(--ease-silk);
+  transition: transform 0.42s var(--ease-silk), border-radius 0.42s var(--ease-silk);
   pointer-events: none;
 }
 .cart-stage-slide.is-centered .cart-royal-cutout-img {
-  transform: translate3d(0, -1px, 0) scale(1.02);
+  transform: translate3d(0, -2px, 0) scale(1.02);
 }
 
-/* Signature Double Hairline Horizontal Divider */
+/* Signature Double Hairline Divider */
 .crc-double-rule {
   position: relative;
   z-index: 4;
@@ -14877,7 +14889,7 @@ html, body {
   border-bottom: 1px solid rgba(255, 253, 245, 0.13);
 }
 
-/* LOWER HALF: Clean Price Row + Qty Controls (Zero Bullet Clutter!) */
+/* LOWER HALF: Price Row + Stepper + Always-Visible Line Total Pill (1 × ₹469 / ×2 = ₹938) */
 .crc-lower-zone {
   position: relative;
   z-index: 4;
@@ -14888,6 +14900,7 @@ html, body {
   gap: 13px;
   padding: 2px 0 0 0;
   text-align: left;
+  transition: gap 0.40s var(--ease-silk);
 }
 .crc-price-main {
   display: flex;
@@ -14903,6 +14916,7 @@ html, body {
   font-variant-numeric: tabular-nums;
   line-height: 1;
   text-shadow: 0 2px 10px rgba(8, 20, 12, 0.30);
+  transition: font-size 0.38s var(--ease-silk);
 }
 .crc-mrp {
   font-size: 14.5px;
@@ -14937,6 +14951,7 @@ html, body {
   border-radius: 999px;
   background: rgba(255, 253, 245, 0.16);
   border: 1px solid rgba(255, 252, 242, 0.34);
+  transition: height 0.36s var(--ease-silk), gap 0.36s var(--ease-silk);
 }
 .crc-qbtn {
   width: 29px;
@@ -14949,7 +14964,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s ease, background-color 0.14s ease;
+  transition: transform 0.12s ease, background-color 0.14s ease, width 0.36s var(--ease-silk), height 0.36s var(--ease-silk);
 }
 .crc-qbtn:active {
   transform: scale(0.86);
@@ -14967,21 +14982,16 @@ html, body {
   font-size: 13px;
   font-weight: 800;
   color: #F9E4AC;
-  padding: 5px 12px;
+  padding: 5.5px 12px;
   border-radius: 999px;
-  background: rgba(10, 28, 17, 0.44);
-  border: 1px solid rgba(249, 228, 172, 0.28);
+  background: rgba(10, 28, 17, 0.48);
+  border: 1px solid rgba(249, 228, 172, 0.30);
   font-variant-numeric: tabular-nums;
-}
-.crc-craft-tag {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 12.5px;
-  color: rgba(246, 242, 232, 0.74);
-  letter-spacing: 0.3px;
+  white-space: nowrap;
+  transition: padding 0.36s var(--ease-silk), font-size 0.36s var(--ease-silk);
 }
 
-/* 5. Mini Circular Thumbnails — Pulled Up Cleanly Over Seamless Shadow Zone (Zero Clipping!) */
+/* 5. Mini Circular Thumbnails */
 .cart-stage-thumbs {
   position: relative;
   z-index: 8;
@@ -14995,6 +15005,7 @@ html, body {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+  transition: margin-top 0.42s var(--ease-silk), padding 0.42s var(--ease-silk), min-height 0.42s var(--ease-silk);
 }
 .cart-stage-thumbs::-webkit-scrollbar { display: none; }
 
@@ -15010,7 +15021,7 @@ html, body {
   opacity: 0.80;
   transform: scale(0.92);
   box-shadow: 0 6px 14px -6px rgba(12, 24, 15, 0.28);
-  transition: transform 0.22s var(--ease-silk), opacity 0.20s ease, border-color 0.20s ease, box-shadow 0.20s ease;
+  transition: transform 0.22s var(--ease-silk), opacity 0.20s ease, border-color 0.20s ease, box-shadow 0.20s ease, width 0.36s var(--ease-silk), height 0.36s var(--ease-silk);
 }
 .cart-sthumb-btn.is-active {
   opacity: 1;
@@ -15044,6 +15055,297 @@ html, body {
   justify-content: center;
 }
 
+/* ==========================================================================
+   6. CHECKOUT OPEN STATE ON SAME NATURE PAGE:
+      - Top Card Smoothly Slides Slightly Up & Compacts Gracefully!
+      - Frosted Glass Place Order Panel Slides In From RIGHT Side!
+      - Compact Payment Mode Grid (Left) + Live Totals Breakdown (Right)!
+   ========================================================================== */
+.cart-drawer-panel.is-checkout-open .cart-nature-stage {
+  padding-top: 0 !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-stage-toprow {
+  max-height: 0 !important;
+  min-height: 0 !important;
+  margin-bottom: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cart-drawer-panel.is-checkout-open .cart-showcase-track {
+  padding: 18px 8.5% 24px 8.5% !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-card {
+  min-height: 146px !important;
+  padding: 12px 15px 11px 15px !important;
+  gap: 7px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-glass {
+  border-radius: 24px;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-zone {
+  min-height: 70px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-left {
+  width: 58% !important;
+  max-width: 58% !important;
+  padding-top: 0 !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-cat-pill {
+  font-size: 8.5px;
+  padding: 3px 8px;
+}
+.cart-drawer-panel.is-checkout-open .crc-title {
+  margin-top: 5px !important;
+  font-size: 15.5px !important;
+  line-height: 1.15;
+  -webkit-line-clamp: 2;
+}
+.cart-drawer-panel.is-checkout-open .crc-weight-wrap {
+  margin-top: 5px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-size-pill {
+  padding: 2.5px 8px;
+  font-size: 9px;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+  top: -15px !important;
+  right: -10px !important;
+  bottom: 48px !important;
+  width: 38% !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-img {
+  border-radius: 14px;
+}
+.cart-drawer-panel.is-checkout-open .crc-double-rule {
+  height: 4px;
+}
+.cart-drawer-panel.is-checkout-open .crc-lower-zone {
+  gap: 6px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-sale {
+  font-size: 19px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-mrp {
+  font-size: 12px;
+}
+.cart-drawer-panel.is-checkout-open .crc-off {
+  font-size: 9px;
+  padding: 2px 7px;
+}
+.cart-drawer-panel.is-checkout-open .crc-qty-stepper {
+  height: 30px !important;
+  gap: 10px !important;
+  padding: 0 4px;
+}
+.cart-drawer-panel.is-checkout-open .crc-qbtn {
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 14px;
+}
+.cart-drawer-panel.is-checkout-open .crc-qty-val {
+  font-size: 13px;
+}
+.cart-drawer-panel.is-checkout-open .crc-line-tot {
+  font-size: 11.5px !important;
+  padding: 3.5px 9px !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-stage-thumbs {
+  margin-top: -18px !important;
+  padding: 4px 16px 2px 16px !important;
+  min-height: 36px !important;
+  gap: 7px;
+}
+.cart-drawer-panel.is-checkout-open .cart-sthumb-btn {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+}
+.cart-drawer-panel.is-checkout-open .cart-sthumb-q {
+  min-width: 14px;
+  height: 14px;
+  font-size: 8px;
+  top: -3px;
+  right: -3px;
+}
+
+/* RIGHT-SLIDING FROSTED GLASS PLACE ORDER CARD (Over Same Sunlit Valley & Khalbatta!) */
+.cart-drawer-panel.is-nature-bag .cart-checkout-inline {
+  margin: 6px 12px 12px 12px;
+  padding: 13px 13px 11px 13px !important;
+  border-radius: 26px;
+  border-top: none !important;
+  border: 1.15px solid rgba(255, 253, 246, 0.80);
+  background: linear-gradient(
+    162deg,
+    rgba(251, 247, 237, 0.90) 0%,
+    rgba(240, 232, 215, 0.86) 100%
+  );
+  box-shadow:
+    0 20px 38px -16px rgba(8, 22, 13, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(18px) saturate(138%);
+  backdrop-filter: blur(18px) saturate(138%);
+  will-change: transform, opacity;
+  animation: none;
+}
+.cart-drawer-panel.is-nature-bag .cart-checkout-inline.is-slide-in {
+  animation: dtChkSlideInRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.cart-drawer-panel.is-nature-bag .cart-checkout-inline.is-slide-out {
+  transform: translate3d(104%, 0, 0);
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.55, 0, 0.22, 1), opacity 0.20s ease;
+  pointer-events: none;
+}
+@keyframes dtChkSlideInRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(104%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cart-drawer-panel.is-nature-bag .chk-form {
+  gap: 10px;
+}
+.cart-drawer-panel.is-nature-bag .chk-fields-compact {
+  gap: 8px;
+}
+.cart-drawer-panel.is-nature-bag .chk-saved-addr-wrap {
+  margin: 2px -13px 0 -13px;
+}
+.cart-drawer-panel.is-nature-bag .chk-saved-addr-track {
+  padding: 3px 13px 6px 13px;
+}
+.cart-drawer-panel.is-nature-bag .chk-bill-card {
+  padding: 9px 11px 8px 11px;
+  gap: 4px;
+  background: rgba(255, 253, 249, 0.72);
+}
+.cart-drawer-panel.is-nature-bag .chk-bill-card.is-selected {
+  background: rgba(45, 64, 48, 0.10);
+}
+.cart-drawer-panel.is-nature-bag .chk-bill-add-card {
+  flex: 0 0 116px;
+  padding: 10px 8px;
+  font-size: 11px;
+}
+
+/* SIDE-BY-SIDE COMPACT PAYMENT GRID (LEFT) + LIVE TOTALS BREAKDOWN (RIGHT) */
+.chk-pay-summary-section {
+  gap: 7px;
+  padding-top: 2px;
+}
+.chk-pay-summary-split {
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  gap: 9px;
+  align-items: stretch;
+}
+.chk-pay-col,
+.chk-totals-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chk-pay-col .chk-pay-grid {
+  display: grid;
+  grid-template-columns: 1fr !important;
+  gap: 6px !important;
+  flex: 1;
+}
+.chk-pay-col .chk-pay-card {
+  padding: 7px 8px !important;
+  border-radius: 13px !important;
+  gap: 6px !important;
+  align-items: center !important;
+  background: rgba(255, 253, 249, 0.62) !important;
+}
+.chk-pay-col .chk-pay-card.is-selected {
+  background: rgba(45, 64, 48, 0.13) !important;
+  border-color: var(--forest-deep) !important;
+}
+.chk-pay-col .chk-pay-card input {
+  margin-top: 0;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.chk-pay-col .chk-pay-head {
+  gap: 4px;
+}
+.chk-pay-col .chk-pay-card strong {
+  font-size: 11.4px !important;
+  line-height: 1.15;
+}
+.chk-pay-col .chk-pay-card small {
+  font-size: 9.6px !important;
+  line-height: 1.2;
+}
+.chk-pay-col .chk-save-tag {
+  font-size: 8.2px !important;
+  padding: 1.5px 5px !important;
+}
+
+/* Right Totals Box Right Beside Payment Grid */
+.chk-totals-col .cart-chk-summary {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.76);
+  border: 1px solid rgba(56, 42, 26, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.chk-totals-col .chk-foot-line {
+  font-size: 10.6px;
+  font-weight: 600;
+  color: #463829;
+  gap: 4px;
+}
+.chk-totals-col .chk-foot-line.chk-line-save {
+  color: #146E3C;
+  font-weight: 800;
+}
+.chk-totals-col .chk-foot-total-row {
+  margin-top: auto;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(56, 42, 26, 0.24);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.chk-totals-col .chk-foot-total-row span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.chk-totals-col .chk-foot-total-row strong {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--forest-deep);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.cart-drawer-panel.is-nature-bag .chk-legal-note {
+  font-size: 10px;
+  color: #544330;
+  margin-top: -2px;
+}
+
 /* Serene Empty Cart State Over Sunlit Valley */
 .cart-stage-empty {
   margin: auto 0;
@@ -15074,7 +15376,7 @@ html, body {
   box-shadow: 0 10px 20px -8px rgba(18, 44, 28, 0.48);
 }
 
-/* 6. RESTORED EXPANDABLE RIGHT-ALIGNED "+ ADD SOMETHING EXTRA?" PILL (Stone Khalbatta 100% Uncovered!) */
+/* 7. EXPANDABLE RIGHT-ALIGNED "+ ADD SOMETHING EXTRA?" PILL (Bag Mode Only!) */
 .cart-drawer-panel.is-nature-bag .cart-bag-extras {
   margin-top: auto !important;
   padding: 6px 0 4px 0 !important;
@@ -15192,16 +15494,16 @@ html, body {
   color: #FFFDF7 !important;
 }
 
-/* 7. COMPACT FLOATING 2-BUTTON FOOTER (Compact Left "SHOP MORE" · Compact Right "CHECKOUT · ₹7,195 →"!) */
+/* 8. UNIFIED COMPACT FLOATING FOOTER (Bag: SHOP MORE | CHECKOUT · ₹ ->   Checkout: ← BACK | PLACE ORDER · ₹ ->) */
 .cart-drawer-panel.is-nature-bag .cart-sheet-footer {
   margin-top: 0 !important;
   padding: 10px 16px calc(15px + env(safe-area-inset-bottom, 0px)) 16px !important;
-  gap: 0;
+  gap: 6px;
   background-color: transparent !important;
   background-image: linear-gradient(
     180deg,
     rgba(10, 20, 13, 0) 0%,
-    rgba(9, 18, 12, 0.72) 100%
+    rgba(9, 18, 12, 0.74) 100%
   ) !important;
   border-top: none !important;
   -webkit-backdrop-filter: none !important;
@@ -15210,13 +15512,26 @@ html, body {
 .cart-drawer-panel.is-nature-bag .cart-sheet-footer::before {
   display: none !important;
 }
-.cart-drawer-panel.is-nature-bag .cart-footer-btns:not([hidden]) {
+.cart-drawer-panel.is-nature-bag .chk-error-msg {
+  background: rgba(180, 35, 24, 0.90);
+  color: #FFFDF7;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  align-self: center;
+}
+
+.cart-drawer-panel.is-nature-bag .cart-footer-btns:not([hidden]),
+.cart-drawer-panel.is-nature-bag .cart-chk-footer-bar:not([hidden]) {
   display: flex !important;
   align-items: center;
   justify-content: space-between;
   gap: 12px !important;
+  padding-top: 0;
 }
-.cart-drawer-panel.is-nature-bag .cart-shop-more-btn {
+
+.cart-drawer-panel.is-nature-bag .cart-shop-more-btn,
+.cart-drawer-panel.is-nature-bag .cart-back-pill {
   flex: 0 0 auto !important;
   height: 41px !important;
   padding: 0 16px !important;
@@ -15224,11 +15539,12 @@ html, body {
   letter-spacing: 0.9px !important;
   color: #FAF6ED !important;
   border: 1px solid rgba(255, 250, 236, 0.36) !important;
-  background: rgba(14, 30, 19, 0.58) !important;
+  background: rgba(14, 30, 19, 0.62) !important;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
-.cart-drawer-panel.is-nature-bag .cart-checkout-btn {
+.cart-drawer-panel.is-nature-bag .cart-checkout-btn,
+.cart-drawer-panel.is-nature-bag .cart-place-pill {
   flex: 0 0 auto !important;
   margin-left: auto;
   height: 41px !important;
@@ -15253,97 +15569,426 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-/* 8. SMART COLLAPSED CHECKOUT SUMMARY BAR (Clean Paper Checkout Mode!) */
-.cart-chk-compact-wrap {
-  width: 100%;
-  margin-bottom: 2px;
-}
-.cart-chk-compact-bar {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: rgba(255, 253, 248, 0.56);
-  border: 1px solid rgba(68, 48, 26, 0.22);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
-}
-.cart-chk-compact-bar:active {
-  background: rgba(255, 253, 248, 0.78);
-}
-.cart-chk-mini-thumbs {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-.chk-mthumb {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--day-paper, #EAE3D5);
-  border: 1.5px solid rgba(68, 48, 26, 0.22);
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: -9px;
-}
-.chk-mthumb:first-child { margin-left: 0; }
-.chk-mthumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.chk-mthumb.is-more {
-  background: var(--forest-deep);
-  color: #FAF6ED;
-  font-size: 9.5px;
-  font-weight: 800;
-}
-.cart-chk-compact-copy {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.cart-chk-compact-copy strong {
-  font-family: var(--font-serif);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.15;
-}
-.cart-chk-compact-copy small {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-.cart-chk-compact-chev {
-  font-size: 14px;
-  color: var(--ink-soft);
-  transition: transform 0.24s var(--ease-silk);
-}
-.cart-chk-compact-wrap.is-expanded .cart-chk-compact-chev {
-  transform: rotate(180deg);
-}
-.cart-drawer-panel.is-checkout-mode .cart-checkout-inline {
-  padding-top: 8px;
-  border-top: none;
-}
-
 /* Compact phone screens (height <= 740px) */
 @media (max-height: 740px) {
   .cart-nature-stage { padding-top: 8px; }
-  .cart-showcase-track { padding: 28px 8% 38px 8%; }
-  .cart-royal-card { min-height: clamp(320px, 45dvh, 368px); padding: 18px 16px 16px 16px; gap: 10px; }
-  .crc-upper-zone { min-height: 176px; }
-  .crc-title { font-size: 19px; }
+  .cart-showcase-track { padding: 34px 8% 38px 8%; }
+  .cart-royal-card { min-height: clamp(332px, 46dvh, 376px); padding: 18px 16px 16px 16px; gap: 10px; }
+  .crc-upper-zone { min-height: 184px; }
+  .crc-upper-left { padding-top: 10px; }
+  .crc-title { margin-top: 13px; font-size: 19px; }
+  .crc-weight-wrap { margin-top: 15px; }
   .crc-sale { font-size: 23px; }
-  .cart-royal-cutout-stage { top: -24px; right: -15px; bottom: 108px; width: 57%; }
+  .cart-royal-cutout-stage { top: -26px; right: -15px; bottom: 108px; width: 59%; }
   .cart-stage-thumbs { margin-top: -26px; }
+  .cart-drawer-panel.is-checkout-open .cart-royal-card { min-height: 132px !important; padding: 10px 14px 9px 14px !important; }
+  .cart-drawer-panel.is-checkout-open .crc-upper-zone { min-height: 60px !important; }
+  .cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage { top: -12px !important; bottom: 44px !important; width: 36% !important; }
+}
+
+/* ==========================================================================
+   V68 ROYAL FARMAAN SCROLL ACCOUNT DRAWER (3-SLICE ALPHA-TRANSPARENT WEBP)
+   + LIVE MOR-PANKH (PEACOCK FEATHER QUILL) & BRASS DAWAT TYPING ENGINE
+   ========================================================================== */
+
+/* 1. Soft Dark Blurred Backdrop Scrim (Storefront Peeks Subtly Through Torn Edges!) */
+.farmaan-scrim {
+  background: rgba(20, 13, 7, 0.56) !important;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* 2. Anchor Centered Vertically for Guest Scroll & Full-Screen for Member Sanctuary */
+.user-menu-anchor.is-farmaan-anchor {
+  top: calc(4px + env(safe-area-inset-top, 0px)) !important;
+  bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  width: calc(100% - 6px) !important;
+  max-width: calc(var(--shell-max) - 6px) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 3. Transparent 3-Slice Scroll Shell + True Torn-Edge Drop-Shadow Silhouette */
+.user-menu-panel.is-farmaan-scroll {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 100% !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  contain: none !important;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  filter:
+    drop-shadow(0 18px 26px rgba(14, 8, 3, 0.54))
+    drop-shadow(0 4px 10px rgba(14, 8, 3, 0.34));
+  transform-origin: center center !important;
+  transform: translate3d(0, 22px, 0) scale(0.92) !important;
+  opacity: 0;
+  transition:
+    transform 0.36s cubic-bezier(0.32, 0, 0.22, 1),
+    opacity 0.24s ease,
+    visibility 0s linear 0.36s !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app {
+  height: 100% !important;
+  max-height: 100% !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-open {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 1;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    visibility 0s linear 0s !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-closing {
+  transform: translate3d(0, 18px, 0) scale(0.92) !important;
+  opacity: 0;
+  transition:
+    transform 0.30s cubic-bezier(0.32, 0, 0.22, 1),
+    opacity 0.20s ease,
+    visibility 0s linear 0.30s !important;
+}
+
+/* Top & Bottom Antique Paper Rolls (Unroll Apart on Open, Converge on Close!) */
+.farmaan-roll-top,
+.farmaan-roll-bot {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 auto;
+  width: 100%;
+  pointer-events: none;
+  line-height: 0;
+  will-change: transform;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.farmaan-roll-top {
+  margin-bottom: -14px;
+  transform: translate3d(0, 38px, 0);
+}
+.farmaan-roll-bot {
+  margin-top: -14px;
+  transform: translate3d(0, -38px, 0);
+}
+.user-menu-panel.is-farmaan-scroll.is-open .farmaan-roll-top,
+.user-menu-panel.is-farmaan-scroll.is-open .farmaan-roll-bot {
+  transform: translate3d(0, 0, 0);
+}
+.user-menu-panel.is-farmaan-scroll.is-closing .farmaan-roll-top {
+  transform: translate3d(0, 32px, 0);
+  transition-duration: 0.28s;
+}
+.user-menu-panel.is-farmaan-scroll.is-closing .farmaan-roll-bot {
+  transform: translate3d(0, -32px, 0);
+  transition-duration: 0.28s;
+}
+.farmaan-roll-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Middle Torn-Edge Parchment Sheet (Unrolls Smoothly Between the Two Rolls!) */
+.user-menu-panel.is-farmaan-scroll .farmaan-body {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100dvh - 130px) !important;
+  width: 100% !important;
+  background-color: transparent !important;
+  background-image: var(--farmaan-mid-url, none);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  padding: 18px 28px 20px 28px !important;
+  gap: 8px;
+  transform-origin: center center;
+  transform: scaleY(0.14);
+  opacity: 0;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+.user-menu-panel.is-farmaan-scroll.is-open .farmaan-body {
+  transform: scaleY(1);
+  opacity: 1;
+}
+.user-menu-panel.is-farmaan-scroll.is-closing .farmaan-body {
+  transform: scaleY(0.14);
+  opacity: 0;
+  transition-duration: 0.26s;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
+  height: auto !important;
+  max-height: none !important;
+  padding: 16px 27px 18px 27px !important;
+}
+
+/* 4. Farmaan Scroll Header: Bold Customer Name + Brass-Rimmed Avatar + Antique Ink Close */
+.user-menu-panel.is-farmaan-scroll .farmaan-header {
+  height: auto !important;
+  min-height: 44px;
+  padding: 2px 0 8px 0;
+  margin-right: 0 !important;
+  border-bottom: 1px dashed rgba(86, 48, 18, 0.34) !important;
+}
+.user-menu-panel.is-farmaan-scroll .user-top-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #4B2B14 0%, #261307 100%);
+  border: 1.8px solid #C89643;
+  box-shadow: 0 4px 10px -4px rgba(38, 19, 7, 0.48), inset 0 1px 0 rgba(255, 232, 176, 0.40);
+  color: #FBF0D3;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.farmaan-top-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.farmaan-top-name {
+  font-family: var(--font-serif);
+  font-size: 17.5px;
+  font-weight: 800;
+  line-height: 1.12;
+  color: #261307;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.user-menu-panel.is-farmaan-scroll .corner-menu-kicker {
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  color: #703E16;
+  font-weight: 800;
+  opacity: 1 !important;
+}
+.user-menu-panel.is-farmaan-scroll .morph-close-btn {
+  width: 34px;
+  height: 34px;
+  color: #2A1609;
+  background: rgba(94, 52, 20, 0.10);
+  border: 1px solid rgba(94, 52, 20, 0.22);
+}
+
+/* 5. Sepia Parchment Harmony Inside Scroll (High-Contrast Ink + Warm Translucent Ledger Cards) */
+.user-menu-panel.is-farmaan-scroll .auth-welcome-title,
+.user-menu-panel.is-farmaan-scroll .acc-dash-greet-copy strong,
+.user-menu-panel.is-farmaan-scroll .acc-prof-name-row h3 {
+  color: #241308;
+}
+.user-menu-panel.is-farmaan-scroll .auth-welcome-sub,
+.user-menu-panel.is-farmaan-scroll .acc-dash-greet-copy small,
+.user-menu-panel.is-farmaan-scroll .acc-prof-sub-line {
+  color: #543318;
+}
+.user-menu-panel.is-farmaan-scroll .auth-namaste-ico {
+  width: 56px !important;
+  height: 56px !important;
+  background: radial-gradient(circle, rgba(255, 246, 224, 0.65) 0%, rgba(164, 102, 36, 0.18) 100%);
+  border-color: rgba(134, 78, 24, 0.44);
+  color: #743F14;
+}
+.user-menu-panel.is-farmaan-scroll .acc-dash-greet-row {
+  display: none !important;
+}
+
+.user-menu-panel.is-farmaan-scroll .acc-glass-loyalty,
+.user-menu-panel.is-farmaan-scroll .acc-bento-card:not(.is-filled),
+.user-menu-panel.is-farmaan-scroll .acc-ord-card,
+.user-menu-panel.is-farmaan-scroll .acc-pgrid-card,
+.user-menu-panel.is-farmaan-scroll .acc-addr-card,
+.user-menu-panel.is-farmaan-scroll .acc-prof-edit-card,
+.user-menu-panel.is-farmaan-scroll .acc-glass-empty-cta,
+.user-menu-panel.is-farmaan-scroll .auth-email-card,
+.user-menu-panel.is-farmaan-scroll .auth-inline-card {
+  background: rgba(255, 247, 226, 0.50) !important;
+  border: 1px solid rgba(108, 62, 22, 0.26) !important;
+  box-shadow: 0 8px 18px -12px rgba(48, 24, 8, 0.24), inset 0 1px 0 rgba(255, 250, 236, 0.68) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.user-menu-panel.is-farmaan-scroll .acc-ord-search-bar {
+  background: rgba(255, 247, 226, 0.58);
+  border-color: rgba(108, 62, 22, 0.30);
+}
+.user-menu-panel.is-farmaan-scroll .chk-line-field {
+  border-bottom-color: rgba(88, 48, 16, 0.42);
+}
+.user-menu-panel.is-farmaan-scroll .chk-line-input {
+  color: #241308;
+}
+.user-menu-panel.is-farmaan-scroll .chk-line-input::placeholder {
+  color: #6B4423;
+}
+.user-menu-panel.is-farmaan-scroll .acc-review-modal {
+  background: #EFE0BE;
+  border: 1px solid rgba(108, 62, 22, 0.30);
+  border-radius: 16px;
+}
+.user-menu-panel.is-farmaan-scroll .acc-confirm-scrim {
+  border-radius: 16px;
+}
+
+/* 6. Antique Bronze-Parchment Bottom Navigation (DATA · MY ORDERS · PROFILE) Fixed Above Bottom Roll! */
+.user-menu-panel.is-farmaan-scroll .acc-tabs-scroll {
+  padding-bottom: 72px !important;
+}
+.user-menu-panel.is-farmaan-scroll .acc-slide-nav {
+  bottom: 2px !important;
+  width: min(306px, calc(100% - 4px)) !important;
+  height: 50px !important;
+  padding: 4px !important;
+  background: linear-gradient(180deg, rgba(114, 70, 32, 0.90) 0%, rgba(74, 42, 16, 0.95) 100%) !important;
+  border: 1px solid rgba(242, 210, 146, 0.42) !important;
+  box-shadow: 0 12px 24px -8px rgba(34, 16, 4, 0.50), inset 0 1px 0 rgba(255, 232, 180, 0.26) !important;
+}
+.user-menu-panel.is-farmaan-scroll .acc-nav-slider {
+  top: 4px !important;
+  left: 4px !important;
+  width: calc((100% - 8px) * 0.48) !important;
+  height: 42px !important;
+  background: linear-gradient(180deg, #FDF4DE 0%, #EFE0BC 100%) !important;
+  box-shadow: 0 4px 12px -4px rgba(24, 10, 2, 0.42), inset 0 1px 0 #FFFFFF !important;
+}
+.user-menu-panel.is-farmaan-scroll .acc-snav-btn {
+  height: 42px !important;
+  color: #F6E5C1;
+}
+.user-menu-panel.is-farmaan-scroll .acc-snav-ico {
+  width: 32px !important;
+  height: 32px !important;
+  color: #F6E5C1;
+}
+.user-menu-panel.is-farmaan-scroll .acc-snav-btn.is-active .acc-snav-ico {
+  background: #3B200C !important;
+  color: #FCEFD0 !important;
+}
+.user-menu-panel.is-farmaan-scroll .acc-snav-lbl {
+  font-size: 9px !important;
+  letter-spacing: 0.55px !important;
+  color: #2B1607 !important;
+}
+
+@media (max-width: 375px) {
+  .user-menu-panel.is-farmaan-scroll .farmaan-body {
+    padding: 15px 22px 16px 22px !important;
+  }
+  .farmaan-top-name { font-size: 16px; }
+}
+
+/* ==========================================================================
+   7. LIVE MOR-PANKH (PEACOCK FEATHER QUILL) & BRASS DAWAT TYPING OVERLAY
+   ========================================================================== */
+.dt-quill-mirror {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  visibility: hidden;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.dt-quill-float {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 54px;
+  height: 54px;
+  margin-left: -2px;
+  margin-top: -54px;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 2px 54px;
+  will-change: transform, opacity;
+  transition: transform 0.085s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  filter: drop-shadow(2px 6px 5px rgba(28, 15, 6, 0.34));
+}
+.dt-quill-float.is-visible {
+  opacity: 1;
+}
+.dt-quill-float.is-resting {
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.dt-quill-svg {
+  display: block;
+  width: 54px;
+  height: 54px;
+  transform-origin: 2px 54px;
+  transition: transform 0.26s var(--ease-silk);
+}
+.dt-quill-float.is-resting .dt-quill-svg {
+  transform: rotate(10deg) translate3d(0, -3px, 0) scale(0.90);
+}
+.dt-quill-float.is-stroke-a .dt-quill-svg {
+  animation: dtQuillStrokeA 0.19s ease-out;
+}
+.dt-quill-float.is-stroke-b .dt-quill-svg {
+  animation: dtQuillStrokeB 0.19s ease-out;
+}
+@keyframes dtQuillStrokeA {
+  0% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  45% { transform: rotate(-9deg) translate3d(-1px, 1.5px, 0); }
+  100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+}
+@keyframes dtQuillStrokeB {
+  0% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  45% { transform: rotate(7deg) translate3d(1px, 1px, 0); }
+  100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+}
+
+.dt-dawat-float {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  z-index: 9997;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.22s ease, transform 0.16s ease-out;
+  filter: drop-shadow(0 3px 5px rgba(28, 15, 6, 0.30));
+}
+.dt-dawat-float.is-visible {
+  opacity: 0.92;
+}
+
+.dt-ink-drop {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #3B1E0B 0%, rgba(132, 74, 24, 0.45) 65%, transparent 100%);
+  z-index: 9996;
+  pointer-events: none;
+  animation: dtInkRipple 0.36s ease-out forwards;
+}
+@keyframes dtInkRipple {
+  0% { opacity: 0.92; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(2.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-quill-float, .dt-dawat-float, .dt-ink-drop { display: none !important; }
 }
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */

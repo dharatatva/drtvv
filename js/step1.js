@@ -648,9 +648,11 @@
   var userOpenedAt = 0;
   var cartOpenedAt = 0;
   var cartNatureBgLoaded = false;
+  var userScrollAssetsLoaded = false;
   var cartStageScrollRaf = false;
   var toastTimer = null;
   var cartFlyOpenTimer = null;
+  var cartCheckoutExitTimer = null;
   var resizeTimer = null;
 
   function t(key) {
@@ -4471,10 +4473,22 @@
     }, 350));
   }
 
+  function ensureUserScrollAssetsLoaded() {
+    if (userScrollAssetsLoaded) return;
+    userScrollAssetsLoaded = true;
+    if (dom.userScrollTopImg) dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=68";
+    if (dom.userScrollBotImg) dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=68";
+    if (dom.userMenuInner) {
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=68")');
+    }
+    if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
+  }
+
   function openUserMenu() {
     if (loaderActive || state.userOpen) return;
     clearListTimers(userCloseTimers);
     closeCatPopup(); closeMenu(false, true); closeCartDrawer(false, true); closeInfoSheet();
+    ensureUserScrollAssetsLoaded();
 
     state.userOpen = true;
     state.userClosing = false;
@@ -4484,9 +4498,10 @@
     if (window.DT_AUTH && typeof window.DT_AUTH.onOpenUserDrawer === "function") {
       window.DT_AUTH.onOpenUserDrawer();
     }
-    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    sfx("scrollUnroll");
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
 
-    var fullW = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
+    var fullW = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 12));
     dom.userMenuInner.style.width = fullW + "px";
     dom.userMenuPanel.style.width = fullW + "px";
     dom.userMenuPanel.style.height = "auto";
@@ -4504,6 +4519,7 @@
   function closeUserMenu(fromScrim, immediate) {
     if (!state.userOpen && !state.userClosing) return;
     if (fromScrim === true && performance.now() - userOpenedAt < 240) return;
+    if (window.DT_QUILL && typeof window.DT_QUILL.hide === "function") window.DT_QUILL.hide();
 
     clearListTimers(userCloseTimers);
     state.userOpen = false;
@@ -4540,28 +4556,31 @@
     dom.cartNatureBgImg.addEventListener("load", function () {
       if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
     }, { once: true });
-    dom.cartNatureBgImg.src = "assets/images/cart-nature-stage.webp?v=66";
+    dom.cartNatureBgImg.src = "assets/images/cart-nature-stage.webp?v=67";
     if (dom.cartNatureBgImg.complete && dom.cartNatureBgImg.naturalWidth > 0) {
       if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
     }
   }
 
   function setCartStep(step) {
+    var prevStep = state.cartStep;
+    clearTimeout(cartCheckoutExitTimer);
     state.cartStep = step;
     var isBag = step === "bag";
     var isChk = step === "checkout";
     var isSuc = step === "success";
+    var keepNatureStage = isBag || isChk;
 
     if (dom.cartDrawerPanel) {
-      dom.cartDrawerPanel.classList.toggle("is-nature-bag", isBag);
-      dom.cartDrawerPanel.classList.toggle("is-checkout-mode", isChk || isSuc);
+      dom.cartDrawerPanel.classList.toggle("is-nature-bag", keepNatureStage);
+      dom.cartDrawerPanel.classList.toggle("is-checkout-open", isChk);
+      dom.cartDrawerPanel.classList.toggle("is-checkout-mode", isSuc);
     }
 
     dom.cartScrollBody.hidden = isSuc;
-    if (dom.cartNatureStage) dom.cartNatureStage.hidden = !isBag;
-    if (dom.cartChkCompactWrap) dom.cartChkCompactWrap.hidden = !isChk || !state.cart.length;
+    if (dom.cartNatureStage) dom.cartNatureStage.hidden = !keepNatureStage;
+    if (dom.cartChkCompactWrap) dom.cartChkCompactWrap.hidden = true;
     if (dom.cartBagExtras) dom.cartBagExtras.hidden = !isBag;
-    dom.cartCheckoutBody.hidden = !isChk;
     dom.cartSuccessBody.hidden = !isSuc;
     dom.cartFooter.hidden = isSuc || !state.cart.length;
     dom.cartBackToBagBtn.hidden = true;
@@ -4577,19 +4596,47 @@
       if (dom.cartItemsList) dom.cartItemsList.hidden = true;
       dom.cartDrawerKicker.textContent = t("cartKicker");
       ensureCartNatureBgLoaded();
+
+      if (prevStep === "checkout" && dom.cartCheckoutBody && !dom.cartCheckoutBody.hidden) {
+        dom.cartCheckoutBody.classList.remove("is-slide-in");
+        dom.cartCheckoutBody.classList.add("is-slide-out");
+        cartCheckoutExitTimer = setTimeout(function () {
+          if (state.cartStep === "bag" && dom.cartCheckoutBody) {
+            dom.cartCheckoutBody.hidden = true;
+            dom.cartCheckoutBody.classList.remove("is-slide-out");
+          }
+        }, 260);
+      } else if (dom.cartCheckoutBody) {
+        dom.cartCheckoutBody.hidden = true;
+        dom.cartCheckoutBody.classList.remove("is-slide-in", "is-slide-out");
+      }
+
       renderCartDrawer();
       dom.cartScrollBody.scrollTop = 0;
     } else if (isChk) {
       state.cartChkItemsExpanded = false;
+      state.cartUpsellOpen = false;
+      syncCartUpsellUI();
       if (dom.cartItemsList) dom.cartItemsList.hidden = true;
-      if (dom.cartChkCompactBtn) dom.cartChkCompactBtn.setAttribute("aria-expanded", "false");
-      if (dom.cartChkCompactWrap) dom.cartChkCompactWrap.classList.remove("is-expanded");
       dom.cartDrawerKicker.textContent = t("checkoutKicker");
+      ensureCartNatureBgLoaded();
+
+      if (dom.cartCheckoutBody) {
+        dom.cartCheckoutBody.hidden = false;
+        dom.cartCheckoutBody.classList.remove("is-slide-out", "is-slide-in");
+        void dom.cartCheckoutBody.offsetWidth;
+        dom.cartCheckoutBody.classList.add("is-slide-in");
+      }
+
       renderCartDrawer();
       prefillCheckoutForm();
       updateCheckoutTotals();
       dom.cartScrollBody.scrollTop = 0;
     } else if (isSuc) {
+      if (dom.cartCheckoutBody) {
+        dom.cartCheckoutBody.hidden = true;
+        dom.cartCheckoutBody.classList.remove("is-slide-in", "is-slide-out");
+      }
       dom.cartDrawerKicker.textContent = t("confirmedKicker");
       dom.cartSuccessBody.scrollTop = 0;
     }
@@ -4813,11 +4860,12 @@
     dom.chkDiscVal.textContent = "-" + fmtPrice(pr.couponDiscount);
     if (dom.chkShipLabel) {
       dom.chkShipLabel.textContent = (state.paymentMode === "COD" && STORE_SETTINGS.cod_fee > 0)
-        ? "Shipping + COD Extra"
-        : t("shippingLabel");
+        ? "Ship + COD"
+        : "Shipping";
     }
     dom.chkShipVal.textContent = pr.shipping <= 0 ? "FREE" : fmtPrice(pr.shipping);
     dom.chkTotalVal.textContent = fmtPrice(pr.total);
+    if (dom.chkPlaceTotalVal) dom.chkPlaceTotalVal.textContent = fmtPrice(pr.total);
     dom.payCardUpi.classList.toggle("is-selected", state.paymentMode === "UPI");
     dom.payCardCod.classList.toggle("is-selected", state.paymentMode === "COD");
   }
@@ -5267,6 +5315,12 @@
     }
   }
 
+  function fmtCartLineBadge(qty, unitPrice) {
+    var q = Math.max(1, Number(qty) || 1);
+    var p = Number(unitPrice) || 0;
+    return q === 1 ? ("1 × " + fmtPrice(p)) : ("×" + q + " = " + fmtPrice(p * q));
+  }
+
   function updateCartItemQtyInPlace(idx, delta) {
     var item = state.cart[idx];
     if (!item) return;
@@ -5294,12 +5348,9 @@
         if (qEl) qEl.textContent = String(item.qty);
         var ltEl = sl.querySelector(".crc-line-tot");
         if (ltEl) {
-          var lineTotal = (Number(item.price) || 0) * item.qty;
-          ltEl.textContent = item.qty > 1 ? ("×" + item.qty + " = " + fmtPrice(lineTotal)) : "";
-          ltEl.hidden = item.qty <= 1;
+          ltEl.textContent = fmtCartLineBadge(item.qty, Number(item.price) || 0);
+          ltEl.hidden = false;
         }
-        var ctEl = sl.querySelector(".crc-craft-tag");
-        if (ctEl) ctEl.hidden = item.qty > 1;
       }
     }
     if (dom.cartStageThumbs) {
@@ -5427,8 +5478,7 @@
                 '<span class="crc-qty-val">' + esc(q) + '</span>' +
                 '<button type="button" class="crc-qbtn" data-crc-inc="' + idx + '" aria-label="Increase quantity">+</button>' +
               '</div>' +
-              '<span class="crc-line-tot"' + (q <= 1 ? ' hidden' : '') + '>' + (q > 1 ? ('×' + esc(q) + ' = ' + esc(fmtPrice(lineTotal))) : '') + '</span>' +
-              '<span class="crc-craft-tag"' + (q > 1 ? ' hidden' : '') + '>100% Natural</span>' +
+              '<span class="crc-line-tot">' + esc(fmtCartLineBadge(q, unitP)) + '</span>' +
             '</div>' +
           '</div>' +
         '</article>';
@@ -5572,12 +5622,9 @@
     if (dom.cartShipHint) dom.cartShipHint.textContent = remFree <= 0 ? "FREE" : ("Add " + fmtPrice(remFree) + " for FREE");
     dom.cartFooter.hidden = state.cartStep === "success";
 
-    if (state.cartStep === "bag") {
+    if (state.cartStep === "bag" || state.cartStep === "checkout") {
       if (dom.cartItemsList) dom.cartItemsList.hidden = true;
       renderCartNatureShowcase();
-    } else if (state.cartStep === "checkout") {
-      renderCartCompactCheckoutBar(sub);
-      if (dom.cartItemsList) dom.cartItemsList.hidden = !state.cartChkItemsExpanded;
     }
 
     renderCartUpsell();
@@ -6410,7 +6457,7 @@
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
       "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
-      "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userCloseBtn",
+      "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userScrollTopImg", "userScrollBotImg", "userCloseBtn",
       "accountNameLabel", "accountSubLabel", "accountNameInput", "accountPhoneInput", "accountLoginBtn", "accountOrdersList", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
       "pdpStageShell", "pdpMediaFrame", "pdpSliderTrack", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB",
@@ -6430,7 +6477,7 @@
       "cartItemsList", "cartBagExtras", "cartUpsellToggleRow", "cartUpsellToggleBtn", "cartUpsellCount", "cartUpsellBlock", "cartUpsellStrip", "cartPromiseNotes",
       "cartCheckoutBody", "checkoutForm", "chkName", "chkPhone", "chkEmail", "chkAddress", "chkCity", "chkPincode", "chkState",
       "chkOptToggle", "chkOptionalWrap", "chkCouponSection", "chkCouponToggleBtn", "chkCouponToggleTxt", "chkCouponExpand", "chkCouponInput", "chkApplyCouponBtn", "chkCouponMsg", "payCardUpi", "payUpiBadge", "payUpiHint", "payCardCod", "payCodHint", "payCodNotice",
-      "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt",
+      "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt", "chkPlaceTotalVal",
       "cartSuccessBody", "successOrderIdLine", "successSummaryBox", "successWaBtn", "successTrackBtn", "successContinueBtn",
       "cartFooter", "cartBagSummary", "cartChkSummary", "cartBagBtns", "cartChkBtns", "cartChkBackBtn", "cartSubtotalVal", "cartCheckoutTotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
       "infoScrim", "infoSheet", "infoSheetKicker", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
