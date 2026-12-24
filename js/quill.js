@@ -274,10 +274,7 @@
       if (!activeEl) return;
       resting = true;
       schedulePosition(false);
-    }, 700);
-    fadeTimer = setTimeout(function () {
-      if (quillEl) quillEl.classList.remove("is-visible");
-    }, 1550);
+    }, 900);
   }
 
   function hideQuill() {
@@ -304,10 +301,7 @@
       schedulePosition(false);
       clearTimeout(idleTimer);
       clearTimeout(fadeTimer);
-      // On pure focus (before typing), park gently at dawat & keep text 100% clear
-      fadeTimer = setTimeout(function () {
-        if (quillEl && resting) quillEl.classList.remove("is-visible");
-      }, 1100);
+      // v71: Keep Mor-Pankh resting visibly in the Brass Dawat while input stays focused
     }, true);
 
     document.addEventListener("focusout", function (ev) {

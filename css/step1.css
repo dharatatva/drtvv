@@ -16422,32 +16422,35 @@ html, body {
 
 
 /* ==========================================================================
-   V70 MASTER POLISH:
-   1. Checkout: Always-Expanded Order Bill Card · Zero Duplicate Amount on Place Order · Segregated Bill-Style Delivery Slip (No Empty Stretch!)
-   2. Farmaan Scroll: Slow Ceremonial Unroll (820ms / 620ms) · Ink Stays Printed on Close · Safe Left/Right Input Padding
-   3. Zero-Pill Royal Manuscript Aesthetic (Cormorant Garamond + Cinzel Embossed Ink) Across Login, DATA, ORDERS, PROFILE & Integrated Bottom Ledger Nav
-   4. DATA Tab: One-Liner Prana Credit · Recent Order Line-by-Line Stage · Upcoming Refills · Bottom 1-Row 4-Column Hairline Wardrobe Grid (No Background!)
-   5. PROFILE Tab: Open Bag Removed · Circular Etched-Ink Unlock/Logout Icon
+   V71 MASTER POLISH:
+   1. Checkout: Separate Lower Delivery Bill Card (Zero Top Merge!) + Matched Always-Expanded Price Bill Card
+   2. PDP Bottom Tabs: Tight Balanced Spacing Between DETAILS · INGREDIENTS · REVIEWS · FAQ
+   3. Kalam-Dawat: High Z-Index Over Farmaan & Checkout · Always Gently Resting in Dawat on Focus
+   4. Farmaan Scroll: Slow Ceremonial Unroll (820ms / 620ms) · Restored Warm Curved Cards, Borders & Lining Numerals
+   5. Login: Original Rich Green WhatsApp Pill + Refined Curved Google & Email Pills + Safe Margins
+   6. Sanctuary DATA / ORDERS / PROFILE: Curved Warm Parchment Cards · Integrated Curved Bottom Nav · Circular Unlock Logout
    ========================================================================== */
 
-/* ---- 1. CHECKOUT: SEGREGATED BILL-STYLE DELIVERY SLIP + ALWAYS-EXPANDED BOTTOM BILL CARD ---- */
+/* ---- 1. CHECKOUT: SEPARATE LOWER DELIVERY BILL CARD + ALWAYS-EXPANDED PRICE BILL ---- */
 .cart-drawer-panel.is-checkout-open .cart-scroll-body {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  gap: 14px;
   padding-bottom: 10px !important;
 }
 
-/* Segregated Delivery & Payment Slip — Crisp Receipt Card Matching Bottom Bill Card (Zero Dead Void!) */
+/* Segregated Delivery & Payment Bill Card — Pushed Cleanly Below Product Showcase (Zero Top Merge!) */
 .cart-drawer-panel.is-checkout-open .cart-checkout-inline {
   flex: 0 0 auto !important;
-  margin: 4px 12px 10px 12px !important;
+  margin: auto 12px 4px 12px !important;
   padding: 13px 14px 12px 14px !important;
-  border-radius: 18px !important;
+  border-radius: 17px !important;
   background: rgba(252, 249, 242, 0.96) !important;
-  border: 1px solid rgba(56, 42, 26, 0.16) !important;
+  border: 1.2px solid rgba(56, 42, 26, 0.22) !important;
   box-shadow:
-    0 12px 26px -14px rgba(10, 22, 14, 0.34),
+    0 14px 28px -12px rgba(8, 22, 13, 0.44),
+    0 2px 8px -2px rgba(18, 28, 18, 0.12),
     inset 0 1px 0 #FFFFFF !important;
   -webkit-backdrop-filter: blur(14px) !important;
   backdrop-filter: blur(14px) !important;
@@ -16476,18 +16479,18 @@ html, body {
   font-size: 10px;
 }
 
-/* Always-Expanded Order Bill Card Sitting Cleanly Above Action Bar */
+/* Matched Always-Expanded Order Bill Card Sitting Cleanly Above Action Bar */
 .chk-foot-bill-wrap {
   width: 100%;
   margin-bottom: 4px;
 }
 .chk-bill-always-card {
   padding: 10px 13px !important;
-  border-radius: 16px !important;
+  border-radius: 17px !important;
   background: rgba(252, 249, 242, 0.96) !important;
-  border: 1px solid rgba(56, 42, 26, 0.16) !important;
+  border: 1.2px solid rgba(56, 42, 26, 0.22) !important;
   box-shadow:
-    0 10px 24px -12px rgba(8, 22, 13, 0.42),
+    0 12px 26px -12px rgba(8, 22, 13, 0.46),
     inset 0 1px 0 #FFFFFF !important;
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -16524,20 +16527,60 @@ html, body {
   font-size: 20px;
   font-weight: 700;
   color: #164C2E;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
 }
 
-/* ---- 2. FARMAAN SCROLL: SLOW CEREMONIAL UNROLL (820ms / 620ms) + SAFE HORIZONTAL MARGINS + MANUSCRIPT TYPOGRAPHY ---- */
+/* ---- 2. PDP BOTTOM TABS: TIGHT COHESIVE SPACING BETWEEN DETAILS · INGREDIENTS · REVIEWS · FAQ ---- */
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding-right: 0 !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  padding: 0 8.5px !important;
+  flex-shrink: 0;
+}
+@media (max-width: 390px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 5px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 7px !important;
+  }
+}
+@media (max-width: 355px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 4px !important;
+  }
+  .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 5.5px !important;
+  }
+}
+
+/* ---- 3. KALAM-DAWAT: ALWAYS ABOVE FARMAAN & CHECKOUT · GENTLE RESTING STATE ---- */
+.dt-quill-float {
+  z-index: 99999 !important;
+}
+.dt-dawat-float {
+  z-index: 99998 !important;
+}
+.dt-quill-float.is-visible.is-resting {
+  opacity: 0.86 !important;
+}
+
+/* ---- 4. FARMAAN SCROLL: SLOW CEREMONIAL UNROLL (820ms / 620ms) + CRISP LINING NUMERALS + SAFE PADDING ---- */
 .user-menu-panel.is-farmaan-scroll {
-  --font-manuscript: "Cormorant Garamond", "Philosopher", Georgia, serif;
-  --ink-scroll: #271509;
-  --ink-scroll-soft: #56371D;
-  --ink-scroll-muted: #7C5837;
-  --ink-rule: rgba(74, 44, 18, 0.28);
-  --ink-rule-strong: rgba(74, 44, 18, 0.42);
-  --ink-forest: #1C4A2F;
-  --emboss: 0 1px 0 rgba(255, 248, 232, 0.54);
+  --ink-scroll: #28160A;
+  --ink-scroll-soft: #56381E;
+  --ink-scroll-muted: #7B5A3A;
+  --ink-forest: #1B5232;
+  --fm-card-bg: rgba(255, 249, 236, 0.58);
+  --fm-card-bg-strong: rgba(255, 250, 239, 0.72);
+  --fm-card-border: rgba(108, 66, 26, 0.24);
+  --fm-card-shadow: 0 8px 18px -12px rgba(42, 22, 8, 0.28), inset 0 1px 0 rgba(255, 252, 244, 0.72);
+  --emboss: 0 1px 0 rgba(255, 248, 232, 0.48);
+  font-variant-numeric: lining-nums tabular-nums;
   transition:
     opacity 0.24s ease,
     visibility 0s linear 0.66s !important;
@@ -16552,8 +16595,6 @@ html, body {
     opacity 0.22s ease 0.40s,
     visibility 0s linear 0.64s !important;
 }
-
-/* Keep Ink Printed ON Parchment While Scroll Rolls Back Up (Zero Blank-Page Flash!) */
 .user-menu-panel.is-farmaan-scroll.is-closing .user-morph-body,
 .user-menu-panel.is-farmaan-scroll.is-closing .farmaan-header,
 .user-menu-panel.is-farmaan-scroll.is-closing .corner-menu-kicker,
@@ -16563,7 +16604,6 @@ html, body {
   transition: none !important;
 }
 
-/* Slow, Luxurious Ceremonial Roll Travel (Both Login & Logged-In Sanctuary!) */
 .farmaan-roll-top,
 .farmaan-roll-bot {
   transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -16573,10 +16613,8 @@ html, body {
   transition: transform 0.62s cubic-bezier(0.36, 0, 0.22, 1) !important;
 }
 
-/* Safe Horizontal Margins Inside Torn Parchment Borders (Fixes +91 Input Edge Clip!) + Synced 820ms/620ms Clip-Path */
 .user-menu-panel.is-farmaan-scroll .farmaan-body {
-  padding: 22px 35px 22px 35px !important;
-  font-family: var(--font-manuscript);
+  padding: 20px 32px 22px 32px !important;
   color: var(--ink-scroll);
   text-shadow: var(--emboss);
   transition:
@@ -16584,7 +16622,7 @@ html, body {
     -webkit-clip-path 0.82s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 .user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
-  padding: 18px 34px 18px 34px !important;
+  padding: 18px 28px 18px 28px !important;
 }
 .user-menu-panel.is-farmaan-scroll.is-closing .farmaan-body {
   transition:
@@ -16592,190 +16630,529 @@ html, body {
     -webkit-clip-path 0.62s cubic-bezier(0.36, 0, 0.22, 1) !important;
 }
 @media (max-width: 375px) {
-  .user-menu-panel.is-farmaan-scroll .farmaan-body,
+  .user-menu-panel.is-farmaan-scroll .farmaan-body {
+    padding-left: 28px !important;
+    padding-right: 28px !important;
+  }
   .user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
-    padding-left: 30px !important;
-    padding-right: 30px !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
   }
 }
 
-/* Embossed Manuscript Header (Zero Pill Circles on Refresh / Close Icons) */
 .user-menu-panel.is-farmaan-scroll .farmaan-top-name {
-  font-family: var(--font-manuscript) !important;
-  font-size: 21px !important;
+  font-family: var(--font-serif) !important;
+  font-size: 18px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.2px;
   color: var(--ink-scroll) !important;
-  text-shadow: var(--emboss);
 }
 .user-menu-panel.is-farmaan-scroll .corner-menu-kicker {
-  font-family: var(--font-display) !important;
-  font-size: 8.8px !important;
-  letter-spacing: 1.5px !important;
-  color: var(--ink-scroll-muted) !important;
-}
-.user-menu-panel.is-farmaan-scroll .morph-close-btn {
-  background: transparent !important;
-  border: 1px solid rgba(74, 44, 18, 0.28) !important;
-  color: var(--ink-scroll) !important;
-  box-shadow: none !important;
-}
-.user-menu-panel.is-farmaan-scroll .morph-close-btn:active {
-  background: rgba(74, 44, 18, 0.10) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+  color: var(--ink-scroll-soft) !important;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* ---- 3. GUEST LOGIN SCREEN: ZERO PILLS · EMBOSSED INK STAMPS · SAFE MARGINS ---- */
+/* ---- 5. LOGIN SCREEN: ORIGINAL RICH GREEN WHATSAPP PILL + REFINED CURVED GOOGLE & EMAIL PILLS ---- */
 .user-menu-panel.is-farmaan-scroll .auth-welcome-sub {
-  font-family: var(--font-manuscript) !important;
-  font-size: 15.5px !important;
-  font-style: italic;
-  font-weight: 600;
+  font-family: var(--font-serif) !important;
+  font-size: 13.5px !important;
   line-height: 1.42 !important;
   color: var(--ink-scroll-soft) !important;
 }
-.user-menu-panel.is-farmaan-scroll .auth-namaste-ico {
-  background: transparent !important;
-  border: 1px solid rgba(86, 52, 22, 0.34) !important;
-  box-shadow: none !important;
-  color: #5C3716 !important;
-}
 .user-menu-panel.is-farmaan-scroll .auth-phone-row {
-  padding: 0 2px;
+  padding: 0 3px;
   gap: 10px !important;
-  align-items: flex-end !important;
+  align-items: center !important;
 }
 .user-menu-panel.is-farmaan-scroll .auth-phone-field {
-  height: 38px !important;
-  border-bottom: 1.25px solid rgba(74, 44, 18, 0.45) !important;
+  height: 40px !important;
+  gap: 6px !important;
+  padding: 0 2px !important;
+  border-bottom: 1.4px solid rgba(92, 54, 22, 0.44) !important;
 }
 .user-menu-panel.is-farmaan-scroll .auth-cc-prefix {
-  font-family: var(--font-manuscript);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink-scroll);
-}
-.user-menu-panel.is-farmaan-scroll .auth-phone-field .chk-line-input {
-  font-family: var(--font-manuscript) !important;
-  font-size: 16.5px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
   color: var(--ink-scroll) !important;
+  font-variant-numeric: lining-nums tabular-nums;
+  flex-shrink: 0;
 }
-.user-menu-panel.is-farmaan-scroll .auth-phone-field .chk-line-input::placeholder {
-  font-family: var(--font-manuscript);
-  font-style: italic;
-  color: var(--ink-scroll-muted);
+.user-menu-panel.is-farmaan-scroll .auth-phone-field .chk-line-input {
+  font-family: var(--font-sans) !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  color: var(--ink-scroll) !important;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.25px;
 }
 
-/* Engraved Ink-Stamp WhatsApp OTP Action (No Glossy Pill!) */
+/* Original Rich Green WhatsApp OTP Pill Restored! */
 .user-menu-panel.is-farmaan-scroll #authWaBtn.auth-wa-pill {
-  height: 36px !important;
-  padding: 0 12px !important;
-  border-radius: 4px !important;
-  background: transparent !important;
-  border: 1.3px solid #1C4A2F !important;
-  color: #163E26 !important;
-  box-shadow: inset 0 0 0 2px rgba(28, 74, 47, 0.08) !important;
-  font-family: var(--font-display) !important;
-  font-size: 9.8px !important;
+  height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(145deg, #249257 0%, #156239 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #FFFDF7 !important;
+  text-shadow: 0 1px 2px rgba(8, 36, 20, 0.28) !important;
+  box-shadow:
+    0 9px 18px -7px rgba(20, 88, 50, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11.8px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.75px !important;
-  text-transform: uppercase;
-  text-shadow: var(--emboss);
+  letter-spacing: 0.15px !important;
+  flex-shrink: 0;
 }
 .user-menu-panel.is-farmaan-scroll #authWaBtn.auth-wa-pill:active {
-  background: rgba(28, 74, 47, 0.12) !important;
+  transform: scale(0.97);
 }
 
-.user-menu-panel.is-farmaan-scroll .auth-or-divider {
-  font-family: var(--font-display);
-  font-size: 8.8px;
-  letter-spacing: 1.8px;
-  color: var(--ink-scroll-muted);
-}
-.user-menu-panel.is-farmaan-scroll .auth-or-divider::before,
-.user-menu-panel.is-farmaan-scroll .auth-or-divider::after {
-  background: var(--ink-rule);
-}
-
-/* Side-by-Side Ink-Etched Google | Email OTP (Zero Pill Boxes!) */
+/* Refined Soft-Parchment Curved Google & Email OTP Buttons */
 .user-menu-panel.is-farmaan-scroll .auth-alt-pills-grid:not([hidden]) {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 0 !important;
-  border-top: 1px dashed var(--ink-rule);
-  border-bottom: 1px dashed var(--ink-rule);
-  padding: 2px 0;
+  gap: 10px !important;
+  padding: 0 2px;
 }
 .user-menu-panel.is-farmaan-scroll #authGoogleBtn.auth-elevated-pill.is-google-pill,
 .user-menu-panel.is-farmaan-scroll #authEmailToggleBtn.auth-elevated-pill.is-email-pill {
   width: 100% !important;
   min-width: 0 !important;
-  height: 38px !important;
-  padding: 0 8px !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
+  height: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 250, 239, 0.74) !important;
+  border: 1px solid rgba(108, 66, 26, 0.26) !important;
+  box-shadow:
+    0 8px 16px -10px rgba(42, 22, 8, 0.30),
+    inset 0 1px 0 rgba(255, 253, 246, 0.85) !important;
   color: var(--ink-scroll) !important;
-  font-family: var(--font-manuscript) !important;
-  font-size: 16px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12.2px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.25px !important;
-  text-shadow: var(--emboss);
-}
-.user-menu-panel.is-farmaan-scroll #authGoogleBtn.auth-elevated-pill.is-google-pill {
-  border-right: 1px solid var(--ink-rule) !important;
-}
-.user-menu-panel.is-farmaan-scroll #authGoogleBtn .auth-g-badge {
-  background: transparent !important;
-  box-shadow: none !important;
-  width: 16px;
-  height: 16px;
-}
-.user-menu-panel.is-farmaan-scroll .auth-email-card,
-.user-menu-panel.is-farmaan-scroll .auth-inline-card {
-  background: transparent !important;
-  border: none !important;
-  border-top: 1px dashed var(--ink-rule-strong) !important;
-  border-bottom: 1px dashed var(--ink-rule-strong) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 10px 2px !important;
-}
-.user-menu-panel.is-farmaan-scroll .auth-email-send-pill,
-.user-menu-panel.is-farmaan-scroll .auth-verify-sm,
-.user-menu-panel.is-farmaan-scroll .auth-wa-send-cta {
-  border-radius: 4px !important;
-  background: transparent !important;
-  border: 1.25px solid #1C4A2F !important;
-  color: #163E26 !important;
-  box-shadow: none !important;
-  font-family: var(--font-display) !important;
-  font-size: 9.8px !important;
-  letter-spacing: 0.65px !important;
-  text-transform: uppercase;
 }
 
-/* ---- 4. INTEGRATED PARCHMENT BOTTOM NAVIGATION (NO DARK CAPSULE · NO WHITE PILL · PART OF THE SCROLL!) ---- */
+/* ---- 6. DATA TAB: V70 CLEAN CONTENT INSIDE POLISHED CURVED PARCHMENT-GLASS CARDS ---- */
+.user-menu-panel.is-farmaan-scroll #accPanelHome:not([hidden]) {
+  min-height: 100%;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 6A. Compact Curved One-Liner Prana Credit Card */
+.fm-credit-ledger {
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: var(--fm-card-bg);
+  border: 1px solid var(--fm-card-border);
+  box-shadow: var(--fm-card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fm-credit-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fm-credit-left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.fm-credit-star {
+  color: #9A641E;
+  font-size: 12px;
+}
+.fm-credit-left strong {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-scroll);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.fm-credit-unit {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-scroll-soft);
+}
+.fm-credit-dot {
+  color: var(--ink-scroll-muted);
+}
+.fm-credit-tier {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(27, 82, 50, 0.12);
+  color: var(--ink-forest);
+}
+.fm-credit-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.fm-ink-link {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.78);
+  border: 1px solid rgba(108, 66, 26, 0.24);
+  color: var(--ink-scroll);
+  white-space: nowrap;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.fm-ink-link:active { transform: scale(0.96); }
+.fm-ink-link.is-forest {
+  background: linear-gradient(145deg, #217C49 0%, #165632 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #FFFDF7;
+  text-shadow: none;
+  box-shadow: 0 5px 12px -6px rgba(21, 86, 50, 0.52);
+}
+.fm-ink-link.is-muted {
+  padding: 4px 8px;
+  font-size: 10.5px;
+  color: var(--ink-scroll-soft);
+  background: rgba(255, 250, 238, 0.52);
+}
+
+/* 6B. Curved Translucent Active/Recent Order Stage Card */
+.user-menu-panel.is-farmaan-scroll .acc-active-banner {
+  padding: 12px 13px !important;
+  border-radius: 16px !important;
+  background: var(--fm-card-bg) !important;
+  border: 1px solid var(--fm-card-border) !important;
+  box-shadow: var(--fm-card-shadow) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fm-order-ref {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-scroll);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.fm-order-brief {
+  font-family: var(--font-sans);
+  font-size: 11.8px;
+  font-weight: 600;
+  color: var(--ink-scroll-soft);
+  margin-top: -3px;
+}
+.fm-inline-action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 2px;
+}
+.fm-act-sep {
+  display: none;
+}
+.fm-inline-act {
+  height: 33px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(255, 252, 245, 0.80);
+  border: 1px solid rgba(108, 66, 26, 0.24);
+  color: var(--ink-scroll);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+.fm-inline-act:active { transform: scale(0.97); }
+.fm-inline-act.is-primary {
+  background: linear-gradient(145deg, #217C49 0%, #165632 100%);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #FFFDF7;
+  text-shadow: none;
+  box-shadow: 0 6px 14px -7px rgba(21, 86, 50, 0.50);
+}
+
+/* 6C. Curved Translucent Refill Cards (Due Soon + Upcoming Refills) */
+.fm-upcoming-refills,
+.user-menu-panel.is-farmaan-scroll .acc-refill-stack {
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--fm-card-bg);
+  border: 1px solid var(--fm-card-border);
+  box-shadow: var(--fm-card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fm-refill-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  background: rgba(255, 252, 245, 0.58);
+  border: 1px solid rgba(108, 66, 26, 0.14);
+}
+.fm-refill-thumb {
+  width: 36px;
+  height: 38px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(108, 66, 26, 0.22);
+  flex-shrink: 0;
+  background: rgba(255, 252, 245, 0.85);
+}
+.fm-refill-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fm-refill-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fm-refill-copy strong {
+  font-family: var(--font-sans);
+  font-size: 12.2px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-scroll);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fm-refill-copy small {
+  font-family: var(--font-sans);
+  font-size: 10.6px;
+  font-weight: 600;
+  color: var(--ink-scroll-muted);
+}
+.fm-refill-copy small.is-urgent {
+  color: #9A2B1B;
+  font-weight: 800;
+}
+.fm-refill-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.fm-refill-x {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(108, 66, 26, 0.10);
+  color: var(--ink-scroll-soft);
+  font-size: 14px;
+}
+
+/* On-Demand Purchased Drawer (Curved Translucent Card) */
+.fm-purchased-drawer {
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--fm-card-bg-strong);
+  border: 1px solid var(--fm-card-border);
+  box-shadow: var(--fm-card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: dtChkInlineIn 0.24s var(--ease-silk);
+}
+.fm-purchased-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 6D. Single-Row 4-Column Curved Hairline Wardrobe Dock Right Above Bottom Nav */
+.fm-wardrobe-dock {
+  margin-top: auto !important;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.fm-wardrobe-head {
+  padding: 0 2px;
+}
+.fm-wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 249, 236, 0.48);
+  border: 1px solid var(--fm-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 246, 0.65);
+}
+.fm-w-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 2px 7px 2px;
+  background: transparent;
+  border: none;
+  color: var(--ink-scroll-muted);
+  opacity: 0.58;
+  transition: background-color 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+}
+.fm-w-cell:not(:last-child) {
+  border-right: 1px solid rgba(108, 66, 26, 0.20);
+}
+.fm-w-cell.is-filled {
+  opacity: 1;
+  color: var(--ink-scroll);
+}
+.fm-w-cell.is-selected {
+  background: rgba(27, 82, 50, 0.13);
+  color: var(--ink-forest);
+}
+.fm-w-cell.is-selected::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 2.2px;
+  border-radius: 99px;
+  background: var(--ink-forest);
+}
+.fm-w-ico {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fm-w-ico svg { width: 15px; height: 15px; }
+.fm-w-lbl {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+.fm-w-cnt {
+  font-family: var(--font-sans);
+  font-size: 9.8px;
+  font-weight: 700;
+  color: var(--ink-forest);
+  line-height: 1.1;
+}
+.fm-w-cell:not(.is-filled) .fm-w-cnt { color: var(--ink-scroll-muted); }
+
+.fm-ink-stamp-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #217C49 0%, #165632 100%);
+  color: #FFFDF7;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 16px -8px rgba(21, 86, 50, 0.52);
+}
+
+/* ---- 7. ORDERS & PROFILE: CRISP CURVED PARCHMENT CARDS + LINING NUMERALS + CIRCULAR UNLOCK LOGOUT ---- */
+.user-menu-panel.is-farmaan-scroll .acc-ord-id,
+.user-menu-panel.is-farmaan-scroll .acc-ord-date,
+.user-menu-panel.is-farmaan-scroll .acc-ord-total,
+.user-menu-panel.is-farmaan-scroll .acc-prof-sub-line,
+.user-menu-panel.is-farmaan-scroll .acc-addr-body {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.user-menu-panel.is-farmaan-scroll .fm-prof-bottom {
+  margin-top: auto !important;
+  padding-top: 12px !important;
+  padding-bottom: 4px !important;
+  border-top: 1px dashed rgba(108, 66, 26, 0.24) !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+}
+.fm-logout-circle-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  color: #8A281A;
+  padding: 2px 4px;
+  transition: transform 0.14s ease, opacity 0.16s ease;
+}
+.fm-logout-circle-btn:active {
+  transform: scale(0.92);
+  opacity: 0.72;
+}
+.fm-logout-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.3px solid rgba(154, 43, 27, 0.44);
+  background: rgba(255, 246, 240, 0.68);
+  box-shadow: 0 6px 14px -8px rgba(122, 32, 20, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.80);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8A281A;
+}
+.fm-logout-lbl {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: #8A281A;
+}
+
+/* ---- 8. INTEGRATED CURVED PARCHMENT-TINTED BOTTOM NAV (REFINED & PART OF THE SCROLL!) ---- */
 .user-menu-panel.is-farmaan-scroll .acc-tabs-scroll {
-  padding-bottom: 58px !important;
+  padding-bottom: 62px !important;
 }
 .user-menu-panel.is-farmaan-scroll .acc-slide-nav {
   position: absolute !important;
   left: 0 !important;
   right: 0 !important;
-  bottom: 0 !important;
+  bottom: 2px !important;
   transform: none !important;
   width: 100% !important;
-  height: 46px !important;
-  padding: 4px 0 0 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  border-top: 1.2px solid var(--ink-rule-strong) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.45) !important;
+  height: 48px !important;
+  padding: 4px !important;
+  border-radius: 16px !important;
+  background: rgba(96, 58, 24, 0.16) !important;
+  border: 1px solid rgba(108, 66, 26, 0.28) !important;
+  box-shadow:
+    0 8px 18px -12px rgba(42, 22, 8, 0.30),
+    inset 0 1px 0 rgba(255, 250, 238, 0.55) !important;
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
+  gap: 4px !important;
   align-items: center !important;
 }
 .user-menu-panel.is-farmaan-scroll .acc-nav-slider {
@@ -16786,32 +17163,21 @@ html, body {
   position: relative;
   flex: none !important;
   width: 100% !important;
-  height: 40px !important;
-  padding: 0 4px !important;
-  border-radius: 0 !important;
+  height: 38px !important;
+  padding: 0 6px !important;
+  border-radius: 12px !important;
   gap: 5px !important;
   justify-content: center !important;
-  color: var(--ink-scroll-muted) !important;
-  opacity: 0.68;
-  transition: opacity 0.2s ease, color 0.2s ease !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-snav-btn:not(:last-child) {
-  border-right: 1px solid var(--ink-rule);
+  color: var(--ink-scroll-soft) !important;
+  background: transparent !important;
+  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease !important;
 }
 .user-menu-panel.is-farmaan-scroll .acc-snav-btn.is-active {
+  background: rgba(255, 250, 239, 0.84) !important;
   color: var(--ink-scroll) !important;
-  opacity: 1 !important;
-}
-/* Engraved Royal Ink Accent Bar under active tab */
-.user-menu-panel.is-farmaan-scroll .acc-snav-btn.is-active::after {
-  content: "";
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: 1px;
-  height: 2px;
-  background: var(--ink-scroll);
-  border-radius: 99px;
+  box-shadow:
+    0 5px 12px -7px rgba(42, 22, 8, 0.34),
+    inset 0 1px 0 #FFFFFF !important;
 }
 .user-menu-panel.is-farmaan-scroll .acc-snav-ico,
 .user-menu-panel.is-farmaan-scroll .acc-snav-btn.is-active .acc-snav-ico {
@@ -16829,765 +17195,19 @@ html, body {
 .user-menu-panel.is-farmaan-scroll .acc-snav-btn.is-active .acc-snav-lbl {
   max-width: none !important;
   opacity: 1 !important;
-  font-family: var(--font-display) !important;
-  font-size: 9.5px !important;
-  font-weight: 700 !important;
-  letter-spacing: 1px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.65px !important;
   color: inherit !important;
 }
 .user-menu-panel.is-farmaan-scroll .acc-snav-dot {
   top: -1px !important;
   right: -3px !important;
-  width: 5.5px !important;
-  height: 5.5px !important;
-  background: #1C4A2F !important;
-  border: 1px solid #EFE2C6 !important;
-}
-
-/* ---- 5. DATA TAB: ONE-LINER CREDIT · LIVE ORDER STAGE · UPCOMING REFILLS · BOTTOM 4-COL WARDROBE ---- */
-.user-menu-panel.is-farmaan-scroll #accPanelHome:not([hidden]) {
-  min-height: 100%;
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* 5A. One-Liner Prana Credit Strip */
-.fm-credit-ledger {
-  padding: 6px 0 9px 0;
-  border-bottom: 1px dashed var(--ink-rule-strong);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.fm-credit-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.fm-credit-left {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-.fm-credit-star {
-  color: #7D4F18;
-  font-size: 12px;
-}
-.fm-credit-left strong {
-  font-family: var(--font-manuscript);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink-scroll);
-  font-variant-numeric: tabular-nums;
-}
-.fm-credit-unit {
-  font-family: var(--font-manuscript);
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--ink-scroll-soft);
-}
-.fm-credit-dot {
-  color: var(--ink-scroll-muted);
-}
-.fm-credit-tier {
-  font-family: var(--font-manuscript);
-  font-style: italic;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-forest);
-}
-.fm-credit-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.fm-ink-link {
-  font-family: var(--font-manuscript);
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--ink-scroll);
-  padding: 2px 0;
-  border-bottom: 1px solid rgba(74, 44, 18, 0.36);
-  background: transparent;
-  white-space: nowrap;
-}
-.fm-ink-link.is-forest {
-  color: var(--ink-forest);
-  border-bottom-color: rgba(28, 74, 47, 0.48);
-}
-.fm-ink-link.is-muted {
-  font-size: 13px;
-  color: var(--ink-scroll-muted);
-  border-bottom-style: dashed;
-}
-.fm-ink-link:active { opacity: 0.6; }
-
-.user-menu-panel.is-farmaan-scroll .acc-earn-guide {
-  border-top: 1px dashed var(--ink-rule);
-  padding-top: 6px;
-  font-family: var(--font-manuscript);
-  font-size: 13.5px;
-  color: var(--ink-scroll-soft);
-}
-.user-menu-panel.is-farmaan-scroll .acc-earn-guide strong {
-  color: var(--ink-forest);
-}
-.user-menu-panel.is-farmaan-scroll .acc-voucher-pill {
-  background: transparent !important;
-  border: none !important;
-  border-top: 1px dashed var(--ink-rule) !important;
-  border-radius: 0 !important;
-  padding: 6px 0 2px 0 !important;
-  font-family: var(--font-manuscript);
-  font-size: 13.5px;
-  color: var(--ink-scroll);
-}
-.user-menu-panel.is-farmaan-scroll .acc-voucher-apply {
-  background: transparent !important;
-  color: var(--ink-forest) !important;
-  border-bottom: 1px solid var(--ink-forest);
-  border-radius: 0 !important;
-  padding: 0 2px !important;
-  height: auto !important;
-  font-family: var(--font-display);
-  font-size: 9.5px;
-}
-
-/* 5B. Direct-on-Parchment Active/Recent Order Stage (Zero Box, Zero Pill Buttons!) */
-.user-menu-panel.is-farmaan-scroll .acc-active-banner {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px dashed var(--ink-rule-strong) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 0 0 12px 0 !important;
-  gap: 8px;
-}
-.user-menu-panel.is-farmaan-scroll .acc-live-pill {
-  font-family: var(--font-display);
-  font-size: 9.2px;
-  letter-spacing: 1px;
-  color: var(--ink-forest);
-}
-.fm-order-ref {
-  font-family: var(--font-manuscript);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink-scroll);
-}
-.fm-order-brief {
-  font-family: var(--font-manuscript);
-  font-style: italic;
-  font-size: 14.5px;
-  color: var(--ink-scroll-soft);
-  margin-top: -3px;
-}
-.user-menu-panel.is-farmaan-scroll .acc-chart-line {
-  background: rgba(74, 44, 18, 0.24) !important;
-  height: 1.5px !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-chart-fill {
-  background: #1C4A2F !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-chart-dot {
-  background: #ECE0C6 !important;
-  border: 1.4px solid rgba(74, 44, 18, 0.42) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-chart-node.is-done .acc-chart-dot {
-  background: #1C4A2F !important;
-  border-color: #1C4A2F !important;
-  color: #FAF3E2 !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-chart-node span {
-  font-family: var(--font-display) !important;
-  font-size: 7.5px !important;
-  color: var(--ink-scroll-muted) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-chart-node.is-done span {
-  color: var(--ink-scroll) !important;
-}
-
-.fm-inline-action-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  padding-top: 6px;
-  border-top: 1px solid rgba(74, 44, 18, 0.16);
-}
-.fm-inline-act {
-  flex: 1;
-  padding: 4px 6px;
-  font-family: var(--font-manuscript);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink-scroll-soft);
-  background: transparent;
-  text-align: center;
-}
-.fm-inline-act.is-primary {
-  color: var(--ink-forest);
-}
-.fm-inline-act:active { opacity: 0.6; }
-.fm-act-sep {
-  width: 1px;
-  height: 16px;
-  background: var(--ink-rule);
-}
-
-/* 5C. Refill Due & Upcoming Refills Hairline Rows (Zero Box, Zero Pill!) */
-.user-menu-panel.is-farmaan-scroll .acc-sec-kicker {
-  font-family: var(--font-display) !important;
-  font-size: 9.2px !important;
-  letter-spacing: 1.5px !important;
-  color: #6B421A !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-sec-sub {
-  font-family: var(--font-manuscript);
-  font-style: italic;
-  font-size: 13px;
-  color: var(--ink-scroll-muted);
-}
-.fm-upcoming-refills,
-.user-menu-panel.is-farmaan-scroll .acc-refill-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.fm-refill-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid rgba(74, 44, 18, 0.16);
-  background: transparent !important;
-}
-.fm-refill-row:last-child {
-  border-bottom: none;
-}
-.fm-refill-thumb {
-  width: 34px;
-  height: 38px;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid rgba(74, 44, 18, 0.28);
-  flex-shrink: 0;
-  background: rgba(74, 44, 18, 0.06);
-}
-.fm-refill-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.fm-refill-copy {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.fm-refill-copy strong {
-  font-family: var(--font-manuscript);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--ink-scroll);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.fm-refill-copy small {
-  font-family: var(--font-manuscript);
-  font-style: italic;
-  font-size: 13.5px;
-  color: var(--ink-scroll-muted);
-}
-.fm-refill-copy small.is-urgent {
-  color: #8E2C1B;
-  font-weight: 700;
-}
-.fm-refill-acts {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  flex-shrink: 0;
-}
-.fm-refill-x {
-  width: 22px;
-  height: 22px;
-  font-size: 16px;
-  color: var(--ink-scroll-muted);
-  background: transparent;
-}
-
-/* On-Demand Purchased Drawer (Reveals cleanly right above 4-Col Wardrobe when tapped!) */
-.fm-purchased-drawer {
-  padding: 8px 0 4px 0;
-  border-top: 1px dashed var(--ink-rule-strong);
-  animation: dtChkInlineIn 0.24s var(--ease-silk);
-}
-.fm-purchased-list {
-  display: flex;
-  flex-direction: column;
-}
-
-/* 5D. Single-Row 4-Column Hairline Wardrobe Dock (Right Above Bottom Menu · Zero Background Anywhere!) */
-.fm-wardrobe-dock {
-  margin-top: auto !important;
-  padding-top: 10px;
-  border-top: 1px dashed var(--ink-rule-strong);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.fm-wardrobe-head {
-  padding: 0 2px;
-}
-.fm-wardrobe-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--ink-rule);
-  border-bottom: 1px solid var(--ink-rule);
-  background: transparent !important;
-}
-.fm-w-cell {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 8px 2px 7px 2px;
-  background: transparent !important;
-  border: none;
-  border-radius: 0 !important;
-  color: var(--ink-scroll-muted);
-  opacity: 0.54;
-  transition: opacity 0.2s ease, color 0.2s ease;
-}
-.fm-w-cell:not(:last-child) {
-  border-right: 1px solid var(--ink-rule);
-}
-.fm-w-cell.is-filled {
-  opacity: 1;
-  color: var(--ink-scroll);
-}
-.fm-w-cell.is-selected {
-  color: var(--ink-forest);
-}
-.fm-w-cell.is-selected::after {
-  content: "";
-  position: absolute;
-  left: 16%;
-  right: 16%;
-  bottom: 0;
-  height: 2px;
-  background: var(--ink-forest);
-}
-.fm-w-ico {
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.fm-w-ico svg {
-  width: 15px;
-  height: 15px;
-}
-.fm-w-lbl {
-  font-family: var(--font-display);
-  font-size: 8.6px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-}
-.fm-w-cnt {
-  font-family: var(--font-manuscript);
-  font-style: italic;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-forest);
-  line-height: 1.05;
-}
-.fm-w-cell:not(.is-filled) .fm-w-cnt {
-  color: var(--ink-scroll-muted);
-}
-
-.user-menu-panel.is-farmaan-scroll .acc-glass-empty-cta {
-  background: transparent !important;
-  border: none !important;
-  border-top: 1px dashed var(--ink-rule) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 16px 4px !important;
-}
-.fm-ink-stamp-btn {
-  padding: 7px 16px;
-  border: 1.25px solid var(--ink-forest);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--ink-forest);
-  font-family: var(--font-display);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-}
-
-/* ---- 6. MY ORDERS TAB: ZERO PILLS · DIRECT INK LEDGER ---- */
-.user-menu-panel.is-farmaan-scroll .acc-ord-search-bar {
-  height: 34px !important;
-  padding: 0 2px !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid var(--ink-rule-strong) !important;
-  color: var(--ink-scroll-muted);
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-search-bar input {
-  font-family: var(--font-manuscript);
-  font-size: 15.5px;
-  color: var(--ink-scroll);
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-search-bar input::placeholder {
-  font-family: var(--font-manuscript);
-  font-style: italic;
-  color: var(--ink-scroll-muted);
-}
-
-.user-menu-panel.is-farmaan-scroll .acc-ord-chips {
-  gap: 12px;
-  padding: 2px 0 4px 0;
-  border-bottom: 1px dashed var(--ink-rule);
-}
-.user-menu-panel.is-farmaan-scroll .acc-cat-chip {
-  height: auto !important;
-  padding: 3px 1px !important;
-  border-radius: 0 !important;
-  border: none !important;
-  border-bottom: 1.8px solid transparent !important;
-  background: transparent !important;
-  font-family: var(--font-manuscript) !important;
-  font-size: 14.5px !important;
-  font-weight: 700 !important;
-  color: var(--ink-scroll-muted) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-cat-chip.is-active {
-  color: var(--ink-scroll) !important;
-  border-bottom-color: var(--ink-scroll) !important;
-}
-
-.user-menu-panel.is-farmaan-scroll .acc-ord-card {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px dashed var(--ink-rule-strong) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 6px 0 14px 0 !important;
-  gap: 8px;
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-card:last-child {
-  border-bottom: none !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-id {
-  font-family: var(--font-manuscript) !important;
-  font-size: 16px !important;
-  font-weight: 700;
-  color: var(--ink-scroll);
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-date {
-  font-family: var(--font-manuscript);
-  font-size: 12.5px;
-  color: var(--ink-scroll-muted);
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-total {
-  font-family: var(--font-manuscript);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink-scroll);
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-status {
-  background: transparent !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  font-family: var(--font-display);
-  font-size: 8.5px;
-  letter-spacing: 0.9px;
-  color: var(--ink-forest);
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-item-row {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid rgba(74, 44, 18, 0.14) !important;
-  border-radius: 0 !important;
-  padding: 6px 0 !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-item-row:last-child {
-  border-bottom: none !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-item-row img {
-  border-radius: 4px;
-  border: 1px solid rgba(74, 44, 18, 0.25);
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-item-copy strong {
-  font-family: var(--font-manuscript);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink-scroll);
-}
-.user-menu-panel.is-farmaan-scroll .acc-mini-cat-pill {
-  background: transparent !important;
-  padding: 0 !important;
-  font-family: var(--font-display);
-  font-size: 8.2px;
-  color: #6B421A;
-}
-.user-menu-panel.is-farmaan-scroll .acc-item-plus-btn {
-  background: transparent !important;
-  border: 1px solid rgba(28, 74, 47, 0.55) !important;
-  color: var(--ink-forest) !important;
-  width: 24px;
-  height: 24px;
-}
-.user-menu-panel.is-farmaan-scroll .acc-item-rev-btn {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid var(--ink-forest) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  color: var(--ink-forest) !important;
-  padding: 0 2px !important;
-  height: auto !important;
-  font-family: var(--font-manuscript);
-  font-size: 13.5px;
-}
-.user-menu-panel.is-farmaan-scroll .acc-ord-awb {
-  background: transparent !important;
-  border-top: 1px dashed rgba(74, 44, 18, 0.22);
-  border-radius: 0 !important;
-  padding: 5px 0 2px 0 !important;
-  font-family: var(--font-manuscript);
-  font-size: 13.5px;
-  color: var(--ink-scroll-soft);
-}
-.user-menu-panel.is-farmaan-scroll .acc-mini-btn {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid var(--ink-rule-strong) !important;
-  border-radius: 0 !important;
-  height: auto !important;
-  padding: 0 2px !important;
-  font-family: var(--font-manuscript);
-  font-size: 13.5px;
-  color: var(--ink-scroll);
-}
-
-/* 4-Column Hairline Text Actions (Track | Reorder | Chart | Help — Zero Pills!) */
-.user-menu-panel.is-farmaan-scroll .acc-ord-actions-grid {
-  gap: 0 !important;
-  padding-top: 6px !important;
-  border-top: 1px solid rgba(74, 44, 18, 0.18) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-act-btn,
-.user-menu-panel.is-farmaan-scroll .acc-act-btn.is-primary,
-.user-menu-panel.is-farmaan-scroll .acc-act-btn.is-wa {
-  height: 28px !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  font-family: var(--font-manuscript) !important;
-  font-size: 14.5px !important;
-  font-weight: 700 !important;
-  color: var(--ink-scroll-soft) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-act-btn:not(:last-child) {
-  border-right: 1px solid var(--ink-rule) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-act-btn.is-primary {
-  color: var(--ink-forest) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-act-btn.is-wa {
-  color: #215738 !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-receipt-card {
-  background: rgba(255, 248, 232, 0.36) !important;
-  border: none !important;
-  border-top: 1px dashed var(--ink-rule-strong) !important;
-  border-bottom: 1px dashed var(--ink-rule-strong) !important;
-  border-radius: 0 !important;
-  padding: 10px 2px !important;
-}
-
-/* ---- 7. PROFILE TAB: ZERO PILLS · ENGRAVED ADDRESSES · CIRCULAR UNLOCK/LOGOUT ICON (NO OPEN BAG!) ---- */
-.user-menu-panel.is-farmaan-scroll .acc-prof-big-avatar {
-  border: 2px solid rgba(86, 52, 22, 0.45) !important;
-  box-shadow: 0 6px 14px -8px rgba(38, 19, 7, 0.38) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-prof-name-row h3 {
-  font-family: var(--font-manuscript) !important;
-  font-size: 26px !important;
-  font-weight: 700 !important;
-  color: var(--ink-scroll) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-pencil-btn {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: var(--ink-scroll-soft) !important;
-  width: 24px;
-  height: 24px;
-}
-.user-menu-panel.is-farmaan-scroll .acc-prof-sub-line {
-  font-family: var(--font-manuscript) !important;
-  font-size: 14.5px !important;
-  color: var(--ink-scroll-soft) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-prof-bonus-note {
-  background: transparent !important;
-  border: none !important;
-  border-top: 1px dashed var(--ink-rule) !important;
-  border-bottom: 1px dashed var(--ink-rule) !important;
-  border-radius: 0 !important;
-  padding: 7px 2px !important;
-  font-family: var(--font-manuscript);
-  font-style: italic;
-  font-size: 14px;
-  color: var(--ink-scroll-soft);
-}
-.user-menu-panel.is-farmaan-scroll .acc-addr-card,
-.user-menu-panel.is-farmaan-scroll .acc-addr-card.is-default {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px dashed var(--ink-rule-strong) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 8px 0 11px 0 !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-tag-pill,
-.user-menu-panel.is-farmaan-scroll .acc-def-pill {
-  background: transparent !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  font-family: var(--font-display);
-  font-size: 9px;
-  letter-spacing: 1px;
-}
-.user-menu-panel.is-farmaan-scroll .acc-tag-pill {
-  color: #6B421A !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-def-pill {
-  color: var(--ink-forest) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-addr-body {
-  font-family: var(--font-manuscript);
-  font-size: 15.5px;
-  line-height: 1.4;
-  color: var(--ink-scroll-soft);
-}
-.user-menu-panel.is-farmaan-scroll .acc-addr-body strong {
-  color: var(--ink-scroll);
-}
-.user-menu-panel.is-farmaan-scroll .acc-addr-acts button {
-  font-family: var(--font-manuscript);
-  font-size: 14.5px;
-  font-weight: 700;
-  border-bottom: 1px solid rgba(74, 44, 18, 0.28);
-}
-.user-menu-panel.is-farmaan-scroll .acc-prof-edit-card {
-  background: transparent !important;
-  border: none !important;
-  border-top: 1px dashed var(--ink-rule-strong) !important;
-  border-bottom: 1px dashed var(--ink-rule-strong) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 10px 0 !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-lbl-pill {
-  border-radius: 0 !important;
-  border: none !important;
-  border-bottom: 1.5px solid transparent !important;
-  background: transparent !important;
-  padding: 2px 4px !important;
-  font-family: var(--font-manuscript);
-  font-size: 14.5px;
-  color: var(--ink-scroll-muted);
-}
-.user-menu-panel.is-farmaan-scroll .acc-lbl-pill.is-active {
-  color: var(--ink-scroll) !important;
-  border-bottom-color: var(--ink-scroll) !important;
-}
-.user-menu-panel.is-farmaan-scroll .acc-soft-pill-btn,
-.user-menu-panel.is-farmaan-scroll #accAddrSaveBtn,
-.user-menu-panel.is-farmaan-scroll #accountLoginBtn {
-  border-radius: 4px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  font-family: var(--font-display) !important;
-  font-size: 10px !important;
-  letter-spacing: 0.8px !important;
-  text-transform: uppercase;
-}
-.user-menu-panel.is-farmaan-scroll .acc-soft-pill-btn {
-  border: 1px solid var(--ink-rule-strong) !important;
-  color: var(--ink-scroll-soft) !important;
-}
-.user-menu-panel.is-farmaan-scroll #accAddrSaveBtn,
-.user-menu-panel.is-farmaan-scroll #accountLoginBtn {
-  border: 1.25px solid var(--ink-forest) !important;
-  color: var(--ink-forest) !important;
-}
-
-/* Bottom-Right Circular Etched-Ink Unlock/Logout Icon Button (Zero Pill, No Open Bag!) */
-.user-menu-panel.is-farmaan-scroll .fm-prof-bottom {
-  margin-top: auto !important;
-  padding-top: 12px !important;
-  padding-bottom: 4px !important;
-  border-top: 1px dashed var(--ink-rule) !important;
-  display: flex !important;
-  justify-content: flex-end !important;
-  align-items: center !important;
-}
-.fm-logout-circle-btn {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  background: transparent;
-  border: none;
-  color: #7D2618;
-  padding: 2px 4px;
-  transition: transform 0.14s ease, opacity 0.16s ease;
-}
-.fm-logout-circle-btn:active {
-  transform: scale(0.92);
-  opacity: 0.72;
-}
-.fm-logout-ring {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1.25px solid rgba(125, 38, 24, 0.56);
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #7D2618;
-  box-shadow: inset 0 0 0 2px rgba(125, 38, 24, 0.06);
-}
-.fm-logout-lbl {
-  font-family: var(--font-display);
-  font-size: 8.2px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  color: #7D2618;
+  width: 6px !important;
+  height: 6px !important;
+  background: #1B5232 !important;
+  border: 1.2px solid #F7EEDB !important;
 }
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */

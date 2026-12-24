@@ -1164,9 +1164,10 @@
         upcomingBox.appendChild(upHead);
 
         upcomingList.forEach(function (u) {
+          var stNice = u.status === "dispatched" ? "In transit" : (u.status === "packed" ? "Packed" : (u.status === "confirmed" ? "Confirmed" : "Order placed"));
           var etaTxt = u.status === "delivered"
             ? ("~" + u.remainingDays + " days left")
-            : ("Est. " + u.totalSupplyDays + "d supply · " + u.status);
+            : (stNice + " · ~" + u.totalSupplyDays + "d supply");
           var row = document.createElement("div");
           row.className = "fm-refill-row";
           row.innerHTML =
