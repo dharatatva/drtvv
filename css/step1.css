@@ -14470,17 +14470,44 @@ html, body {
 }
 
 /* ==========================================================================
-   V62 NATURE PODIUM SHOWCASE CART (TRANSPARENT CUTOUT CAROUSEL · SMART CHECKOUT COLLAPSE)
+   V63 SEAMLESS FULL-SCREEN SUNLIT VALLEY CART · ROYAL 3D GLASS-CUTOUT CARDS · SMART CHECKOUT COLLAPSE
    ========================================================================== */
 
-/* 1. Fixed Misty Nature Backdrop Layer (Visible ONLY in Bag Step · Zero Home Load Overhead) */
+/* 1. SEAMLESS EDGE-TO-EDGE FULL-SCREEN CART DRAWER (ZERO 8px Outer Margin, ZERO Box Border!) */
+.cart-drawer-anchor {
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: var(--shell-max) !important;
+}
+.cart-drawer-panel {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.cart-drawer-panel.is-open {
+  border-radius: 0 !important;
+}
+.cart-drawer-top {
+  height: auto !important;
+  min-height: calc(52px + env(safe-area-inset-top, 0px));
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 8px 18px !important;
+}
+.cart-sheet-footer {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* 2. Fixed Sunlit Himalayan Valley + Stone Khalbatta Backdrop (14 KB WebP · On-Demand Lazy Loaded) */
 .cart-nature-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, #1E2E20 0%, #2C3F2D 44%, #1A251B 74%, #111A13 100%);
+  background: linear-gradient(180deg, #F3EFE2 0%, #E7E7D8 52%, #526A46 80%, #17271B 100%);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.34s var(--ease-silk), visibility 0s linear 0.34s;
@@ -14496,20 +14523,28 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 46%;
+  object-position: center bottom;
   opacity: 0;
-  transform: translate3d(0, 0, 0) scale(1.06);
+  transform: translate3d(0, 0, 0) scale(1.05);
   will-change: transform, opacity;
-  transition: opacity 0.38s ease, transform 0.22s ease-out;
+  transition: opacity 0.36s ease, transform 0.22s ease-out;
 }
 .cart-nature-bg.is-loaded .cart-nature-bg-img {
   opacity: 1;
 }
+/* Seamless Soft Atmospheric Flow: Sunlit Open Top -> Gentle Deep Forest-Mist Floor at Bottom */
 .cart-nature-veil {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(12, 20, 14, 0.42) 0%, rgba(12, 20, 14, 0.04) 18%, rgba(12, 20, 14, 0) 56%, rgba(13, 21, 15, 0.72) 78%, rgba(12, 19, 14, 0.94) 100%);
+    linear-gradient(
+      180deg,
+      rgba(248, 245, 234, 0.28) 0%,
+      rgba(248, 245, 234, 0) 14%,
+      rgba(20, 34, 24, 0) 60%,
+      rgba(16, 30, 20, 0.34) 78%,
+      rgba(12, 23, 16, 0.78) 100%
+    );
 }
 
 .cart-drawer-inner {
@@ -14517,93 +14552,111 @@ html, body {
   z-index: 2;
 }
 
-/* Harmonize Cart Top Header over Misty Nature Canopy in Bag Step */
-.cart-drawer-panel.is-nature-bag {
-  border-color: rgba(235, 224, 196, 0.22) !important;
-  box-shadow: 0 28px 60px -14px rgba(10, 18, 12, 0.62) !important;
-}
+/* Top Chrome Over Bright Sunlit Morning Sky (Borderless, Crisp Deep Forest Typography!) */
 .cart-drawer-panel.is-nature-bag .cart-drawer-top {
-  border-bottom: 1px solid rgba(250, 245, 232, 0.14);
+  border-bottom: none !important;
+  background: transparent;
 }
 .cart-drawer-panel.is-nature-bag .corner-menu-kicker {
-  color: #E7CE94;
+  color: #6B4419;
+  font-weight: 800;
 }
 .cart-drawer-panel.is-nature-bag .cart-header-meta {
-  color: rgba(248, 243, 232, 0.78);
+  color: #2E3F31;
+  font-weight: 800;
 }
 .cart-drawer-panel.is-nature-bag .morph-close-btn {
-  color: #FAF6ED;
-  background: rgba(255, 252, 245, 0.12);
+  color: #1A281C;
+  background: rgba(255, 253, 247, 0.56);
+  border: 1px solid rgba(45, 64, 48, 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
-/* Bag Scroll Body: Zero Top/Bottom Mask Fade Clipping over Full-Bleed Nature Stage */
+/* Bag Scroll Body: Clean Full-Bleed Flow */
 .cart-drawer-panel.is-nature-bag .cart-scroll-body {
-  padding: 6px 0 14px 0;
-  gap: 10px;
+  padding: 0 0 8px 0;
+  gap: 8px;
   -webkit-mask-image: none;
   mask-image: none;
 }
 
-/* 2. Nature Showcase Stage + Top Center-Right Large Editorial Counter (1 / 5) */
+/* 3. Royal Nature Showcase Stage + Top Row (Swipe Cue Left | Large 1 / 5 Counter Center-Right) */
 .cart-nature-stage {
   position: relative;
   width: 100%;
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  min-height: clamp(410px, 58dvh, 520px);
+  justify-content: center;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.cart-stage-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px 2px 18px;
+  min-height: 36px;
+}
+.cart-stage-swipe-cue {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.45px;
+  color: #2E4232;
+  background: rgba(255, 253, 247, 0.52);
+  border: 1px solid rgba(45, 64, 48, 0.14);
+  padding: 4px 10px;
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .cart-stage-counter {
-  position: absolute;
-  top: 6px;
-  right: 18px;
-  z-index: 8;
+  margin-left: auto;
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  padding: 5px 13px 6px 14px;
+  padding: 5px 14px 6px 14px;
   border-radius: 999px;
-  background: rgba(16, 26, 18, 0.38);
-  border: 1px solid rgba(255, 248, 230, 0.24);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 20px -8px rgba(8, 14, 10, 0.45);
+  background: rgba(255, 253, 247, 0.62);
+  border: 1px solid rgba(45, 64, 48, 0.18);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 22px -12px rgba(20, 36, 24, 0.26);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 .cart-stage-counter strong {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 25px;
   font-weight: 700;
   line-height: 1;
-  color: #FFFDF7;
-  text-shadow: 0 2px 10px rgba(8, 14, 10, 0.45);
+  color: #162B1D;
 }
 .cart-stage-slash {
   font-family: var(--font-serif);
-  font-size: 15px;
-  color: rgba(232, 206, 146, 0.72);
+  font-size: 14px;
+  color: rgba(107, 68, 25, 0.72);
   margin: 0 1px;
 }
 #cartStageTotNum {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  color: rgba(248, 242, 228, 0.80);
+  color: #3E5342;
 }
 
-/* 3. Horizontal Peek-Edge Cutout Product Track Standing Directly on Fixed Stone Podium */
+/* 4. HORIZONTAL PEEK-EDGE ROYAL 3D GLASS CARD CAROUSEL (1000135373.jpg INSPIRED!) */
 .cart-showcase-track {
   position: relative;
-  z-index: 4;
+  z-index: 5;
   width: 100%;
-  height: clamp(238px, 34dvh, 305px);
   display: flex;
   flex-direction: row;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
+  gap: 20px;
   overflow-x: auto;
   overflow-y: visible;
   scroll-snap-type: x mandatory;
@@ -14611,199 +14664,206 @@ html, body {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   scrollbar-width: none;
-  padding: 24px 15% 12px 15%;
+  /* Generous Top & Bottom Space so the 3D Breaking-Out Cutout Product & Drop Shadow NEVER Clip! */
+  padding: 36px 9% 24px 9%;
 }
 .cart-showcase-track::-webkit-scrollbar { display: none; }
 .cart-showcase-track.is-single {
   justify-content: center;
   overflow-x: hidden;
-  padding-left: 10%;
-  padding-right: 10%;
+  padding-left: 7%;
+  padding-right: 7%;
 }
 
 .cart-stage-slide {
-  flex: 0 0 70%;
-  height: 100%;
+  flex: 0 0 82%;
   scroll-snap-align: center;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
   cursor: pointer;
-  transform: translate3d(0, -10px, 0) scale(0.76);
-  opacity: 0.44;
-  filter: blur(0.6px);
+  transform: scale(0.90);
+  opacity: 0.56;
   will-change: transform, opacity;
-  transition: transform 0.36s var(--ease-silk), opacity 0.30s ease, filter 0.30s ease;
+  transition: transform 0.36s var(--ease-silk), opacity 0.30s ease;
 }
 .cart-showcase-track.is-single .cart-stage-slide {
-  flex: 0 0 80%;
+  flex: 0 0 86%;
 }
 .cart-stage-slide.is-centered {
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: scale(1);
   opacity: 1;
-  filter: none;
 }
 
-.cart-cutout-wrap {
+/* Royal Translucent Emerald Glass Card with Overflow-Visible 3D Cutout Stage */
+.cart-royal-card {
   position: relative;
   width: 100%;
-  height: 100%;
+  min-height: 232px;
+  overflow: visible !important;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 10px;
+  align-items: stretch;
+  padding: 18px 14px 17px 17px;
 }
 
-/* Designed specifically for transparent cutout WebP bottles/jars (gracefully rounded if non-cutout!) */
-.cart-cutout-img {
-  position: relative;
-  z-index: 2;
-  max-width: 88%;
-  max-height: 92%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  object-position: center bottom;
-  border-radius: 14px;
-  filter:
-    drop-shadow(0 14px 18px rgba(8, 14, 9, 0.56))
-    drop-shadow(0 2px 4px rgba(8, 14, 9, 0.38));
-  pointer-events: none;
-}
-
-/* Realistic Contact Ground Shadow Resting on the Travertine Stone Podium */
-.cart-podium-shadow {
+/* Frosted Botanical Emerald Glass Surface (Vertical Micro-Ribs + Specular Glass Edge like 1000135373.jpg!) */
+.cart-royal-glass {
   position: absolute;
-  bottom: 4px;
-  left: 50%;
-  width: 58%;
-  height: 16px;
-  transform: translateX(-50%);
-  border-radius: 50%;
+  inset: 0;
   z-index: 1;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(10, 14, 10, 0.68) 0%,
-    rgba(14, 20, 14, 0.34) 48%,
-    transparent 76%
-  );
-  filter: blur(2.4px);
+  border-radius: 26px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.032) 0px,
+      rgba(255, 255, 255, 0.032) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(
+      148deg,
+      rgba(31, 66, 44, 0.78) 0%,
+      rgba(19, 44, 29, 0.86) 58%,
+      rgba(12, 30, 20, 0.90) 100%
+    );
+  border: 1px solid rgba(255, 252, 240, 0.36);
+  box-shadow:
+    0 24px 44px -16px rgba(10, 24, 15, 0.48),
+    inset 0 1px 0 rgba(255, 254, 246, 0.44),
+    inset 1px 0 0 rgba(255, 254, 246, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
   pointer-events: none;
 }
 
-/* 4. Stylish Editorial Product Details Below Stone Podium */
-.cart-stage-details {
+/* Left Content Column (~61% Width — Crisp High-Contrast Royal Typography!) */
+.cart-royal-info {
   position: relative;
-  z-index: 6;
-  padding: 8px 18px 4px 18px;
+  z-index: 4;
+  width: 61%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-}
-.cart-stage-details.is-swap .cart-stage-name,
-.cart-stage-details.is-swap .cart-stage-price-row {
-  animation: dtCartMetaSwap 0.28s var(--ease-silk);
-}
-@keyframes dtCartMetaSwap {
-  0% { opacity: 0.35; transform: translate3d(0, 5px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  justify-content: space-between;
+  gap: 9px;
+  text-align: left;
 }
 
-.cart-stage-title-row {
+.crc-top-pills {
   display: flex;
   align-items: center;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 7px;
-  max-width: 100%;
+  gap: 5px;
 }
-.cart-stage-name {
-  font-family: var(--font-serif);
-  font-size: clamp(21px, 5.8vw, 25px);
-  font-weight: 700;
-  line-height: 1.16;
-  letter-spacing: 0.25px;
-  color: #FFFDF7;
-  text-shadow: 0 2px 14px rgba(8, 14, 10, 0.62);
-}
-.cart-stage-size {
-  font-size: 10px;
+/* Leaf-Inspired Signature Category Tag Pill (Echoes "LEAF" in 1000135373.jpg!) */
+.crc-cat-pill {
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  padding: 2.5px 8px;
-  border-radius: 999px;
-  background: rgba(255, 250, 236, 0.14);
-  border: 1px solid rgba(255, 248, 228, 0.22);
-  color: #EAE0C8;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #A2BE56;
+  color: #132518;
+  line-height: 1.1;
+}
+.crc-size-pill {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  padding: 2.5px 7px;
+  border-radius: 7px;
+  background: rgba(255, 252, 242, 0.13);
+  border: 1px solid rgba(255, 252, 242, 0.22);
+  color: #EAE2CC;
+  line-height: 1.1;
 }
 
-.cart-stage-price-row {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
+.crc-title {
+  font-family: var(--font-serif);
+  font-size: clamp(19px, 5vw, 22px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.2px;
+  color: #FFFDF8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 2px 10px rgba(8, 18, 11, 0.35);
 }
-.cart-stage-sale {
+
+/* Signature Double Hairline Horizontal Divider (Direct Design Nod to 1000135373.jpg!) */
+.crc-double-rule {
+  width: 92%;
+  height: 5px;
+  border-top: 1px solid rgba(255, 252, 240, 0.20);
+  border-bottom: 1px solid rgba(255, 252, 240, 0.14);
+}
+
+.crc-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.crc-price-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.crc-sale {
   font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 800;
-  color: #F4DCA2;
+  color: #F5DFA4;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.cart-stage-mrp {
-  font-size: 13.5px;
+.crc-mrp {
+  font-size: 12.5px;
   font-weight: 500;
-  color: rgba(242, 236, 222, 0.56);
+  color: rgba(242, 236, 222, 0.54);
   text-decoration: line-through;
   font-variant-numeric: tabular-nums;
 }
-.cart-stage-off {
-  font-size: 9.8px;
+.crc-off {
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.4px;
-  padding: 2.5px 7px;
+  letter-spacing: 0.35px;
+  padding: 2px 6px;
   border-radius: 999px;
-  background: rgba(54, 168, 98, 0.24);
-  border: 1px solid rgba(118, 226, 158, 0.34);
-  color: #A8F0C0;
+  background: rgba(162, 190, 86, 0.22);
+  border: 1px solid rgba(162, 190, 86, 0.42);
+  color: #D2EC92;
 }
-.cart-stage-line-tot {
-  font-size: 11.5px;
+.crc-line-tot {
+  font-size: 11px;
   font-weight: 700;
-  color: rgba(244, 220, 162, 0.84);
+  color: rgba(245, 223, 164, 0.86);
   font-variant-numeric: tabular-nums;
 }
 
-.cart-stage-controls-row {
+/* Tactile Frosted Glass Qty Stepper Inside Left Column */
+.crc-qty-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
   padding-top: 2px;
 }
-.cart-stage-qty {
+.crc-qty-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  height: 36px;
-  padding: 0 5px;
+  gap: 10px;
+  height: 34px;
+  padding: 0 4px;
   border-radius: 999px;
-  background: rgba(255, 252, 244, 0.14);
-  border: 1px solid rgba(255, 248, 230, 0.26);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 253, 245, 0.14);
+  border: 1px solid rgba(255, 250, 236, 0.28);
 }
-.cart-stage-qty button {
-  width: 28px;
-  height: 28px;
+.crc-qbtn {
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: rgba(255, 252, 245, 0.16);
-  color: #FFFDF7;
+  background: rgba(255, 253, 245, 0.18);
+  color: #FFFDF8;
   font-size: 16px;
   font-weight: 700;
   display: inline-flex;
@@ -14811,32 +14871,61 @@ html, body {
   justify-content: center;
   transition: transform 0.12s ease, background-color 0.14s ease;
 }
-.cart-stage-qty button:active {
-  transform: scale(0.88);
-  background: rgba(255, 252, 245, 0.28);
+.crc-qbtn:active {
+  transform: scale(0.86);
+  background: rgba(255, 253, 245, 0.34);
 }
-.cart-stage-qty span {
-  min-width: 18px;
+.crc-qty-val {
+  min-width: 16px;
   text-align: center;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
-  color: #FFFDF7;
+  color: #FFFDF8;
   font-variant-numeric: tabular-nums;
 }
-.cart-stage-swipe-cue {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  color: rgba(242, 236, 222, 0.68);
+
+/* Right 3D Half-Overflowing Transparent Cutout Product Stage (Breaks Past Top, Right & Bottom Edges!) */
+.cart-royal-cutout-stage {
+  position: absolute;
+  right: -22px;
+  top: -30px;
+  bottom: -18px;
+  width: 50%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.cart-royal-cutout-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center center;
+  border-radius: 14px;
+  transform: translate3d(0, 4px, 0) scale(0.95);
+  /* Multi-Layer Royal 3D Floating Shadow Cast Across Glass Edge & Into Valley Air! */
+  filter:
+    drop-shadow(-12px 18px 20px rgba(7, 18, 10, 0.56))
+    drop-shadow(-3px 5px 7px rgba(7, 18, 10, 0.34));
+  transition: transform 0.42s var(--ease-silk);
+  pointer-events: none;
+}
+.cart-stage-slide.is-centered .cart-royal-cutout-img {
+  transform: translate3d(0, -2px, 0) scale(1.03);
 }
 
-/* Mini Circular Thumbnails Strip for Instant 1-Tap Item Switch */
+/* 5. Compact Circular Quick-Jump Thumbnails Strip Below Royal Cards */
 .cart-stage-thumbs {
+  position: relative;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  padding-top: 6px;
+  padding: 2px 16px 4px 16px;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -14845,23 +14934,24 @@ html, body {
 
 .cart-sthumb-btn {
   position: relative;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   padding: 3px;
-  background: rgba(255, 252, 245, 0.14);
-  border: 1.5px solid rgba(255, 248, 228, 0.28);
-  opacity: 0.66;
+  background: rgba(255, 253, 247, 0.70);
+  border: 1.5px solid rgba(45, 64, 48, 0.24);
+  opacity: 0.74;
   transform: scale(0.92);
+  box-shadow: 0 6px 14px -6px rgba(12, 24, 15, 0.30);
   transition: transform 0.22s var(--ease-silk), opacity 0.20s ease, border-color 0.20s ease, box-shadow 0.20s ease;
 }
 .cart-sthumb-btn.is-active {
   opacity: 1;
-  transform: scale(1.06);
-  border-color: #E7CE94;
-  background: rgba(255, 252, 245, 0.24);
-  box-shadow: 0 0 0 3px rgba(231, 206, 148, 0.24), 0 6px 14px -4px rgba(8, 14, 10, 0.55);
+  transform: scale(1.08);
+  border-color: #1F4D2F;
+  background: rgba(255, 254, 249, 0.96);
+  box-shadow: 0 0 0 3px rgba(162, 190, 86, 0.45), 0 8px 18px -6px rgba(12, 24, 15, 0.42);
 }
 .cart-sthumb-btn img {
   width: 100%;
@@ -14878,8 +14968,8 @@ html, body {
   height: 16px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #D9A94F;
-  color: #162118;
+  background: #1B4229;
+  color: #FAF6ED;
   font-size: 9px;
   font-weight: 800;
   display: inline-flex;
@@ -14887,10 +14977,10 @@ html, body {
   justify-content: center;
 }
 
-/* Serene Empty Cart State Over Misty Forest Stage */
+/* Serene Empty Cart State Over Sunlit Himalayan Valley */
 .cart-stage-empty {
   margin: auto 0;
-  padding: 34px 22px;
+  padding: 36px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14900,98 +14990,124 @@ html, body {
 .cart-stage-empty-txt {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.5;
-  color: #FAF6ED;
-  text-shadow: 0 2px 14px rgba(8, 14, 10, 0.62);
+  color: #1A2C1E;
 }
 .cart-empty-explore-btn {
   height: 40px;
   padding: 0 22px;
   border-radius: 999px;
-  background: rgba(255, 252, 245, 0.16);
-  border: 1px solid rgba(244, 220, 162, 0.55);
+  background: linear-gradient(145deg, #215233 0%, #153521 100%);
   color: #FFFDF7;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 20px -8px rgba(18, 44, 28, 0.48);
 }
 
-/* Harmonized Dark-Glass Optional Upsell Tray in Nature Bag Step */
+/* 6. Harmonized Borderless Upsell Strip (Fixes Clipping + Fixes Invisible "+" Button!) */
 .cart-drawer-panel.is-nature-bag .cart-bag-extras {
-  margin-top: 8px !important;
-  padding: 10px 14px 4px 14px !important;
-  border-top: none;
+  margin-top: auto !important;
+  padding: 6px 0 2px 0 !important;
+  border-top: none !important;
 }
 .cart-drawer-panel.is-nature-bag .cart-upsell-block {
-  background: rgba(255, 252, 244, 0.08) !important;
-  border: 1px dashed rgba(244, 220, 162, 0.24) !important;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 4px 0 4px 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  gap: 7px;
+}
+.cart-drawer-panel.is-nature-bag .cart-upsell-head {
+  padding: 0 16px;
 }
 .cart-drawer-panel.is-nature-bag .cart-upsell-head .pdp-sec-label {
-  color: #E7CE94;
+  color: #F4E6C4;
+  text-shadow: 0 1px 8px rgba(10, 20, 12, 0.72);
 }
 .cart-drawer-panel.is-nature-bag .cart-upsell-sub {
-  color: rgba(242, 236, 222, 0.64);
+  color: rgba(248, 244, 232, 0.80);
+  text-shadow: 0 1px 8px rgba(10, 20, 12, 0.72);
+}
+.cart-drawer-panel.is-nature-bag .cart-upsell-strip {
+  justify-content: flex-start;
+  padding: 2px 16px 4px 16px;
+  gap: 9px;
 }
 .cart-drawer-panel.is-nature-bag .upsell-mini-card {
-  background: rgba(20, 32, 22, 0.64) !important;
-  border: 1px solid rgba(255, 248, 228, 0.16) !important;
+  flex: 0 0 192px !important;
+  background: rgba(15, 31, 21, 0.74) !important;
+  border: 1px solid rgba(255, 252, 240, 0.22) !important;
+  border-radius: 15px !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  padding: 7px 9px !important;
 }
 .cart-drawer-panel.is-nature-bag .upsell-mini-info strong {
-  color: #FFFDF7;
+  color: #FFFDF7 !important;
 }
 .cart-drawer-panel.is-nature-bag .upsell-mini-info small {
-  color: #F4DCA2;
+  color: #F4DCA2 !important;
 }
-.cart-drawer-panel.is-nature-bag .related-add-mini {
-  background: #239655;
-  color: #FFFDF7;
+.cart-drawer-panel.is-nature-bag .upsell-mini-card .related-add-mini {
+  background: #239655 !important;
+  border-color: rgba(168, 240, 192, 0.40) !important;
+  color: #FFFDF7 !important;
+  box-shadow: 0 4px 10px -3px rgba(10, 30, 16, 0.55);
+}
+.cart-drawer-panel.is-nature-bag .upsell-mini-card .related-add-mini:active {
+  background: #1A7A43 !important;
+  color: #FFFDF7 !important;
 }
 
-/* 5. Translucent Botanical Footer in Nature Bag Step (Seamless Dark-Velvet Glass, Zero Zigzag Cut!) */
+/* 7. SEAMLESS MELTED BOTANICAL FOOTER (NO Hard Divider Line, NO Boxy Edge!) */
 .cart-drawer-panel.is-nature-bag .cart-sheet-footer {
-  margin-top: 0;
-  padding: 12px 16px 15px 16px;
-  background-color: rgba(14, 23, 16, 0.90) !important;
-  background-image: linear-gradient(180deg, rgba(20, 32, 22, 0.84) 0%, rgba(12, 20, 14, 0.96) 100%) !important;
-  border-top: 1px solid rgba(244, 220, 162, 0.18) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  backdrop-filter: blur(14px) !important;
+  margin-top: 0 !important;
+  padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px)) 18px !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(13, 25, 17, 0) 0%,
+    rgba(13, 25, 17, 0.72) 22%,
+    rgba(10, 20, 14, 0.94) 100%
+  ) !important;
+  border-top: none !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
 }
 .cart-drawer-panel.is-nature-bag .cart-sheet-footer::before {
   display: none !important;
 }
 .cart-drawer-panel.is-nature-bag .cart-subtotal-row {
-  color: rgba(242, 236, 222, 0.78);
+  color: rgba(246, 242, 232, 0.84);
 }
 .cart-drawer-panel.is-nature-bag .cart-subtotal-row strong {
   color: #FFFDF7;
 }
 .cart-drawer-panel.is-nature-bag .cart-shipping-row {
-  color: rgba(242, 236, 222, 0.68);
+  color: rgba(244, 240, 228, 0.76);
 }
 .cart-drawer-panel.is-nature-bag .cart-free-tag {
-  background: rgba(54, 168, 98, 0.24);
-  color: #A8F0C0;
-  border: 1px solid rgba(118, 226, 158, 0.30);
+  background: rgba(54, 174, 102, 0.28) !important;
+  color: #B4F6C8 !important;
+  border: 1px solid rgba(132, 232, 168, 0.36) !important;
 }
 .cart-drawer-panel.is-nature-bag .cart-shop-more-btn {
-  color: #FAF6ED;
-  border-color: rgba(255, 248, 228, 0.32);
-  background: rgba(255, 252, 244, 0.08);
+  color: #FAF6ED !important;
+  border-color: rgba(255, 248, 228, 0.34) !important;
+  background: rgba(255, 252, 244, 0.10) !important;
 }
 .cart-drawer-panel.is-nature-bag .cart-checkout-btn {
-  background: linear-gradient(145deg, #249B58 0%, #166F3D 100%);
-  color: #FFFDF7;
-  box-shadow: 0 10px 22px -6px rgba(20, 118, 62, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, #26A35C 0%, #16723E 100%) !important;
+  color: #FFFDF7 !important;
+  box-shadow: 0 10px 22px -6px rgba(16, 114, 58, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
-/* 6. SMART COLLAPSED CHECKOUT SUMMARY BAR (Appears cleanly at Top of Paper Checkout Step!) */
+/* 8. SMART COLLAPSED CHECKOUT SUMMARY BAR (Clean Paper Checkout Mode!) */
 .cart-chk-compact-wrap {
   width: 100%;
   margin-bottom: 2px;
@@ -15067,18 +15183,17 @@ html, body {
 .cart-chk-compact-wrap.is-expanded .cart-chk-compact-chev {
   transform: rotate(180deg);
 }
-
-/* Remove extra dashed border above checkout form when compact bar sits neatly above it */
 .cart-drawer-panel.is-checkout-mode .cart-checkout-inline {
   padding-top: 8px;
   border-top: none;
 }
 
 @media (max-height: 690px) {
-  .cart-nature-stage { min-height: 350px; }
-  .cart-showcase-track { height: 204px; padding-top: 16px; }
-  .cart-stage-name { font-size: 19px; }
-  .cart-stage-sale { font-size: 18px; }
+  .cart-showcase-track { padding: 26px 8% 18px 8%; }
+  .cart-royal-card { min-height: 204px; padding: 14px 12px 14px 15px; }
+  .crc-title { font-size: 18px; }
+  .crc-sale { font-size: 18px; }
+  .cart-royal-cutout-stage { top: -22px; bottom: -14px; right: -16px; }
 }
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */

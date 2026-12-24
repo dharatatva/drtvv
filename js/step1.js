@@ -5173,6 +5173,7 @@
       });
       dom.cartUpsellStrip.appendChild(card);
     });
+    dom.cartUpsellStrip.scrollLeft = 0;
   }
 
   function resolveCartItemMrp(item) {
@@ -5187,48 +5188,24 @@
     return Number(prod.mrp) || Number(item.price) || 0;
   }
 
-  function syncCartStageMeta(idx, animateText) {
+  function resolveCartItemCategory(item) {
+    if (!item) return "APOTHECARY";
+    var prod = PRODUCTS.find(function (p) { return p.id === item.id; });
+    if (prod && prod.category) return catLabel(prod.category);
+    return "PURE HERBAL";
+  }
+
+  function syncCartStageMeta(idx) {
     if (!state.cart.length) return;
     var safeIdx = Math.max(0, Math.min(state.cart.length - 1, idx));
     state.cartActiveIdx = safeIdx;
-    var item = state.cart[safeIdx];
-    var unitP = Number(item.price) || 0;
-    var unitMrp = resolveCartItemMrp(item);
-    var q = Number(item.qty) || 1;
-    var lineTotal = unitP * q;
-    var discPct = unitMrp > unitP ? Math.round(((unitMrp - unitP) / unitMrp) * 100) : 0;
 
     if (dom.cartStageCurNum) dom.cartStageCurNum.textContent = String(safeIdx + 1);
     if (dom.cartStageTotNum) dom.cartStageTotNum.textContent = String(state.cart.length);
 
-    if (dom.cartStageName) dom.cartStageName.textContent = item.name || "";
-    if (dom.cartStageSize) {
-      dom.cartStageSize.textContent = item.size || "";
-      dom.cartStageSize.hidden = !item.size;
-    }
-    if (dom.cartStageSale) dom.cartStageSale.textContent = fmtPrice(unitP);
-    if (dom.cartStageMrp) {
-      dom.cartStageMrp.textContent = fmtPrice(unitMrp);
-      dom.cartStageMrp.hidden = !(unitMrp > unitP);
-    }
-    if (dom.cartStageOff) {
-      dom.cartStageOff.textContent = discPct + "% OFF";
-      dom.cartStageOff.hidden = discPct <= 0;
-    }
-    if (dom.cartStageLineTotal) {
-      dom.cartStageLineTotal.textContent = q > 1 ? ("×" + q + " = " + fmtPrice(lineTotal)) : "";
-      dom.cartStageLineTotal.hidden = q <= 1;
-    }
-    if (dom.cartStageQtyVal) dom.cartStageQtyVal.textContent = String(q);
     if (dom.cartStageSwipeCue) {
       dom.cartStageSwipeCue.hidden = state.cart.length <= 1;
       dom.cartStageSwipeCue.textContent = (safeIdx < state.cart.length - 1) ? "Swipe for next →" : "← Swipe back";
-    }
-
-    if (animateText && dom.cartStageDetails) {
-      dom.cartStageDetails.classList.remove("is-swap");
-      void dom.cartStageDetails.offsetWidth;
-      dom.cartStageDetails.classList.add("is-swap");
     }
 
     if (dom.cartShowcaseTrack) {
@@ -5242,6 +5219,68 @@
         tb.classList.toggle("is-active", on);
         tb.setAttribute("aria-selected", String(on));
       });
+    }
+  }
+
+  function syncCartTotalsUI() {
+    var sub = getCartSubtotal();
+    dom.cartSubtotalVal.textContent = fmtPrice(sub);
+    var remFree = STORE_SETTINGS.free_shipping_min - sub;
+    dom.cartShipHint.textContent = remFree <= 0 ? "FREE" : ("Add " + fmtPrice(remFree) + " for FREE");
+    if (state.cartStep === "checkout") {
+      renderCartCompactCheckoutBar(sub);
+      updateCheckoutTotals();
+    }
+  }
+
+  function updateCartItemQtyInPlace(idx, delta) {
+    var item = state.cart[idx];
+    if (!item) return;
+    sfx("cartStep");
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+
+    var nextQty = (Number(item.qty) || 1) + delta;
+    if (nextQty <= 0) {
+      state.cart.splice(idx, 1);
+      state.cartActiveIdx = Math.max(0, Math.min(idx, state.cart.length - 1));
+      saveCart();
+      renderCartDrawer();
+      return;
+    }
+
+    item.qty = Math.min(20, nextQty);
+    saveCart();
+    syncCartTotalsUI();
+
+    // Update ONLY this Royal Glass Card & its Mini Thumb in-place (ZERO carousel rebuild or scroll jump!)
+    if (dom.cartShowcaseTrack) {
+      var sl = dom.cartShowcaseTrack.querySelector('.cart-stage-slide[data-cidx="' + idx + '"]');
+      if (sl) {
+        var qEl = sl.querySelector(".crc-qty-val");
+        if (qEl) qEl.textContent = String(item.qty);
+        var ltEl = sl.querySelector(".crc-line-tot");
+        if (ltEl) {
+          var lineTotal = (Number(item.price) || 0) * item.qty;
+          ltEl.textContent = item.qty > 1 ? ("×" + item.qty + " = " + fmtPrice(lineTotal)) : "";
+          ltEl.hidden = item.qty <= 1;
+        }
+      }
+    }
+    if (dom.cartStageThumbs) {
+      var tb = dom.cartStageThumbs.querySelector('.cart-sthumb-btn[data-tidx="' + idx + '"]');
+      if (tb) {
+        var badge = tb.querySelector(".cart-sthumb-q");
+        if (item.qty > 1) {
+          if (!badge) {
+            badge = document.createElement("em");
+            badge.className = "cart-sthumb-q";
+            tb.appendChild(badge);
+          }
+          badge.textContent = String(item.qty);
+        } else if (badge) {
+          badge.remove();
+        }
+      }
     }
   }
 
@@ -5262,12 +5301,12 @@
     var slides = track.querySelectorAll(".cart-stage-slide");
     if (!slides.length) return;
 
-    // Subtle GPU parallax on misty forest backdrop while sliding products across the fixed stone podium
+    // Gentle sunlit valley parallax while sliding Royal Glass Cards
     var maxScroll = Math.max(1, track.scrollWidth - track.clientWidth);
     var ratio = Math.max(0, Math.min(1, track.scrollLeft / maxScroll));
     if (dom.cartNatureBgImg && state.cart.length > 1) {
-      var shiftX = (0.5 - ratio) * 20;
-      dom.cartNatureBgImg.style.transform = "translate3d(" + shiftX.toFixed(1) + "px, 0, 0) scale(1.06)";
+      var shiftX = (0.5 - ratio) * 18;
+      dom.cartNatureBgImg.style.transform = "translate3d(" + shiftX.toFixed(1) + "px, 0, 0) scale(1.05)";
     }
 
     var tRect = track.getBoundingClientRect();
@@ -5280,7 +5319,7 @@
       if (dist < bestDist) { bestDist = dist; bestIdx = i; }
     });
     if (bestIdx !== state.cartActiveIdx) {
-      syncCartStageMeta(bestIdx, true);
+      syncCartStageMeta(bestIdx);
       try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
     }
   }
@@ -5293,42 +5332,85 @@
       dom.cartShowcaseTrack.innerHTML = "";
       dom.cartShowcaseTrack.hidden = true;
       if (dom.cartStageCounter) dom.cartStageCounter.hidden = true;
-      if (dom.cartStageDetails) dom.cartStageDetails.hidden = true;
+      if (dom.cartStageSwipeCue) dom.cartStageSwipeCue.hidden = true;
+      if (dom.cartStageThumbs) dom.cartStageThumbs.hidden = true;
       if (dom.cartStageEmpty) dom.cartStageEmpty.hidden = false;
-      if (dom.cartNatureBgImg) dom.cartNatureBgImg.style.transform = "translate3d(0,0,0) scale(1.03)";
+      if (dom.cartNatureBgImg) dom.cartNatureBgImg.style.transform = "translate3d(0,0,0) scale(1.02)";
       return;
     }
 
     dom.cartShowcaseTrack.hidden = false;
     if (dom.cartStageEmpty) dom.cartStageEmpty.hidden = true;
     if (dom.cartStageCounter) dom.cartStageCounter.hidden = false;
-    if (dom.cartStageDetails) dom.cartStageDetails.hidden = false;
 
     state.cartActiveIdx = Math.max(0, Math.min(count - 1, state.cartActiveIdx));
 
-    // Build sliding transparent-cutout product slides standing over the fixed stone podium
+    // Build Royal 3D Frosted Glass Cards with Left Editorial Content + Right Half-Overflowing Cutout Product!
     dom.cartShowcaseTrack.innerHTML = "";
     dom.cartShowcaseTrack.classList.toggle("is-single", count === 1);
 
     state.cart.forEach(function (item, idx) {
+      var unitP = Number(item.price) || 0;
+      var unitMrp = resolveCartItemMrp(item);
+      var q = Number(item.qty) || 1;
+      var lineTotal = unitP * q;
+      var discPct = unitMrp > unitP ? Math.round(((unitMrp - unitP) / unitMrp) * 100) : 0;
+      var catBadge = resolveCartItemCategory(item);
+
       var sl = document.createElement("div");
       sl.className = "cart-stage-slide" + (idx === state.cartActiveIdx ? " is-centered" : "");
       sl.setAttribute("data-cidx", String(idx));
+
       sl.innerHTML =
-        '<div class="cart-cutout-wrap">' +
-          '<img class="cart-cutout-img" src="' + esc(item.image) + '" alt="' + esc(item.name) + '" loading="eager" />' +
-          '<span class="cart-podium-shadow" aria-hidden="true"></span>' +
-        '</div>';
+        '<article class="cart-royal-card">' +
+          '<div class="cart-royal-glass" aria-hidden="true"></div>' +
+          '<div class="cart-royal-info">' +
+            '<div class="crc-top-pills">' +
+              '<span class="crc-cat-pill">' + esc(catBadge) + '</span>' +
+              (item.size ? '<span class="crc-size-pill">' + esc(item.size) + '</span>' : '') +
+            '</div>' +
+            '<h3 class="crc-title">' + esc(item.name) + '</h3>' +
+            '<div class="crc-double-rule" aria-hidden="true"></div>' +
+            '<div class="crc-price-block">' +
+              '<div class="crc-price-main">' +
+                '<strong class="crc-sale">' + esc(fmtPrice(unitP)) + '</strong>' +
+                (unitMrp > unitP ? '<span class="crc-mrp">' + esc(fmtPrice(unitMrp)) + '</span>' : '') +
+                (discPct > 0 ? '<span class="crc-off">' + esc(discPct) + '% OFF</span>' : '') +
+              '</div>' +
+              '<span class="crc-line-tot"' + (q <= 1 ? ' hidden' : '') + '>' + (q > 1 ? ('×' + esc(q) + ' = ' + esc(fmtPrice(lineTotal))) : '') + '</span>' +
+            '</div>' +
+            '<div class="crc-qty-row">' +
+              '<div class="crc-qty-stepper" aria-label="Quantity">' +
+                '<button type="button" class="crc-qbtn" data-crc-dec="' + idx + '" aria-label="Decrease quantity">−</button>' +
+                '<span class="crc-qty-val">' + esc(q) + '</span>' +
+                '<button type="button" class="crc-qbtn" data-crc-inc="' + idx + '" aria-label="Increase quantity">+</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cart-royal-cutout-stage" aria-hidden="true">' +
+            '<img class="cart-royal-cutout-img" src="' + esc(item.image) + '" alt="' + esc(item.name) + '" loading="eager" />' +
+          '</div>' +
+        '</article>';
+
+      sl.querySelector("[data-crc-dec]").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        updateCartItemQtyInPlace(idx, -1);
+      });
+      sl.querySelector("[data-crc-inc]").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        updateCartItemQtyInPlace(idx, 1);
+      });
       sl.addEventListener("click", function () {
         if (idx !== state.cartActiveIdx) {
-          syncCartStageMeta(idx, true);
+          syncCartStageMeta(idx);
           scrollCartShowcaseTo(idx, true);
         }
       });
+
       dom.cartShowcaseTrack.appendChild(sl);
     });
 
-    // Build compact circular thumbnails for 1-tap jump across multi-item carts
+    // Build Compact Circular Thumbnails Strip for 1-Tap Jump across multi-item carts
     if (dom.cartStageThumbs) {
       dom.cartStageThumbs.innerHTML = "";
       dom.cartStageThumbs.hidden = count <= 1;
@@ -5337,6 +5419,7 @@
           var tb = document.createElement("button");
           tb.type = "button";
           tb.className = "cart-sthumb-btn" + (idx === state.cartActiveIdx ? " is-active" : "");
+          tb.setAttribute("data-tidx", String(idx));
           tb.setAttribute("aria-label", item.name);
           tb.setAttribute("aria-selected", String(idx === state.cartActiveIdx));
           tb.innerHTML =
@@ -5344,7 +5427,7 @@
             (item.qty > 1 ? '<em class="cart-sthumb-q">' + esc(item.qty) + '</em>' : '');
           tb.addEventListener("click", function () {
             sfx("cartStep");
-            syncCartStageMeta(idx, true);
+            syncCartStageMeta(idx);
             scrollCartShowcaseTo(idx, true);
           });
           dom.cartStageThumbs.appendChild(tb);
@@ -5352,7 +5435,7 @@
       }
     }
 
-    syncCartStageMeta(state.cartActiveIdx, false);
+    syncCartStageMeta(state.cartActiveIdx);
     requestAnimationFrame(function () {
       scrollCartShowcaseTo(state.cartActiveIdx, false);
     });
@@ -6530,32 +6613,7 @@
         });
       }, { passive: true });
     }
-    if (dom.cartStageQtyDec) {
-      dom.cartStageQtyDec.addEventListener("click", function () {
-        var idx = state.cartActiveIdx;
-        if (!state.cart[idx]) return;
-        sfx("cartStep");
-        try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
-        state.cart[idx].qty -= 1;
-        if (state.cart[idx].qty <= 0) {
-          state.cart.splice(idx, 1);
-          state.cartActiveIdx = Math.max(0, Math.min(idx, state.cart.length - 1));
-        }
-        saveCart();
-        renderCartDrawer();
-      });
-    }
-    if (dom.cartStageQtyInc) {
-      dom.cartStageQtyInc.addEventListener("click", function () {
-        var idx = state.cartActiveIdx;
-        if (!state.cart[idx]) return;
-        sfx("cartStep");
-        try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
-        state.cart[idx].qty = Math.min(20, (Number(state.cart[idx].qty) || 1) + 1);
-        saveCart();
-        renderCartDrawer();
-      });
-    }
+
     if (dom.cartChkCompactBtn) {
       dom.cartChkCompactBtn.addEventListener("click", function () {
         sfx("cartStep");
