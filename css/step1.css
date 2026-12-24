@@ -14470,11 +14470,14 @@ html, body {
 }
 
 /* ==========================================================================
-   V65 ULTRA-CLEAN TALL PORTRAIT ROYAL GLASS CART (1000135373_2.jpg EXACT PROPORTION)
-   - Full Portrait Stature (~56dvh tall card — eliminates awkward top/bottom empty gaps!)
-   - Top & Right-Only 3D Product Breakout + Rounded-Square Botanical Emblem + Double Hairline + 3 Botanical Notes
-   - Zero Clutter: NO Upsell Strip, NO Subtotal/Shipping Text Wall — Live Total Inside CHECKOUT Button!
-   - Crystal-Clear Unblurred Stone Khalbatta Shining Between Card/Circles & Minimal 2-Button Bar!
+   V66 MERGED ROYAL GLASS PORTRAIT CART (BEST OF V64 + V65 + USER PRECISION REFINEMENTS)
+   - Slightly Lowered Centric Card Placement (Balanced Gentle Sky Space Above)
+   - Restored Left "Swipe for next →" Pill & Larger Right "2 / 7" Editorial Counter
+   - Enlarged 3D Product Cutout (Same Top/Right Breakout, Expanded Downward & Leftward!)
+   - Category Pill Alone on Top -> 3-Line Title -> Weight/Size Pill Below Title (Zero Bullet Clutter!)
+   - Seamless Card Bottom Shadow (ZERO Horizontal Clipping Line Above Mini Circles!)
+   - Restored Expandable Right-Aligned "+ ADD SOMETHING EXTRA?" Pill Above Footer (Khalbatta 100% Clear!)
+   - Compact Right-Aligned "CHECKOUT · ₹7,195 →" Pill + Compact Left "SHOP MORE" (Zero Subtotal/Shipping Wall!)
    ========================================================================== */
 
 /* 1. SEAMLESS EDGE-TO-EDGE FULL-SCREEN CART DRAWER */
@@ -14497,14 +14500,14 @@ html, body {
 }
 .cart-drawer-top {
   height: auto !important;
-  min-height: calc(44px + env(safe-area-inset-top, 0px));
-  padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 2px 18px !important;
+  min-height: calc(46px + env(safe-area-inset-top, 0px));
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 2px 18px !important;
 }
 .cart-sheet-footer {
   padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-/* 2. Fixed Sunlit Himalayan Valley + Lifted Crystal-Clear Stone Khalbatta Backdrop */
+/* 2. Fixed Sunlit Himalayan Valley + Crystal-Clear Stone Khalbatta Backdrop */
 .cart-nature-bg {
   position: absolute;
   inset: 0;
@@ -14546,7 +14549,7 @@ html, body {
       rgba(248, 246, 236, 0.20) 0%,
       rgba(248, 246, 236, 0) 9%,
       rgba(0, 0, 0, 0) 87%,
-      rgba(10, 20, 13, 0.54) 100%
+      rgba(10, 20, 13, 0.56) 100%
     );
 }
 
@@ -14576,7 +14579,7 @@ html, body {
   backdrop-filter: blur(8px);
 }
 
-/* Zero Clutter Bag Scroll Body: Tall Card Starts Cleanly Near Top, Khalbatta Open Below! */
+/* Bag Scroll Body: Balanced Centric Card + Open Sunlit Khalbatta Window + Expandable Extras at Bottom! */
 .cart-drawer-panel.is-nature-bag .cart-scroll-body {
   padding: 0 0 4px 0 !important;
   gap: 0 !important;
@@ -14584,12 +14587,11 @@ html, body {
   -webkit-mask-image: none;
   mask-image: none;
 }
-.cart-drawer-panel.is-nature-bag .cart-bag-extras,
 .cart-drawer-panel.is-nature-bag #cartBagSummary {
   display: none !important;
 }
 
-/* 3. Showcase Stage — Top-Hugged & Balanced */
+/* 3. Showcase Stage — Gently Lowered into Optical Center (Subtle Airy Sky Above) */
 .cart-nature-stage {
   position: relative;
   width: 100%;
@@ -14598,21 +14600,32 @@ html, body {
   flex-direction: column;
   justify-content: flex-start;
   gap: 0;
-  padding-top: 2px;
+  padding-top: clamp(14px, 2.7dvh, 26px);
 }
 
+/* Restored Old Top Row: Left "Swipe for next →" + Right Larger "2 / 7" Editorial Counter! */
 .cart-stage-toprow {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  padding: 0 22px 0 18px;
-  min-height: 26px;
-  margin-bottom: -10px;
+  justify-content: space-between;
+  padding: 0 18px 0 18px;
+  min-height: 34px;
+  margin-bottom: 2px;
   position: relative;
   z-index: 8;
 }
 .cart-stage-swipe-cue {
-  display: none !important;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #293D2D;
+  background: rgba(255, 253, 247, 0.64);
+  border: 1px solid rgba(45, 64, 48, 0.15);
+  padding: 4.5px 11px;
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 14px -8px rgba(20, 36, 24, 0.18);
 }
 
 .cart-stage-counter {
@@ -14620,37 +14633,37 @@ html, body {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  padding: 3.5px 12px 4px 12px;
+  padding: 4px 13px 5px 13px;
   border-radius: 999px;
   background: rgba(255, 253, 247, 0.72);
   border: 1px solid rgba(45, 64, 48, 0.18);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  box-shadow: 0 8px 18px -10px rgba(20, 36, 24, 0.22);
+  box-shadow: 0 8px 18px -10px rgba(20, 36, 24, 0.24);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 .cart-stage-counter strong {
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1;
   color: #162B1D;
 }
 .cart-stage-slash {
   font-family: var(--font-serif);
-  font-size: 13px;
-  color: rgba(107, 68, 25, 0.72);
+  font-size: 14px;
+  color: rgba(107, 68, 25, 0.74);
   margin: 0 1px;
 }
 #cartStageTotNum {
   font-family: var(--font-display);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 600;
   color: #3E5342;
 }
 
-/* 4. TALL PORTRAIT ROYAL 3D FROSTED GLASS CARD CAROUSEL (1000135373_2.jpg STATURE!) */
+/* 4. TALL PORTRAIT ROYAL 3D FROSTED GLASS CAROUSEL — ZERO SHADOW CLIPPING LINE! */
 .cart-showcase-track {
   position: relative;
   z-index: 5;
@@ -14666,8 +14679,8 @@ html, body {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   scrollbar-width: none;
-  /* Top padding strictly clears the 3D top-right product breakout */
-  padding: 38px 8.5% 10px 8.5%;
+  /* Generous 46px bottom clearance lets card drop shadow fade 100% seamlessly with ZERO hard cut line! */
+  padding: 36px 8.5% 46px 8.5%;
 }
 .cart-showcase-track::-webkit-scrollbar { display: none; }
 .cart-showcase-track.is-single {
@@ -14694,66 +14707,69 @@ html, body {
   opacity: 1;
 }
 
-/* Tall Portrait Stature (~56% Viewport Height — True Focus on Product & Details!) */
+/* Balanced Tall Portrait Card Driven by Enlarged Hero Product Image! */
 .cart-royal-card {
   position: relative;
   width: 100%;
-  min-height: clamp(412px, 56dvh, 524px);
+  min-height: clamp(368px, 47.5dvh, 434px);
   overflow: visible !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
-  padding: 24px 20px 22px 20px;
+  gap: 14px;
+  padding: 22px 18px 20px 18px;
 }
 
-/* Luminous Translucent Frosted Emerald Glass (1000135373_2.jpg Vertical Ribbed Glass!) */
+/* Luminous Translucent Ribbed Emerald Glass with Subtle Specular Corner Sheen */
 .cart-royal-glass {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 30px;
   background:
+    radial-gradient(ellipse 68% 44% at 14% 8%, rgba(255, 254, 245, 0.12) 0%, transparent 70%),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.042) 0px,
-      rgba(255, 255, 255, 0.042) 2px,
+      rgba(255, 255, 255, 0.040) 0px,
+      rgba(255, 255, 255, 0.040) 2px,
       transparent 2px,
       transparent 7px
     ),
     linear-gradient(
       154deg,
       rgba(34, 80, 52, 0.58) 0%,
-      rgba(20, 54, 34, 0.71) 52%,
-      rgba(12, 36, 22, 0.80) 100%
+      rgba(20, 54, 34, 0.72) 54%,
+      rgba(12, 36, 22, 0.81) 100%
     );
   border: 1.15px solid rgba(255, 254, 248, 0.48);
   box-shadow:
-    0 28px 50px -20px rgba(8, 22, 13, 0.44),
+    0 18px 34px -16px rgba(8, 22, 13, 0.38),
+    0 6px 14px -8px rgba(8, 22, 13, 0.24),
     inset 0 1px 0 rgba(255, 254, 248, 0.58),
-    inset 1px 0 0 rgba(255, 254, 248, 0.24);
+    inset 1px 0 0 rgba(255, 254, 248, 0.22);
   -webkit-backdrop-filter: blur(18px) saturate(148%);
   backdrop-filter: blur(18px) saturate(148%);
   pointer-events: none;
 }
 
-/* UPPER HALF: Left 52% Category + Large Title + Rounded-Square Leaf Emblem | Right 3D Top-Right Product Breakout */
+/* UPPER HALF: Left 43% Category + 3-Line Title + Weight Pill Below | Right 58.5% Enlarged Product Cutout! */
 .crc-upper-zone {
   position: relative;
   z-index: 4;
   flex: 1 0 auto;
-  min-height: 196px;
+  min-height: clamp(206px, 27dvh, 246px);
   display: flex;
   align-items: flex-start;
 }
 .crc-upper-left {
-  width: 52%;
-  max-width: 52%;
+  width: 43%;
+  max-width: 43%;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 11px;
   text-align: left;
+  padding-top: 2px;
 }
 
 .crc-top-pills {
@@ -14765,33 +14781,22 @@ html, body {
 .crc-cat-pill {
   font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 1.1px;
+  letter-spacing: 1.15px;
   text-transform: uppercase;
   padding: 4px 10px;
   border-radius: 8px;
   background: #A9C75B;
   color: #132618;
   line-height: 1.1;
-}
-.crc-size-pill {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  padding: 3.5px 8px;
-  border-radius: 8px;
-  background: rgba(255, 253, 245, 0.16);
-  border: 1px solid rgba(255, 253, 245, 0.28);
-  color: #F4EFE0;
-  line-height: 1.1;
+  box-shadow: 0 4px 10px -4px rgba(10, 24, 14, 0.32);
 }
 
 .crc-title {
   font-family: var(--font-serif);
-  font-size: clamp(22px, 6vw, 27px);
+  font-size: clamp(20.5px, 5.6vw, 25px);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: 0.2px;
+  line-height: 1.16;
+  letter-spacing: 0.15px;
   color: #FFFDF8;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -14800,52 +14805,66 @@ html, body {
   text-shadow: 0 2px 14px rgba(8, 20, 12, 0.34);
 }
 
-/* Signature Frosted Rounded-Square Botanical Emblem (Directly Mirrors 1000135373_2.jpg!) */
-.crc-emblem-box {
-  margin-top: 4px;
-  width: 50px;
-  height: 50px;
-  border-radius: 15px;
-  background: rgba(255, 253, 245, 0.10);
-  border: 1px solid rgba(255, 253, 245, 0.26);
-  color: #EDF6D8;
+/* Weight / Size Pill Placed Cleanly Below Product Title with Comfortable Breathing Space */
+.crc-weight-wrap {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+}
+.crc-size-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 253, 245, 0.14);
+  border: 1px solid rgba(255, 253, 245, 0.30);
+  color: #F6F0DF;
+  line-height: 1.1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.crc-size-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #B9D86A;
+  flex-shrink: 0;
 }
 
-/* TOP & RIGHT-ONLY 3D Product Breakout Stage (Stops Cleanly Above Middle Double Hairline!) */
+/* ENLARGED 3D Product Stage — Same Top/Right Breakout, Expanded Downward & Leftward! */
 .cart-royal-cutout-stage {
   position: absolute;
-  right: -20px;
-  top: -34px;
-  bottom: auto;
-  width: 50%;
-  height: 54%;
+  right: -18px;
+  top: -32px;
+  bottom: 122px;
+  width: 58.5%;
   z-index: 6;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-end;
   pointer-events: none;
 }
 .cart-royal-cutout-img {
-  max-width: 100%;
+  width: 100%;
   max-height: 100%;
-  width: auto;
   height: auto;
   object-fit: contain;
-  object-position: center bottom;
-  border-radius: 17px;
+  object-position: right bottom;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 253, 245, 0.28);
   transform: translate3d(0, 4px, 0) scale(0.95);
   filter:
-    drop-shadow(-12px 16px 20px rgba(7, 20, 11, 0.50))
-    drop-shadow(-2px 5px 8px rgba(7, 20, 11, 0.28));
+    drop-shadow(-12px 16px 20px rgba(7, 20, 11, 0.46))
+    drop-shadow(-2px 5px 8px rgba(7, 20, 11, 0.24));
   transition: transform 0.42s var(--ease-silk);
   pointer-events: none;
 }
 .cart-stage-slide.is-centered .cart-royal-cutout-img {
-  transform: translate3d(0, -2px, 0) scale(1.03);
+  transform: translate3d(0, -1px, 0) scale(1.02);
 }
 
 /* Signature Double Hairline Horizontal Divider */
@@ -14855,14 +14874,14 @@ html, body {
   width: 100%;
   height: 7px;
   border-top: 1px solid rgba(255, 253, 245, 0.25);
-  border-bottom: 1px solid rgba(255, 253, 245, 0.14);
+  border-bottom: 1px solid rgba(255, 253, 245, 0.13);
 }
 
-/* LOWER HALF: Generous Space for Sale Price, 3 Botanical Highlights & Qty Controls */
+/* LOWER HALF: Clean Price Row + Qty Controls (Zero Bullet Clutter!) */
 .crc-lower-zone {
   position: relative;
   z-index: 4;
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -14878,7 +14897,7 @@ html, body {
 }
 .crc-sale {
   font-family: var(--font-sans);
-  font-size: 28px;
+  font-size: 27px;
   font-weight: 800;
   color: #F9E4AC;
   font-variant-numeric: tabular-nums;
@@ -14886,7 +14905,7 @@ html, body {
   text-shadow: 0 2px 10px rgba(8, 20, 12, 0.30);
 }
 .crc-mrp {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   color: rgba(246, 242, 232, 0.62);
   text-decoration: line-through;
@@ -14903,36 +14922,7 @@ html, body {
   color: #E2F8AA;
 }
 
-/* 3 Editorial Botanical Bullet Points (Directly Inspired by 1000135373_2.jpg Lower Characteristics!) */
-.crc-notes-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 2px 0;
-}
-.crc-notes-list li {
-  position: relative;
-  padding-left: 15px;
-  font-size: 12.6px;
-  font-weight: 500;
-  line-height: 1.38;
-  color: rgba(255, 253, 247, 0.90);
-}
-.crc-notes-list li::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 6px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #C8E282;
-}
-
 .crc-bottom-bar {
-  margin-top: auto;
-  padding-top: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -14942,15 +14932,15 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  height: 40px;
+  height: 39px;
   padding: 0 5px;
   border-radius: 999px;
   background: rgba(255, 253, 245, 0.16);
   border: 1px solid rgba(255, 252, 242, 0.34);
 }
 .crc-qbtn {
-  width: 30px;
-  height: 30px;
+  width: 29px;
+  height: 29px;
   border-radius: 50%;
   background: rgba(255, 253, 245, 0.20);
   color: #FFFDF8;
@@ -14968,7 +14958,7 @@ html, body {
 .crc-qty-val {
   min-width: 18px;
   text-align: center;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 800;
   color: #FFFDF8;
   font-variant-numeric: tabular-nums;
@@ -14977,9 +14967,9 @@ html, body {
   font-size: 13px;
   font-weight: 800;
   color: #F9E4AC;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(10, 28, 17, 0.42);
+  background: rgba(10, 28, 17, 0.44);
   border: 1px solid rgba(249, 228, 172, 0.28);
   font-variant-numeric: tabular-nums;
 }
@@ -14991,10 +14981,11 @@ html, body {
   letter-spacing: 0.3px;
 }
 
-/* 5. Compact Mini Circular Thumbnails Strip — Zero Top Badge Clipping! */
+/* 5. Mini Circular Thumbnails — Pulled Up Cleanly Over Seamless Shadow Zone (Zero Clipping!) */
 .cart-stage-thumbs {
   position: relative;
-  z-index: 6;
+  z-index: 8;
+  margin-top: -32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15014,9 +15005,9 @@ html, body {
   height: 36px;
   border-radius: 50%;
   padding: 3px;
-  background: rgba(255, 253, 247, 0.78);
+  background: rgba(255, 253, 247, 0.80);
   border: 1.5px solid rgba(45, 64, 48, 0.24);
-  opacity: 0.78;
+  opacity: 0.80;
   transform: scale(0.92);
   box-shadow: 0 6px 14px -6px rgba(12, 24, 15, 0.28);
   transition: transform 0.22s var(--ease-silk), opacity 0.20s ease, border-color 0.20s ease, box-shadow 0.20s ease;
@@ -15083,16 +15074,134 @@ html, body {
   box-shadow: 0 10px 20px -8px rgba(18, 44, 28, 0.48);
 }
 
-/* 6. ULTRA-MINIMAL FLOATING 2-BUTTON BAR (NO Subtotal/Shipping Text · Live Total Inside CHECKOUT Button!) */
+/* 6. RESTORED EXPANDABLE RIGHT-ALIGNED "+ ADD SOMETHING EXTRA?" PILL (Stone Khalbatta 100% Uncovered!) */
+.cart-drawer-panel.is-nature-bag .cart-bag-extras {
+  margin-top: auto !important;
+  padding: 6px 0 4px 0 !important;
+  border-top: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cart-upsell-toggle-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 16px;
+}
+.cart-upsell-toggle-btn {
+  height: 35px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  background: rgba(16, 36, 23, 0.72);
+  border: 1px solid rgba(255, 253, 245, 0.34);
+  color: #FFFDF8;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.8px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  box-shadow: 0 8px 18px -8px rgba(8, 18, 11, 0.54);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: transform 0.14s ease, background-color 0.18s ease;
+}
+.cart-upsell-toggle-btn:active {
+  transform: scale(0.95);
+}
+.cutb-plus {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #239655;
+  color: #FFFDF8;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cutb-cnt {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: rgba(169, 199, 91, 0.26);
+  color: #DCF4A2;
+}
+.cutb-chev {
+  font-size: 11px;
+  opacity: 0.85;
+  transition: transform 0.24s var(--ease-silk);
+}
+.cart-upsell-toggle-btn.is-open .cutb-chev {
+  transform: rotate(180deg);
+}
+
+.cart-drawer-panel.is-nature-bag .cart-upsell-block {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 2px 0 4px 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  gap: 6px;
+  animation: dtChkInlineIn 0.24s var(--ease-silk);
+}
+.cart-drawer-panel.is-nature-bag .cart-upsell-head {
+  padding: 0 16px;
+}
+.cart-drawer-panel.is-nature-bag .cart-upsell-head .pdp-sec-label {
+  color: #F6E8C8;
+  text-shadow: 0 1px 8px rgba(10, 20, 12, 0.85);
+}
+.cart-drawer-panel.is-nature-bag .cart-upsell-sub {
+  color: rgba(248, 244, 232, 0.88);
+  text-shadow: 0 1px 8px rgba(10, 20, 12, 0.85);
+}
+.cart-drawer-panel.is-nature-bag .cart-upsell-strip {
+  justify-content: flex-start;
+  padding: 2px 16px 4px 16px;
+  gap: 9px;
+}
+.cart-drawer-panel.is-nature-bag .upsell-mini-card {
+  flex: 0 0 192px !important;
+  background: rgba(15, 31, 21, 0.78) !important;
+  border: 1px solid rgba(255, 252, 240, 0.24) !important;
+  border-radius: 15px !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  padding: 7px 9px !important;
+}
+.cart-drawer-panel.is-nature-bag .upsell-mini-info strong {
+  color: #FFFDF7 !important;
+}
+.cart-drawer-panel.is-nature-bag .upsell-mini-info small {
+  color: #F4DCA2 !important;
+}
+.cart-drawer-panel.is-nature-bag .upsell-mini-card .related-add-mini {
+  background: #239655 !important;
+  border-color: rgba(168, 240, 192, 0.42) !important;
+  color: #FFFDF7 !important;
+  box-shadow: 0 4px 10px -3px rgba(10, 30, 16, 0.55);
+}
+.cart-drawer-panel.is-nature-bag .upsell-mini-card .related-add-mini:active {
+  background: #1A7A43 !important;
+  color: #FFFDF7 !important;
+}
+
+/* 7. COMPACT FLOATING 2-BUTTON FOOTER (Compact Left "SHOP MORE" · Compact Right "CHECKOUT · ₹7,195 →"!) */
 .cart-drawer-panel.is-nature-bag .cart-sheet-footer {
   margin-top: 0 !important;
-  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+  padding: 10px 16px calc(15px + env(safe-area-inset-bottom, 0px)) 16px !important;
   gap: 0;
   background-color: transparent !important;
   background-image: linear-gradient(
     180deg,
     rgba(10, 20, 13, 0) 0%,
-    rgba(9, 18, 12, 0.68) 100%
+    rgba(9, 18, 12, 0.72) 100%
   ) !important;
   border-top: none !important;
   -webkit-backdrop-filter: none !important;
@@ -15105,44 +15214,46 @@ html, body {
   display: flex !important;
   align-items: center;
   justify-content: space-between;
-  gap: 10px !important;
+  gap: 12px !important;
 }
 .cart-drawer-panel.is-nature-bag .cart-shop-more-btn {
   flex: 0 0 auto !important;
-  height: 44px !important;
-  padding: 0 18px !important;
+  height: 41px !important;
+  padding: 0 16px !important;
   font-size: 10.5px !important;
   letter-spacing: 0.9px !important;
   color: #FAF6ED !important;
   border: 1px solid rgba(255, 250, 236, 0.36) !important;
-  background: rgba(14, 30, 19, 0.56) !important;
+  background: rgba(14, 30, 19, 0.58) !important;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 .cart-drawer-panel.is-nature-bag .cart-checkout-btn {
-  flex: 1 1 auto !important;
-  height: 44px !important;
-  padding: 0 20px !important;
-  font-size: 11.5px !important;
-  letter-spacing: 0.95px !important;
+  flex: 0 0 auto !important;
+  margin-left: auto;
+  height: 41px !important;
+  padding: 0 18px !important;
+  gap: 7px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.85px !important;
   background: linear-gradient(145deg, #26A35C 0%, #15703C 100%) !important;
   color: #FFFDF7 !important;
   box-shadow: 0 12px 24px -6px rgba(14, 108, 54, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 .cart-chk-dot {
-  opacity: 0.68;
+  opacity: 0.72;
   font-weight: 800;
 }
 .cart-chk-btn-total {
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: 0.2px;
   color: #FFFDF7;
   font-variant-numeric: tabular-nums;
 }
 
-/* 7. SMART COLLAPSED CHECKOUT SUMMARY BAR (Clean Paper Checkout Mode!) */
+/* 8. SMART COLLAPSED CHECKOUT SUMMARY BAR (Clean Paper Checkout Mode!) */
 .cart-chk-compact-wrap {
   width: 100%;
   margin-bottom: 2px;
@@ -15223,16 +15334,16 @@ html, body {
   border-top: none;
 }
 
-/* Compact phone screens (e.g. height <= 740px) */
+/* Compact phone screens (height <= 740px) */
 @media (max-height: 740px) {
-  .cart-showcase-track { padding: 30px 8% 8px 8%; }
-  .cart-royal-card { min-height: clamp(348px, 53dvh, 410px); padding: 18px 16px 18px 16px; gap: 12px; }
-  .crc-upper-zone { min-height: 158px; }
-  .crc-emblem-box { width: 42px; height: 42px; border-radius: 12px; }
-  .crc-title { font-size: 20px; }
-  .crc-sale { font-size: 24px; }
-  .crc-notes-list li { font-size: 11.6px; }
-  .cart-royal-cutout-stage { top: -26px; right: -16px; height: 52%; }
+  .cart-nature-stage { padding-top: 8px; }
+  .cart-showcase-track { padding: 28px 8% 38px 8%; }
+  .cart-royal-card { min-height: clamp(320px, 45dvh, 368px); padding: 18px 16px 16px 16px; gap: 10px; }
+  .crc-upper-zone { min-height: 176px; }
+  .crc-title { font-size: 19px; }
+  .crc-sale { font-size: 23px; }
+  .cart-royal-cutout-stage { top: -24px; right: -15px; bottom: 108px; width: 57%; }
+  .cart-stage-thumbs { margin-top: -26px; }
 }
 
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */

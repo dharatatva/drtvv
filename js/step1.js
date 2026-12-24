@@ -4540,7 +4540,7 @@
     dom.cartNatureBgImg.addEventListener("load", function () {
       if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
     }, { once: true });
-    dom.cartNatureBgImg.src = "assets/images/cart-nature-stage.webp?v=65";
+    dom.cartNatureBgImg.src = "assets/images/cart-nature-stage.webp?v=66";
     if (dom.cartNatureBgImg.complete && dom.cartNatureBgImg.naturalWidth > 0) {
       if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
     }
@@ -4560,7 +4560,7 @@
     dom.cartScrollBody.hidden = isSuc;
     if (dom.cartNatureStage) dom.cartNatureStage.hidden = !isBag;
     if (dom.cartChkCompactWrap) dom.cartChkCompactWrap.hidden = !isChk || !state.cart.length;
-    if (dom.cartBagExtras) dom.cartBagExtras.hidden = true;
+    if (dom.cartBagExtras) dom.cartBagExtras.hidden = !isBag;
     dom.cartCheckoutBody.hidden = !isChk;
     dom.cartSuccessBody.hidden = !isSuc;
     dom.cartFooter.hidden = isSuc || !state.cart.length;
@@ -5164,10 +5164,32 @@
   }
 
   function renderCartUpsell() {
-    state.cartUpsellOpen = false;
-    if (dom.cartBagExtras) dom.cartBagExtras.hidden = true;
-    if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = true;
-    if (dom.cartUpsellBlock) dom.cartUpsellBlock.hidden = true;
+    var inCartIds = {};
+    state.cart.forEach(function (c) { inCartIds[c.id] = true; });
+    var picks = PRODUCTS.filter(function (p) { return !inCartIds[p.id] && p.featured && !isProductOutOfStock(p); }).slice(0, 4);
+    if (!picks.length || !state.cart.length) {
+      state.cartUpsellOpen = false;
+      if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = true;
+      if (dom.cartUpsellBlock) dom.cartUpsellBlock.hidden = true;
+      return;
+    }
+    if (dom.cartUpsellToggleRow) dom.cartUpsellToggleRow.hidden = false;
+    if (dom.cartUpsellCount) dom.cartUpsellCount.textContent = String(picks.length);
+    dom.cartUpsellStrip.innerHTML = "";
+    picks.forEach(function (p) {
+      var card = document.createElement("div");
+      card.className = "upsell-mini-card";
+      card.innerHTML =
+        '<img src="' + esc(p.image) + '" alt="" loading="eager" />' +
+        '<div class="upsell-mini-info"><strong>' + esc(p.name) + '</strong><small>' + esc(fmtPrice(p.price)) + '</small></div>' +
+        '<button type="button" class="related-add-mini" aria-label="Add ' + esc(p.name) + '">+</button>';
+      card.querySelector(".related-add-mini").addEventListener("click", function (ev) {
+        addToCart(p, null, null, 1, { openDrawer: false, sourceEl: ev.currentTarget });
+      });
+      dom.cartUpsellStrip.appendChild(card);
+    });
+    dom.cartUpsellStrip.scrollLeft = 0;
+    syncCartUpsellUI();
   }
 
   function resolveCartItemMrp(item) {
@@ -5215,7 +5237,8 @@
     if (dom.cartStageTotNum) dom.cartStageTotNum.textContent = String(state.cart.length);
 
     if (dom.cartStageSwipeCue) {
-      dom.cartStageSwipeCue.hidden = true;
+      dom.cartStageSwipeCue.hidden = state.cart.length <= 1;
+      dom.cartStageSwipeCue.textContent = (safeIdx < state.cart.length - 1) ? "Swipe for next →" : "← Swipe back";
     }
 
     if (dom.cartShowcaseTrack) {
@@ -5374,11 +5397,6 @@
       sl.className = "cart-stage-slide" + (idx === state.cartActiveIdx ? " is-centered" : "");
       sl.setAttribute("data-cidx", String(idx));
 
-      var highlights = resolveCartItemHighlights(item);
-      var bulletsHtml = highlights.map(function (pt) {
-        return '<li>' + esc(pt) + '</li>';
-      }).join("");
-
       sl.innerHTML =
         '<article class="cart-royal-card">' +
           '<div class="cart-royal-glass" aria-hidden="true"></div>' +
@@ -5386,15 +5404,11 @@
             '<div class="crc-upper-left">' +
               '<div class="crc-top-pills">' +
                 '<span class="crc-cat-pill">' + esc(catBadge) + '</span>' +
-                (item.size ? '<span class="crc-size-pill">' + esc(item.size) + '</span>' : '') +
               '</div>' +
               '<h3 class="crc-title">' + esc(item.name) + '</h3>' +
-              '<div class="crc-emblem-box" aria-hidden="true">' +
-                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
-                  '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>' +
-                  '<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>' +
-                '</svg>' +
-              '</div>' +
+              (item.size
+                ? '<div class="crc-weight-wrap"><span class="crc-size-pill"><i class="crc-size-dot" aria-hidden="true"></i>' + esc(item.size) + '</span></div>'
+                : '') +
             '</div>' +
           '</div>' +
           '<div class="cart-royal-cutout-stage" aria-hidden="true">' +
@@ -5407,7 +5421,6 @@
               (unitMrp > unitP ? '<span class="crc-mrp">' + esc(fmtPrice(unitMrp)) + '</span>' : '') +
               (discPct > 0 ? '<span class="crc-off">' + esc(discPct) + '% OFF</span>' : '') +
             '</div>' +
-            '<ul class="crc-notes-list">' + bulletsHtml + '</ul>' +
             '<div class="crc-bottom-bar">' +
               '<div class="crc-qty-stepper" aria-label="Quantity">' +
                 '<button type="button" class="crc-qbtn" data-crc-dec="' + idx + '" aria-label="Decrease quantity">−</button>' +
@@ -5415,7 +5428,7 @@
                 '<button type="button" class="crc-qbtn" data-crc-inc="' + idx + '" aria-label="Increase quantity">+</button>' +
               '</div>' +
               '<span class="crc-line-tot"' + (q <= 1 ? ' hidden' : '') + '>' + (q > 1 ? ('×' + esc(q) + ' = ' + esc(fmtPrice(lineTotal))) : '') + '</span>' +
-              '<span class="crc-craft-tag"' + (q > 1 ? ' hidden' : '') + '>Pure Botanical</span>' +
+              '<span class="crc-craft-tag"' + (q > 1 ? ' hidden' : '') + '>100% Natural</span>' +
             '</div>' +
           '</div>' +
         '</article>';
