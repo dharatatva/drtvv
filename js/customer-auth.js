@@ -24,7 +24,7 @@
     dismissedRefills: [],
     pendingDismissRefill: null,
     activeTab: "home",
-    selectedWardrobeCat: "all",
+    selectedWardrobeCat: "",
     ordCatFilter: "all",
     ordSearchQuery: "",
     activeReceiptId: "",
@@ -847,10 +847,10 @@
     var claimBtn = $("accClaimRewardBtn");
     if (claimBtn) {
       claimBtn.disabled = false;
-      if (bal >= 100) claimBtn.innerHTML = "<span>Claim ₹100 Off Code →</span>";
-      else if (bal >= 50) claimBtn.innerHTML = "<span>Claim ₹50 Off Code →</span>";
-      else if (bal >= 25) claimBtn.innerHTML = "<span>Claim ₹25 Off Code →</span>";
-      else claimBtn.innerHTML = "<span>Earn +10 Pts in Profile →</span>";
+      if (bal >= 100) claimBtn.innerHTML = "<span>Claim ₹100 →</span>";
+      else if (bal >= 50) claimBtn.innerHTML = "<span>Claim ₹50 →</span>";
+      else if (bal >= 25) claimBtn.innerHTML = "<span>Claim ₹25 →</span>";
+      else claimBtn.innerHTML = "<span>Earn +10 →</span>";
     }
 
     var vRow = $("accLoyaltyVoucherRow");
@@ -1022,6 +1022,49 @@
     );
   }
 
+  function computeUpcomingRefills(allOrders) {
+    var latestByProd = {};
+    allOrders.forEach(function (o) {
+      var st = String(o.order_status || "pending").toLowerCase();
+      if (st === "cancelled") return;
+      (o.items || []).forEach(function (it) {
+        var pid = String(it.product_id || it.product_name || "").trim();
+        if (!pid || latestByProd[pid]) return;
+        latestByProd[pid] = { order: o, item: it, status: st };
+      });
+    });
+
+    var nowMs = Date.now();
+    var upcoming = [];
+    Object.keys(latestByProd).forEach(function (pid) {
+      var rec = latestByProd[pid];
+      var dismissKey = rec.order.id + "::" + pid;
+      if (auth.dismissedRefills.indexOf(dismissKey) !== -1) return;
+
+      var meta = resolveItemMeta(rec.item);
+      var totalSupplyDays = Math.max(5, meta.usageDays) * Math.max(1, Number(rec.item.qty) || 1);
+      var refStr = rec.order.delivered_at || rec.order.updated_at || rec.order.created_at || "";
+      var refTs = refStr ? Date.parse(String(refStr).replace(" ", "T") + (String(refStr).indexOf("Z") !== -1 ? "" : "Z")) : 0;
+      var elapsedDays = (refTs && !isNaN(refTs)) ? Math.max(0, Math.floor((nowMs - refTs) / 86400000)) : 0;
+      var remainingDays = totalSupplyDays - elapsedDays;
+
+      // Delivered items with <= 5 days are already shown in Due Refills box
+      if (rec.status === "delivered" && remainingDays <= 5) return;
+
+      upcoming.push({
+        order: rec.order,
+        item: rec.item,
+        meta: meta,
+        status: rec.status,
+        remainingDays: Math.max(1, remainingDays),
+        totalSupplyDays: totalSupplyDays
+      });
+    });
+
+    upcoming.sort(function (a, b) { return a.remainingDays - b.remainingDays; });
+    return upcoming.slice(0, 4);
+  }
+
   function renderAccountDashboard() {
     renderLoyaltyCard();
     var list = getActiveOrdersList();
@@ -1031,53 +1074,34 @@
       $("accOrdTabBadge").hidden = list.length <= 0;
     }
 
-    // Smart Refill Alerts (<= 5 days left, auto-hidden if reordered, Yes/No dismiss)
-    var refillBox = $("accRefillAlertsBox");
-    if (refillBox) {
-      var dueList = computeDueRefills(list);
-      refillBox.hidden = !dueList.length;
-      refillBox.innerHTML = "";
-      dueList.forEach(function (d) {
-        var badgeTxt = d.remainingDays <= 0
-          ? "TIME TO REFILL · LIKELY FINISHED"
-          : ("RUNNING LOW · ~" + d.remainingDays + (d.remainingDays === 1 ? " DAY LEFT" : " DAYS LEFT"));
-        var card = document.createElement("div");
-        card.className = "acc-refill-card";
-        card.innerHTML =
-          '<div class="acc-refill-thumb"><img src="' + esc(d.meta.image) + '" alt="" loading="lazy" /></div>' +
-          '<div class="acc-refill-copy">' +
-            '<span class="acc-refill-badge">' + esc(badgeTxt) + '</span>' +
-            '<strong>' + esc(d.item.product_name) + '</strong>' +
-            '<small>Khatam hone wala hai — 1 tap mein reorder karein</small>' +
-          '</div>' +
-          '<div class="acc-refill-acts">' +
-            '<button type="button" class="acc-refill-x" aria-label="Hide reminder">×</button>' +
-            '<button type="button" class="acc-refill-go">Reorder</button>' +
-          '</div>';
-        card.querySelector(".acc-refill-x").addEventListener("click", function () { openRefillConfirmModal(d); });
-        card.querySelector(".acc-refill-go").addEventListener("click", function () { reorderSingleItem(d.item, true); });
-        refillBox.appendChild(card);
-      });
-    }
-
-    // Active Order Live Chart Banner
+    // 1. Recent / Active Order Stage (Line-by-Line Ink Timeline)
     var activeOrd = list.find(function (o) {
       var st = String(o.order_status || "pending").toLowerCase();
       return st === "pending" || st === "confirmed" || st === "packed" || st === "dispatched";
-    });
+    }) || valid[0] || null;
+
     var activeBox = $("accActiveOrderCard");
     if (activeBox) {
       if (activeOrd) {
+        var stLbl = String(activeOrd.order_status || "pending").toUpperCase();
+        var isLive = stLbl !== "DELIVERED";
+        var itemPreview = (activeOrd.items || []).map(function (it) {
+          return (it.product_name || "Ritual") + (Number(it.qty) > 1 ? (" ×" + it.qty) : "");
+        }).slice(0, 2).join(", ");
+        if ((activeOrd.items || []).length > 2) itemPreview += " +" + ((activeOrd.items || []).length - 2) + " more";
+
         activeBox.hidden = false;
         activeBox.innerHTML =
           '<div class="acc-active-top">' +
-            '<span class="acc-live-pill"><i aria-hidden="true"></i> LIVE ORDER · ' + esc(String(activeOrd.order_status || "pending").toUpperCase()) + '</span>' +
-            '<strong style="font-size:12.5px;color:var(--ink);">#' + esc(activeOrd.id) + '</strong>' +
+            '<span class="acc-live-pill">' + (isLive ? '<i aria-hidden="true"></i>' : '✓ ') + (isLive ? 'RECENT ORDER · ' : 'LAST DELIVERED · ') + esc(stLbl) + '</span>' +
+            '<strong class="fm-order-ref">#' + esc(activeOrd.id) + '</strong>' +
           '</div>' +
+          (itemPreview ? ('<div class="fm-order-brief">' + esc(itemPreview) + '</div>') : '') +
           buildVisualOrderChart(activeOrd.order_status) +
-          '<div class="acc-ord-actions-grid" style="grid-template-columns:1fr 1fr;">' +
-            '<button type="button" class="acc-live-btn is-primary" id="accActTrackBtn">Track Parcel</button>' +
-            '<button type="button" class="acc-live-btn is-glass" id="accActWaBtn">WhatsApp Help</button>' +
+          '<div class="fm-inline-action-bar">' +
+            '<button type="button" class="fm-inline-act is-primary" id="accActTrackBtn">Track Parcel →</button>' +
+            '<span class="fm-act-sep" aria-hidden="true"></span>' +
+            '<button type="button" class="fm-inline-act" id="accActWaBtn">WhatsApp Help →</button>' +
           '</div>';
 
         var tb = $("accActTrackBtn");
@@ -1092,19 +1116,83 @@
       }
     }
 
-    // Compute Category Purchase Counts + Purchased Products Map (ZERO ₹ Spend Shown!)
+    // 2. Due Soon Refills (<= 5 days left, Yes/No dismiss)
+    var refillBox = $("accRefillAlertsBox");
+    var dueList = computeDueRefills(list);
+    if (refillBox) {
+      refillBox.hidden = !dueList.length;
+      refillBox.innerHTML = "";
+      if (dueList.length) {
+        var dueHead = document.createElement("div");
+        dueHead.className = "acc-sec-head";
+        dueHead.innerHTML = '<span class="acc-sec-kicker">REFILL DUE SOON</span><small class="acc-sec-sub">Running low</small>';
+        refillBox.appendChild(dueHead);
+
+        dueList.forEach(function (d) {
+          var badgeTxt = d.remainingDays <= 0
+            ? "Likely finished"
+            : ("~" + d.remainingDays + (d.remainingDays === 1 ? " day left" : " days left"));
+          var row = document.createElement("div");
+          row.className = "fm-refill-row is-due";
+          row.innerHTML =
+            '<div class="fm-refill-thumb"><img src="' + esc(d.meta.image) + '" alt="" loading="lazy" /></div>' +
+            '<div class="fm-refill-copy">' +
+              '<strong>' + esc(d.item.product_name) + '</strong>' +
+              '<small class="is-urgent">' + esc(badgeTxt) + '</small>' +
+            '</div>' +
+            '<div class="fm-refill-acts">' +
+              '<button type="button" class="fm-ink-link is-forest acc-refill-go">Reorder →</button>' +
+              '<button type="button" class="fm-refill-x acc-refill-x" aria-label="Hide reminder">×</button>' +
+            '</div>';
+          row.querySelector(".acc-refill-x").addEventListener("click", function () { openRefillConfirmModal(d); });
+          row.querySelector(".acc-refill-go").addEventListener("click", function () { reorderSingleItem(d.item, true); });
+          refillBox.appendChild(row);
+        });
+      }
+    }
+
+    // 3. Upcoming Finishing Schedule (Clean hairline rows directly on parchment)
+    var upcomingBox = $("accUpcomingRefillsBox");
+    var upcomingList = computeUpcomingRefills(list);
+    if (upcomingBox) {
+      upcomingBox.hidden = !upcomingList.length;
+      upcomingBox.innerHTML = "";
+      if (upcomingList.length) {
+        var upHead = document.createElement("div");
+        upHead.className = "acc-sec-head";
+        upHead.innerHTML = '<span class="acc-sec-kicker">UPCOMING REFILLS</span><small class="acc-sec-sub">Estimated supply</small>';
+        upcomingBox.appendChild(upHead);
+
+        upcomingList.forEach(function (u) {
+          var etaTxt = u.status === "delivered"
+            ? ("~" + u.remainingDays + " days left")
+            : ("Est. " + u.totalSupplyDays + "d supply · " + u.status);
+          var row = document.createElement("div");
+          row.className = "fm-refill-row";
+          row.innerHTML =
+            '<div class="fm-refill-thumb"><img src="' + esc(u.meta.image) + '" alt="" loading="lazy" /></div>' +
+            '<div class="fm-refill-copy">' +
+              '<strong>' + esc(u.item.product_name) + '</strong>' +
+              '<small>' + esc(etaTxt) + '</small>' +
+            '</div>' +
+            '<div class="fm-refill-acts">' +
+              '<button type="button" class="fm-ink-link is-forest">Reorder →</button>' +
+            '</div>';
+          row.querySelector("button").addEventListener("click", function () { reorderSingleItem(u.item, false); });
+          upcomingBox.appendChild(row);
+        });
+      }
+    }
+
+    // 4. Compute Category Counts + Purchased Products Map
     var catCounts = { men: 0, women: 0, kids: 0, health: 0 };
-    var catLastProd = { men: "", women: "", kids: "", health: "" };
     var prodMap = {};
 
     valid.forEach(function (o) {
       (o.items || []).forEach(function (it) {
         var q = Number(it.qty) || 1;
         var meta = resolveItemMeta(it);
-        if (catCounts[meta.cat] !== undefined) {
-          catCounts[meta.cat] += q;
-          if (!catLastProd[meta.cat]) catLastProd[meta.cat] = it.product_name || "";
-        }
+        if (catCounts[meta.cat] !== undefined) catCounts[meta.cat] += q;
         var pk = (it.product_id || it.product_name || "item") + "::" + (it.variant_label || "");
         if (!prodMap[pk]) {
           prodMap[pk] = {
@@ -1121,12 +1209,11 @@
       });
     });
 
-    // 2×2 Glassmorphic Bento Category Grid (Inspired by 1000134953.jpg!)
+    // 5. Single-Row 4-Column Hairline Wardrobe Grid (MEN | WOMEN | KIDS | HEALTH — Zero background!)
     var bentoGrid = $("accCategoryIconRow");
     if (bentoGrid) {
       bentoGrid.innerHTML = "";
       var totalCatsFilled = 0;
-      var waveSvg = '<svg class="acc-bento-wave" viewBox="0 0 120 18" fill="none"><path d="M2 14 L22 14 L22 9 L48 9 L48 4 L78 4 L78 11 L100 11 L100 14 L118 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
       [
         { id: "men", label: "MEN" },
@@ -1139,75 +1226,70 @@
         if (filled) totalCatsFilled += 1;
         var selected = auth.selectedWardrobeCat === c.id;
 
-        var card = document.createElement("button");
-        card.type = "button";
-        card.className = "acc-bento-card is-" + c.id + (filled ? " is-filled" : "") + (selected ? " is-selected" : "");
-        card.innerHTML =
-          '<div class="acc-bento-top">' +
-            '<span class="acc-bento-kicker">' + esc(c.label) + '</span>' +
-            '<span class="acc-bento-ico">' + (CAT_ICONS_SVG[c.id] || CAT_ICONS_SVG.health) + '</span>' +
-          '</div>' +
-          '<div class="acc-bento-mid">' +
-            '<strong class="acc-bento-val">' + (filled ? (esc(cnt) + (cnt === 1 ? ' Ritual' : ' Rituals')) : 'Explore') + '</strong>' +
-            '<small class="acc-bento-sub">' + (filled ? esc(catLastProd[c.id] || "Active care") : 'Tap to browse') + '</small>' +
-          '</div>' +
-          waveSvg;
+        var cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "fm-w-cell is-" + c.id + (filled ? " is-filled" : "") + (selected ? " is-selected" : "");
+        cell.innerHTML =
+          '<span class="fm-w-ico" aria-hidden="true">' + (CAT_ICONS_SVG[c.id] || CAT_ICONS_SVG.health) + '</span>' +
+          '<span class="fm-w-lbl">' + esc(c.label) + '</span>' +
+          '<small class="fm-w-cnt">' + (filled ? (esc(cnt) + (cnt === 1 ? ' item' : ' items')) : '—') + '</small>';
 
-        card.addEventListener("click", function () {
+        cell.addEventListener("click", function () {
+          try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
           if (filled) {
-            auth.selectedWardrobeCat = (auth.selectedWardrobeCat === c.id) ? "all" : c.id;
+            auth.selectedWardrobeCat = (auth.selectedWardrobeCat === c.id) ? "" : c.id;
             renderAccountDashboard();
           } else {
             if (bridge().closeUserMenu) bridge().closeUserMenu();
             toast("Explore our " + c.label + " rituals!");
           }
         });
-        bentoGrid.appendChild(card);
+        bentoGrid.appendChild(cell);
       });
 
       if ($("accWardrobeSub")) {
         $("accWardrobeSub").textContent = totalCatsFilled > 0
-          ? (totalCatsFilled + " of 4 active · Tap tile")
-          : "Tiles glow as you order";
+          ? (totalCatsFilled + " of 4 active · Tap category")
+          : "Tap to explore";
       }
     }
 
-    // Auto-Appearing Purchased Products Grid
+    // 6. On-Demand Purchased Rituals (Hidden by default until user taps a category in the 4-col bar!)
     var allPurchased = Object.values(prodMap).sort(function (a, b) { return b.count - a.count; });
-    var shownItems = auth.selectedWardrobeCat === "all"
-      ? allPurchased
-      : allPurchased.filter(function (x) { return x.cat === auth.selectedWardrobeCat; });
+    var chosenCat = auth.selectedWardrobeCat || "";
+    var shownItems = chosenCat
+      ? allPurchased.filter(function (x) { return x.cat === chosenCat; })
+      : [];
 
     var pBlock = $("accPurchasedBlock");
     var pGrid = $("accPurchasedGrid");
     if (pBlock && pGrid) {
-      pBlock.hidden = !allPurchased.length;
-      if ($("accPurchasedTitle")) {
-        $("accPurchasedTitle").textContent = auth.selectedWardrobeCat === "all"
-          ? "YOUR PURCHASED RITUALS"
-          : (auth.selectedWardrobeCat.toUpperCase() + " RITUALS YOU USE");
+      var showDrawer = Boolean(chosenCat && shownItems.length);
+      pBlock.hidden = !showDrawer;
+      if ($("accPurchasedTitle") && chosenCat) {
+        $("accPurchasedTitle").textContent = chosenCat.toUpperCase() + " · PURCHASED RITUALS";
       }
-      if ($("accShowAllPurchasedBtn")) $("accShowAllPurchasedBtn").hidden = auth.selectedWardrobeCat === "all";
+      if ($("accShowAllPurchasedBtn")) $("accShowAllPurchasedBtn").hidden = !showDrawer;
       pGrid.innerHTML = "";
-      shownItems.forEach(function (item) {
-        var card = document.createElement("div");
-        card.className = "acc-pgrid-card";
-        card.innerHTML =
-          '<div class="acc-pgrid-top">' +
-            '<img src="' + esc(item.image) + '" alt="" loading="lazy" />' +
-            '<div class="acc-pgrid-meta">' +
+      if (showDrawer) {
+        shownItems.forEach(function (item) {
+          var row = document.createElement("div");
+          row.className = "fm-refill-row";
+          row.innerHTML =
+            '<div class="fm-refill-thumb"><img src="' + esc(item.image) + '" alt="" loading="lazy" /></div>' +
+            '<div class="fm-refill-copy">' +
               '<strong>' + esc(item.product_name) + '</strong>' +
-              '<small>' + esc(item.count) + (item.count === 1 ? ' time' : ' times') + ' · ' + esc(item.cat.toUpperCase()) + '</small>' +
+              '<small>' + esc(item.count) + (item.count === 1 ? ' time' : ' times') + '</small>' +
             '</div>' +
-          '</div>' +
-          '<div class="acc-pgrid-btns">' +
-            '<button type="button" class="acc-pgrid-ritual" aria-label="Start daily ritual">⏱ Ritual</button>' +
-            '<button type="button" class="acc-pgrid-btn">+ Reorder</button>' +
-          '</div>';
-        card.querySelector(".acc-pgrid-ritual").addEventListener("click", function () { openRitualTimer(item); });
-        card.querySelector(".acc-pgrid-btn").addEventListener("click", function () { reorderSingleItem(item, false); });
-        pGrid.appendChild(card);
-      });
+            '<div class="fm-refill-acts">' +
+              '<button type="button" class="fm-ink-link is-muted acc-pgrid-ritual">Ritual</button>' +
+              '<button type="button" class="fm-ink-link is-forest acc-pgrid-btn">+ Reorder</button>' +
+            '</div>';
+          row.querySelector(".acc-pgrid-ritual").addEventListener("click", function () { openRitualTimer(item); });
+          row.querySelector(".acc-pgrid-btn").addEventListener("click", function () { reorderSingleItem(item, false); });
+          pGrid.appendChild(row);
+        });
+      }
     }
 
     if ($("accFirstOrderCta")) $("accFirstOrderCta").hidden = allPurchased.length > 0;
@@ -2070,7 +2152,7 @@
     }
     if ($("accShowAllPurchasedBtn")) {
       $("accShowAllPurchasedBtn").addEventListener("click", function () {
-        auth.selectedWardrobeCat = "all";
+        auth.selectedWardrobeCat = "";
         renderAccountDashboard();
       });
     }

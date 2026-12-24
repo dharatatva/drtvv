@@ -4509,14 +4509,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=69";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=70";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=69";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=70";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=69")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=70")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -4597,7 +4597,7 @@
     userCloseTimers.push(setTimeout(function () {
       dom.userMenuPanel.classList.remove("is-closing");
       state.userClosing = false;
-    }, 360));
+    }, 660));
   }
 
   /* ==================== 7. FULL-SCREEN NATURE SHOWCASE CART + SMART COLLAPSE CHECKOUT (v62) ==================== */
@@ -4613,19 +4613,8 @@
     }
   }
 
-  function setChkBillDrawerOpen(open) {
-    state.chkBillOpen = Boolean(open);
-    if (dom.chkBillDrawer) {
-      dom.chkBillDrawer.classList.toggle("is-open", state.chkBillOpen);
-      dom.chkBillDrawer.setAttribute("aria-hidden", String(!state.chkBillOpen));
-    }
-    if (dom.chkBillToggleBtn) {
-      dom.chkBillToggleBtn.setAttribute("aria-expanded", String(state.chkBillOpen));
-      dom.chkBillToggleBtn.classList.toggle("is-open", state.chkBillOpen);
-    }
-    if (dom.chkStripHint) {
-      dom.chkStripHint.textContent = state.chkBillOpen ? "Hide" : "Breakup";
-    }
+  function setChkBillDrawerOpen() {
+    state.chkBillOpen = true;
   }
 
   function setCartStep(step) {
