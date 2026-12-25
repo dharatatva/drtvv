@@ -1,24 +1,24 @@
 /**
- * Dharatatva PWA Service Worker (v76)
+ * Dharatatva PWA Service Worker (v77)
  * - Bypass /api/admin/*, /api/orders, /api/razorpay-webhook, and all non-GET requests
  * - Network-First with cache fallback for HTML & /api/catalog (fresh prices + offline resilience)
  * - Cache-First for static assets (css/, js/, assets/, /api/media/) AND Google Fonts (.woff2) for 0 ms repeat loads
  */
-const CACHE_STATIC = "dt-static-v76";
-const CACHE_RUNTIME = "dt-runtime-v76";
+const CACHE_STATIC = "dt-static-v77";
+const CACHE_RUNTIME = "dt-runtime-v77";
 
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/css/step1.css?v=76",
+  "/css/step1.css?v=77",
   "/js/data.js?v=14",
   "/js/audio.js?v=33",
-  "/js/sfx.js?v=76",
-  "/js/step1.js?v=76",
-  "/js/customer-auth.js?v=76",
+  "/js/sfx.js?v=77",
+  "/js/step1.js?v=77",
+  "/js/customer-auth.js?v=77",
   "/js/phase2.js?v=57",
-  "/js/quill.js?v=76",
+  "/js/quill.js?v=77",
   "/assets/logo.svg",
   "/assets/icons/icon-192.png",
   "/assets/images/ayurveda-roots-bg.webp"

@@ -1501,10 +1501,13 @@
 
     // Keep GPU-scaled corner drawers sized cleanly on resize/orientation (zero layout animation!)
     if (dom.cornerMenuAnchor && dom.cornerMenuInner) {
-      var mw = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || (sw - 16));
+      var mr = dom.cornerMenuAnchor.getBoundingClientRect();
+      var mw = Math.round(mr.width || (sw - 12));
+      var mh = Math.round(mr.height || Math.max(360, vh - 70));
       dom.cornerMenuInner.style.width = mw + "px";
+      dom.cornerMenuInner.style.height = mh + "px";
       dom.cornerMenuPanel.style.width = mw + "px";
-      dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
+      dom.cornerMenuPanel.style.height = mh + "px";
     }
     if (dom.userMenuAnchor && dom.userMenuInner) {
       var uw = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (sw - 12));
@@ -4431,10 +4434,13 @@
     pushOverlayHistory("menu", "#menu");
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
 
-    var fullW = Math.round(dom.cornerMenuAnchor.getBoundingClientRect().width || (metrics.shellW - 16));
+    var mRect = dom.cornerMenuAnchor.getBoundingClientRect();
+    var fullW = Math.round(mRect.width || (metrics.shellW - 12));
+    var fullH = Math.round(mRect.height || Math.max(360, (metrics.vh || window.innerHeight || 800) - 70));
     dom.cornerMenuInner.style.width = fullW + "px";
+    dom.cornerMenuInner.style.height = fullH + "px";
     dom.cornerMenuPanel.style.width = fullW + "px";
-    dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
+    dom.cornerMenuPanel.style.height = fullH + "px";
 
     dom.cornerMenuPanel.classList.remove("is-closing");
     void dom.cornerMenuPanel.offsetWidth;
@@ -4512,14 +4518,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=76";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=77";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=76";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=77";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=76")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=77")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -6693,7 +6699,7 @@
     dom.skipBtn.addEventListener("click", finishLoaderImmediately);
 
     // Header Drawers
-    dom.menuToggleBtn.addEventListener("click", openMenu);
+    dom.menuToggleBtn.addEventListener("click", function () { if (state.menuOpen) closeMenu(false, false); else openMenu(); });
     if (dom.pdpBatchPassportBtn) dom.pdpBatchPassportBtn.addEventListener("click", function () { if (window.DT_PHASE2 && state.pdpProduct) window.DT_PHASE2.openBatchPassport(state.pdpProduct); });
     dom.menuCloseBtn.addEventListener("click", function () { closeMenu(false, false); });
     if (dom.menuUserBtn) {
@@ -6705,7 +6711,7 @@
     dom.cornerMenuScrim.addEventListener("click", function () { closeMenu(true, false); });
 
 
-    dom.userToggleBtn.addEventListener("click", openUserMenu);
+    dom.userToggleBtn.addEventListener("click", function () { if (state.userOpen) closeUserMenu(false, false); else openUserMenu(); });
     dom.userCloseBtn.addEventListener("click", function () { closeUserMenu(false, false); });
     dom.userMenuScrim.addEventListener("click", function (ev) {
       ev.stopPropagation();
@@ -6735,7 +6741,7 @@
       if (state.view === "list") switchView("grid");
       jumpToIndex(0);
     });
-    dom.cartToggleBtn.addEventListener("click", openCartDrawer);
+    dom.cartToggleBtn.addEventListener("click", function () { if (state.cartOpen) closeCartDrawer(false, false); else openCartDrawer(); });
 
     document.querySelectorAll("[data-menu-action]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -6799,7 +6805,7 @@
     // PDP Chrome, Play/Pause, 4-Tab Overlay & Compact White Pill
     dom.pdpBackBtn.addEventListener("click", function () { hapticClose(); closeProductPage(); });
     dom.pdpShareBtn.addEventListener("click", shareActiveProduct);
-    dom.pdpCartBtn.addEventListener("click", openCartDrawer);
+    dom.pdpCartBtn.addEventListener("click", function () { if (state.cartOpen) closeCartDrawer(false, false); else openCartDrawer(); });
     dom.pdpPlayToggleBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       togglePdpHeroMedia();
