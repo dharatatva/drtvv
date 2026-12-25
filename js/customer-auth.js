@@ -248,6 +248,7 @@
 
     var panel = $("userMenuPanel");
     if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
+    document.body.classList.toggle("is-auth-member", Boolean(auth.loggedIn));
     if ($("accRefreshBtn")) $("accRefreshBtn").hidden = !auth.loggedIn;
     if ($("userTopPtsBtn")) $("userTopPtsBtn").hidden = !auth.loggedIn;
     if ($("accTabsBar")) $("accTabsBar").hidden = !auth.loggedIn;
@@ -1987,6 +1988,7 @@
 
     var panel = $("userMenuPanel");
     if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
+    document.body.classList.toggle("is-auth-member", Boolean(auth.loggedIn));
 
     if (auth.loggedIn && auth.account) {
       var a = auth.account;

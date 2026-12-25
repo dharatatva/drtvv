@@ -19607,5 +19607,193 @@ body.is-cart-open:not(.is-pdp-open) .site-header::before {
   }
 }
 
+
+/* ==========================================================================
+   V79 HEADER-DRAWER SEPARATION & CRISP 26PX ROUNDED SHEET POLISH:
+   1. Removes .site-header::before overlap that clipped rounded corners, PLACE ORDER title & ELEMENTS OF EARTH bar
+   2. Recessed Soft Paper Shelf Placed ON Scrims (BELOW Drawers) So Top-Left & Top-Right 26px Rounded Corners Carve Cleanly With Zero Black Shadow
+   3. Subtle Recessed Header Tint Clearly Distinguishes Header From Elevated Drawer Sheet
+   4. Clean Centered Menu Top Bar (Redundant User Icon Removed) + Gentle Drop-Reveal Animation
+   5. Cart Drawer Smooth Vertical Bottom-Sheet Slide-Up (Replaces Diagonal Corner Scale)
+   ========================================================================== */
+
+:root {
+  --v79-drawer-top: calc(var(--header-h, 58px) + env(safe-area-inset-top, 0px) + 2px);
+}
+
+/* ---- 1. REMOVE HEADER OVERLAP BAR & MAKE ACTIVE HEADER TRANSPARENT OVER RECESSED SCRIM SHELF ---- */
+body.is-menu-open:not(.is-pdp-open) .site-header::before,
+body.is-user-open:not(.is-pdp-open) .site-header::before,
+body.is-cart-open:not(.is-pdp-open) .site-header::before {
+  content: none !important;
+  display: none !important;
+}
+
+body.is-menu-open:not(.is-pdp-open) .site-header,
+body.is-user-open:not(.is-pdp-open) .site-header,
+body.is-cart-open:not(.is-pdp-open) .site-header {
+  z-index: 920 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-bottom: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ---- 2. RECESSED PAPER SHELF BEHIND HEADER & BEHIND ROUNDED DRAWER CORNERS (SITS ON SCRIMS, BELOW DRAWERS!) ---- */
+.menu-scrim,
+.cart-scrim,
+.farmaan-scrim {
+  top: 0 !important;
+}
+
+.menu-scrim::before,
+.cart-scrim::before,
+.farmaan-scrim::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--v79-drawer-top) + 34px);
+  background-color: var(--day-paper, #EFE6D4);
+  background-image:
+    linear-gradient(180deg, rgba(24, 30, 22, 0.095) 0%, rgba(24, 30, 22, 0.085) 100%),
+    var(--paper-grain-soft),
+    var(--paper-mottle);
+  background-size: auto, 160px 160px, 340px 340px;
+  background-repeat: no-repeat, repeat, repeat;
+  pointer-events: none;
+}
+
+/* For Guest Farmaan Scroll (not logged in), keep shelf cleanly to header edge so blurred scrim surrounds centered scroll */
+body:not(.is-auth-member) .farmaan-scrim::before {
+  height: var(--v79-drawer-top);
+}
+
+/* On PDP when Cart opens, keep top recessed shelf transparent over PDP chrome until drawer top */
+body.is-pdp-open .cart-scrim::before {
+  background-image:
+    linear-gradient(180deg, rgba(24, 30, 22, 0.08) 0%, rgba(24, 30, 22, 0.07) 100%),
+    var(--paper-grain-soft);
+}
+
+/* ---- 3. UNCLIPPED DRAWER ANCHORS & CRISP 26PX ROUNDED TOP-LEFT / TOP-RIGHT CORNERS ---- */
+
+/* 3A. MENU DRAWER: Compact Rounded Sheet · Gentle Drop-Reveal · Centered Top Bar */
+.corner-menu-anchor {
+  top: var(--v79-drawer-top) !important;
+  width: 100% !important;
+  max-width: var(--shell-max) !important;
+}
+.corner-menu-panel {
+  width: 100% !important;
+  height: auto !important;
+  max-height: calc(100dvh - var(--v79-drawer-top) - 10px) !important;
+  border-radius: 26px 26px 26px 26px !important;
+  border: none !important;
+  border-top: 1px solid rgba(45, 64, 48, 0.16) !important;
+  box-shadow:
+    0 18px 34px -16px rgba(18, 26, 18, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+  transform-origin: center top !important;
+  transform: translate3d(0, -16px, 0) scale(0.985) !important;
+  opacity: 0;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    visibility 0s linear 0.34s !important;
+}
+.corner-menu-panel.is-open {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 1;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.20s ease,
+    visibility 0s linear 0s !important;
+}
+.corner-menu-panel.is-closing {
+  transform: translate3d(0, -14px, 0) scale(0.985) !important;
+  opacity: 0;
+  transition:
+    transform 0.24s cubic-bezier(0.36, 0, 0.22, 1),
+    opacity 0.18s ease,
+    visibility 0s linear 0.24s !important;
+}
+.corner-menu-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 13px 16px 10px 16px !important;
+  min-height: 40px !important;
+}
+.corner-menu-top .corner-menu-kicker {
+  text-align: center !important;
+}
+
+/* 3B. USER SANCTUARY DRAWER: Crisp 26px Rounded Sheet Separated Clearly Below Header */
+.user-menu-anchor.is-farmaan-anchor {
+  top: var(--v79-drawer-top) !important;
+  bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 100% !important;
+  max-width: var(--shell-max) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
+  border-radius: 26px !important;
+  border-top: 1px solid rgba(45, 64, 48, 0.16) !important;
+  box-shadow:
+    0 18px 34px -18px rgba(14, 24, 17, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 10px 0 20px -15px rgba(var(--day-edge-rgb, 86, 70, 50), 0.08),
+    inset -10px 0 20px -15px rgba(var(--day-edge-rgb, 86, 70, 50), 0.08) !important;
+}
+
+/* 3C. CART / PLACE ORDER DRAWER: Smooth Vertical Bottom-Sheet Slide-Up + Visible 26px Top Corners + Unclipped Title! */
+.cart-drawer-anchor {
+  top: var(--v79-drawer-top) !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: var(--shell-max) !important;
+  overflow: hidden !important;
+}
+.cart-drawer-panel {
+  width: 100% !important;
+  border-radius: 26px 26px 0 0 !important;
+  border: none !important;
+  border-top: 1px solid rgba(45, 64, 48, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68) !important;
+  transform-origin: center bottom !important;
+  transform: translate3d(0, 100%, 0) !important;
+  opacity: 0.96;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    visibility 0s linear 0.36s !important;
+}
+.cart-drawer-panel.is-open {
+  border-radius: 26px 26px 0 0 !important;
+  transform: translate3d(0, 0, 0) !important;
+  opacity: 1;
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.20s ease,
+    visibility 0s linear 0s !important;
+}
+.cart-drawer-panel.is-closing {
+  transform: translate3d(0, 102%, 0) !important;
+  opacity: 0.92;
+  transition:
+    transform 0.30s cubic-bezier(0.36, 0, 0.22, 1),
+    opacity 0.22s ease,
+    visibility 0s linear 0.30s !important;
+}
+.cart-drawer-panel.is-nature-bag .cart-drawer-top {
+  padding: 13px 16px 4px 16px !important;
+  min-height: 36px !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
