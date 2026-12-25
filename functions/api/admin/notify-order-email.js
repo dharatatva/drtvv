@@ -1,79 +1,49 @@
-import { requireAdmin } from "../../_lib/auth.js";
-import {
-  jsonRes, ensureAuthSchema, cleanPhone, cleanEmail, cleanStr,
-  sendTransactionalEmail
-} from "../../_lib/customer-auth.js";
-import { buildOrderLifecycleEmail } from "../../_lib/email-templates.js";
+import * as AdminAuth from "../../_lib/auth.js";
+import { jsonRes, ensureOpsSchema, dispatchOrderStageNotifications } from "../../_lib/customer-auth.js";
 
-/**
- * Admin Order Status Email Dispatcher
- * Triggered automatically when Admin updates an order to:
- *   confirmed | packed | dispatched | delivered
- */
+async function checkAdminGate(request, env) {
+  if (typeof AdminAuth.requireAdmin === "function") {
+    const r = await AdminAuth.requireAdmin(request, env);
+    if (r instanceof Response) return { ok: false, response: r };
+    if (r === false) return { ok: false, response: jsonRes({ ok: false, error: "Unauthorized" }, 401) };
+    return { ok: true };
+  }
+  for (const fn of ["verifyAdminSession", "isAdminAuthenticated", "isAuthenticated", "checkAdmin"]) {
+    if (typeof AdminAuth[fn] === "function") {
+      const ok = await AdminAuth[fn](request, env);
+      if (ok instanceof Response) return { ok: false, response: ok };
+      if (!ok) return { ok: false, response: jsonRes({ ok: false, error: "Unauthorized" }, 401) };
+      return { ok: true };
+    }
+  }
+  return { ok: false, response: jsonRes({ ok: false, error: "Admin auth module misconfigured" }, 401) };
+}
+
 export async function onRequestPost({ request, env }) {
-  const denied = await requireAdmin(request, env);
-  if (denied) return denied;
   if (!env.DB) return jsonRes({ ok: false, error: "DB missing" }, 500);
-  await ensureAuthSchema(env.DB);
+  const gate = await checkAdminGate(request, env);
+  if (!gate.ok) return gate.response;
+  await ensureOpsSchema(env.DB);
 
   let b;
   try { b = await request.json(); } catch { return jsonRes({ ok: false, error: "Invalid JSON" }, 400); }
+  const orderId = String(b.order_id || b.id || "").trim();
+  const stage = String(b.stage || "").toLowerCase().trim();
+  if (!orderId || !stage) return jsonRes({ ok: false, error: "Missing order_id or stage" }, 400);
 
-  const orderId = cleanStr(b.order_id, 48);
-  const stage = cleanStr(b.stage, 24).toLowerCase();
-  if (!orderId || !["confirmed", "packed", "dispatched", "delivered"].includes(stage)) {
-    return jsonRes({ ok: true, sent: false, reason: "unsupported_stage" });
-  }
+  const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ? LIMIT 1").bind(orderId).first();
+  if (!order) return jsonRes({ ok: false, error: "Order not found" }, 404);
 
-  const ord = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(orderId).first();
-  if (!ord) return jsonRes({ ok: false, error: "Order not found" }, 404);
+  const itRes = await env.DB.prepare("SELECT * FROM order_items WHERE order_id = ?").bind(orderId).all().catch(() => ({ results: [] }));
+  const res = await dispatchOrderStageNotifications({
+    env, db: env.DB, order, items: itRes.results || [], stage,
+    courierName: b.courier_name || order.courier_name || "",
+    awbNumber: b.awb_number || order.awb_number || "",
+    siteUrl: env.SITE_URL || new URL(request.url).origin,
+  });
 
-  // Resolve customer email from order OR linked customer_accounts by phone!
-  let toEmail = cleanEmail(ord.customer_email);
-  if (!toEmail) {
-    const ph = cleanPhone(ord.customer_phone);
-    if (ph) {
-      const acc = await env.DB.prepare("SELECT email FROM customer_accounts WHERE phone = ?").bind(ph).first();
-      if (acc && acc.email) toEmail = cleanEmail(acc.email);
-    }
-  }
-  if (!toEmail) {
-    return jsonRes({ ok: true, sent: false, reason: "no_customer_email" });
-  }
-
-  let items = [];
-  try {
-    const itRes = await env.DB.prepare("SELECT * FROM order_items WHERE order_id = ?").bind(orderId).all();
-    items = itRes.results || [];
-  } catch {}
-
-  const siteOrigin = new URL(request.url).origin;
-  const tpl = buildOrderLifecycleEmail(
-    stage,
-    {
-      id: ord.id,
-      customer_name: ord.customer_name || "Patron",
-      total_amount: ord.total_amount,
-      payment_mode: ord.payment_mode || "UPI",
-      courier_name: cleanStr(b.courier_name, 80) || ord.courier_name || "",
-      awb_number: cleanStr(b.awb_number, 80) || ord.awb_number || "",
-      address_line: ord.address_line || "",
-      city: ord.city || "",
-      pincode: ord.pincode || "",
-      items,
-    },
-    siteOrigin
-  );
-
-  try {
-    const resMail = await sendTransactionalEmail(env, {
-      to: toEmail,
-      subject: tpl.subject,
-      html: tpl.html,
-      text: tpl.text,
-    });
-    return jsonRes({ ok: true, sent: Boolean(resMail && resMail.sent), to: toEmail, stage });
-  } catch (err) {
-    return jsonRes({ ok: false, error: err.message || "Email send failed" }, 500);
-  }
+  return jsonRes({
+    ok: true, sent: res.email_sent, email_sent: res.email_sent,
+    email_provider: res.email_provider, wa_sent: res.wa_sent, wa_window_active: res.wa_window_active,
+  });
 }

@@ -1,4 +1,4 @@
-import { buildAuthOtpEmail } from "./email-templates.js";
+import { buildAuthOtpEmail, buildOrderStageEmail, buildWhatsAppOrderStageMessage } from "./email-templates.js";
 
 /**
  * Dharatatva v46 — Shared Customer Auth, OTP, Reverse-WhatsApp & Address Helpers
@@ -646,4 +646,173 @@ export async function getCustomerLoyalty(db, acc) {
     can_redeem_100: balance >= 100,
     active_vouchers: activeVouchers,
   };
+}
+
+
+/* ==================== V80 OPS SCHEMA + 24H FREE WHATSAPP & EMAIL DISPATCHER ==================== */
+let opsSchemaReady = false;
+
+export async function ensureOpsSchema(db) {
+  if (opsSchemaReady || !db) return;
+  await ensureAuthSchema(db);
+
+  const alterCols = [
+    "ALTER TABLE orders ADD COLUMN confirmed_at TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN packed_at TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN dispatched_at TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN ofd_at TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN delivered_at TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN expected_delivery_at TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN ndr_flag INTEGER DEFAULT 0",
+    "ALTER TABLE orders ADD COLUMN ndr_note TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN manifest_id TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN batch_printed_at TEXT DEFAULT ''",
+    "ALTER TABLE orders ADD COLUMN is_replacement INTEGER DEFAULT 0",
+    "ALTER TABLE orders ADD COLUMN parent_order_id TEXT DEFAULT ''",
+  ];
+  for (const sql of alterCols) {
+    try { await db.prepare(sql).run(); } catch {}
+  }
+
+  const tables = [
+    `CREATE TABLE IF NOT EXISTS courier_manifests (
+      id TEXT PRIMARY KEY,
+      courier_name TEXT NOT NULL,
+      pickup_person TEXT DEFAULT '',
+      order_ids_json TEXT DEFAULT '[]',
+      awb_list_json TEXT DEFAULT '[]',
+      parcel_count INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    )`,
+    `CREATE TABLE IF NOT EXISTS order_claims (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL,
+      account_id TEXT DEFAULT '',
+      customer_name TEXT DEFAULT '',
+      customer_phone TEXT DEFAULT '',
+      customer_email TEXT DEFAULT '',
+      reason TEXT NOT NULL,
+      note TEXT DEFAULT '',
+      photos_json TEXT DEFAULT '[]',
+      courier_name TEXT DEFAULT '',
+      batch_nos TEXT DEFAULT '',
+      status TEXT DEFAULT 'open',
+      resolution TEXT DEFAULT '',
+      refund_ref TEXT DEFAULT '',
+      replacement_order_id TEXT DEFAULT '',
+      admin_note TEXT DEFAULT '',
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_claims_order ON order_claims(order_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_claims_status ON order_claims(status)`,
+    `CREATE TABLE IF NOT EXISTS abandoned_checkouts (
+      phone TEXT PRIMARY KEY,
+      name TEXT DEFAULT '',
+      email TEXT DEFAULT '',
+      city TEXT DEFAULT '',
+      pincode TEXT DEFAULT '',
+      items_json TEXT DEFAULT '[]',
+      total_amount REAL DEFAULT 0,
+      status TEXT DEFAULT 'open',
+      updated_at TEXT DEFAULT (datetime('now')),
+      created_at TEXT DEFAULT (datetime('now'))
+    )`,
+  ];
+  for (const sql of tables) {
+    try { await db.prepare(sql).run(); } catch {}
+  }
+  opsSchemaReady = true;
+}
+
+export function isWhatsAppWindowActive(waWindowUntil) {
+  if (!waWindowUntil) return false;
+  const raw = String(waWindowUntil).trim();
+  const iso = raw.includes("T") ? raw : raw.replace(" ", "T") + "Z";
+  const ts = Date.parse(iso);
+  return Number.isFinite(ts) && ts > Date.now();
+}
+
+export async function findActiveWhatsAppWindow(db, phoneRaw) {
+  const ph = cleanPhone(phoneRaw);
+  if (!db || !ph) return { active: false, phone: ph, until: "" };
+  try {
+    const acc = await db.prepare(
+      "SELECT phone, wa_window_until FROM customer_accounts WHERE phone = ? LIMIT 1"
+    ).bind(ph).first();
+    const until = (acc && acc.wa_window_until) || "";
+    return { active: isWhatsAppWindowActive(until), phone: ph, until };
+  } catch {
+    return { active: false, phone: ph, until: "" };
+  }
+}
+
+export async function dispatchOrderStageNotifications({ env, db, order, items = [], stage, courierName = "", awbNumber = "", siteUrl = "" }) {
+  const result = { email_sent: false, email_provider: "none", wa_sent: false, wa_window_active: false };
+  if (!order || !stage) return result;
+  const st = String(stage).toLowerCase();
+  if (!["confirmed", "packed", "dispatched", "out_for_delivery", "delivered"].includes(st)) return result;
+
+  const baseUrl = siteUrl || (env && env.SITE_URL) || "https://drtvv.pages.dev";
+  let waCarePhone = (env && env.WHATSAPP_BUSINESS_PHONE) || "";
+  try {
+    if (db) {
+      const row = await db.prepare("SELECT value FROM settings WHERE key = 'whatsapp_phone' LIMIT 1").first();
+      if (row && row.value) waCarePhone = String(row.value);
+    }
+  } catch {}
+
+  const toEmail = cleanEmail(order.customer_email || "");
+  if (toEmail) {
+    try {
+      const emailTpl = buildOrderStageEmail({
+        stage: st, order, items, courierName, awbNumber, siteUrl: baseUrl, whatsappPhone: waCarePhone,
+      });
+      if (emailTpl) {
+        const em = await sendTransactionalEmail(env, {
+          to: toEmail, subject: emailTpl.subject, html: emailTpl.html, text: emailTpl.text,
+        });
+        result.email_sent = Boolean(em && em.sent);
+        result.email_provider = (em && em.provider) || "none";
+      }
+    } catch {}
+  }
+
+  try {
+    const win = await findActiveWhatsAppWindow(db, order.customer_phone);
+    result.wa_window_active = win.active;
+    if (win.active && win.phone) {
+      const waText = buildWhatsAppOrderStageMessage({ stage: st, order, items, courierName, awbNumber });
+      if (waText) {
+        result.wa_sent = Boolean(await sendWhatsAppReply(env, "91" + win.phone, waText));
+      }
+    }
+  } catch {}
+
+  return result;
+}
+
+
+export async function verifyMetaSignature(rawBody, signatureHeader, appSecret) {
+  if (!appSecret) return true; // Only enforced once WHATSAPP_APP_SECRET is configured in Cloudflare env
+  if (!signatureHeader || !String(signatureHeader).startsWith("sha256=")) return false;
+  try {
+    const provided = String(signatureHeader).slice(7).trim().toLowerCase();
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(String(appSecret)),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(String(rawBody || "")));
+    const expected = Array.from(new Uint8Array(sigBuf), (b) => b.toString(16).padStart(2, "0")).join("");
+    if (provided.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < expected.length; i++) diff |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
+    return diff === 0;
+  } catch {
+    return false;
+  }
 }

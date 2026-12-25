@@ -51,6 +51,15 @@
     ordStageFilter: "all",
     salesSubView: "invoices",
     custCityFilter: "all",
+    custRadarFilter: "all",
+    selectedOrderIds: {},
+    handoverCourier: "DTDC",
+    claims: [],
+    manifests: [],
+    abandoned: [],
+    scanStream: null,
+    scanRaf: null,
+    scanTargetInput: null,
     settingsTab: "checkout",
     prodCatFilter: "all",
     salesRange: "7d",
@@ -78,6 +87,8 @@
       shipping_fee: "50",
       loyalty_spend_unit: "100",
       loyalty_pts_per_unit: "1",
+      default_transit_days: "4",
+      claim_window_hours: "48",
       gstin: "URP",
       sender_address: "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016",
       ambient_audio_url: "",
@@ -177,7 +188,7 @@
     state.undoTimer = setTimeout(() => {
       bar.classList.remove("is-show");
       state.undoFn = null;
-    }, 5200);
+    }, 10000);
   }
 
   function triggerLocalDownload(blob, filename) {
@@ -682,12 +693,15 @@
     const rbtn = $("refreshBtn");
     rbtn.classList.add("is-spinning");
     try {
-      const [dashRes, prodRes, ordRes, custRes, setRes] = await Promise.all([
+      const [dashRes, prodRes, ordRes, custRes, setRes, clmRes, mnfRes, abnRes] = await Promise.all([
         api("/api/admin/dashboard").catch(() => ({ kpi: {}, lowStock: [], refillDue: [] })),
         api("/api/admin/products").catch(() => ({ products: [] })),
         api("/api/admin/orders?status=all").catch(() => ({ orders: [] })),
         api("/api/admin/customers").catch(() => ({ customers: [] })),
-        api("/api/admin/coupons").catch(() => ({ coupons: [], settings: {} }))
+        api("/api/admin/coupons").catch(() => ({ coupons: [], settings: {} })),
+        api("/api/admin/claims").catch(() => ({ claims: [] })),
+        api("/api/admin/manifests").catch(() => ({ manifests: [] })),
+        api("/api/admin/abandoned").catch(() => ({ abandoned: [] }))
       ]);
 
       state.kpi = dashRes.kpi || {};
@@ -697,6 +711,9 @@
       state.orders = ordRes.orders || [];
       state.customers = custRes.customers || [];
       state.coupons = setRes.coupons || [];
+      state.claims = clmRes.claims || [];
+      state.manifests = mnfRes.manifests || [];
+      state.abandoned = abnRes.abandoned || [];
       state.settings = Object.assign({}, state.settings, setRes.settings || {});
 
       try {
@@ -714,14 +731,46 @@
     }
   }
 
+  function getProductExpiryInfo(p) {
+    const raw = String((p && p.exp_date) || "").trim();
+    if (!raw) return { expiringSoon: false, expired: false, daysLeft: 9999 };
+    const m = raw.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+    if (!m) return { expiringSoon: false, expired: false, daysLeft: 9999 };
+    const y = Number(m[1]), mo = Number(m[2]), d = m[3] ? Number(m[3]) : 28;
+    const expTs = Date.UTC(y, mo - 1, d);
+    const daysLeft = Math.floor((expTs - Date.now()) / 86400000);
+    return { expiringSoon: daysLeft <= 60, expired: daysLeft < 0, daysLeft };
+  }
+
   function updatePendingCounts() {
-    const activeCnt = state.orders.filter((o) =>
-      o.order_status === "pending" || o.order_status === "confirmed" || o.order_status === "packed"
-    ).length;
+    const newCnt = state.orders.filter((o) => o.order_status === "pending").length;
+    const packCnt = state.orders.filter((o) => o.order_status === "confirmed").length;
+    const shipCnt = state.orders.filter((o) => o.order_status === "packed").length;
+    const delayCnt = state.orders.filter((o) => isOrderDelayed(o) || o.ndr_flag).length;
+    const claimCnt = (state.claims || []).filter((c) => c.status === "open").length;
+    const stockExpCnt = (state.products || []).filter((p) => Number(p.stock_qty) <= 10 || getProductExpiryInfo(p).expiringSoon).length;
+
+    const activeCnt = newCnt + packCnt + shipCnt + claimCnt;
     $("navPendingBadge").hidden = activeCnt <= 0;
     $("navPendingBadge").textContent = String(activeCnt);
     $("hdrPendingNum").textContent = String(activeCnt);
     $("kpiPendingNum").textContent = String(activeCnt);
+
+    // Sync V81 Morning Action Center Strip
+    if ($("actNewCnt")) $("actNewCnt").textContent = String(newCnt);
+    if ($("actPackCnt")) $("actPackCnt").textContent = String(packCnt);
+    if ($("actDelayCnt")) {
+      $("actDelayCnt").textContent = String(delayCnt);
+      $("actDelayCnt").parentElement.classList.toggle("is-alert", delayCnt > 0);
+    }
+    if ($("actClaimCnt")) {
+      $("actClaimCnt").textContent = String(claimCnt);
+      $("actClaimCnt").parentElement.classList.toggle("is-alert", claimCnt > 0);
+    }
+    if ($("actStockCnt")) {
+      $("actStockCnt").textContent = String(stockExpCnt);
+      $("actStockCnt").parentElement.classList.toggle("is-warn", stockExpCnt > 0);
+    }
   }
 
   /* ==================== VIEW A: SHOP -> DATA + CLICKABLE ORDER PIPELINE GRID ==================== */
@@ -736,7 +785,8 @@
 
     const cnts = { pending: 0, confirmed: 0, packed: 0, dispatched: 0, delivered: 0, cancelled: 0 };
     state.orders.forEach((o) => {
-      if (cnts[o.order_status] !== undefined) cnts[o.order_status] += 1;
+      if (o.order_status === "out_for_delivery") cnts.dispatched += 1;
+      else if (cnts[o.order_status] !== undefined) cnts[o.order_status] += 1;
     });
 
     const upiTotal = validOrders.filter((o) => o.payment_mode === "UPI").reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
@@ -826,7 +876,7 @@
     });
 
     const list = state.products.filter((p) => {
-      if (state.prodCatFilter === "low") return Number(p.stock_qty) <= 10;
+      if (state.prodCatFilter === "low") return Number(p.stock_qty) <= 10 || getProductExpiryInfo(p).expiringSoon;
       if (state.prodCatFilter !== "all" && p.category_id !== state.prodCatFilter) return false;
       return true;
     });
@@ -839,11 +889,16 @@
 
     wrap.innerHTML = list.map((p) => {
       const low = Number(p.stock_qty) <= 10;
+      const exp = getProductExpiryInfo(p);
+      const expPill = exp.expired
+        ? '<span class="v81-exp-pill is-expired">EXPIRED</span>'
+        : (exp.expiringSoon ? `<span class="v81-exp-pill">Exp ${exp.daysLeft}d</span>` : "");
       return `
         <button type="button" class="prod-tile ${p.is_active ? "" : "is-hidden"}" data-tile-pid="${esc(p.id)}">
           <div class="prod-tile-media">
             <img src="${esc(resolveAssetSrc(p.image))}" alt="${esc(p.name)}" loading="lazy" />
             <span class="tile-low-dot ${low ? "is-low" : ""}">${esc(p.stock_qty)}</span>
+            ${expPill}
           </div>
           <div class="prod-tile-foot">
             <span class="prod-tile-name">${esc(p.name)}</span>
@@ -1005,6 +1060,7 @@
     const det = (prod && prod.details && typeof prod.details === "object") ? prod.details : {};
     $("pfSolWord").value = det.solutionWord || "";
     if ($("pfUsageDays")) $("pfUsageDays").value = (det.usageDays && Number(det.usageDays) >= 5) ? det.usageDays : 30;
+    if ($("pfRefillAlertDays")) $("pfRefillAlertDays").value = (det.refillAlertDays && Number(det.refillAlertDays) >= 1) ? det.refillAlertDays : 5;
     $("pfRitualSteps").value = Array.isArray(det.steps) ? det.steps.map((s) => (typeof s === "string" ? s : s.label)).join(", ") : "";
     $("pfBenefits").value = Array.isArray(det.benefits) ? det.benefits.map((b) => (typeof b === "string" ? b : b.text)).join("\n") : "";
     $("pfRitualTip").value = det.ritualTip || "";
@@ -1064,6 +1120,8 @@
     if ($("pfRitualTip").value.trim()) details.ritualTip = $("pfRitualTip").value.trim();
     const uDays = $("pfUsageDays") ? Number.parseInt($("pfUsageDays").value, 10) : 30;
     if (uDays && uDays >= 5 && uDays <= 365) details.usageDays = uDays;
+    const aDays = $("pfRefillAlertDays") ? Number.parseInt($("pfRefillAlertDays").value, 10) : 5;
+    if (aDays && aDays >= 1 && aDays <= 60) details.refillAlertDays = aDays;
 
     const payload = {
       id: $("pfId").value.trim() || undefined,
@@ -1112,13 +1170,145 @@
     window.open(`https://wa.me/91${p}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   }
 
+  function buildAdminTrackUrl(courierRaw, awbRaw) {
+    const c = String(courierRaw || "").toLowerCase().trim();
+    const awb = encodeURIComponent(String(awbRaw || "").trim());
+    if (!awb) return "";
+    if (c.includes("dtdc")) return `https://www.dtdc.in/tracking/tracking_results.asp?strCnno=${awb}`;
+    if (c.includes("delhivery")) return `https://www.delhivery.com/track-v2/package/${awb}`;
+    if (c.includes("bluedart") || c.includes("blue dart")) return `https://www.bluedart.com/tracking?trackFor=0&trackNo=${awb}`;
+    if (c.includes("xpressbees") || c.includes("xpress")) return `https://www.xpressbees.com/shipment/tracking?awbNo=${awb}`;
+    if (c.includes("shiprocket")) return `https://shiprocket.co/tracking/${awb}`;
+    if (c.includes("india post") || c.includes("speed post") || c.includes("indiapost")) return "https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx";
+    if (c.includes("ecom")) return `https://ecomexpress.in/tracking/?awb_field=${awb}`;
+    if (c.includes("shadowfax")) return `https://tracker.shadowfax.in/#/track/${awb}`;
+    if (c.includes("ekart")) return `https://ekartlogistics.com/shipmenttrack/${awb}`;
+    return `https://t.17track.net/en#nums=${awb}`;
+  }
+
+  function isOrderDelayed(o) {
+    if (!o) return false;
+    const st = String(o.order_status || "").toLowerCase();
+    if (st !== "dispatched" && st !== "out_for_delivery") return false;
+    const today = dateIso(0);
+    if (o.expected_delivery_at && String(o.expected_delivery_at).slice(0, 10) < today) return true;
+    const disp = o.dispatched_at || o.updated_at || o.created_at || "";
+    if (!disp) return false;
+    const ts = Date.parse(String(disp).replace(" ", "T") + (String(disp).includes("Z") ? "" : "Z"));
+    const maxDays = Math.max(2, Number(state.settings.default_transit_days) || 4);
+    return Number.isFinite(ts) && ((Date.now() - ts) / 86400000) > maxDays;
+  }
+
+  function buildLockedWaText(stage, o) {
+    const nm = String(o.customer_name || "Patron").trim().split(/\s+/)[0] || "Patron";
+    const items = (o.items || []).map((i) => `• ${i.product_name}${i.variant_label ? ` (${i.variant_label})` : ""} ×${i.qty || 1}`).join("\n");
+    const payLbl = o.payment_mode === "COD" ? "COD" : "UPI Paid";
+    const courier = o.courier_name || "Courier Partner";
+    const awb = o.awb_number || "";
+    const trk = awb ? buildAdminTrackUrl(courier, awb) : "https://drtvv.pages.dev/#account";
+    if (stage === "confirmed") {
+      return `🌿 *Order Confirmed · #${o.id}*\n\n🙏 *Namasté, ${nm} ji!*\n_Your pure, small-batch ritual is now reserved for you._\n\n🛍️ *Your Selection:*\n${items}\n\n💳 *Total:* *${fmtMoney(o.total_amount)}* · _${payLbl}_\n⏳ *Dispatch:* Freshly packed within *24–48 hrs*\n\n_Thank you for choosing nature._\n*Dharatatva* 🌿`;
+    }
+    if (stage === "packed") {
+      return `📦 *Freshly Packed · #${o.id}*\n\n🙏 *Namasté, ${nm} ji!*\nYour formulations passed our purity check and are *safely sealed* for travel ✨\n\n🚚 *Courier pickup is lined up* — _we'll share your live tracking link the moment it leaves our Indore apothecary._\n\n*Dharatatva* 🌿`;
+    }
+    if (stage === "dispatched") {
+      return `🚚 *On Its Way · #${o.id}*\n\n🙏 *Namasté, ${nm} ji!*\n_Your Dharatatva parcel has left our apothecary and is heading home to you._ 🌿\n\n📦 *Courier:* ${courier}\n🔖 *AWB:* \`${awb || "Updating"}\`\n🔗 *Track Live:* ${trk}\n\n_Need any help with delivery? Just reply right here_ 💚\n*Dharatatva* 🌿`;
+    }
+    if (stage === "out_for_delivery") {
+      return `🛵 *Out for Delivery Today · #${o.id}*\n\n🙏 *Namasté, ${nm} ji!*\n_Your Dharatatva parcel is arriving at your doorstep today._ 🌿\n\n📦 *Courier:* ${courier}\n${awb ? `🔖 *AWB:* \`${awb}\`\n` : ""}🔗 *Track Live:* ${trk}\n\n_Please keep your phone reachable for the delivery partner_ 💚\n*Dharatatva* 🌿`;
+    }
+    return `🪔 *Delivered · #${o.id}*\n\n🙏 *Namasté, ${nm} ji!*\n_Your parcel has arrived — may it bring calm & purity to your daily ritual._ 🌿\n\n✨ *Prana Points* from this order are now active in your Profile.\n💧 *Freshness Tip:* _Store away from direct moisture & sunlight._\n\n_Need usage tips or support? Just reply here anytime_ 💚\n*Dharatatva* 🌿 _Elements of Earth_`;
+  }
+
+  function printBatchPicklist(ordersList) {
+    const map = {};
+    ordersList.forEach((o) => {
+      (o.items || []).forEach((it) => {
+        const key = `${it.product_name} (${it.variant_label || "Std"})`;
+        map[key] = (map[key] || 0) + (Number(it.qty) || 1);
+      });
+    });
+    const rows = Object.entries(map).sort((a, b) => b[1] - a[1])
+      .map(([k, q], idx) => `<tr><td>${idx + 1}</td><td><strong>${esc(k)}</strong></td><td style="text-align:right;font-size:17px;font-weight:800;">×${q}</td></tr>`).join("");
+    const w = window.open("", "_blank", "width=520,height=700");
+    if (!w) return;
+    w.document.write(`<!doctype html><html><head><title>Picklist · ${ordersList.length} Orders</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111}h2{margin:0 0 4px}small{color:#555}table{width:100%;border-collapse:collapse;margin-top:14px}td,th{border-bottom:1px solid #ccc;padding:9px 6px;text-align:left;font-size:13px}</style></head><body><h2>DHARATATVA · Batch Picklist</h2><small>${ordersList.length} Orders · ${dateIso(0)} · IDs: ${ordersList.map((x) => x.id).join(", ")}</small><table><thead><tr><th>#</th><th>Product &amp; Size</th><th style="text-align:right;">Total Qty</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=function(){window.print();};</script></body></html>`);
+    w.document.close();
+  }
+
+  function printBatchLabels(ordersList) {
+    const w = window.open("", "_blank", "width=480,height=720");
+    if (!w) return;
+    const pages = ordersList.map((o) => {
+      const items = (o.items || []).map((i) => `${esc(i.product_name)} (${esc(i.variant_label || "")}) ×${esc(i.qty || 1)}`).join("<br>");
+      return `<div class="page"><div class="box"><div class="top"><span class="brand">DHARATATVA</span><span class="cod">${esc(o.payment_mode)} ${o.payment_mode === "COD" ? fmtMoney(o.total_amount) : "PREPAID"}</span></div><div class="sec"><strong>SHIP TO:</strong><br><strong style="font-size:16px;">${esc(o.customer_name)}</strong><br>${esc(o.address_line)}<br>${esc(o.city)}, ${esc(o.state || "")}<div class="pin">PIN: ${esc(o.pincode)}</div><strong>Ph: +91 ${esc(o.customer_phone)}</strong></div><div class="sec"><strong>ORDER: ${esc(o.id)}</strong>${o.is_replacement ? " · FREE REPLACEMENT" : ""}${o.awb_number ? `<br>Courier: ${esc(o.courier_name || "")} · AWB: ${esc(o.awb_number)}` : ""}</div><div class="sec"><strong>ITEMS:</strong><br>${items}</div><div style="padding-top:8px;font-size:11px;"><strong>FROM:</strong> ${esc(state.settings.sender_address)}</div></div></div>`;
+    }).join("");
+    w.document.write(`<!doctype html><html><head><title>Batch Labels (${ordersList.length})</title><style>@page{size:4in 6in;margin:5mm}body{font-family:Arial,sans-serif;color:#111;margin:0}.page{page-break-after:always;padding:6px}.page:last-child{page-break-after:auto}.box{border:2px solid #111;padding:11px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:7px}.brand{font-family:Georgia,serif;font-size:19px;font-weight:700;letter-spacing:2px}.cod{font-size:14px;font-weight:800;padding:3px 9px;border:2px solid #111}.sec{padding:8px 0;border-bottom:1px dashed #666;font-size:12.5px;line-height:1.42}.pin{font-size:21px;font-weight:800;letter-spacing:2px;margin-top:4px}</style></head><body>${pages}<script>window.onload=function(){window.print();};</script></body></html>`);
+    w.document.close();
+  }
+
+  function printBatchInvoices(ordersList) {
+    const w = window.open("", "_blank", "width=800,height=920");
+    if (!w) return;
+    const sheets = ordersList.map((o) => {
+      const rows = (o.items || []).map((i, idx) => `<tr><td>${idx + 1}</td><td>${esc(i.product_name)} (${esc(i.variant_label || "")})</td><td>${esc(i.qty || 1)}</td><td style="text-align:right;">${fmtMoney(i.line_total || ((Number(i.unit_price) || 0) * (Number(i.qty) || 1)))}</td></tr>`).join("");
+      return `<div class="sheet"><div class="hd"><div><strong style="font-family:Georgia,serif;font-size:20px;letter-spacing:2px;">DHARATATVA</strong><br><small>${esc(state.settings.sender_address)} · GSTIN: ${esc(state.settings.gstin || "URP")}</small></div><div style="text-align:right;"><strong>TAX INVOICE</strong><br>#${esc(o.id)} · ${esc(String(o.created_at || "").slice(0, 10))}</div></div><p style="font-size:13px;"><strong>Bill / Ship To:</strong> ${esc(o.customer_name)} (+91 ${esc(o.customer_phone)})<br>${esc(o.address_line)}, ${esc(o.city)} - ${esc(o.pincode)}</p><table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="tot">Subtotal: ${fmtMoney(o.subtotal ?? o.total_amount)} ${Number(o.discount) > 0 ? ` · Discount: -${fmtMoney(o.discount)}` : ""} · Shipping: ${Number(o.shipping_fee) > 0 ? fmtMoney(o.shipping_fee) : "FREE"}<br><strong style="font-size:16px;">Grand Total (${esc(o.payment_mode)}): ${fmtMoney(o.total_amount)}</strong></div></div>`;
+    }).join("");
+    w.document.write(`<!doctype html><html><head><title>Batch Invoices (${ordersList.length})</title><style>body{font-family:Arial,sans-serif;color:#111;margin:0}.sheet{page-break-after:always;padding:24px;border-bottom:1px dashed #ccc}.sheet:last-child{page-break-after:auto;border:none}.hd{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:10px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid #ddd;padding:7px 6px;text-align:left;font-size:12.5px}.tot{text-align:right;margin-top:12px;font-size:13px;line-height:1.6}</style></head><body>${sheets}<script>window.onload=function(){window.print();};</script></body></html>`);
+    w.document.close();
+  }
+
+  function printManifestSheet(m) {
+    const rows = (m.awb_list || []).map((x, idx) => `<tr><td>${idx + 1}</td><td><strong>${esc(x.order_id)}</strong></td><td>${esc(x.customer_name)}</td><td>${esc(x.city)}</td><td><code>${esc(x.awb || "—")}</code></td></tr>`).join("");
+    const w = window.open("", "_blank", "width=760,height=820");
+    if (!w) return;
+    w.document.write(`<!doctype html><html><head><title>Manifest ${esc(m.id)}</title><style>body{font-family:Arial,sans-serif;padding:22px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #333;padding:7px 8px;font-size:12.5px;text-align:left}.sig{margin-top:34px;display:flex;justify-content:space-between;font-size:13px}</style></head><body><h2>DHARATATVA · Courier Handover Manifest</h2><p><strong>Manifest:</strong> ${esc(m.id)} · <strong>Courier:</strong> ${esc(m.courier_name)} · <strong>Parcels:</strong> ${m.parcel_count} · <strong>Date:</strong> ${esc(String(m.created_at || "").slice(0, 16))}${m.pickup_person ? ` · <strong>Pickup:</strong> ${esc(m.pickup_person)}` : ""}</p><table><thead><tr><th>#</th><th>Order ID</th><th>Customer</th><th>City</th><th>AWB / Tracking</th></tr></thead><tbody>${rows}</tbody></table><div class="sig"><div>Dispatched By: ___________________</div><div>Courier Pickup Sign: ___________________</div></div><script>window.onload=function(){window.print();};</script></body></html>`);
+    w.document.close();
+  }
+
+  function openManifestsSheet() {
+    const body = $("manifestsListBody");
+    const sum = $("manifestsSummaryTxt");
+    if (!body) return;
+    const byCourier = {};
+    (state.manifests || []).forEach((m) => {
+      byCourier[m.courier_name] = (byCourier[m.courier_name] || 0) + (Number(m.parcel_count) || 0);
+    });
+    const summaryStr = Object.entries(byCourier).map(([k, v]) => `${k}: ${v} parcels`).join(" · ") || "No handovers logged yet";
+    if (sum) sum.textContent = summaryStr;
+
+    if (!state.manifests || !state.manifests.length) {
+      body.innerHTML = '<div class="empty-msg">Abhi tak koi courier handover manifest nahi bana hai. To Ship tab se batch handover karein.</div>';
+    } else {
+      body.innerHTML = state.manifests.map((m, idx) => `
+        <div class="v80-mnf-card">
+          <div class="card-head">
+            <div><strong>${esc(m.courier_name)} · ${m.parcel_count} ${m.parcel_count === 1 ? "Parcel" : "Parcels"}</strong><br><small style="color:var(--ink-muted);">${esc(m.id)} · ${esc(String(m.created_at || "").slice(0, 16))}${m.pickup_person ? ` · Pickup: ${esc(m.pickup_person)}` : ""}</small></div>
+            <button type="button" class="btn-soft btn-xs act-print-mnf" data-midx="${idx}">Print</button>
+          </div>
+          <div style="font-size:11.5px;color:#354438;">${(m.awb_list || []).map((x) => `#${esc(x.order_id)}${x.awb ? ` (<code>${esc(x.awb)}</code>)` : ""}`).join(" · ")}</div>
+        </div>
+      `).join("");
+      body.querySelectorAll(".act-print-mnf").forEach((b) => {
+        b.addEventListener("click", () => {
+          const m = state.manifests[Number(b.getAttribute("data-midx"))];
+          if (m) printManifestSheet(m);
+        });
+      });
+    }
+    $("manifestsBackdrop").hidden = false;
+  }
+
   function renderOrderStageBody(o) {
     const st = o.order_status;
+    const delayed = isOrderDelayed(o);
+    const trkUrl = o.awb_number ? buildAdminTrackUrl(o.courier_name, o.awb_number) : "";
 
-    // STAGE 1: NEW ORDER RECEIVED -> ONLY Confirm Order + Slide to Cancel!
+    // STAGE 1: NEW ORDER -> Strictly ONLY Confirm (+ Offer UPI if COD) + Slide Cancel
     if (st === "pending") {
       return `
-        <div class="ord-stage-banner"><span>Step 1 · Review &amp; Confirm Order</span></div>
+        <div class="ord-stage-banner"><span>Step 1 · Verify &amp; Confirm</span><span>${o.wa_window_active ? "🟢 24h Free WA Ready" : "✉️ Auto Email"}</span></div>
         <div class="ord-seq-primary-row">
           <button type="button" class="btn-dark btn-sm act-next" data-next="confirmed" style="flex:1;">✓ Confirm Order</button>
           ${o.payment_mode === "COD" ? '<button type="button" class="btn-soft btn-sm act-cod-upi">Offer UPI</button>' : ""}
@@ -1129,15 +1319,15 @@
         </div>`;
     }
 
-    // STAGE 2: CONFIRMED -> READY TO PACK (Mark Packed + 4x6 Label + Invoice + WA Confirm + Slide Cancel)
+    // STAGE 2: CONFIRMED (TO PACK) -> Strictly Mark Packed + Label/Invoice Print
     if (st === "confirmed") {
       return `
-        <div class="ord-stage-banner"><span>Step 2 · Pack Parcel &amp; Print Label</span></div>
+        <div class="ord-stage-banner"><span>Step 2 · Pack Parcel &amp; Print Slip</span><span>${o.confirmed_at ? "Conf: " + esc(String(o.confirmed_at).slice(5, 10)) : ""}</span></div>
         <div class="ord-seq-primary-row">
-          <button type="button" class="btn-dark btn-sm act-next" data-next="packed" style="flex:1;">📦 Mark Packed</button>
+          <button type="button" class="btn-dark btn-sm act-next" data-next="packed" style="flex:1;">📦 Freeze &amp; Mark Packed</button>
           <button type="button" class="btn-soft btn-xs act-label">4×6 Label</button>
           <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
-          <button type="button" class="btn-wa btn-xs act-wa-confirm">WA Confirm</button>
+          <button type="button" class="btn-wa btn-xs act-wa-confirm">WA</button>
         </div>
         <div class="glass-swipe is-delete" style="height:36px;">
           <span class="glass-swipe-label">Slide to Cancel &amp; Restock</span>
@@ -1145,57 +1335,370 @@
         </div>`;
     }
 
-    // STAGE 3: PACKED -> ONLY HERE Courier & AWB Inputs Appear! + Mark Shipped!
+    // STAGE 3: PACKED (TO SHIP) -> Courier & AWB Handover ONLY
     if (st === "packed") {
       return `
-        <div class="ord-stage-banner"><span>Step 3 · Enter Courier &amp; AWB to Ship</span></div>
+        <div class="ord-stage-banner"><span>Step 3 · Courier Handover &amp; AWB</span><span>${o.batch_printed_at ? "🔒 Frozen" : "Packed"}</span></div>
         <div class="pair-grid">
-          <div class="ln-field"><input type="text" class="ln-input ord-courier" list="courierDatalist" placeholder="Courier (Delhivery / DTDC)" value="${esc(o.courier_name || "")}" /><span class="ln-bar"></span></div>
-          <div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB / Tracking No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div>
+          <div class="ln-field"><input type="text" class="ln-input ord-courier" list="courierDatalist" placeholder="Courier (DTDC / Delhivery)" value="${esc(o.courier_name || state.handoverCourier || "")}" /><span class="ln-bar"></span></div>
+          <div class="v81-awb-row"><div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB / Tracking No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div><button type="button" class="v81-scan-btn act-scan-awb" title="Scan barcode with camera">📷</button></div>
         </div>
         <div class="ord-seq-primary-row">
-          <button type="button" class="btn-dark btn-sm act-ship-now" style="flex:1;">🚚 Save AWB &amp; Mark Shipped</button>
-          <button type="button" class="btn-soft btn-xs act-label">4×6 Label</button>
+          <button type="button" class="btn-dark btn-sm act-ship-now" style="flex:1;">🚚 Handover &amp; Ship</button>
+          <button type="button" class="btn-soft btn-xs act-label">Reprint</button>
           <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
-        </div>
-        <div class="glass-swipe is-delete" style="height:36px;">
-          <span class="glass-swipe-label">Slide to Cancel &amp; Restock</span>
-          <input type="range" class="glass-swipe-range act-cancel-slider" min="0" max="100" value="0" aria-label="Slide to cancel order" />
         </div>`;
     }
 
-    // STAGE 4: DISPATCHED / SHIPPED -> Shows Saved AWB + Mark Delivered + WA Track!
+    // STAGE 4: IN TRANSIT (DISPATCHED) -> Live Tracking, Overdue Flag, Mark OFD or Delivered, NDR Protection
     if (st === "dispatched") {
       return `
-        <div class="ord-stage-banner"><span>Step 4 · In Transit — Awaiting Delivery</span></div>
+        <div class="ord-stage-banner">
+          <span>Step 4 · In Transit ${o.expected_delivery_at ? "· ETA " + esc(o.expected_delivery_at) : ""}</span>
+          <span>${delayed ? '<b style="color:#A61E16;">⚠ OVERDUE</b>' : (o.manifest_id ? esc(o.manifest_id) : "Tracking")}</span>
+        </div>
         <div class="ord-awb-saved">
-          <span>🚚 <strong>${esc(o.courier_name || "Courier")}</strong> · AWB: <strong>${esc(o.awb_number || "Not added")}</strong></span>
-          <button type="button" class="btn-soft btn-xs act-toggle-awb">Edit</button>
+          <span>🚚 <strong>${esc(o.courier_name || "Courier")}</strong> · AWB: <strong>${esc(o.awb_number || "Pending")}</strong></span>
+          <div style="display:flex;gap:5px;">
+            ${trkUrl ? `<a href="${esc(trkUrl)}" target="_blank" rel="noopener" class="btn-soft btn-xs" style="text-decoration:none;">Live ↗</a>` : ""}
+            <button type="button" class="btn-soft btn-xs act-toggle-awb">Edit</button>
+          </div>
         </div>
         <div class="pair-grid awb-edit-drawer" hidden>
           <div class="ln-field"><input type="text" class="ln-input ord-courier" list="courierDatalist" placeholder="Courier" value="${esc(o.courier_name || "")}" /><span class="ln-bar"></span></div>
-          <div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div>
+          <div class="v81-awb-row"><div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div><button type="button" class="v81-scan-btn act-scan-awb" title="Scan barcode">📷</button></div>
           <button type="button" class="btn-soft btn-xs act-save-awb" style="grid-column:1/-1;">Save Updated AWB</button>
         </div>
         <div class="ord-seq-primary-row">
-          <button type="button" class="btn-dark btn-sm act-next" data-next="delivered" style="flex:1;">✅ Mark Delivered</button>
-          <button type="button" class="btn-wa btn-xs act-wa-dispatch">WA Track</button>
-          <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
+          <button type="button" class="btn-soft btn-sm act-next" data-next="out_for_delivery">🛵 Out for Delivery</button>
+          <button type="button" class="btn-dark btn-sm act-next" data-next="delivered" style="flex:1;">✅ Delivered</button>
+          <button type="button" class="btn-soft btn-xs act-toggle-ndr" style="${o.ndr_flag ? 'background:#FCE4E2;color:#981B14;' : ''}">${o.ndr_flag ? "⚠ NDR On" : "NDR"}</button>
+          <button type="button" class="btn-wa btn-xs act-wa-dispatch">WA</button>
         </div>`;
     }
 
-    // STAGE 5: DELIVERED -> Clean Completed View!
+    // STAGE 4B: OUT FOR DELIVERY TODAY -> Final Delivery Confirmation
+    if (st === "out_for_delivery") {
+      return `
+        <div class="ord-stage-banner"><span>Step 4B · Out for Delivery Today</span><span>${esc(o.courier_name || "Courier")}</span></div>
+        <div class="ord-awb-saved">
+          <span>🛵 AWB: <strong>${esc(o.awb_number || "—")}</strong></span>
+          ${trkUrl ? `<a href="${esc(trkUrl)}" target="_blank" rel="noopener" class="btn-soft btn-xs" style="text-decoration:none;">Live ↗</a>` : ""}
+        </div>
+        <div class="ord-seq-primary-row">
+          <button type="button" class="btn-dark btn-sm act-next" data-next="delivered" style="flex:1;">✅ Mark Delivered</button>
+          <button type="button" class="btn-soft btn-xs act-toggle-ndr" style="${o.ndr_flag ? 'background:#FCE4E2;color:#981B14;' : ''}">${o.ndr_flag ? "⚠ NDR On" : "NDR"}</button>
+          <button type="button" class="btn-wa btn-xs act-wa-ofd">WA OFD</button>
+        </div>`;
+    }
+
+    // STAGE 5: DELIVERED -> Completed + Refill Countdown
     if (st === "delivered") {
       return `
-        <div class="ord-stage-banner"><span>✓ Order Completed</span><span>${o.awb_number ? `AWB: ${esc(o.awb_number)}` : ""}</span></div>
+        <div class="ord-stage-banner"><span>✓ Delivered ${o.delivered_at ? "· " + esc(String(o.delivered_at).slice(0, 10)) : ""}</span><span>${o.awb_number ? `AWB: ${esc(o.awb_number)}` : ""}</span></div>
         <div class="ord-seq-primary-row">
-          <button type="button" class="btn-soft btn-xs act-invoice">View Invoice</button>
-          <button type="button" class="btn-wa btn-xs act-wa-feedback">WA Feedback / Refill</button>
+          <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
+          <button type="button" class="btn-wa btn-xs act-wa-feedback">WA Delivered / Refill</button>
         </div>`;
     }
 
-    // STAGE 6: CANCELLED
-    return `<div class="ord-stage-banner" style="color:var(--danger);"><span>✕ Cancelled · Stock Restored</span></div>`;
+    return `<div class="ord-stage-banner" style="color:#A1271C;"><span>✕ Order Cancelled</span></div>`;
+  }
+
+  function stopAwbScanner() {
+    if (state.scanRaf) { cancelAnimationFrame(state.scanRaf); state.scanRaf = null; }
+    if (state.scanStream) {
+      try { state.scanStream.getTracks().forEach((t) => t.stop()); } catch {}
+      state.scanStream = null;
+    }
+    state.scanTargetInput = null;
+    if ($("awbScanVideo")) $("awbScanVideo").srcObject = null;
+    if ($("awbScanBackdrop")) $("awbScanBackdrop").hidden = true;
+  }
+
+  async function openAwbScannerForInput(targetInput) {
+    if (!targetInput) return;
+    if (!("BarcodeDetector" in window)) {
+      showToast("Camera barcode scan Android Chrome par supported hai — AWB manually type karein.");
+      targetInput.focus();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast("Camera access available nahi hai.");
+      return;
+    }
+    state.scanTargetInput = targetInput;
+    if ($("awbScanStatus")) $("awbScanStatus").textContent = "Point camera steadily at AWB barcode...";
+    $("awbScanBackdrop").hidden = false;
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      state.scanStream = stream;
+      const vid = $("awbScanVideo");
+      vid.srcObject = stream;
+      await vid.play();
+
+      const detector = new window.BarcodeDetector({ formats: ["code_128", "code_39", "ean_13", "qr_code", "codabar", "itf"] });
+      const tick = async () => {
+        if (!state.scanStream) return;
+        try {
+          if (vid.readyState >= 2) {
+            const codes = await detector.detect(vid);
+            if (codes && codes.length && codes[0].rawValue) {
+              const val = String(codes[0].rawValue).trim();
+              if (val.length >= 5) {
+                haptic(25);
+                if (state.scanTargetInput) {
+                  state.scanTargetInput.value = val;
+                  state.scanTargetInput.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+                stopAwbScanner();
+                showToast(`Scanned AWB: ${val}`);
+                return;
+              }
+            }
+          }
+        } catch {}
+        state.scanRaf = requestAnimationFrame(tick);
+      };
+      state.scanRaf = requestAnimationFrame(tick);
+    } catch (err) {
+      stopAwbScanner();
+      showToast("Camera permission denied or unavailable.");
+    }
+  }
+
+  function renderAbandonedQueue() {
+    const wrap = $("ordAbandonedList");
+    if (!wrap) return;
+    const list = state.abandoned || [];
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-msg">Abhi koi incomplete / abandoned checkout nahi hai.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map((ab) => {
+      const itemTxt = (ab.items || []).map((i) => `• ${esc(i.name)}${i.size ? ` (${esc(i.size)})` : ""} ×${esc(i.qty || 1)}`).join("<br>");
+      return `
+        <div class="v80-claim-card" data-abph="${esc(ab.phone)}">
+          <div class="card-head">
+            <div>
+              <strong>${esc(ab.name || "Guest")} · +91 ${esc(ab.phone)}</strong><br>
+              <small style="color:var(--ink-muted);">${esc([ab.city, ab.pincode].filter(Boolean).join(" - ") || "India")} · ${esc(String(ab.updated_at || "").slice(0, 16))}</small>
+            </div>
+            <strong style="color:#164C2E;">${fmtMoney(ab.total_amount)}</strong>
+          </div>
+          <div style="font-size:12px;color:#273429;line-height:1.45;">${itemTxt}</div>
+          <div class="ord-seq-primary-row">
+            <button type="button" class="btn-dark btn-xs act-ab-wa" style="flex:1;">💚 Recover on WhatsApp</button>
+            <a href="tel:+91${esc(ab.phone)}" class="btn-soft btn-xs" style="text-decoration:none;">Call</a>
+            <button type="button" class="btn-ghost btn-xs act-ab-dismiss">Dismiss</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    wrap.querySelectorAll(".v80-claim-card").forEach((card) => {
+      const ph = card.getAttribute("data-abph");
+      const ab = list.find((x) => x.phone === ph);
+      if (!ab) return;
+      const waBtn = card.querySelector(".act-ab-wa");
+      if (waBtn) waBtn.addEventListener("click", () => {
+        const fn = String(ab.name || "Patron").split(/\s+/)[0] || "Patron";
+        const firstProd = (ab.items && ab.items[0] && ab.items[0].name) || "your Dharatatva ritual";
+        openWaMessage(ab.phone, `🙏 *Namasté, ${fn} ji!*\n\nWe noticed you left *${firstProd}* in your Dharatatva bag 🌿\n_Did you face any issue at checkout, or need help choosing? Just reply here — happy to assist!_ 💚\n\n👉 ${window.location.origin}`);
+      });
+      const disBtn = card.querySelector(".act-ab-dismiss");
+      if (disBtn) disBtn.addEventListener("click", async () => {
+        haptic(8);
+        try {
+          await api(`/api/admin/abandoned?phone=${encodeURIComponent(ph)}`, { method: "DELETE" });
+          state.abandoned = (state.abandoned || []).filter((x) => x.phone !== ph);
+          renderOrders();
+          showToast("Dismissed");
+        } catch (err) { showToast(err.message); }
+      });
+    });
+  }
+
+  function renderClaimsQueue() {
+    const wrap = $("ordClaimsList");
+    if (!wrap) return;
+    const list = state.claims || [];
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-msg">Koi damage / leakage claim nahi hai. Delivered orders ke claims yahan dikhenge.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map((c) => {
+      const photosHtml = (c.photos || []).map((src) => `<img src="${esc(src)}" alt="Claim photo" onclick="window.open(this.src,'_blank')" />`).join("");
+      const isOpen = c.status === "open";
+      const badge = isOpen
+        ? '<span class="v80-badge is-overdue">OPEN CLAIM</span>'
+        : `<span class="v80-badge is-wa">${esc(String(c.resolution || c.status).toUpperCase())}${c.replacement_order_id ? " · #" + esc(c.replacement_order_id) : ""}</span>`;
+      return `
+        <div class="v80-claim-card" data-cid="${esc(c.id)}">
+          <div class="card-head">
+            <div>
+              <strong>#${esc(c.order_id)} · ${esc(c.reason)}</strong><br>
+              <small style="color:var(--ink-muted);">${esc(c.customer_name)} (+91 ${esc(c.customer_phone)}) · ${esc(String(c.created_at || "").slice(0, 16))}</small>
+            </div>
+            ${badge}
+          </div>
+          <div class="v80-claim-meta">
+            <span>🚚 Courier: <strong>${esc(c.courier_name || "N/A")}</strong></span>
+            <span>🧪 Batch: <strong>${esc(c.batch_nos || "N/A")}</strong></span>
+          </div>
+          ${c.note ? `<div style="font-size:12px;color:#273429;background:rgba(45,64,48,0.06);padding:7px 9px;border-radius:10px;">"${esc(c.note)}"</div>` : ""}
+          ${photosHtml ? `<div class="v80-claim-photos">${photosHtml}</div>` : ""}
+          ${isOpen ? `
+            <div class="ln-field"><input type="text" class="ln-input claim-ref-input" placeholder="UPI Refund Ref or Admin Note (optional)" /><span class="ln-bar"></span></div>
+            <div class="ord-seq-primary-row">
+              <button type="button" class="btn-dark btn-xs act-claim-res" data-res="replacement" style="flex:1;">📦 Free Replacement (₹0)</button>
+              <button type="button" class="btn-soft btn-xs act-claim-res" data-res="refund">💸 Mark Refunded</button>
+              <button type="button" class="btn-ghost btn-xs act-claim-res" data-res="closed">Close</button>
+            </div>
+          ` : (c.refund_ref || c.admin_note ? `<small style="color:var(--ink-muted);">Note: ${esc([c.refund_ref ? "Ref: " + c.refund_ref : "", c.admin_note].filter(Boolean).join(" · "))}</small>` : "")}
+        </div>`;
+    }).join("");
+
+    wrap.querySelectorAll(".v80-claim-card").forEach((card) => {
+      const cid = card.getAttribute("data-cid");
+      card.querySelectorAll(".act-claim-res").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const resType = btn.getAttribute("data-res");
+          const inp = card.querySelector(".claim-ref-input");
+          const txt = inp ? inp.value.trim() : "";
+          btn.disabled = true;
+          haptic(12);
+          try {
+            const out = await api("/api/admin/claims", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: cid,
+                resolution: resType,
+                refund_ref: resType === "refund" ? txt : "",
+                admin_note: resType !== "refund" ? txt : ""
+              })
+            });
+            showToast(resType === "replacement" && out.replacement_order_id ? `Replacement #${out.replacement_order_id} created in To Pack!` : `Claim marked ${resType}!`);
+            await refreshAllLiveData(false);
+          } catch (err) {
+            showToast(err.message || "Failed to update claim");
+            btn.disabled = false;
+          }
+        });
+      });
+    });
+  }
+
+  function renderOrderBatchBar(visibleList, sf) {
+    const bar = $("ordBatchBar");
+    if (!bar) return;
+    if ((sf !== "confirmed" && sf !== "packed") || !visibleList.length) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+
+    const selIds = visibleList.filter((o) => state.selectedOrderIds[o.id]).map((o) => o.id);
+    const allChecked = visibleList.length > 0 && selIds.length === visibleList.length;
+
+    if (sf === "confirmed") {
+      bar.hidden = false;
+      bar.innerHTML = `
+        <div class="v80-batch-row">
+          <label class="v80-chk-lbl"><input type="checkbox" id="batchSelectAllChk" ${allChecked ? "checked" : ""} /> <span>Select All (${selIds.length}/${visibleList.length})</span></label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="batchPicklistBtn" class="btn-soft btn-xs">📋 Picklist</button>
+            <button type="button" id="batchInvBtn" class="btn-soft btn-xs">Invoices</button>
+            <button type="button" id="batchFreezePrintBtn" class="btn-dark btn-xs">🖨 Freeze &amp; Print Labels</button>
+          </div>
+        </div>`;
+
+      $("batchSelectAllChk").addEventListener("change", (e) => {
+        visibleList.forEach((o) => { state.selectedOrderIds[o.id] = e.target.checked; });
+        renderOrders();
+      });
+      const getPicked = () => {
+        const chosen = visibleList.filter((o) => state.selectedOrderIds[o.id]);
+        return chosen.length ? chosen : visibleList;
+      };
+      $("batchPicklistBtn").addEventListener("click", () => printBatchPicklist(getPicked()));
+      $("batchInvBtn").addEventListener("click", () => printBatchInvoices(getPicked()));
+      $("batchFreezePrintBtn").addEventListener("click", async () => {
+        const chosen = getPicked();
+        if (!chosen.length) return;
+        printBatchLabels(chosen);
+        haptic(14);
+        if (state.demoMode) {
+          chosen.forEach((o) => { o.order_status = "packed"; delete state.selectedOrderIds[o.id]; });
+          updatePendingCounts(); renderOrders();
+          showToast(`${chosen.length} orders frozen & packed!`);
+          return;
+        }
+        try {
+          const r = await api("/api/admin/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "bulk_pack", order_ids: chosen.map((x) => x.id) })
+          });
+          chosen.forEach((o) => { o.order_status = "packed"; o.batch_printed_at = dateIso(0); delete state.selectedOrderIds[o.id]; });
+          updatePendingCounts(); renderOrders();
+          showToast(`${r.updated || chosen.length} Frozen & Packed · ${r.wa_sent || 0} WA · ${r.email_sent || 0} Email`);
+        } catch (err) { showToast(err.message); }
+      });
+      return;
+    }
+
+    if (sf === "packed") {
+      const couriers = ["DTDC", "Delhivery", "BlueDart", "Xpressbees", "India Post"];
+      bar.hidden = false;
+      bar.innerHTML = `
+        <div class="v80-batch-row">
+          <label class="v80-chk-lbl"><input type="checkbox" id="batchSelectAllChk" ${allChecked ? "checked" : ""} /> <span>Handover (${selIds.length}/${visibleList.length})</span></label>
+          <button type="button" id="batchHandoverBtn" class="btn-dark btn-xs">🚚 Handover to ${esc(state.handoverCourier)}</button>
+        </div>
+        <div class="v80-courier-chips" id="batchCourierChips">
+          ${couriers.map((c) => `<button type="button" class="v80-courier-chip ${state.handoverCourier === c ? "is-active" : ""}" data-hc="${esc(c)}">${esc(c)}</button>`).join("")}
+        </div>
+        <div class="pair-grid">
+          <div class="ln-field"><input type="text" id="batchPickupPerson" class="ln-input" placeholder="Pickup boy name (optional)" /><span class="ln-bar"></span></div>
+          <div class="ln-field"><input type="number" id="batchTransitDays" class="ln-input" min="1" max="20" value="${esc(state.settings.default_transit_days || 4)}" placeholder="Transit days" /><span class="ln-bar"></span></div>
+        </div>`;
+
+      $("batchSelectAllChk").addEventListener("change", (e) => {
+        visibleList.forEach((o) => { state.selectedOrderIds[o.id] = e.target.checked; });
+        renderOrders();
+      });
+      $("batchCourierChips").querySelectorAll("[data-hc]").forEach((cb) => {
+        cb.addEventListener("click", () => {
+          haptic(6);
+          state.handoverCourier = cb.getAttribute("data-hc");
+          renderOrders();
+        });
+      });
+      $("batchHandoverBtn").addEventListener("click", async () => {
+        const chosen = visibleList.filter((o) => state.selectedOrderIds[o.id]);
+        if (!chosen.length) { showToast("Tick at least 1 packed parcel to hand over!"); return; }
+        const entries = chosen.map((o) => {
+          const cardEl = $("ordersList").querySelector(`.order-card[data-oid="${o.id}"]`);
+          const awbEl = cardEl && cardEl.querySelector(".ord-awb");
+          return { id: o.id, awb_number: awbEl ? awbEl.value.trim() : (o.awb_number || "") };
+        });
+        const pickupPerson = ($("batchPickupPerson") && $("batchPickupPerson").value.trim()) || "";
+        const transitDays = Number(($("batchTransitDays") && $("batchTransitDays").value) || state.settings.default_transit_days || 4);
+        haptic(14);
+        try {
+          const r = await api("/api/admin/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "bulk_handover", courier_name: state.handoverCourier, pickup_person: pickupPerson, transit_days: transitDays, orders: entries })
+          });
+          chosen.forEach((o) => delete state.selectedOrderIds[o.id]);
+          showToast(`Manifest ${r.manifest_id}: ${r.shipped_count} shipped (${state.handoverCourier}) · ${r.wa_sent || 0} WA`);
+          await refreshAllLiveData(false);
+        } catch (err) { showToast(err.message); }
+      });
+    }
   }
 
   function renderOrders() {
@@ -1203,11 +1706,23 @@
     const sf = state.ordStageFilter;
     const q = ($("ordSearchInput").value || "").trim().toLowerCase();
 
-    // Update stage chip counts & active state
-    const stageCounts = { all: state.orders.length, pending: 0, confirmed: 0, packed: 0, dispatched: 0, delivered: 0, cancelled: 0 };
-    state.orders.forEach((o) => { if (stageCounts[o.order_status] !== undefined) stageCounts[o.order_status] += 1; });
+    const openClaimsCnt = (state.claims || []).filter((c) => c.status === "open").length;
+    const abnCnt = (state.abandoned || []).length;
+    const stageCounts = {
+      all: state.orders.length, pending: 0, confirmed: 0, packed: 0,
+      dispatched: 0, out_for_delivery: 0, delayed: 0, delivered: 0,
+      claims: openClaimsCnt, abandoned: abnCnt, cancelled: 0
+    };
+    state.orders.forEach((o) => {
+      if (stageCounts[o.order_status] !== undefined) stageCounts[o.order_status] += 1;
+      if (isOrderDelayed(o)) stageCounts.delayed += 1;
+    });
 
-    const labels = { all: "All", pending: "New", confirmed: "To Pack", packed: "To Ship", dispatched: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
+    const labels = {
+      all: "All", pending: "New", confirmed: "To Pack", packed: "To Ship",
+      dispatched: "In Transit", out_for_delivery: "OFD", delayed: "Delayed",
+      delivered: "Delivered", claims: "Claims", abandoned: "Incomplete", cancelled: "Cancelled"
+    };
     $("ordStageChips").querySelectorAll("[data-ostage]").forEach((b) => {
       const k = b.getAttribute("data-ostage");
       b.textContent = `${labels[k]} (${stageCounts[k] || 0})`;
@@ -1215,19 +1730,43 @@
       b.classList.toggle("is-active", isAct);
     });
 
+    // Claims Mode
+    if (sf === "claims") {
+      if ($("ordBatchBar")) $("ordBatchBar").hidden = true;
+      if ($("ordersList")) $("ordersList").hidden = true;
+      if ($("ordAbandonedList")) $("ordAbandonedList").hidden = true;
+      if ($("ordClaimsList")) { $("ordClaimsList").hidden = false; renderClaimsQueue(); }
+      return;
+    }
+    // Incomplete / Abandoned Checkouts Mode
+    if (sf === "abandoned") {
+      if ($("ordBatchBar")) $("ordBatchBar").hidden = true;
+      if ($("ordersList")) $("ordersList").hidden = true;
+      if ($("ordClaimsList")) $("ordClaimsList").hidden = true;
+      if ($("ordAbandonedList")) { $("ordAbandonedList").hidden = false; renderAbandonedQueue(); }
+      return;
+    }
+    if ($("ordClaimsList")) $("ordClaimsList").hidden = true;
+    if ($("ordAbandonedList")) $("ordAbandonedList").hidden = true;
+    if ($("ordersList")) $("ordersList").hidden = false;
+
     const list = state.orders.filter((o) => {
       if (sf === "active") {
         if (!(o.order_status === "pending" || o.order_status === "confirmed" || o.order_status === "packed")) return false;
+      } else if (sf === "delayed") {
+        if (!isOrderDelayed(o)) return false;
       } else if (sf !== "all") {
         if (o.order_status !== sf) return false;
       }
       if (q) {
         const itemsTxt = (o.items || []).map((i) => i.product_name).join(" ");
-        const hay = `${o.id} ${o.customer_name} ${o.customer_phone} ${o.city} ${o.pincode} ${o.address_line} ${o.awb_number || ""} ${itemsTxt}`.toLowerCase();
+        const hay = `${o.id} ${o.customer_name} ${o.customer_phone} ${o.city} ${o.pincode} ${o.address_line} ${o.courier_name || ""} ${o.awb_number || ""} ${itemsTxt}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
+
+    renderOrderBatchBar(list, sf);
 
     const wrap = $("ordersList");
     if (!list.length) {
@@ -1236,80 +1775,97 @@
     }
 
     const countMap = getCustomerOrderCountMap();
-    const flowSteps = ["pending", "confirmed", "packed", "dispatched", "delivered"];
-    const stepLabels = { pending: "New", confirmed: "Confirm", packed: "Packed", dispatched: "Shipped", delivered: "Done" };
+    const flowSteps = ["pending", "confirmed", "packed", "dispatched", "out_for_delivery", "delivered"];
+    const stepLabels = { pending: "New", confirmed: "Conf", packed: "Pack", dispatched: "Ship", out_for_delivery: "OFD", delivered: "Done" };
+    const showCheck = (sf === "confirmed" || sf === "packed");
 
     wrap.innerHTML = list.map((o) => {
       const ph = normPhone(o.customer_phone);
       const custCnt = countMap[ph] || 1;
       const itemsHtml = (o.items || []).map((it) =>
-        `• ${esc(it.product_name)} (${esc(it.variant_label)}) ×${esc(it.qty)} — <strong>${fmtMoney(it.line_total)}</strong>`
+        `• ${esc(it.product_name)} (${esc(it.variant_label || "")}) ×${esc(it.qty || 1)} — <strong>${fmtMoney(it.line_total)}</strong>`
       ).join("<br>");
       const curIdx = flowSteps.indexOf(o.order_status);
+      const stepperHtml = o.order_status === "cancelled" ? "" : `<div class="ord-stepper">${flowSteps.map((s, idx) =>
+        `<span class="${idx < curIdx ? "is-done" : idx === curIdx ? "is-now" : ""}">${stepLabels[s]}</span>`
+      ).join("")}</div>`;
+
+      const badges = [
+        o.wa_window_active ? '<span class="v80-badge is-wa">🟢 24h Free WA</span>' : "",
+        o.is_replacement ? '<span class="v80-badge is-rep">FREE REPL</span>' : "",
+        isOrderDelayed(o) ? '<span class="v80-badge is-overdue">OVERDUE</span>' : "",
+        o.ndr_flag ? '<span class="v80-badge is-ndr">⚠ NDR/RTO</span>' : ""
+      ].filter(Boolean).join(" ");
 
       return `
         <article class="order-card" data-oid="${esc(o.id)}">
-          <div class="order-top">
-            <div>
-              <span class="order-id">${esc(o.id)}</span>
-              <small style="display:block;font-size:10.5px;color:var(--ink-muted);">${esc(o.created_at || "")}</small>
+          <div class="ord-top">
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              ${showCheck ? `<input type="checkbox" class="ord-batch-chk" data-chk-oid="${esc(o.id)}" ${state.selectedOrderIds[o.id] ? "checked" : ""} style="margin-top:3px;" />` : ""}
+              <div>
+                <div class="ord-id">${esc(o.id)}</div>
+                <div class="ord-date">${esc(String(o.created_at || "").slice(0, 16))} · <span class="badge ${o.payment_mode === "COD" ? "b-warn" : "b-ok"}">${esc(o.payment_mode)}</span> ${badges}</div>
+              </div>
             </div>
-            <div class="order-badges">
-              <span class="st-pill st-${esc(o.payment_status)}">${esc(o.payment_mode)} · ${esc(o.payment_status)}</span>
-              <span class="st-pill st-${esc(o.order_status)}">${esc(o.order_status)}</span>
-              <strong style="font-size:15px;">${fmtMoney(o.total_amount)}</strong>
+            <div style="text-align:right;">
+              <div class="ord-amt">${fmtMoney(o.total_amount)}</div>
+              <span class="badge ${o.order_status === "delivered" ? "b-ok" : o.order_status === "cancelled" ? "b-danger" : "b-soft"}">${esc(o.order_status.replace(/_/g, " "))}</span>
             </div>
           </div>
 
-          ${o.order_status !== "cancelled" ? `
-            <div class="order-stepper" style="grid-template-columns:repeat(5,1fr);">
-              ${flowSteps.map((s, idx) => `<span class="order-step-pill ${idx <= curIdx ? "is-done" : ""}">${stepLabels[s]}</span>`).join("")}
-            </div>` : ""}
+          ${stepperHtml}
 
-          <!-- Tap Customer Name to open Full Customer Bunch Ledger! + Instant Call & WhatsApp Icons! -->
-          <div class="ord-cust-bar">
-            <button type="button" class="ord-cust-info" data-open-cust="${esc(ph)}">
-              <div class="ord-cust-name-row">
-                <strong>${esc(o.customer_name)}</strong>
-                <span class="ord-repeat-tag">${custCnt} ${custCnt === 1 ? "order" : "orders"} ▸</span>
-              </div>
-              <span class="ord-cust-addr">${esc(o.address_line)}, ${esc(titleCase(o.city))} - <strong>${esc(o.pincode)}</strong></span>
+          <div class="ord-cust-strip">
+            <button type="button" class="ord-cust-link" data-open-cust="${esc(ph)}">
+              <strong>${esc(o.customer_name)}</strong>
+              <span class="badge b-soft">${custCnt} ${custCnt === 1 ? "Order" : "Orders"}</span>
             </button>
             <div class="icon-contact-pair">
-              <a href="tel:+91${esc(ph)}" class="ico-circle-btn is-call" aria-label="Call ${esc(o.customer_name)}">${ICONS.call}</a>
-              <button type="button" class="ico-circle-btn is-wa act-wa-direct" aria-label="WhatsApp ${esc(o.customer_name)}">${ICONS.wa}</button>
+              <a href="tel:+91${esc(ph)}" class="ico-circle-btn is-call" aria-label="Call">${ICONS.call}</a>
+              <button type="button" class="ico-circle-btn is-wa act-wa-direct" aria-label="WhatsApp">${ICONS.wa}</button>
             </div>
           </div>
 
-          <div class="order-items-box">${itemsHtml || "No items"}</div>
+          <div class="ord-addr">${esc(o.address_line)}, ${esc(o.city)}${o.state ? ", " + esc(o.state) : ""} - <strong>${esc(o.pincode)}</strong></div>
+          <div class="ord-items">${itemsHtml}</div>
 
           ${renderOrderStageBody(o)}
         </article>`;
-    }).join("") + `<datalist id="courierDatalist"><option value="Delhivery"></option><option value="DTDC"></option><option value="India Post"></option><option value="BlueDart"></option><option value="Shiprocket"></option></datalist>`;
+    }).join("");
 
     wrap.querySelectorAll(".order-card").forEach((card) => {
       const oid = card.getAttribute("data-oid");
       const o = state.orders.find((x) => x.id === oid);
       if (!o) return;
-      const trackLink = `${window.location.origin}/#info-track`;
 
-      const openCust = card.querySelector("[data-open-cust]");
-      if (openCust) openCust.addEventListener("click", () => openCustomerDetailSheet(openCust.getAttribute("data-open-cust")));
-
-      const waDir = card.querySelector(".act-wa-direct");
-      if (waDir) waDir.addEventListener("click", () => {
-        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nRegarding your Dharatatva order *${o.id}* (${fmtMoney(o.total_amount)}).`);
+      const chk = card.querySelector("[data-chk-oid]");
+      if (chk) chk.addEventListener("change", () => {
+        state.selectedOrderIds[oid] = chk.checked;
+        renderOrderBatchBar(list, sf);
       });
 
-      const patchOrd = async (overrideStatus, customCourier, customAwb) => {
+      const cl = card.querySelector("[data-open-cust]");
+      if (cl) cl.addEventListener("click", () => openCustomerDetailSheet(cl.getAttribute("data-open-cust")));
+
+      const waDir = card.querySelector(".act-wa-direct");
+      if (waDir) waDir.addEventListener("click", () => openWaMessage(o.customer_phone, buildLockedWaText(o.order_status, o)));
+
+      const patchOrd = async (overrideStatus, customCourier, customAwb, extraFields = {}) => {
+        const prevSnapshot = {
+          order_status: o.order_status,
+          courier_name: o.courier_name || "",
+          awb_number: o.awb_number || "",
+          ndr_flag: o.ndr_flag || 0
+        };
         const cIn = card.querySelector(".ord-courier");
         const aIn = card.querySelector(".ord-awb");
-        const payload = {
+        const payload = Object.assign({
           id: oid,
           order_status: overrideStatus || o.order_status,
           courier_name: customCourier !== undefined ? customCourier : (cIn ? cIn.value.trim() : (o.courier_name || "")),
           awb_number: customAwb !== undefined ? customAwb : (aIn ? aIn.value.trim() : (o.awb_number || ""))
-        };
+        }, extraFields);
+
         haptic(12);
         if (state.demoMode) {
           Object.assign(o, payload);
@@ -1318,31 +1874,41 @@
           return;
         }
         try {
-          await api("/api/admin/orders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-          Object.assign(o, payload);
+          const resp = await api("/api/admin/orders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          if (resp && resp.order) Object.assign(o, resp.order);
+          else Object.assign(o, payload);
           updatePendingCounts(); renderOrders();
-          showToast(`${oid} -> ${payload.order_status.toUpperCase()}`);
-          if (overrideStatus && ["confirmed", "packed", "dispatched", "delivered"].includes(overrideStatus)) {
-            api("/api/admin/notify-order-email", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                order_id: oid,
-                stage: overrideStatus,
-                courier_name: payload.courier_name,
-                awb_number: payload.awb_number
-              })
-            }).then((em) => {
-              if (em && em.sent) showToast(`${oid} · Luxury email sent!`);
-            }).catch(() => {});
+
+          const nt = resp && resp.notify;
+          const noteParts = [`${oid} → ${payload.order_status.replace(/_/g, " ").toUpperCase()}`];
+          if (nt && nt.wa_sent) noteParts.push("🟢 Free WA sent");
+          if (nt && nt.email_sent) noteParts.push("✉️ Email sent");
+
+          if (overrideStatus && overrideStatus !== prevSnapshot.order_status) {
+            showUndoSnackbar(noteParts.join(" · "), async () => {
+              await api("/api/admin/orders", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: oid, order_status: prevSnapshot.order_status, courier_name: prevSnapshot.courier_name, awb_number: prevSnapshot.awb_number, undo: true, auto_notify: false })
+              });
+              Object.assign(o, prevSnapshot);
+              updatePendingCounts(); renderOrders();
+              showToast(`Reverted ${oid} to ${prevSnapshot.order_status}`);
+            });
+          } else {
+            showToast(noteParts.join(" · "));
           }
         } catch (err) { showToast(err.message); }
       };
 
-      card.querySelectorAll(".act-next").forEach((nb) => {
-        nb.addEventListener("click", () => patchOrd(nb.getAttribute("data-next")));
-      });
+      card.querySelectorAll(".act-next").forEach((nb) => nb.addEventListener("click", () => patchOrd(nb.getAttribute("data-next"))));
 
+      card.querySelectorAll(".act-scan-awb").forEach((sb) => {
+        sb.addEventListener("click", () => {
+          const inp = sb.parentElement && sb.parentElement.querySelector(".ord-awb");
+          if (inp) openAwbScannerForInput(inp);
+        });
+      });
       const shipBtn = card.querySelector(".act-ship-now");
       if (shipBtn) shipBtn.addEventListener("click", () => patchOrd("dispatched"));
 
@@ -1353,31 +1919,26 @@
       const saveAwb = card.querySelector(".act-save-awb");
       if (saveAwb) saveAwb.addEventListener("click", () => patchOrd(null));
 
+      const ndrBtn = card.querySelector(".act-toggle-ndr");
+      if (ndrBtn) ndrBtn.addEventListener("click", () => patchOrd(null, undefined, undefined, { ndr_flag: o.ndr_flag ? 0 : 1 }));
+
       const waConf = card.querySelector(".act-wa-confirm");
-      if (waConf) waConf.addEventListener("click", () => {
-        const lines = (o.items || []).map((i) => `• ${i.product_name} (${i.variant_label}) ×${i.qty}`).join("\n");
-        openWaMessage(o.customer_phone, `*DHARATATVA · Order Confirmed*\n\nNamasté, ${o.customer_name}.\n\nThank you for entrusting your daily ritual to Dharatatva. Your small-batch Ayurvedic preparation has been registered and reserved:\n\n*Order Reference:* #${o.id}\n${lines}\n*Order Value:* ${fmtMoney(o.total_amount)} (${o.payment_mode})\n*Dispatch Window:* Within 24–48 working hours via priority courier\n\nLive tracking & digital invoice:\n${trackLink}\n\n— Dharatatva · Elements of Earth`);
-      });
-
+      if (waConf) waConf.addEventListener("click", () => openWaMessage(o.customer_phone, buildLockedWaText("confirmed", o)));
       const waDisp = card.querySelector(".act-wa-dispatch");
-      if (waDisp) waDisp.addEventListener("click", () => {
-        openWaMessage(o.customer_phone, `*DHARATATVA · Dispatched*\n\nNamasté, ${o.customer_name}.\n\nYour freshly prepared Dharatatva parcel has left our apothecary and is on its way to you:\n\n*Order Reference:* #${o.id}\n*Courier Partner:* ${o.courier_name || "Priority Courier"}\n*Tracking / AWB:* ${o.awb_number || "Updating shortly"}\n\nFollow live journey:\n${trackLink}\n\n— Dharatatva · Elements of Earth`);
-      });
-
+      if (waDisp) waDisp.addEventListener("click", () => openWaMessage(o.customer_phone, buildLockedWaText("dispatched", o)));
+      const waOfd = card.querySelector(".act-wa-ofd");
+      if (waOfd) waOfd.addEventListener("click", () => openWaMessage(o.customer_phone, buildLockedWaText("out_for_delivery", o)));
       const waFeed = card.querySelector(".act-wa-feedback");
-      if (waFeed) waFeed.addEventListener("click", () => {
-        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapka Dharatatva order *${o.id}* deliver ho chuka hai! Umeed hai products pasand aaye honge. Apna feedback zaroor share karein!`);
-      });
+      if (waFeed) waFeed.addEventListener("click", () => openWaMessage(o.customer_phone, buildLockedWaText("delivered", o)));
 
       const codBtn = card.querySelector(".act-cod-upi");
       if (codBtn) codBtn.addEventListener("click", () => {
-        const saveAmt = Number(state.settings.online_discount) || 30;
-        openWaMessage(o.customer_phone, `Namaste ${o.customer_name} ji 🌿\nAapke COD order *${o.id}* (${fmtMoney(o.total_amount)}) ko UPI prepaid karne par *₹${saveAmt} instant savings* + fast dispatch milega. UPI QR ke liye reply karein!`);
+        const saveAmt = Number(state.settings.online_discount) || 25;
+        openWaMessage(o.customer_phone, `🙏 *Namasté, ${String(o.customer_name || "").split(" ")[0]} ji!*\n\nConvert your COD order *#${o.id}* (${fmtMoney(o.total_amount)}) to UPI Prepaid for *₹${saveAmt} instant savings* + priority dispatch 🌿\n_Reply here for UPI QR_ 💚`);
       });
 
       const lblBtn = card.querySelector(".act-label");
       if (lblBtn) lblBtn.addEventListener("click", () => printShippingLabel(o));
-
       const invBtn = card.querySelector(".act-invoice");
       if (invBtn) invBtn.addEventListener("click", () => openInvoicePreviewSheet(o.id));
 
@@ -1540,21 +2101,92 @@
     if (!root) return;
     root.querySelectorAll("[data-wa-refill]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const ph = btn.getAttribute("data-wa-refill"), nm = btn.getAttribute("data-wa-name") || "";
-        openWaMessage(ph, `Namaste ${nm ? nm + " ji " : ""}🌿\nUmeed hai aapka pichhla Dharatatva batch pasand aaya hoga! Naya fresh small-batch ready hai — refill ke liye yahan dekhein: ${window.location.origin}`);
+        const ph = btn.getAttribute("data-wa-refill");
+        const nm = String(btn.getAttribute("data-wa-name") || "").trim().split(/\s+/)[0] || "";
+        const prod = String(btn.getAttribute("data-wa-prod") || "").trim();
+        const msg = prod
+          ? `🙏 *Namasté${nm ? ", " + nm + " ji" : ""}!*\n\nYour *${prod}* must be running low by now 🌿\n_Our fresh preservative-free small batch is ready — reorder in 1 tap whenever you're ready:_\n👉 ${window.location.origin}\n\n*Dharatatva* 🌿`
+          : `🙏 *Namasté${nm ? ", " + nm + " ji" : ""}!*\n\n_Our fresh preservative-free small batch is ready at Dharatatva._ 🌿\n👉 ${window.location.origin}`;
+        openWaMessage(ph, msg);
       });
     });
   }
 
+  function computeCustomerRetentionMap() {
+    const prodMeta = {};
+    (state.products || []).forEach((p) => {
+      const det = (p.details && typeof p.details === "object") ? p.details : {};
+      prodMeta[p.id] = {
+        usageDays: (det.usageDays && Number(det.usageDays) >= 5) ? Number(det.usageDays) : 30,
+        alertDays: (det.refillAlertDays && Number(det.refillAlertDays) >= 1) ? Number(det.refillAlertDays) : 5
+      };
+    });
+
+    const latestByPhoneProd = {};
+    (state.orders || []).forEach((o) => {
+      const st = String(o.order_status || "").toLowerCase();
+      if (st === "cancelled") return;
+      const ph = normPhone(o.customer_phone);
+      if (!ph) return;
+      (o.items || []).forEach((it) => {
+        const key = `${ph}::${it.product_id || it.product_name}`;
+        if (!latestByPhoneProd[key]) latestByPhoneProd[key] = { o, it, st };
+      });
+    });
+
+    const nowMs = Date.now();
+    const byPhone = {};
+    Object.values(latestByPhoneProd).forEach(({ o, it, st }) => {
+      if (st !== "delivered") return;
+      const ph = normPhone(o.customer_phone);
+      const refStr = o.delivered_at || o.updated_at || o.created_at || "";
+      const ts = refStr ? Date.parse(String(refStr).replace(" ", "T") + (String(refStr).includes("Z") ? "" : "Z")) : 0;
+      if (!ts || isNaN(ts)) return;
+      const pm = prodMeta[it.product_id] || { usageDays: 30, alertDays: 5 };
+      const supplyDays = pm.usageDays * Math.max(1, Number(it.qty) || 1);
+      const elapsed = Math.floor((nowMs - ts) / 86400000);
+      const rem = supplyDays - elapsed; // negative => overdue days!
+      const overdueDays = rem < 0 ? Math.abs(rem) : 0;
+      const isDue = rem <= pm.alertDays && rem >= 0;
+
+      const cur = byPhone[ph];
+      const score = overdueDays > 0 ? (1000 + overdueDays) : (isDue ? (500 - rem) : -1);
+      if (score >= 0 && (!cur || score > cur.score)) {
+        byPhone[ph] = { score, productName: it.product_name, remainingDays: rem, overdueDays, isDue };
+      }
+    });
+    return byPhone;
+  }
+
   function renderCustomers() {
     const allBunches = buildCustomerBunches();
+    const retMap = computeCustomerRetentionMap();
+    allBunches.forEach((c) => { c.retention = retMap[c.phone] || null; });
+
     const billed = allBunches.reduce((s, c) => s + (Number(c.totalSpent) || 0), 0);
     const repeatCnt = allBunches.filter((c) => c.orderCount >= 2).length;
     $("custTotalPill").textContent = String(allBunches.length);
     $("custTotalBilled").textContent = fmtMoney(billed);
     $("custRepeatCnt").textContent = String(repeatCnt);
 
-    // Dynamic City Filter Chips
+    // Retention Radar Chip Counts
+    const radarWrap = $("custRadarChips");
+    if (radarWrap) {
+      const rCounts = {
+        all: allBunches.length,
+        due: allBunches.filter((c) => c.retention && (c.retention.isDue || (c.retention.overdueDays > 0 && c.retention.overdueDays < 7))).length,
+        silent7: allBunches.filter((c) => c.retention && c.retention.overdueDays >= 7).length,
+        silent15: allBunches.filter((c) => c.retention && c.retention.overdueDays >= 15).length,
+        silent30: allBunches.filter((c) => c.retention && c.retention.overdueDays >= 30).length
+      };
+      const rLbls = { all: "All Users", due: "Due Soon", silent7: "Silent 7d+", silent15: "Silent 15d+", silent30: "Silent 30d+" };
+      radarWrap.querySelectorAll("[data-cradar]").forEach((b) => {
+        const k = b.getAttribute("data-cradar");
+        b.textContent = `${rLbls[k]} (${rCounts[k] || 0})`;
+        b.classList.toggle("is-active", state.custRadarFilter === k);
+      });
+    }
+
     const cityCounts = {};
     allBunches.forEach((c) => {
       const ct = c.city || "Other";
@@ -1578,6 +2210,10 @@
 
     const q = ($("custSearchInput").value || "").trim().toLowerCase();
     const list = allBunches.filter((c) => {
+      if (state.custRadarFilter === "due" && !(c.retention && (c.retention.isDue || (c.retention.overdueDays > 0 && c.retention.overdueDays < 7)))) return false;
+      if (state.custRadarFilter === "silent7" && !(c.retention && c.retention.overdueDays >= 7)) return false;
+      if (state.custRadarFilter === "silent15" && !(c.retention && c.retention.overdueDays >= 15)) return false;
+      if (state.custRadarFilter === "silent30" && !(c.retention && c.retention.overdueDays >= 30)) return false;
       if (state.custCityFilter !== "all" && (c.city || "Other") !== state.custCityFilter) return false;
       if (q) {
         const prodsTxt = c.regularItems.map((i) => i.name).join(" ");
@@ -1589,28 +2225,37 @@
 
     const wrap = $("customersList");
     if (!list.length) {
-      wrap.innerHTML = '<div class="empty-msg">Koi customer nahi mila.</div>';
+      wrap.innerHTML = '<div class="empty-msg">Is filter mein abhi koi customer nahi hai.</div>';
       return;
     }
 
-    wrap.innerHTML = list.map((c) => `
+    wrap.innerHTML = list.map((c) => {
+      const r = c.retention;
+      const retTag = r
+        ? (r.overdueDays > 0
+            ? `<span class="v80-badge is-silent">Silent · ${r.overdueDays}d overdue (${esc(r.productName)})</span>`
+            : `<span class="v80-badge is-ofd">Refill due in ~${r.remainingDays}d (${esc(r.productName)})</span>`)
+        : "";
+      return `
       <div class="cust-bunch-card">
         <button type="button" class="cust-bunch-main" data-open-cust="${esc(c.phone)}">
           <span class="cust-avatar-ring">${esc(initialsOf(c.name))}</span>
           <div class="cust-bunch-copy">
             <div class="cust-bunch-top">
               <strong>${esc(c.name)}</strong>
-              <span class="cust-ord-pill">${c.orderCount} ${c.orderCount === 1 ? "Order" : "Orders"}</span>
+              <span class="badge b-soft">${c.orderCount} ${c.orderCount === 1 ? "Order" : "Orders"}</span>
             </div>
             <span class="cust-bunch-sub">+91 ${esc(c.phone)} · <strong>${fmtMoney(c.totalSpent)}</strong> · ${esc(c.city || "India")}</span>
+            ${retTag ? `<div style="margin-top:3px;">${retTag}</div>` : ""}
             ${c.address ? `<span class="cust-bunch-addr">${esc(c.address)}${c.pincode ? " - " + esc(c.pincode) : ""}</span>` : ""}
           </div>
         </button>
         <div class="icon-contact-pair">
           <a href="tel:+91${esc(c.phone)}" class="ico-circle-btn is-call" aria-label="Call ${esc(c.name)}">${ICONS.call}</a>
-          <button type="button" class="ico-circle-btn is-wa" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name)}" aria-label="WhatsApp ${esc(c.name)}">${ICONS.wa}</button>
+          <button type="button" class="ico-circle-btn is-wa" data-wa-refill="${esc(c.phone)}" data-wa-name="${esc(c.name)}" data-wa-prod="${esc((r && r.productName) || "")}" aria-label="WhatsApp ${esc(c.name)}">${ICONS.wa}</button>
         </div>
-      </div>`).join("");
+      </div>`;
+    }).join("");
 
     wrap.querySelectorAll("[data-open-cust]").forEach((b) => {
       b.addEventListener("click", () => {
@@ -1863,6 +2508,8 @@
     $("setShipFee").value = s.shipping_fee || "50";
     if ($("setLoyaltySpendUnit")) $("setLoyaltySpendUnit").value = s.loyalty_spend_unit || "100";
     if ($("setLoyaltyPtsPerUnit")) $("setLoyaltyPtsPerUnit").value = s.loyalty_pts_per_unit ?? "1";
+    if ($("setTransitDays")) $("setTransitDays").value = s.default_transit_days || "4";
+    if ($("setClaimWinHrs")) $("setClaimWinHrs").value = s.claim_window_hours || "48";
     if ($("loyaltyRulePreview")) {
       $("loyaltyRulePreview").textContent = `₹${s.loyalty_spend_unit || "100"} = ${s.loyalty_pts_per_unit ?? "1"} Pt`;
     }
@@ -2111,6 +2758,8 @@
         shipping_fee: $("setShipFee").value,
         loyalty_spend_unit: $("setLoyaltySpendUnit") ? String(Math.max(10, Number($("setLoyaltySpendUnit").value) || 100)) : "100",
         loyalty_pts_per_unit: $("setLoyaltyPtsPerUnit") ? String(Math.max(0, Number($("setLoyaltyPtsPerUnit").value) || 0)) : "1",
+        default_transit_days: $("setTransitDays") ? String(Math.max(1, Math.min(20, Number($("setTransitDays").value) || 4))) : "4",
+        claim_window_hours: $("setClaimWinHrs") ? String(Math.max(12, Math.min(720, Number($("setClaimWinHrs").value) || 48))) : "48",
         ambient_audio_url: $("setAmbientAudio").value.trim()
       });
       if ($("loyaltyRulePreview") && $("setLoyaltySpendUnit") && $("setLoyaltyPtsPerUnit")) {
@@ -2217,6 +2866,46 @@
         renderOrders();
       });
     });
+    if ($("openManifestsBtn")) $("openManifestsBtn").addEventListener("click", () => { haptic(8); openManifestsSheet(); });
+    if ($("closeAwbScanBtn")) $("closeAwbScanBtn").addEventListener("click", stopAwbScanner);
+    if ($("cancelAwbScanBtn")) $("cancelAwbScanBtn").addEventListener("click", stopAwbScanner);
+    if ($("awbScanBackdrop")) $("awbScanBackdrop").addEventListener("click", (e) => { if (e.target === $("awbScanBackdrop")) stopAwbScanner(); });
+    document.querySelectorAll("#v81ActionCenter [data-act-jump]").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        const target = tile.getAttribute("data-act-jump");
+        haptic(8);
+        if (target === "stock") {
+          state.mainTab = "shop"; state.subTab.shop = "products"; state.prodCatFilter = "low";
+          syncVisibleView();
+        } else {
+          jumpToStage(target);
+        }
+      });
+    });
+    if ($("closeManifestsBtn")) $("closeManifestsBtn").addEventListener("click", () => { $("manifestsBackdrop").hidden = true; });
+    if ($("manifestsBackdrop")) $("manifestsBackdrop").addEventListener("click", (e) => { if (e.target === $("manifestsBackdrop")) $("manifestsBackdrop").hidden = true; });
+    if ($("custRadarChips")) {
+      $("custRadarChips").querySelectorAll("[data-cradar]").forEach((b) => {
+        b.addEventListener("click", () => {
+          haptic(6);
+          state.custRadarFilter = b.getAttribute("data-cradar");
+          renderCustomers();
+        });
+      });
+    }
+    if ($("exportSilentCsvBtn")) {
+      $("exportSilentCsvBtn").addEventListener("click", () => {
+        const retMap = computeCustomerRetentionMap();
+        const rows = buildCustomerBunches()
+          .map((c) => Object.assign({}, c, { retention: retMap[c.phone] || null }))
+          .filter((c) => c.retention && (c.retention.overdueDays > 0 || c.retention.isDue));
+        if (!rows.length) { showToast("Abhi koi silent ya due customer nahi hai."); return; }
+        exportCsv(`dharatatva-silent-refill-${dateIso(0)}.csv`,
+          ["Name", "Phone", "City", "Last Product", "Status", "Overdue Days", "Orders", "Lifetime Spent"],
+          rows.map((c) => [c.name, c.phone, c.city, c.retention.productName, c.retention.overdueDays > 0 ? "Silent Overdue" : "Due Soon", c.retention.overdueDays || 0, c.orderCount, c.totalSpent])
+        );
+      });
+    }
 
     // Sales Filters, Analytics Tabs & CSV/VCF Exports
     $("custSearchInput").addEventListener("input", renderCustomers);

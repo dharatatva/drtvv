@@ -4,9 +4,218 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#DCE2C8" />
-  <title>Dharatatva Admin — v46</title>
+  <title>Dharatatva Admin — v81</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
   <link rel="stylesheet" href="admin.css?v=42" />
+  <style id="v80OpsStyles">
+    .v80-batch-bar {
+      margin: 8px 0 10px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 1px solid rgba(45, 64, 48, 0.16);
+      box-shadow: 0 8px 20px -14px rgba(18, 32, 22, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .v80-batch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .v80-chk-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1B2B1E;
+      cursor: pointer;
+    }
+    .v80-chk-lbl input, .ord-batch-chk {
+      width: 16px;
+      height: 16px;
+      accent-color: #195A36;
+      cursor: pointer;
+    }
+    .v80-courier-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .v80-courier-chip {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(45, 64, 48, 0.08);
+      border: 1px solid rgba(45, 64, 48, 0.16);
+      color: #26362A;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .v80-courier-chip.is-active {
+      background: #195A36;
+      border-color: #195A36;
+      color: #FFFDF8;
+    }
+    .v80-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .v80-badge.is-wa { background: rgba(22, 134, 72, 0.14); color: #126135; }
+    .v80-badge.is-overdue { background: rgba(196, 38, 28, 0.14); color: #9E1E16; }
+    .v80-badge.is-ofd { background: rgba(214, 132, 18, 0.16); color: #8A5205; }
+    .v80-badge.is-ndr { background: rgba(164, 24, 20, 0.20); color: #8C1410; }
+    .v80-badge.is-rep { background: rgba(38, 86, 152, 0.14); color: #1B4882; }
+    .v80-badge.is-silent { background: rgba(182, 74, 24, 0.14); color: #8C340E; }
+    .v80-claim-card {
+      padding: 12px;
+      border-radius: 15px;
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid rgba(45, 64, 48, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .v80-claim-photos {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .v80-claim-photos img {
+      width: 74px;
+      height: 74px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(45, 64, 48, 0.18);
+      cursor: pointer;
+    }
+    .v80-claim-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: #4A5A4E;
+    }
+    .v80-mnf-card {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 1px solid rgba(45, 64, 48, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .v80-radar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .v81-action-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .v81-act-tile {
+      padding: 8px 4px;
+      border-radius: 13px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 1px solid rgba(45, 64, 48, 0.14);
+      box-shadow: 0 6px 14px -10px rgba(18, 32, 22, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .v81-act-tile:active { transform: scale(0.96); }
+    .v81-act-tile strong {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #1A281D;
+      font-variant-numeric: tabular-nums;
+    }
+    .v81-act-tile span {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+      color: #556458;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .v81-act-tile.is-alert {
+      background: rgba(254, 240, 238, 0.94);
+      border-color: rgba(186, 40, 30, 0.34);
+    }
+    .v81-act-tile.is-alert strong { color: #A61E16; }
+    .v81-act-tile.is-warn {
+      background: rgba(255, 248, 232, 0.94);
+      border-color: rgba(196, 128, 20, 0.34);
+    }
+    .v81-act-tile.is-warn strong { color: #9A6008; }
+    .v81-exp-pill {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      font-size: 8.5px;
+      font-weight: 800;
+      background: rgba(196, 128, 20, 0.92);
+      color: #FFFDF8;
+      letter-spacing: 0.2px;
+    }
+    .v81-exp-pill.is-expired { background: rgba(178, 30, 22, 0.94); }
+    .v81-scan-btn {
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 10px;
+      background: rgba(25, 90, 54, 0.12);
+      border: 1px solid rgba(25, 90, 54, 0.28);
+      color: #164C2E;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .v81-awb-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .v81-awb-row .ln-field { flex: 1; min-width: 0; }
+    .v81-scan-video {
+      width: 100%;
+      max-height: 280px;
+      border-radius: 14px;
+      background: #0F1912;
+      object-fit: cover;
+    }
+  </style>
 </head>
 <body>
 
@@ -16,7 +225,7 @@
       <div class="login-brand">
         <div class="login-logo-box"><img src="../assets/logo.svg" alt="Dharatatva" /></div>
         <h1>DHARATATVA</h1>
-        <p>Apothecary Command · v46</p>
+        <p>Apothecary Command · v81</p>
       </div>
 
       <form id="loginForm" class="login-form">
@@ -70,6 +279,14 @@
       <!-- ==================== VIEW A: SHOP -> DATA ==================== -->
       <section id="view-shop-data" class="view-panel">
         <div class="hero-panel">
+          <!-- V81 MORNING ACTION CENTER (1-Tap Daily Priority Strip) -->
+          <div id="v81ActionCenter" class="v81-action-strip" aria-label="Morning Action Center">
+            <button type="button" class="v81-act-tile" data-act-jump="pending"><strong id="actNewCnt">0</strong><span>Confirm</span></button>
+            <button type="button" class="v81-act-tile" data-act-jump="confirmed"><strong id="actPackCnt">0</strong><span>To Pack</span></button>
+            <button type="button" class="v81-act-tile" data-act-jump="delayed"><strong id="actDelayCnt">0</strong><span>Delayed</span></button>
+            <button type="button" class="v81-act-tile" data-act-jump="claims"><strong id="actClaimCnt">0</strong><span>Claims</span></button>
+            <button type="button" class="v81-act-tile" data-act-jump="stock"><strong id="actStockCnt">0</strong><span>Stock/Exp</span></button>
+          </div>
           <div class="hero-top-split">
             <button type="button" id="heroTodaySalesBtn" class="hero-sales-col hero-tap-block">
               <small>Today's Sales</small>
@@ -277,25 +494,35 @@
       <!-- ==================== VIEW C: SEQUENTIAL ORDERS PIPELINE ==================== -->
       <section id="view-orders" class="view-panel" hidden>
         <div class="view-pad" style="padding-top:4px;">
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;">
             <div class="search-pill-box" style="flex:1;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-muted);"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
               <input type="search" id="ordSearchInput" placeholder="Search Order ID, customer, city, AWB..." />
             </div>
+            <button type="button" id="openManifestsBtn" class="btn-soft btn-xs" title="Courier Handover Manifests">Manifests</button>
             <button type="button" id="exportOrdersCsvBtn" class="btn-soft btn-xs">CSV</button>
           </div>
 
-          <!-- Fine-Grained Stage Filter Strip (Synced with Dashboard Pipeline Grid & Sub-Tabs!) -->
+          <!-- V80 Fine-Grained Sequential Stage & SLA Filter Strip -->
           <div id="ordStageChips" class="filter-strip">
             <button type="button" class="f-chip is-active" data-ostage="all">All</button>
             <button type="button" class="f-chip" data-ostage="pending">New</button>
             <button type="button" class="f-chip" data-ostage="confirmed">To Pack</button>
             <button type="button" class="f-chip" data-ostage="packed">To Ship</button>
-            <button type="button" class="f-chip" data-ostage="dispatched">Shipped</button>
+            <button type="button" class="f-chip" data-ostage="dispatched">In Transit</button>
+            <button type="button" class="f-chip" data-ostage="out_for_delivery">OFD</button>
+            <button type="button" class="f-chip" data-ostage="delayed">Delayed</button>
             <button type="button" class="f-chip" data-ostage="delivered">Delivered</button>
+            <button type="button" class="f-chip" data-ostage="claims">Claims</button>
+            <button type="button" class="f-chip" data-ostage="abandoned">Incomplete</button>
             <button type="button" class="f-chip" data-ostage="cancelled">Cancelled</button>
           </div>
 
+          <!-- V80 Context-Aware 1-Click Batch Bar (Appears ONLY in To Pack & To Ship!) -->
+          <div id="ordBatchBar" class="v80-batch-bar" hidden></div>
+
+          <div id="ordClaimsList" hidden></div>
+          <div id="ordAbandonedList" hidden></div>
           <div id="ordersList" class="orders-list"></div>
         </div>
       </section>
@@ -390,6 +617,18 @@
             </div>
             <button type="button" id="exportCustVcfBtn" class="btn-soft btn-xs" title="Download Contacts (.vcf)">.vcf</button>
             <button type="button" id="exportCustCsvBtn" class="btn-soft btn-xs" title="Download Full Excel/CSV">.csv</button>
+          </div>
+
+          <!-- V80 Retention & Silent Customer Radar -->
+          <div class="v80-radar-row">
+            <div id="custRadarChips" class="filter-strip" style="flex:1;margin:0;">
+              <button type="button" class="f-chip is-active" data-cradar="all">All Users</button>
+              <button type="button" class="f-chip" data-cradar="due">Due Soon</button>
+              <button type="button" class="f-chip" data-cradar="silent7">Silent 7d+</button>
+              <button type="button" class="f-chip" data-cradar="silent15">Silent 15d+</button>
+              <button type="button" class="f-chip" data-cradar="silent30">Silent 30d+</button>
+            </div>
+            <button type="button" id="exportSilentCsvBtn" class="btn-soft btn-xs" title="Export Silent / Due List">Silent CSV</button>
           </div>
 
           <!-- Dynamic City Filter Strip -->
@@ -610,6 +849,22 @@
                 </div>
               </div>
               <small style="font-size:10.5px;opacity:0.75;">Sirf orders par points milenge (Welcome, Profile &amp; Review bonus OFF hai).</small>
+            </div>
+
+            <div class="clean-card">
+              <div class="card-head">
+                <strong style="font-size:12px;">Fulfillment SLA &amp; Claim Window</strong>
+              </div>
+              <div class="pair-grid">
+                <div class="ln-wrap">
+                  <label class="ln-label" for="setTransitDays">Expected Transit (Days)</label>
+                  <div class="ln-field"><input type="number" id="setTransitDays" class="ln-input" min="1" max="20" value="4" /><span class="ln-bar"></span></div>
+                </div>
+                <div class="ln-wrap">
+                  <label class="ln-label" for="setClaimWinHrs">Damage Claim Window (Hrs)</label>
+                  <div class="ln-field"><input type="number" id="setClaimWinHrs" class="ln-input" min="12" max="720" value="48" /><span class="ln-bar"></span></div>
+                </div>
+              </div>
             </div>
 
             <div class="clean-card">
@@ -874,6 +1129,7 @@
             <div class="ln-wrap"><label class="ln-label" for="pfMfg">Mfg (YYYY-MM)</label><div class="ln-field"><input type="text" id="pfMfg" class="ln-input" placeholder="2026-12" /><span class="ln-bar"></span></div></div>
             <div class="ln-wrap"><label class="ln-label" for="pfExp">Exp (YYYY-MM)</label><div class="ln-field"><input type="text" id="pfExp" class="ln-input" placeholder="2028-05" /><span class="ln-bar"></span></div></div>
             <div class="ln-wrap"><label class="ln-label" for="pfUsageDays">Usage Days (Refill)</label><div class="ln-field"><input type="number" id="pfUsageDays" class="ln-input" min="5" max="365" value="30" placeholder="30" /><span class="ln-bar"></span></div></div>
+            <div class="ln-wrap"><label class="ln-label" for="pfRefillAlertDays">Alert Before (Days)</label><div class="ln-field"><input type="number" id="pfRefillAlertDays" class="ln-input" min="1" max="60" value="5" placeholder="5" /><span class="ln-bar"></span></div></div>
           </div>
         </div>
 
@@ -966,5 +1222,36 @@
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
 
   <script defer src="admin.js?v=50"></script>
+
+  <!-- V80 COURIER HANDOVER MANIFESTS SHEET -->
+  <div id="manifestsBackdrop" class="sheet-backdrop" hidden>
+    <div id="manifestsPanel" class="modal-sheet" style="max-height:84dvh;display:flex;flex-direction:column;">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:14px;">Courier Handover Manifests</strong>
+          <small id="manifestsSummaryTxt" style="display:block;font-size:11px;color:var(--ink-muted);">Courier-wise parcel dispatch log</small>
+        </div>
+        <button type="button" id="closeManifestsBtn" class="icon-x" aria-label="Close">×</button>
+      </div>
+      <div id="manifestsListBody" style="overflow-y:auto;padding:12px 14px 18px;flex:1;"></div>
+    </div>
+  </div>
+
+  <!-- V81 CAMERA AWB BARCODE SCANNER MODAL -->
+  <div id="awbScanBackdrop" class="sheet-backdrop" hidden>
+    <div id="awbScanPanel" class="modal-sheet" style="max-width:420px;padding-bottom:14px;">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:14px;">Scan Courier AWB Barcode</strong>
+          <small id="awbScanStatus" style="display:block;font-size:11px;color:var(--ink-muted);">Point camera at shipping label barcode</small>
+        </div>
+        <button type="button" id="closeAwbScanBtn" class="icon-x" aria-label="Close scanner">×</button>
+      </div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+        <video id="awbScanVideo" class="v81-scan-video" playsinline muted autoplay></video>
+        <button type="button" id="cancelAwbScanBtn" class="btn-soft btn-full">Cancel &amp; Type Manually</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

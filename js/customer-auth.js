@@ -29,6 +29,9 @@
     ordSearchQuery: "",
     activeReceiptId: "",
     expandedOrders: {},
+    claimOrder: null,
+    claimReason: "",
+    claimPhotos: [],
     addrLabel: "Home",
     editingAddrId: "",
     chkSaveLabel: "Home",
@@ -808,6 +811,7 @@
     var idx = validTab === "home" ? 0 : validTab === "orders" ? 1 : 2;
     auth.activeTab = validTab;
     closeReviewModal();
+    closeClaimModal();
     closeRefillConfirmModal();
     closeRitualTimer();
 
@@ -1017,8 +1021,10 @@
       var elapsedDays = Math.floor((nowMs - delivTs) / 86400000);
       var remainingDays = totalSupplyDays - elapsedDays;
 
-      // Show ONLY when 5 days or fewer remain (and not older than 45 days overdue)
-      if (remainingDays <= 5 && remainingDays >= -45) {
+      var alertBefore = Number(rec.item.refill_alert_days || (meta.prod && meta.prod.refillAlertDays) || 5);
+      if (!Number.isFinite(alertBefore) || alertBefore < 1) alertBefore = 5;
+      // Show ONLY when within Admin-configured alert window (and not older than 45 days overdue)
+      if (remainingDays <= alertBefore && remainingDays >= -45) {
         due.push({
           dismissKey: dismissKey,
           order: rec.order,
@@ -1148,23 +1154,29 @@
       { k: "pending", l: "Placed" },
       { k: "confirmed", l: "Confirmed" },
       { k: "packed", l: "Packed" },
-      { k: "dispatched", l: "Shipped" },
+      { k: "dispatched", l: st === "out_for_delivery" ? "Out Today" : "Shipped" },
       { k: "delivered", l: "Delivered" }
     ];
-    var curIdx = Math.max(0, steps.findIndex(function (s) { return s.k === st; }));
-    var pct = Math.round((curIdx / (steps.length - 1)) * 100);
+    var rankMap = { pending: 0, confirmed: 1, packed: 2, dispatched: 3, out_for_delivery: 3, delivered: 4 };
+    var curIdx = rankMap[st] !== undefined ? rankMap[st] : 0;
+    var pct = st === "out_for_delivery" ? 86 : Math.round((curIdx / (steps.length - 1)) * 100);
 
-    var createdTiny = orderObj ? fmtTinyStageDate(orderObj.created_at || orderObj.date || "") : "";
-    var updatedTiny = orderObj ? fmtTinyStageDate(orderObj.updated_at || orderObj.created_at || "") : "";
-    var deliveredTiny = orderObj ? fmtTinyStageDate(orderObj.delivered_at || orderObj.updated_at || "") : "";
+    var dPlaced = orderObj ? fmtTinyStageDate(orderObj.created_at || orderObj.date || "") : "";
+    var dConf = orderObj ? fmtTinyStageDate(orderObj.confirmed_at || "") : "";
+    var dPack = orderObj ? fmtTinyStageDate(orderObj.packed_at || "") : "";
+    var dShip = orderObj ? fmtTinyStageDate(orderObj.ofd_at || orderObj.dispatched_at || "") : "";
+    var dDeliv = orderObj ? fmtTinyStageDate(orderObj.delivered_at || "") : "";
+    var dFallback = orderObj ? fmtTinyStageDate(orderObj.updated_at || orderObj.created_at || "") : "";
     var trackUrl = (orderObj && orderObj.awb_number) ? buildThirdPartyTrackUrl(orderObj.courier_name, orderObj.awb_number) : "";
 
     function dateForStep(idx) {
       if (idx > curIdx) return "—";
-      if (idx === 0) return createdTiny || "Done";
-      if (idx === 4) return deliveredTiny || updatedTiny || createdTiny || "Done";
-      if (idx === curIdx) return updatedTiny || createdTiny || "Done";
-      return createdTiny || updatedTiny || "Done";
+      if (idx === 0) return dPlaced || "Done";
+      if (idx === 1) return dConf || (curIdx === 1 ? dFallback : dPlaced) || "Done";
+      if (idx === 2) return dPack || (curIdx === 2 ? dFallback : dConf || dPlaced) || "Done";
+      if (idx === 3) return dShip || (curIdx === 3 ? dFallback : dPack || dPlaced) || "Done";
+      if (idx === 4) return dDeliv || dFallback || "Done";
+      return "Done";
     }
 
     return (
@@ -1182,8 +1194,18 @@
               extraHtml += orderObj.awb_number
                 ? '<button type="button" class="acc-stage-act is-track" data-ext-track="' + esc(trackUrl) + '">Track ↗</button>'
                 : '<button type="button" class="acc-stage-act is-track" data-fallback-track="' + esc(orderObj.id) + '">Track ↗</button>';
-            } else if (idx === 4) {
-              extraHtml += '<button type="button" class="acc-stage-act is-help" data-stage-help="' + esc(orderObj.id) + '">Help</button>';
+            } else if (idx === 4 && st === "delivered") {
+              // Strictly Delivered-Only Help / Photo Issue Claim!
+              if (orderObj.claim) {
+                var clLbl = orderObj.claim.status === "open"
+                  ? "Claim Open"
+                  : (orderObj.claim.resolution === "replacement" ? "Replaced ✓" : (orderObj.claim.resolution === "refund" ? "Refunded ✓" : "Resolved"));
+                extraHtml += '<span class="acc-stage-act is-claim-badge">' + esc(clLbl) + '</span>';
+              } else if (orderObj.claim_eligible !== false) {
+                extraHtml += '<button type="button" class="acc-stage-act is-help" data-stage-claim="' + esc(orderObj.id) + '">Help</button>';
+              } else {
+                extraHtml += '<button type="button" class="acc-stage-act is-help" data-stage-help="' + esc(orderObj.id) + '">Help</button>';
+              }
             }
           }
           return (
@@ -1294,7 +1316,7 @@
     // 1. Recent / Active Order Stage — Dates Always Shown Under Each Stage · Zero Track/WhatsApp Buttons!
     var activeOrd = list.find(function (o) {
       var st = String(o.order_status || "pending").toLowerCase();
-      return st === "pending" || st === "confirmed" || st === "packed" || st === "dispatched";
+      return st === "pending" || st === "confirmed" || st === "packed" || st === "dispatched" || st === "out_for_delivery";
     }) || valid[0] || null;
 
     var activeBox = $("accActiveOrderCard");
@@ -1311,10 +1333,18 @@
         activeBox.innerHTML =
           '<div class="acc-active-top">' +
             '<span class="acc-live-pill">' + (isLive ? '<i aria-hidden="true"></i>' : '✓ ') + (isLive ? 'RECENT ORDER · ' : 'LAST DELIVERED · ') + esc(stLbl) + '</span>' +
-            '<strong class="fm-order-ref">#' + esc(activeOrd.id) + '</strong>' +
+            '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+              '<strong class="fm-order-ref">#' + esc(activeOrd.id) + '</strong>' +
+              '<button type="button" id="accRepeatLastBtn" class="acc-repeat-mini-btn" aria-label="Repeat this order">↻ Repeat</button>' +
+            '</div>' +
           '</div>' +
           (itemPreview ? ('<div class="fm-order-brief">' + esc(itemPreview) + '</div>') : '') +
           buildVisualOrderChart(activeOrd, { showDates: true, showActions: false, clickable: false });
+        var repBtn = $("accRepeatLastBtn");
+        if (repBtn) repBtn.addEventListener("click", function () {
+          try { if (navigator.vibrate) navigator.vibrate(9); } catch (e) {}
+          reorderFullOrder(activeOrd);
+        });
       } else {
         activeBox.hidden = true;
       }
@@ -1368,7 +1398,7 @@
         upcomingBox.appendChild(upHead);
 
         upcomingList.forEach(function (u) {
-          var stNice = u.status === "dispatched" ? "In transit" : (u.status === "packed" ? "Packed" : (u.status === "confirmed" ? "Confirmed" : "Order placed"));
+          var stNice = u.status === "out_for_delivery" ? "Out for delivery" : (u.status === "dispatched" ? "In transit" : (u.status === "packed" ? "Packed" : (u.status === "confirmed" ? "Confirmed" : "Order placed")));
           var etaTxt = u.status === "delivered"
             ? ("~" + u.remainingDays + " days left")
             : (stNice + " · ~" + u.totalSupplyDays + "d supply");
@@ -1524,6 +1554,12 @@
         hb.addEventListener("click", function (ev) {
           ev.stopPropagation();
           openWaSupportForOrder(o);
+        });
+      });
+      card.querySelectorAll("[data-stage-claim]").forEach(function (cb) {
+        cb.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          openClaimModal(o);
         });
       });
 
@@ -1822,6 +1858,74 @@
       })
       .catch(function (err) { toast(err.message || "Review submit failed."); })
       .finally(function () { if (btn) { btn.disabled = false; btn.textContent = "✓ Post Verified Review"; } });
+  }
+
+  /* --- V80 DELIVERED-ONLY PHOTO DAMAGE / LEAK CLAIM SHEET --- */
+  function renderClaimPhotos() {
+    var wrap = $("accClaimPhotoPreview");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    auth.claimPhotos.forEach(function (src, idx) {
+      var box = document.createElement("div");
+      box.className = "acc-rphoto-thumb";
+      box.innerHTML = '<img src="' + esc(src) + '" alt="" /><button type="button" aria-label="Remove">×</button>';
+      box.querySelector("button").addEventListener("click", function () {
+        auth.claimPhotos.splice(idx, 1);
+        renderClaimPhotos();
+      });
+      wrap.appendChild(box);
+    });
+  }
+
+  function openClaimModal(orderObj) {
+    if (!orderObj || String(orderObj.order_status || "").toLowerCase() !== "delivered") return;
+    auth.claimOrder = orderObj;
+    auth.claimReason = "";
+    auth.claimPhotos = [];
+    if ($("accClaimOrdTitle")) $("accClaimOrdTitle").textContent = "Report Issue · #" + orderObj.id;
+    if ($("accClaimNoteInput")) $("accClaimNoteInput").value = "";
+    document.querySelectorAll("#accClaimReasons [data-creason]").forEach(function (b) { b.classList.remove("is-on"); });
+    renderClaimPhotos();
+    if ($("accClaimModal")) $("accClaimModal").hidden = false;
+  }
+
+  function closeClaimModal() {
+    if ($("accClaimModal")) $("accClaimModal").hidden = true;
+    auth.claimOrder = null;
+    auth.claimReason = "";
+    auth.claimPhotos = [];
+  }
+
+  function submitOrderClaim() {
+    if (!auth.claimOrder) return;
+    if (!auth.claimReason) { toast("Please select what went wrong (Leak / Damaged / Wrong / Missing)."); return; }
+    if (!auth.claimPhotos.length) { toast("Please attach at least 1 photo of the parcel or product."); return; }
+
+    var btn = $("accClaimSubmitBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Submitting..."; }
+
+    fetch("/api/account/claims", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        order_id: auth.claimOrder.id,
+        reason: auth.claimReason,
+        note: ($("accClaimNoteInput") && $("accClaimNoteInput").value.trim()) || "",
+        photos: auth.claimPhotos
+      })
+    })
+      .then(parseJsonRes)
+      .then(function (res) {
+        if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Could not submit issue right now.");
+        if (res.d.claim) auth.claimOrder.claim = res.d.claim;
+        closeClaimModal();
+        renderAccountOrders();
+        sfx("chime");
+        toast(res.d.message || "Issue submitted! Our team will resolve shortly.");
+      })
+      .catch(function (err) { toast(err.message || "Submission failed."); })
+      .finally(function () { if (btn) { btn.disabled = false; btn.textContent = "Submit Issue for Resolution"; } });
   }
 
   /* --- TAB 3: MODERN PROFILE + INTEGRATED SAVED ADDRESSES --- */
@@ -2369,6 +2473,26 @@
 
     // Review Modal
     if ($("accRevCloseBtn")) $("accRevCloseBtn").addEventListener("click", closeReviewModal);
+    if ($("accClaimCloseBtn")) $("accClaimCloseBtn").addEventListener("click", closeClaimModal);
+    document.querySelectorAll("#accClaimReasons [data-creason]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        auth.claimReason = b.getAttribute("data-creason") || "";
+        document.querySelectorAll("#accClaimReasons [data-creason]").forEach(function (x) {
+          x.classList.toggle("is-on", x === b);
+        });
+      });
+    });
+    if ($("accClaimPhotoFile")) {
+      $("accClaimPhotoFile").addEventListener("change", function (ev) {
+        var files = Array.from((ev.target && ev.target.files) || []).slice(0, 2 - auth.claimPhotos.length);
+        Promise.all(files.map(compressPhotoFile)).then(function (urls) {
+          urls.filter(Boolean).forEach(function (u) { if (auth.claimPhotos.length < 2) auth.claimPhotos.push(u); });
+          renderClaimPhotos();
+        });
+        ev.target.value = "";
+      });
+    }
+    if ($("accClaimSubmitBtn")) $("accClaimSubmitBtn").addEventListener("click", submitOrderClaim);
     document.querySelectorAll("#accRevStarRow [data-star]").forEach(function (b) {
       b.addEventListener("click", function () {
         auth.revRating = Number(b.getAttribute("data-star")) || 5;

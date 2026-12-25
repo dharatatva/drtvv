@@ -19795,5 +19795,52 @@ body.is-pdp-open .cart-scrim::before {
   min-height: 36px !important;
 }
 
+
+/* ==========================================================================
+   V80 DELIVERED-ONLY ISSUE CLAIM BADGE & MODAL POLISH
+   ========================================================================== */
+.acc-stage-act.is-claim-badge {
+  background: rgba(182, 74, 24, 0.14);
+  border: 1px solid rgba(182, 74, 24, 0.28);
+  color: #8C340E;
+  cursor: default;
+}
+.acc-claim-modal .acc-rtag-btn.is-on {
+  background: #195A36 !important;
+  border-color: #195A36 !important;
+  color: #FFFDF8 !important;
+}
+
+
+/* ==========================================================================
+   V81 PINCODE DELIVERY ETA & 1-TAP REPEAT LAST ORDER POLISH
+   ========================================================================== */
+.chk-pin-eta {
+  margin-top: 4px;
+  font-size: 10.8px;
+  font-weight: 700;
+  color: #165B34;
+  letter-spacing: 0.15px;
+  animation: dtChkInlineIn 0.22s var(--ease-silk);
+}
+.acc-repeat-mini-btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(25, 90, 54, 0.11);
+  border: 1px solid rgba(25, 90, 54, 0.24);
+  color: #164C2E;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+.acc-repeat-mini-btn:active {
+  transform: scale(0.94);
+  background: #195A36;
+  color: #FFFDF8;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

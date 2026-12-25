@@ -19,6 +19,8 @@ const PUBLIC_SETTING_KEYS = new Set([
   "whatsapp_auth_number",
   "loyalty_spend_unit",
   "loyalty_pts_per_unit",
+  "claim_window_hours",
+  "default_transit_days",
 ]);
 
 export async function onRequestGet({ env }) {
@@ -116,6 +118,7 @@ export async function onRequestGet({ env }) {
     meta: parseJsonSafe(p.meta_json, {}),
     details: parseJsonSafe(p.details_json, null),
     usageDays: (parseJsonSafe(p.details_json, {}) || {}).usageDays || 30,
+    refillAlertDays: (parseJsonSafe(p.details_json, {}) || {}).refillAlertDays || 5,
     rating: p.rating,
     reviewCount: totalCount,
     reviews: mergedReviews,

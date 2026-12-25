@@ -4516,14 +4516,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=79";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=81";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=79";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=81";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=79")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=81")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -4836,8 +4836,23 @@
     };
   }
 
+  function estimateIndoreDeliveryEta(pin) {
+    if (!pin || pin.length !== 6) return "";
+    var p2 = Number(pin.slice(0, 2));
+    if (pin.slice(0, 3) === "452") return "Indore local delivery: 1–2 days";
+    if (p2 >= 45 && p2 <= 48) return "MP dispatch from Indore: 2–3 days";
+    if ((p2 >= 40 && p2 <= 44) || (p2 >= 30 && p2 <= 39) || (p2 >= 11 && p2 <= 28)) return "Estimated delivery from Indore: 3–4 days";
+    return "Estimated delivery from Indore: 4–6 days";
+  }
+
   function syncPincodeCodState() {
     var pin = (dom.chkPincode && dom.chkPincode.value || "").replace(/\D/g, "");
+    var etaEl = $("chkPincodeEta");
+    if (etaEl) {
+      var etaTxt = estimateIndoreDeliveryEta(pin);
+      etaEl.hidden = !etaTxt;
+      if (etaTxt) etaEl.textContent = "🚚 " + etaTxt;
+    }
     var codBlockedHere = !STORE_SETTINGS.cod_enabled && pin.length === 6;
     var codRadio = dom.payCardCod ? dom.payCardCod.querySelector('input[type="radio"]') : null;
     var upiRadio = dom.payCardUpi ? dom.payCardUpi.querySelector('input[type="radio"]') : null;
@@ -5024,6 +5039,14 @@
       "<div>" + esc(orderRecord.address) + ", " + esc(orderRecord.city) + " - " + esc(orderRecord.pincode) + "</div>" +
       "<div style='margin-top:6px;'><strong>Payment:</strong> " + esc(orderRecord.paymentMode) + " · <strong>Total: " + esc(fmtPrice(orderRecord.total)) + "</strong></div>";
 
+    checkoutSubmitting = false;
+    if (orderRecord && orderRecord.phone) {
+      fetch("/api/abandoned", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "recovered", phone: orderRecord.phone })
+      }).catch(function () {});
+    }
     setCartStep("success");
     var mudraEl = $("mudraSealWrap");
     if (mudraEl) {
@@ -5070,8 +5093,10 @@
     if (inp) inp.setAttribute("aria-invalid", "true");
   }
 
+  var checkoutSubmitting = false;
   function handleCheckoutSubmit(ev) {
     if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+    if (checkoutSubmitting || (dom.chkPlaceOrderBtn && dom.chkPlaceOrderBtn.disabled)) return;
     dom.chkErrorMsg.hidden = true;
     clearAllCheckoutFieldErrors();
 
@@ -5146,11 +5171,13 @@
       pincode: pincode,
       payment_mode: state.paymentMode,
       coupon_code: (STORE_SETTINGS.show_coupon_on_checkout && state.appliedCoupon) ? state.appliedCoupon.code : "",
+      idempotency_key: "dt_" + phone + "_" + Math.floor(Date.now() / 15000),
       items: state.cart.map(function (c) {
         return { product_id: c.id, variant_label: c.size, qty: c.qty };
       })
     };
 
+    checkoutSubmitting = true;
     dom.chkPlaceOrderBtn.disabled = true;
     if (dom.chkPlaceOrderTxt) dom.chkPlaceOrderTxt.textContent = t("placingOrder");
 
@@ -5219,6 +5246,7 @@
         dom.chkErrorMsg.hidden = false;
       })
       .finally(function () {
+        checkoutSubmitting = false;
         dom.chkPlaceOrderBtn.disabled = false;
         if (dom.chkPlaceOrderTxt) dom.chkPlaceOrderTxt.textContent = t("placeOrder");
       });
@@ -6963,6 +6991,33 @@
       dom.chkPincode.addEventListener("input", syncPincodeCodState);
       dom.chkPincode.addEventListener("blur", syncPincodeCodState);
     }
+    var abandonedCaptureTimer = null;
+    function scheduleAbandonedCapture() {
+      clearTimeout(abandonedCaptureTimer);
+      abandonedCaptureTimer = setTimeout(function () {
+        if (!state.cartOpen || state.cartStep !== "checkout" || !state.cart.length) return;
+        var ph = (dom.chkPhone && dom.chkPhone.value || "").replace(/\D/g, "").slice(-10);
+        if (ph.length !== 10) return;
+        var pr = calcPricing();
+        fetch("/api/abandoned", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "capture",
+            phone: ph,
+            name: (dom.chkName && dom.chkName.value || "").trim(),
+            email: (dom.chkEmail && dom.chkEmail.value || "").trim(),
+            city: (dom.chkCity && dom.chkCity.value || "").trim(),
+            pincode: (dom.chkPincode && dom.chkPincode.value || "").replace(/\D/g, ""),
+            total_amount: pr.total,
+            items: state.cart.map(function (c) { return { id: c.id, name: c.name, size: c.size, qty: c.qty, price: c.price }; })
+          })
+        }).catch(function () {});
+      }, 2200);
+    }
+    ["chkPhone", "chkName", "chkPincode", "chkCity"].forEach(function (fid) {
+      if (dom[fid]) dom[fid].addEventListener("blur", scheduleAbandonedCapture);
+    });
     dom.chkApplyCouponBtn.addEventListener("click", applyCouponInput);
     document.querySelectorAll('input[name="payMode"]').forEach(function (rad) {
       rad.addEventListener("change", function () {
