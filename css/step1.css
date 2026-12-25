@@ -19462,5 +19462,150 @@ body.is-user-open #userToggleBtn::after {
   text-overflow: ellipsis !important;
 }
 
+
+/* ==========================================================================
+   V78 COMPLETE POLISH:
+   1. Zero Top Shadow / Zero Dark Header Smudge (Solid Paper Header + Scrim Starts Cleanly Below Top Corners)
+   2. 100% Full-Width Edge-to-Edge Drawers (Zero Left/Right Gaps on Menu · User · Cart)
+   3. Compact Content-Fitted Menu Drawer Height (Matches Exact Content — No Empty Bottom Void!)
+   4. Cart Product Image Cleanly Clears "17% OFF" Price Badge
+   ========================================================================== */
+
+:root {
+  --v77-drawer-top: calc(var(--header-h, 58px) + env(safe-area-inset-top, 0px) + 2px);
+}
+
+/* ---- 1. ZERO TOP SHADOW: CRISP OPAQUE PAPER HEADER + SCRIM BELOW TOP CORNERS ---- */
+body.is-menu-open:not(.is-pdp-open) .site-header,
+body.is-user-open:not(.is-pdp-open) .site-header,
+body.is-cart-open:not(.is-pdp-open) .site-header {
+  z-index: 920 !important;
+  background-color: var(--day-paper, #EFE6D4) !important;
+  background-image:
+    var(--paper-grain-soft),
+    var(--paper-mottle) !important;
+  background-size: 160px 160px, 340px 340px !important;
+  background-repeat: repeat, repeat !important;
+  box-shadow: none !important;
+  border-bottom: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Extend clean solid paper backing 26px behind rounded top-left & top-right drawer corners so ZERO dark scrim peeks at corners! */
+body.is-menu-open:not(.is-pdp-open) .site-header::before,
+body.is-user-open:not(.is-pdp-open) .site-header::before,
+body.is-cart-open:not(.is-pdp-open) .site-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 28px;
+  background-color: var(--day-paper, #EFE6D4);
+  background-image: var(--paper-grain-soft), var(--paper-mottle);
+  background-size: 160px 160px, 340px 340px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Start Scrims Cleanly Below the Header (Zero Dark Grey Cast Over Header!) */
+.menu-scrim,
+.cart-scrim,
+.farmaan-scrim {
+  top: var(--v77-drawer-top) !important;
+}
+.cart-scrim {
+  background: rgba(34, 24, 14, 0.24) !important;
+}
+.menu-scrim {
+  background: rgba(34, 24, 14, 0.26) !important;
+}
+
+/* ---- 2. FULL-WIDTH 100% EDGE-TO-EDGE DRAWERS (ZERO LEFT / RIGHT SCREEN GAPS!) ---- */
+
+/* 2A. MENU DRAWER: Full Width + Compact Content-Fitted Auto Height + Zero Top Shadow */
+.corner-menu-anchor {
+  top: var(--v77-drawer-top) !important;
+  bottom: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: var(--shell-max) !important;
+  height: auto !important;
+}
+.corner-menu-panel,
+.corner-menu-panel.is-open {
+  width: 100% !important;
+  height: auto !important;
+  max-height: calc(100dvh - var(--v77-drawer-top) - 10px) !important;
+  border-radius: 24px 24px 26px 26px !important;
+  border: none !important;
+  border-top: 1px solid rgba(45, 64, 48, 0.12) !important;
+  box-shadow: 0 16px 32px -18px rgba(18, 26, 18, 0.22) !important;
+}
+.corner-menu-inner {
+  height: auto !important;
+  max-height: calc(100dvh - var(--v77-drawer-top) - 10px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.corner-menu-scroll {
+  flex: 0 1 auto !important;
+}
+
+/* 2B. USER DRAWER: Full Width Edge-to-Edge + Zero Top Shadow */
+.user-menu-anchor.is-farmaan-anchor {
+  top: var(--v77-drawer-top) !important;
+  bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: var(--shell-max) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app {
+  padding: 0 0 4px 0 !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
+  border-radius: 24px 24px 26px 26px !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: 1px solid rgba(45, 64, 48, 0.12) !important;
+  box-shadow:
+    0 16px 30px -18px rgba(14, 24, 17, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.50) !important;
+}
+
+/* 2C. CART / PLACE ORDER DRAWER: Full Width Edge-to-Edge + Zero Top Shadow */
+.cart-drawer-anchor {
+  top: var(--v77-drawer-top) !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: var(--shell-max) !important;
+  height: auto !important;
+}
+.cart-drawer-panel,
+.cart-drawer-panel.is-open {
+  width: 100% !important;
+  border-radius: 24px 24px 0 0 !important;
+  border: none !important;
+  border-top: 1px solid rgba(45, 64, 48, 0.12) !important;
+  box-shadow: none !important;
+}
+
+/* 3. BONUS FIX: Keep Stretched Cart Product Cutout Image Cleanly Above "17% OFF" Price Pill */
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+  top: -28px !important;
+  bottom: 76px !important;
+}
+@media (max-height: 780px) {
+  .cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+    top: -22px !important;
+    bottom: 66px !important;
+  }
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

@@ -1502,12 +1502,11 @@
     // Keep GPU-scaled corner drawers sized cleanly on resize/orientation (zero layout animation!)
     if (dom.cornerMenuAnchor && dom.cornerMenuInner) {
       var mr = dom.cornerMenuAnchor.getBoundingClientRect();
-      var mw = Math.round(mr.width || (sw - 12));
-      var mh = Math.round(mr.height || Math.max(360, vh - 70));
+      var mw = Math.round(mr.width || sw);
       dom.cornerMenuInner.style.width = mw + "px";
-      dom.cornerMenuInner.style.height = mh + "px";
+      dom.cornerMenuInner.style.height = "auto";
       dom.cornerMenuPanel.style.width = mw + "px";
-      dom.cornerMenuPanel.style.height = mh + "px";
+      dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
     }
     if (dom.userMenuAnchor && dom.userMenuInner) {
       var uw = Math.round(dom.userMenuAnchor.getBoundingClientRect().width || (sw - 12));
@@ -4411,16 +4410,16 @@
   }
 
   function measureCornerMenuHeight() {
-    var maxH = Math.max(360, (metrics.vh || window.innerHeight || 800) - 16);
+    var maxH = Math.max(320, (metrics.vh || window.innerHeight || 800) - 84);
     if (!dom.cornerMenuInner) return maxH;
     var topEl = dom.cornerMenuInner.querySelector(".corner-menu-top");
     var scrollEl = dom.cornerMenuInner.querySelector(".corner-menu-scroll");
     var footEl = dom.cornerMenuInner.querySelector(".corner-menu-footer");
     if (topEl && scrollEl && footEl) {
-      var needed = topEl.offsetHeight + scrollEl.scrollHeight + footEl.offsetHeight + 30;
+      var needed = topEl.offsetHeight + scrollEl.scrollHeight + footEl.offsetHeight + 14;
       return Math.min(maxH, Math.ceil(needed));
     }
-    return Math.min(maxH, Math.ceil(dom.cornerMenuInner.scrollHeight) + 24);
+    return Math.min(maxH, Math.ceil(dom.cornerMenuInner.scrollHeight) + 16);
   }
 
   function openMenu() {
@@ -4435,12 +4434,11 @@
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
 
     var mRect = dom.cornerMenuAnchor.getBoundingClientRect();
-    var fullW = Math.round(mRect.width || (metrics.shellW - 12));
-    var fullH = Math.round(mRect.height || Math.max(360, (metrics.vh || window.innerHeight || 800) - 70));
+    var fullW = Math.round(mRect.width || metrics.shellW);
     dom.cornerMenuInner.style.width = fullW + "px";
-    dom.cornerMenuInner.style.height = fullH + "px";
+    dom.cornerMenuInner.style.height = "auto";
     dom.cornerMenuPanel.style.width = fullW + "px";
-    dom.cornerMenuPanel.style.height = fullH + "px";
+    dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
 
     dom.cornerMenuPanel.classList.remove("is-closing");
     void dom.cornerMenuPanel.offsetWidth;
@@ -4518,14 +4516,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=77";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=78";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=77";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=78";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=77")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=78")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
