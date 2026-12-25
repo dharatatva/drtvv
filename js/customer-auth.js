@@ -30,6 +30,7 @@
     activeReceiptId: "",
     expandedOrders: {},
     addrLabel: "Home",
+    editingAddrId: "",
     chkSaveLabel: "Home",
     selectedChkAddrId: "",
     chkForceManual: false,
@@ -242,6 +243,8 @@
 
     var userBtn = $("userToggleBtn");
     if (userBtn) userBtn.classList.toggle("is-logged-in", auth.loggedIn);
+    var menuUserBtn = $("menuUserBtn");
+    if (menuUserBtn) menuUserBtn.classList.toggle("is-logged-in", auth.loggedIn);
 
     var panel = $("userMenuPanel");
     if (panel) panel.classList.toggle("is-member-app", auth.loggedIn);
@@ -1834,9 +1837,19 @@
     });
   }
 
+  function parkAccAddrFormSafely() {
+    var form = $("accAddrForm");
+    var sec = document.querySelector(".acc-prof-addr-sec");
+    if (form && sec && form.parentNode !== sec) {
+      sec.appendChild(form);
+    }
+  }
+
   function openAccAddrForm(addr) {
     var dp = getDeviceProfile();
-    $("accAddrForm").hidden = false;
+    var form = $("accAddrForm");
+    if (!form) return;
+    auth.editingAddrId = (addr && addr.id) ? String(addr.id) : "__new__";
     $("accAddrEditId").value = (addr && addr.id) || "";
     setAccAddrLabel((addr && addr.label) || "Home");
     $("accAddrName").value = (addr && addr.recipient_name) || (auth.account && auth.account.name) || dp.name || "";
@@ -1846,25 +1859,54 @@
     $("accAddrState").value = (addr && addr.state) || "";
     $("accAddrLine").value = (addr && addr.address_line) || "";
     $("accAddrDefault").checked = addr ? Boolean(addr.is_default) : true;
-    setTimeout(function () { $("accAddrForm").scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+
+    // Re-render list so the card being edited seamlessly transforms into #accAddrForm in-place (zero duplicate card above!)
+    renderAccountAddresses();
+    form.hidden = false;
+    setTimeout(function () { form.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
   }
 
   function closeAccAddrForm() {
+    auth.editingAddrId = "";
+    parkAccAddrFormSafely();
     if ($("accAddrForm")) $("accAddrForm").hidden = true;
+    renderAccountAddresses();
   }
 
   function renderAccountAddresses() {
     var wrap = $("accAddressList");
     if (!wrap) return;
+    var form = $("accAddrForm");
+    // Park form outside list before clearing innerHTML so we never detach/destroy it
+    parkAccAddrFormSafely();
     wrap.innerHTML = "";
+
+    var isEditingExisting = Boolean(auth.editingAddrId && auth.editingAddrId !== "__new__");
+    var mountedForm = false;
+
     if (!auth.addresses.length) {
-      wrap.innerHTML = '<div class="acc-empty-box">No saved addresses yet. Tap + Add New above for 1-tap checkout.</div>';
+      if (auth.editingAddrId !== "__new__") {
+        wrap.innerHTML = '<div class="acc-empty-box">No saved addresses yet. Tap + Add New above for 1-tap checkout.</div>';
+      }
+      if (form && auth.editingAddrId === "__new__") {
+        wrap.appendChild(form);
+        form.hidden = false;
+      }
       return;
     }
 
     auth.addresses.forEach(function (a) {
+      // If this address card is currently being edited, mount the editable form right in its exact slot!
+      if (isEditingExisting && String(a.id) === String(auth.editingAddrId) && form) {
+        wrap.appendChild(form);
+        form.hidden = false;
+        mountedForm = true;
+        return;
+      }
+
       var card = document.createElement("div");
       card.className = "acc-addr-card" + (a.is_default ? " is-default" : "");
+      card.setAttribute("data-addr-id", String(a.id));
       card.innerHTML =
         '<div class="acc-addr-head">' +
           '<span class="acc-tag-pill">' + esc(a.label || "Home") + '</span>' +
@@ -1880,7 +1922,6 @@
           '<button type="button" class="is-del" data-del-aid="' + esc(a.id) + '">Delete</button>' +
         '</div>';
 
-      // Click anywhere on card body also opens Edit cleanly!
       card.querySelector(".acc-addr-body").addEventListener("click", function () { openAccAddrForm(a); });
 
       var defBtn = card.querySelector("[data-def-aid]");
@@ -1913,6 +1954,7 @@
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (d && d.ok) {
+                if (String(auth.editingAddrId) === String(a.id)) auth.editingAddrId = "";
                 auth.addresses = d.addresses || [];
                 saveLocalAddresses(auth.addresses);
                 renderAccountAddresses();
@@ -1924,6 +1966,13 @@
       }
       wrap.appendChild(card);
     });
+
+    if (form && auth.editingAddrId === "__new__") {
+      wrap.appendChild(form);
+      form.hidden = false;
+    } else if (form && !mountedForm) {
+      form.hidden = true;
+    }
   }
 
   function renderAccountDrawer() {

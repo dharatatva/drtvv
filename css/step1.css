@@ -18920,5 +18920,240 @@ html, body {
   box-shadow: 0 4px 10px -6px rgba(25, 90, 54, 0.35);
 }
 
+
+/* ==========================================================================
+   V76 COMPLETE POLISH:
+   1. Place Order: Bigger Stretched Product Image (Left & Bottom) · Taller Luxury Card · Zero Left Circles · Compact "Add related" + Theme-Blended Frosted Related Strip
+   2. DATA Tab: Refined Joined Praying Hands Silhouette Watermark
+   3. ORDERS Tab: Exact Equal Card Height Across Single & Multi-Product Orders
+   4. MENU Drawer: Top-Right User Account Icon · Customer Service + Merged Help & FAQ Link
+   ========================================================================== */
+
+/* ---- 1. PLACE ORDER: BIGGER STRETCHED PRODUCT CARD & IMAGE + NO LEFT CIRCLES + BLENDED "ADD RELATED" ---- */
+.cart-drawer-panel.is-checkout-open .cart-stage-thumbs {
+  display: none !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-nature-stage {
+  padding-top: 0 !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-showcase-track {
+  padding: 36px 7% 20px 7% !important;
+}
+
+/* Grand Taller Product Showcase Card Utilizing Freed Bottom Space */
+.cart-drawer-panel.is-checkout-open .cart-royal-card {
+  min-height: clamp(326px, 41.5dvh, 376px) !important;
+  padding: 18px 18px 15px 18px !important;
+  gap: 10px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-upper-zone {
+  min-height: clamp(202px, 26dvh, 244px) !important;
+}
+/* Compact Left Copy (3-line title allowed!) so Product Image Stretches Further Left & Down */
+.cart-drawer-panel.is-checkout-open .crc-upper-left {
+  width: 39.5% !important;
+  max-width: 39.5% !important;
+  padding-top: 10px !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-title {
+  margin-top: 11px !important;
+  font-size: 19px !important;
+  line-height: 1.18 !important;
+  -webkit-line-clamp: 3 !important;
+}
+.cart-drawer-panel.is-checkout-open .crc-weight-wrap {
+  margin-top: 12px !important;
+}
+
+/* Stretched Larger 3D Product Image (Expanded Left & Downward!) */
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+  top: -32px !important;
+  right: -15px !important;
+  bottom: 58px !important;
+  width: 62% !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  object-fit: cover !important;
+  border-radius: 19px !important;
+}
+
+/* Compact Right-Aligned "Add related" Pill Row (Zero Wasted Height!) */
+.cart-thumbs-upsell-bar.is-v76-related-only {
+  min-height: 30px !important;
+  margin-top: -12px !important;
+  padding: 0 12px 2px 12px !important;
+  justify-content: flex-end !important;
+}
+.cart-thumbs-upsell-bar .cart-upsell-toggle-btn.is-v76-rel-btn {
+  height: 29px !important;
+  padding: 0 9px 0 7px !important;
+  gap: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(252, 249, 242, 0.84) !important;
+  border: 1px solid rgba(45, 64, 48, 0.20) !important;
+  color: #1D3525 !important;
+  box-shadow: 0 6px 14px -8px rgba(14, 28, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.25px !important;
+}
+.cutb-prod-ico {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: rgba(34, 88, 56, 0.13);
+  color: #1B4E31;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cart-upsell-toggle-btn.is-v76-rel-btn .cutb-cnt {
+  background: rgba(34, 88, 56, 0.14) !important;
+  color: #1B4E31 !important;
+  font-size: 9px !important;
+  padding: 1px 5.5px !important;
+}
+
+/* Soft Theme-Blended Expanded Related Product Strip (Zero Harsh Dark/Neon Vibrancy!) */
+.cart-drawer-panel.is-nature-bag .cart-thumbs-upsell-bar .upsell-mini-card {
+  flex: 0 0 182px !important;
+  padding: 5px 8px !important;
+  border-radius: 13px !important;
+  background: rgba(252, 249, 242, 0.88) !important;
+  border: 1px solid rgba(45, 64, 48, 0.16) !important;
+  box-shadow: 0 8px 18px -12px rgba(14, 28, 18, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+  cursor: pointer;
+}
+.cart-drawer-panel.is-nature-bag .cart-thumbs-upsell-bar .upsell-mini-card img {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(45, 64, 48, 0.12);
+}
+.cart-drawer-panel.is-nature-bag .cart-thumbs-upsell-bar .upsell-mini-info strong {
+  color: #1A281C !important;
+  font-size: 11px !important;
+}
+.cart-drawer-panel.is-nature-bag .cart-thumbs-upsell-bar .upsell-mini-info small {
+  color: #2B573C !important;
+  font-weight: 800 !important;
+}
+.cart-drawer-panel.is-nature-bag .cart-thumbs-upsell-bar .upsell-mini-card .related-add-mini {
+  width: 24px !important;
+  height: 24px !important;
+  background: rgba(34, 88, 56, 0.14) !important;
+  border: 1px solid rgba(34, 88, 56, 0.28) !important;
+  color: #18492D !important;
+  box-shadow: none !important;
+}
+.cart-drawer-panel.is-nature-bag .cart-thumbs-upsell-bar .upsell-mini-card .related-add-mini:active {
+  background: #1B5232 !important;
+  color: #FFFDF8 !important;
+}
+.cart-thumbs-upsell-bar .cart-upsell-x {
+  width: 28px !important;
+  height: 28px !important;
+  background: rgba(252, 249, 242, 0.88) !important;
+  border: 1px solid rgba(45, 64, 48, 0.20) !important;
+  color: #1D3525 !important;
+  box-shadow: 0 6px 14px -8px rgba(14, 28, 18, 0.28);
+}
+
+@media (max-height: 760px) {
+  .cart-drawer-panel.is-checkout-open .cart-royal-card {
+    min-height: 254px !important;
+    padding: 15px 16px 13px 16px !important;
+    gap: 8px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .crc-upper-zone {
+    min-height: 146px !important;
+  }
+  .cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+    top: -24px !important;
+    bottom: 50px !important;
+    width: 58% !important;
+  }
+}
+
+/* ---- 2. DATA TAB: ELEGANT FADED JOINED NAMASTE SILHOUETTE WATERMARK ---- */
+.acc-namaste-watermark {
+  right: -24px !important;
+  bottom: -18px !important;
+  width: 236px !important;
+  height: 256px !important;
+  color: rgba(45, 64, 48, 0.085) !important;
+  filter: blur(0.2px);
+}
+
+/* ---- 3. ORDERS TAB: IDENTICAL UNIFORM HEIGHT FOR ALL COLLAPSED ORDER CARDS ---- */
+.acc-ord-card.is-v73-card {
+  padding: 11px 12px !important;
+  gap: 7px !important;
+}
+.acc-ord-card.is-v73-card .acc-ord-top {
+  min-height: 36px;
+  align-items: flex-start;
+}
+.acc-ord-card.is-v73-card .ord-stage-trigger-wrap {
+  padding: 0 !important;
+}
+.acc-ord-card.is-v73-card .ord-preview-row {
+  min-height: 54px !important;
+  padding: 7px 10px !important;
+}
+.acc-ord-card.is-v73-card .ord-prev-img,
+.acc-ord-card.is-v73-card .ord-prev-thumbs.is-multi .ord-prev-img {
+  width: 36px !important;
+  height: 38px !important;
+  border-radius: 8px !important;
+}
+
+/* ---- 4. MENU DRAWER: TOP-RIGHT USER ACCOUNT ICON + MERGED HELP & FAQ IN CUSTOMER SERVICE ---- */
+.menu-top-user-btn {
+  position: relative;
+  margin-right: -4px;
+  color: #1A120A;
+}
+.menu-top-user-btn.is-logged-in::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1E9454;
+  border: 1.5px solid var(--day-paper, #EAE3D5);
+}
+.menu-care-faq-link {
+  margin-top: 5px;
+  padding: 4px 10px 4px 8px;
+  width: fit-content;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(45, 64, 48, 0.09);
+  border: 1px solid rgba(45, 64, 48, 0.20);
+  color: #1C2B1E;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+.menu-care-faq-link:active {
+  transform: scale(0.95);
+  background: rgba(45, 64, 48, 0.16);
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
