@@ -2353,24 +2353,27 @@
     var sw = metrics.shellW || window.innerWidth || 390;
     var vh = metrics.vh || window.innerHeight || 844;
 
-    // Sleeker Left Rising Sun so Hero Card sits at TRUE 50% Horizontal Center with symmetric left/right breathing space!
-    var sunEdge = Math.round(Math.min(76, Math.max(64, sw * 0.178)));
+    // V92 Sleek Tucked Left Rising Sun -> Leaves clean sunlit gap beside Bigger 64% True-Center Hero!
+    var sunEdge = Math.round(Math.min(62, Math.max(54, sw * 0.148)));
     var centerX = Math.round(sw * 0.50);
-    var cy = Math.round(vh * 0.435);
+    var cy = Math.round(vh * 0.46);
 
-    // Bigger Commanding Hero Card (~59% width, 208..252px)
-    var cw = Math.round(Math.min(252, Math.max(208, sw * 0.59)));
-    var ch = Math.round(cw * 1.16);
+    // Bigger Commanding Hero Card (~64% width, capped proportionally to viewport height -> zero tight overlap!)
+    var cwByW = sw * 0.64;
+    var cwByH = (vh * 0.328) / 1.13;
+    var cw = Math.round(Math.min(272, Math.max(210, Math.min(cwByW, cwByH))));
+    var ch = Math.round(cw * 1.13);
 
-    // Elongated Elliptical Arc reaching right into Rishi Muni's Open Granth (~22% left, ~88% down)!
-    var cx = Math.round(sw * 0.12);
-    var rx = Math.max(128, centerX - cx);
-    var ry = Math.round(Math.min(vh * 0.48, Math.max(332, vh * 0.46)));
+    // Asymmetric Top/Bottom Elliptical Arc -> GUARANTEES 5 Visible Cards (2 Above + Big Center + 2 Below into Rishi Muni's Granth!)
+    var cx = Math.round(sw * 0.145);
+    var rx = Math.max(120, centerX - cx);
+    var ryTop = Math.round(Math.max(205, (cy - 108) / Math.sin(80.0 * Math.PI / 180)));
+    var ryBot = Math.round(Math.max(255, (vh * 0.855 - cy) / Math.sin(77.5 * Math.PI / 180)));
 
     if (dom.listWheelHubBtn) {
       dom.listWheelHubBtn.style.top = cy + "px";
       dom.listWheelHubBtn.style.width = sunEdge + "px";
-      dom.listWheelHubBtn.style.height = Math.round(sunEdge * 2.42) + "px";
+      dom.listWheelHubBtn.style.height = Math.round(sunEdge * 2.52) + "px";
     }
     if (dom.listSunRaysPivot) {
       dom.listSunRaysPivot.style.top = cy + "px";
@@ -2390,26 +2393,34 @@
 
       if (absD < bestDist) { bestDist = absD; bestIdx = i; }
 
-      if (absD > 2.85) {
+      if (absD > 2.65) {
         if (wn.lastVis !== "hidden") { wn.el.style.visibility = "hidden"; wn.lastVis = "hidden"; }
         if (wn.lastOpac !== "0") { wn.el.style.opacity = "0"; wn.lastOpac = "0"; }
         continue;
       }
 
-      // Smooth C1 arc: d=1 -> 37 deg (crisp +20px gap below bigger hero), d=2 -> 71 deg (emerges right from Rishi Muni's Granth!)
-      var deg = absD > 0.0001 ? (37.0 * Math.pow(absD, 0.94)) : 0;
+      // Smooth C1 blend between upper arc (fits 2 cards cleanly below header) & lower arc (curves right into Rishi Muni's Granth!)
+      var ePos = Math.exp(d * 1.8);
+      var eNeg = 1 / ePos;
+      var tAsym = 0.5 + 0.5 * ((ePos - eNeg) / (ePos + eNeg));
+      var ry = ryTop * (1 - tAsym) + ryBot * tAsym;
+
+      var deg1 = 48.0 * (1 - tAsym) + 41.5 * tAsym;
+      var deg2 = 80.0 * (1 - tAsym) + 77.5 * tAsym;
+      var deg = absD <= 1.0 ? (deg1 * absD) : (deg1 + (deg2 - deg1) * (absD - 1.0));
       var theta = (d < 0 ? -1 : 1) * deg * (Math.PI / 180);
+
       var x = cx + Math.cos(theta) * rx;
       var y = cy + Math.sin(theta) * ry;
 
-      // Commanding Hero vs Graceful Crescent Neighbors: d=0 -> 1.00, d=1 -> 0.50, d=2 -> 0.35
+      // Hero Dominance + Crisp 5-Card Presence: d=0 -> 1.00, d=±1 -> 0.45, d=±2 -> 0.32
       var sc = absD <= 1.0
-        ? (1.0 - absD * 0.50)
-        : Math.max(0.22, 0.50 - (absD - 1.0) * 0.15);
-      var rotDeg = (d < 0 ? -1 : 1) * (19.5 * Math.pow(absD, 0.92));
+        ? (1.0 - absD * 0.55)
+        : Math.max(0.24, 0.45 - (absD - 1.0) * 0.13);
+      var rotDeg = (d < 0 ? -1 : 1) * (18.5 * Math.pow(absD, 0.90));
       var opac = absD <= 1.0
-        ? (1.0 - absD * 0.28)
-        : Math.max(0.08, 0.72 - (absD - 1.0) * 0.32);
+        ? (1.0 - absD * 0.24)
+        : Math.max(0.20, 0.76 - (absD - 1.0) * 0.34);
       var zIdx = Math.round(60 - absD * 14);
 
       if (wn.el.style.width !== cw + "px") {
@@ -2551,9 +2562,14 @@
       renderCatPopup();
     } else {
       dom.ribbonViewport.hidden = true;
+      dom.listViewport.classList.add("is-sunrise-enter");
       dom.listViewport.hidden = false;
       state.listIndex = activeProdIdx >= 0 ? activeProdIdx : 0;
       renderListView();
+      void dom.listViewport.offsetWidth;
+      requestAnimationFrame(function () {
+        dom.listViewport.classList.remove("is-sunrise-enter");
+      });
     }
   }
 
@@ -4863,14 +4879,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=91";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=92";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=91";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=92";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=91")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=92")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }

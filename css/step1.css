@@ -20969,5 +20969,107 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   overflow: hidden !important;
 }
 
+
+/* ==========================================================================
+   V92 FILTERED TREE SUNLIGHT · 5-CARD ASYMMETRIC ARC · SLEEK SUN · SUNRISE ENTRANCE
+   ========================================================================== */
+
+/* ---- 1. SUN RAYS BEHIND RISHI MUNI & TREE (SOFT FOLIAGE FILTERING ON BOTTOM-LEFT!) ---- */
+.list-sun-rays-layer {
+  z-index: 5 !important;
+  /* Softly attenuate direct beams over the bottom-left tree trunk & canopy so sunlight filters naturally behind the branches! */
+  -webkit-mask-image: radial-gradient(
+    ellipse 56% 36% at 14% 92%,
+    rgba(0, 0, 0, 0.24) 0%,
+    rgba(0, 0, 0, 0.42) 48%,
+    rgba(0, 0, 0, 1) 86%
+  );
+  mask-image: radial-gradient(
+    ellipse 56% 36% at 14% 92%,
+    rgba(0, 0, 0, 0.24) 0%,
+    rgba(0, 0, 0, 0.42) 48%,
+    rgba(0, 0, 0, 1) 86%
+  );
+}
+
+/* Crisp Rishi Muni, Tree & Open Granth Artwork Sitting ABOVE the Background Sunlight! */
+.list-ayurveda-scene-layer {
+  z-index: 14 !important;
+}
+.list-ayurveda-scene-layer.has-art .list-ayurveda-scene-img {
+  opacity: 0.42 !important;
+  mix-blend-mode: multiply;
+}
+
+/* Soft Warm Golden Glow Behind Granth + Delicate Dappled Sunlight Filtering Through Tree Branches Onto Open Book! */
+.list-granth-aura {
+  left: 22% !important;
+  bottom: 7.5% !important;
+  width: 144px !important;
+  height: 92px !important;
+  z-index: 13 !important;
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgba(255, 232, 168, 0.34) 0%,
+    rgba(232, 182, 86, 0.14) 50%,
+    rgba(232, 182, 86, 0) 78%
+  ) !important;
+  mix-blend-mode: soft-light;
+}
+.list-granth-dapple {
+  position: absolute;
+  left: 24%;
+  top: -32px;
+  width: 78px;
+  height: 118px;
+  transform: rotate(-28deg);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 240, 192, 0.00) 0%,
+    rgba(255, 236, 178, 0.28) 38%,
+    rgba(255, 230, 162, 0.20) 74%,
+    rgba(255, 230, 162, 0.00) 100%
+  );
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* ---- 2. FULL 5-CARD VERTICAL VISIBILITY MASK (TOP 2 CARDS CLEAR BELOW HEADER + BOTTOM 2 INTO GRANTH) ---- */
+.list-wheel-stage {
+  z-index: 16 !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 5.5%, #000 10.5%, #000 87.5%, transparent 94.5%) !important;
+  mask-image: linear-gradient(180deg, transparent 5.5%, #000 10.5%, #000 87.5%, transparent 94.5%) !important;
+}
+
+/* ---- 3. SLEEK TUCKED HALF-SUN TYPOGRAPHY (FITS MEN / WOMEN / KIDS / HEALTH CLEANLY INSIDE 54..62PX!) ---- */
+.list-wheel-hub .lwh-inner {
+  padding: 0 7px 0 4px !important;
+}
+.list-wheel-hub .lwh-cat {
+  font-size: clamp(8.8px, 2.35vw, 10.6px) !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* ---- 4. CRISP 340MS MINI SUNRISE ENTRANCE ON GRID -> LIST VIEW SWITCH ---- */
+.list-viewport.is-sunrise-enter .list-sun-rays-layer {
+  opacity: 0 !important;
+  transform: translate3d(-110px, 0, 0) scale(0.84) !important;
+  transition: none !important;
+}
+.list-viewport.is-sunrise-enter .list-wheel-hub {
+  opacity: 0 !important;
+  transform: translate3d(-100%, -50%, 0) scale(0.84) !important;
+  transition: none !important;
+}
+.list-viewport.is-sunrise-enter .list-wheel-cards {
+  opacity: 0 !important;
+  transform: translate3d(-44px, 14px, 0) scale(0.93) !important;
+  transition: none !important;
+}
+.list-viewport.is-sunrise-enter .list-granth-aura {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
