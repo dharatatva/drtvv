@@ -364,18 +364,90 @@
       .catch(function () {});
   }
 
+  var IN_PIN_CITIES = {
+    "110": ["New Delhi", "Delhi"], "121": ["Faridabad", "Haryana"], "122": ["Gurugram", "Haryana"],
+    "141": ["Ludhiana", "Punjab"], "143": ["Amritsar", "Punjab"], "144": ["Jalandhar", "Punjab"], "160": ["Chandigarh", "Chandigarh"],
+    "201": ["Noida", "Uttar Pradesh"], "208": ["Kanpur", "Uttar Pradesh"], "221": ["Varanasi", "Uttar Pradesh"],
+    "226": ["Lucknow", "Uttar Pradesh"], "282": ["Agra", "Uttar Pradesh"], "248": ["Dehradun", "Uttarakhand"],
+    "302": ["Jaipur", "Rajasthan"], "313": ["Udaipur", "Rajasthan"], "342": ["Jodhpur", "Rajasthan"], "324": ["Kota", "Rajasthan"],
+    "380": ["Ahmedabad", "Gujarat"], "382": ["Gandhinagar", "Gujarat"], "390": ["Vadodara", "Gujarat"], "395": ["Surat", "Gujarat"], "360": ["Rajkot", "Gujarat"],
+    "400": ["Mumbai", "Maharashtra"], "401": ["Thane", "Maharashtra"], "411": ["Pune", "Maharashtra"], "422": ["Nashik", "Maharashtra"], "440": ["Nagpur", "Maharashtra"],
+    "452": ["Indore", "Madhya Pradesh"], "453": ["Indore", "Madhya Pradesh"], "455": ["Dewas", "Madhya Pradesh"], "456": ["Ujjain", "Madhya Pradesh"],
+    "457": ["Ratlam", "Madhya Pradesh"], "462": ["Bhopal", "Madhya Pradesh"], "474": ["Gwalior", "Madhya Pradesh"], "482": ["Jabalpur", "Madhya Pradesh"], "486": ["Rewa", "Madhya Pradesh"],
+    "492": ["Raipur", "Chhattisgarh"], "403": ["Panaji", "Goa"],
+    "500": ["Hyderabad", "Telangana"], "530": ["Visakhapatnam", "Andhra Pradesh"], "520": ["Vijayawada", "Andhra Pradesh"],
+    "560": ["Bengaluru", "Karnataka"], "570": ["Mysuru", "Karnataka"], "575": ["Mangaluru", "Karnataka"],
+    "600": ["Chennai", "Tamil Nadu"], "641": ["Coimbatore", "Tamil Nadu"], "625": ["Madurai", "Tamil Nadu"],
+    "682": ["Kochi", "Kerala"], "695": ["Thiruvananthapuram", "Kerala"], "673": ["Kozhikode", "Kerala"],
+    "700": ["Kolkata", "West Bengal"], "711": ["Howrah", "West Bengal"], "751": ["Bhubaneswar", "Odisha"], "781": ["Guwahati", "Assam"],
+    "800": ["Patna", "Bihar"], "834": ["Ranchi", "Jharkhand"], "831": ["Jamshedpur", "Jharkhand"]
+  };
+
+  function inferIndianStateFromPin(pin) {
+    var p2 = Number(pin.slice(0, 2));
+    if (p2 === 11) return "Delhi";
+    if (p2 >= 12 && p2 <= 13) return "Haryana";
+    if (p2 >= 14 && p2 <= 16) return p2 === 16 ? "Chandigarh" : "Punjab";
+    if (p2 === 17) return "Himachal Pradesh";
+    if (p2 >= 18 && p2 <= 19) return "Jammu & Kashmir";
+    if (p2 >= 20 && p2 <= 28) return (pin.slice(0, 3) >= "244" && pin.slice(0, 3) <= "263") ? "Uttarakhand" : "Uttar Pradesh";
+    if (p2 >= 30 && p2 <= 34) return "Rajasthan";
+    if (p2 >= 36 && p2 <= 39) return "Gujarat";
+    if (p2 >= 40 && p2 <= 44) return pin.slice(0, 3) === "403" ? "Goa" : "Maharashtra";
+    if (p2 >= 45 && p2 <= 48) return "Madhya Pradesh";
+    if (p2 === 49) return "Chhattisgarh";
+    if (p2 >= 50 && p2 <= 53) return p2 === 50 ? "Telangana" : "Andhra Pradesh";
+    if (p2 >= 56 && p2 <= 59) return "Karnataka";
+    if (p2 >= 60 && p2 <= 64) return "Tamil Nadu";
+    if (p2 >= 67 && p2 <= 69) return "Kerala";
+    if (p2 >= 70 && p2 <= 74) return "West Bengal";
+    if (p2 >= 75 && p2 <= 77) return "Odisha";
+    if (p2 === 78) return "Assam";
+    if (p2 >= 80 && p2 <= 85) return p2 >= 81 && p2 <= 83 ? "Jharkhand" : "Bihar";
+    return "";
+  }
+
+  function applyAutoPinValue(el, val) {
+    if (!el || !val) return;
+    var canOverwrite = !el.value.trim() || el.getAttribute("data-pin-autofilled") === "1";
+    if (canOverwrite) {
+      el.value = val;
+      el.setAttribute("data-pin-autofilled", "1");
+      try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    }
+  }
+
   function autoLookupPincode(pinVal, cityInputEl, stateInputEl) {
     var pin = String(pinVal || "").replace(/\D/g, "");
-    if (pin.length !== 6 || pin === auth.lastPinLookedUp) return;
+    if (pin.length !== 6) {
+      auth.lastPinLookedUp = "";
+      return;
+    }
+    var cityEmpty = cityInputEl && !cityInputEl.value.trim();
+    var stateEmpty = stateInputEl && !stateInputEl.value.trim();
+    if (pin === auth.lastPinLookedUp && !cityEmpty && !stateEmpty) return;
     auth.lastPinLookedUp = pin;
+
+    // 1. Instant zero-latency local Indian City/State autofill
+    var hit = IN_PIN_CITIES[pin.slice(0, 3)];
+    if (hit) {
+      applyAutoPinValue(cityInputEl, hit[0]);
+      applyAutoPinValue(stateInputEl, hit[1]);
+    } else {
+      var stGuess = inferIndianStateFromPin(pin);
+      if (stGuess) applyAutoPinValue(stateInputEl, stGuess);
+    }
+
+    // 2. Live India Post API refinement for exact District & State across all 19,000+ Indian pincodes
     fetch("https://api.postalpincode.in/pincode/" + encodeURIComponent(pin))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (arr) {
         var entry = Array.isArray(arr) && arr[0];
         var po = entry && entry.Status === "Success" && Array.isArray(entry.PostOffice) && entry.PostOffice[0];
         if (!po) return;
-        if (cityInputEl && !cityInputEl.value.trim() && (po.District || po.Block)) cityInputEl.value = po.District || po.Block;
-        if (stateInputEl && !stateInputEl.value.trim() && po.State) stateInputEl.value = po.State;
+        var dist = (po.District && po.District !== "NA") ? po.District : (po.Block || "");
+        if (dist) applyAutoPinValue(cityInputEl, dist);
+        if (po.State) applyAutoPinValue(stateInputEl, po.State);
       })
       .catch(function () {});
   }
@@ -2636,6 +2708,10 @@
     }
     if ($("chkPincode")) {
       $("chkPincode").addEventListener("input", function () { autoLookupPincode($("chkPincode").value, $("chkCity"), $("chkState")); });
+      $("chkPincode").addEventListener("blur", function () { autoLookupPincode($("chkPincode").value, $("chkCity"), $("chkState")); });
+      $("chkPincode").addEventListener("change", function () { autoLookupPincode($("chkPincode").value, $("chkCity"), $("chkState")); });
+      if ($("chkCity")) $("chkCity").addEventListener("input", function (ev) { if (ev.isTrusted) this.setAttribute("data-pin-autofilled", "0"); });
+      if ($("chkState")) $("chkState").addEventListener("input", function (ev) { if (ev.isTrusted) this.setAttribute("data-pin-autofilled", "0"); });
     }
     if ($("chkPhone")) {
       var chkPhoneTimer = null;
@@ -2714,6 +2790,7 @@
     renderAccountDrawer: renderAccountDrawer
   };
 
+  window.__dtAutoLookupPincode = autoLookupPincode;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureInit);
   else ensureInit();
 })();

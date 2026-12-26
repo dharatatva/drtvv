@@ -22117,5 +22117,93 @@ body:not(.is-auth-member) .farmaan-scrim::before {
   filter: none !important;
 }
 
+
+/* ==========================================================================
+   V99 AIRIER LIGHT-GLASS CART · 60:40 & 30:70 FORM · VISIBLE RELATED ICON · BORDERLESS HEADER
+   ========================================================================== */
+
+/* ---- 1. LIGHTER, AIRIER CART BACKDROP WITH REDUCED BLUR (ZERO HEAVY DARKNESS!) ---- */
+.cart-scrim {
+  background: rgba(24, 30, 24, 0.22) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(0.98) !important;
+  backdrop-filter: blur(5px) saturate(0.98) !important;
+}
+#cartDrawerPanel.cart-drawer-panel,
+#cartDrawerPanel.cart-drawer-panel.is-open,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-mode {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(38, 48, 40, 0.34) 0%,
+    rgba(30, 39, 32, 0.44) 50%,
+    rgba(24, 32, 26, 0.52) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(1.02) !important;
+  backdrop-filter: blur(9px) saturate(1.02) !important;
+}
+
+/* ---- 2. BORDERLESS & BACKGROUND-LESS "PLACE ORDER 9 ITEMS" TITLE (NO PILL BOX!) ---- */
+#cartDrawerPanel.cart-drawer-panel .cart-drawer-title-group,
+#cartDrawerPanel.cart-drawer-panel.is-cart-empty .cart-drawer-title-group {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 2px 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+#cartDrawerPanel.cart-drawer-panel .corner-menu-kicker {
+  color: #F4DFB4 !important;
+  text-shadow: 0 1px 6px rgba(10, 16, 12, 0.45);
+}
+#cartDrawerPanel.cart-drawer-panel .cart-header-meta {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 6px rgba(10, 16, 12, 0.45);
+}
+
+/* ---- 3. VISIBLE CHAMPAGNE-IVORY ICON INSIDE "ADD RELATED" PILL ---- */
+#cartDrawerPanel.cart-drawer-panel .cart-upsell-toggle-btn .cutb-prod-ico {
+  background: rgba(255, 252, 244, 0.16) !important;
+  color: #F5E1B8 !important;
+  border: 1px solid rgba(255, 252, 244, 0.24) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-upsell-toggle-btn .cutb-prod-ico svg {
+  stroke: #F5E1B8 !important;
+  opacity: 1 !important;
+}
+
+/* ---- 4. EXACT 60:40 (NAME:MOBILE) & 30:70 (PINCODE:EMAIL) QUICK DELIVERY GRID RATIOS ---- */
+.chk-two-col.chk-col-6040 {
+  grid-template-columns: 3fr 2fr !important;
+  gap: 12px !important;
+}
+.chk-two-col.chk-col-3070 {
+  grid-template-columns: 3fr 7fr !important;
+  gap: 12px !important;
+}
+#cartDrawerPanel.cart-drawer-panel #chkPincodeEta.chk-pin-eta {
+  margin-top: -2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #A6F0C0 !important;
+  text-shadow: 0 1px 4px rgba(10, 18, 12, 0.42);
+}
+
+/* ---- 5. CRISP LEGIBLE COD NOTICE STRONG TEXT ON AIRY SMOKED GLASS ---- */
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-cod-notice {
+  background: rgba(255, 212, 152, 0.16) !important;
+  border: 1px solid rgba(246, 206, 142, 0.36) !important;
+  border-left: 3px solid #F2C97D !important;
+  color: #FFF3DC !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-cod-notice strong {
+  color: #FFD996 !important;
+  font-weight: 800 !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

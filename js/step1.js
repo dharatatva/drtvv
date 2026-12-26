@@ -4978,14 +4978,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=98";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=99";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=98";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=99";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=98")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=99")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -5326,6 +5326,9 @@
       var etaTxt = estimateIndoreDeliveryEta(pin);
       etaEl.hidden = !etaTxt;
       if (etaTxt) etaEl.textContent = "🚚 " + etaTxt;
+    }
+    if (pin.length === 6 && typeof window.__dtAutoLookupPincode === "function") {
+      window.__dtAutoLookupPincode(pin, dom.chkCity, dom.chkState);
     }
     var codBlockedHere = !STORE_SETTINGS.cod_enabled && pin.length === 6;
     var codRadio = dom.payCardCod ? dom.payCardCod.querySelector('input[type="radio"]') : null;

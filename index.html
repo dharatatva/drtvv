@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=98" />
+  <link rel="stylesheet" href="css/step1.css?v=99" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -587,7 +587,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v98 · FULL-BOTTOM CART · SEAMLESS CARD SHADOW · CRISP INPUTS · ZERO HEADER TINT · BOLD MANDALA) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v99 · LIGHTER AIRY GLASS CART · 60:40/100/30:70 FORM · INSTANT PINCODE AUTOFILL · BORDERLESS HEADER) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -1661,8 +1661,8 @@
                   </div>
                 </div>
 
-                <!-- Row 1: Name + Mobile (Always fast & visible) -->
-                <div class="chk-two-col">
+                <!-- Row 1 (60:40): Full Name + Mobile -->
+                <div class="chk-two-col chk-col-6040">
                   <div class="chk-field-wrap" data-wrap-for="chkName">
                     <div class="chk-line-field">
                       <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
@@ -1678,15 +1678,6 @@
                       <span class="chk-line-bar" aria-hidden="true"></span>
                     </div>
                     <span class="chk-field-err" data-err-for="chkPhone" hidden></span>
-                  </div>
-                </div>
-
-                <!-- Row 2: Email (Always Visible for Invoice & Live Updates) -->
-                <div class="chk-field-wrap" data-wrap-for="chkEmail">
-                  <div class="chk-line-field">
-                    <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
-                    <input type="email" id="chkEmail" class="chk-line-input" maxlength="100" placeholder="Email (optional — for invoice &amp; updates)" autocomplete="email" />
-                    <span class="chk-line-bar" aria-hidden="true"></span>
                   </div>
                 </div>
 
@@ -1722,7 +1713,7 @@
 
                 <!-- Manual Address Inputs (Shown for first-time guests OR when adding a new address!) -->
                 <div id="chkManualAddrWrap" class="chk-manual-addr-wrap">
-                  <!-- Row 3: House / Street / Landmark -->
+                  <!-- Row 2 (100%): Full Address -->
                   <div class="chk-field-wrap" data-wrap-for="chkAddress">
                     <div class="chk-line-field">
                       <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>
@@ -1732,18 +1723,27 @@
                     <span class="chk-field-err" data-err-for="chkAddress" hidden></span>
                   </div>
 
-                  <!-- Row 4: Pincode (Auto-fills City & State!) -->
-                  <div class="chk-field-wrap" data-wrap-for="chkPincode">
-                    <div class="chk-line-field">
-                      <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
-                      <input type="text" id="chkPincode" class="chk-line-input" maxlength="6" inputmode="numeric" placeholder="Pincode * (auto-fills City &amp; State)" autocomplete="postal-code" required />
-                      <span class="chk-line-bar" aria-hidden="true"></span>
+                  <!-- Row 3 (30:70): Pincode (Auto-fills City & State) + Email -->
+                  <div class="chk-two-col chk-col-3070">
+                    <div class="chk-field-wrap" data-wrap-for="chkPincode">
+                      <div class="chk-line-field">
+                        <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>
+                        <input type="text" id="chkPincode" class="chk-line-input" maxlength="6" inputmode="numeric" placeholder="Pincode *" autocomplete="postal-code" required />
+                        <span class="chk-line-bar" aria-hidden="true"></span>
+                      </div>
+                      <span class="chk-field-err" data-err-for="chkPincode" hidden></span>
                     </div>
-                    <span class="chk-field-err" data-err-for="chkPincode" hidden></span>
-                    <div id="chkPincodeEta" class="chk-pin-eta" hidden></div>
+                    <div class="chk-field-wrap" data-wrap-for="chkEmail">
+                      <div class="chk-line-field">
+                        <svg class="chk-lf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
+                        <input type="email" id="chkEmail" class="chk-line-input" maxlength="100" placeholder="Email (optional — invoice &amp; updates)" autocomplete="email" />
+                        <span class="chk-line-bar" aria-hidden="true"></span>
+                      </div>
+                    </div>
                   </div>
+                  <div id="chkPincodeEta" class="chk-pin-eta" hidden></div>
 
-                  <!-- Row 5: City + State Side-by-Side (Always Open!) -->
+                  <!-- Row 4 (50:50): City + State (Auto-filled from Pincode!) -->
                   <div class="chk-two-col">
                     <div class="chk-field-wrap" data-wrap-for="chkCity">
                       <div class="chk-line-field">
@@ -2030,10 +2030,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=98"></script>
-  <script defer src="js/step1.js?v=98"></script>
-  <script defer src="js/customer-auth.js?v=98"></script>
+  <script defer src="js/sfx.js?v=99"></script>
+  <script defer src="js/step1.js?v=99"></script>
+  <script defer src="js/customer-auth.js?v=99"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=98"></script>
+  <script defer src="js/quill.js?v=99"></script>
 </body>
 </html>
