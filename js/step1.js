@@ -2366,20 +2366,20 @@
     var rx = Math.max(100, centerX - cx);
 
     var yOff = ad <= 1.0 ? (y1T * ad) : (y1T + (y2T - y1T) * (ad - 1.0));
-    var deg = ad <= 1.0 ? (40.0 * ad) : (40.0 + 44.0 * (ad - 1.0));
-    var th = Math.min(108.0, deg) * (Math.PI / 180);
+    var deg = ad <= 1.0 ? (38.0 * ad) : (38.0 + 34.0 * (ad - 1.0));
+    var th = Math.min(104.0, deg) * (Math.PI / 180);
 
     var x = cx + Math.cos(th) * rx;
     var y = cy + sgn * yOff;
 
-    // Commanding Bigger Hero vs Balanced 5-Card Crescent: d=0 -> 1.00, d=±1 -> 0.40, d=±2 -> 0.28
+    // V97 Tight Cohesive 5-Card Crescent: d=0 -> 1.00, d=±1 -> 0.42, d=±2 -> 0.31
     var sc = ad <= 1.0
-      ? (1.0 - ad * 0.60)
-      : Math.max(0.20, 0.40 - (ad - 1.0) * 0.12);
-    var rotDeg = sgn * (18.5 * Math.pow(Math.max(0.0001, ad), 0.90));
+      ? (1.0 - ad * 0.58)
+      : Math.max(0.22, 0.42 - (ad - 1.0) * 0.11);
+    var rotDeg = sgn * (18.0 * Math.pow(Math.max(0.0001, ad), 0.88));
     var opac = ad <= 1.0
-      ? (1.0 - ad * 0.22)
-      : Math.max(0.26, 0.78 - (ad - 1.0) * 0.22);
+      ? (1.0 - ad * 0.20)
+      : Math.max(0.30, 0.80 - (ad - 1.0) * 0.22);
 
     return { x: x, y: y, sc: sc, rotDeg: rotDeg, opac: opac };
   }
@@ -2401,15 +2401,15 @@
     var cw = Math.round(Math.min(276, Math.max(216, Math.min(cwByW, cwByH))));
     var ch = Math.round(cw * 1.13);
 
-    // Asymmetric Top/Bottom Crescent:
-    // - Top 2 cards sit cleanly below 60px top header (topEdge ~66px, zero clip!)
-    // - Immediate neighbors sit at exact +14px breathing cushion above & below Center Hero!
-    // - Bottom 5th card (d=+2) lands right over Rishi Muni's Open Granth (~25% left, ~83.5% down)!
+    // V97 Tight Balanced 5-Card Crescent:
+    // - Center Hero <-> d=±1: crisp +12px breathing cushion
+    // - d=±1 <-> d=±2 (top-most & bottom-most): tight, even +11..15px diagonal rhythm (zero big gap!)
     var cxTop = Math.round(sw * 0.15);
-    var cxBot = Math.round(sw * 0.22);
-    var y1T = ch * (0.5 + 0.40 * 0.5) + 14;
-    var y2TopT = cy - (66 + ch * 0.28 * 0.5);
-    var y2BotT = vh * 0.835 - cy;
+    var cxBot = Math.round(sw * 0.18);
+    var y1T = ch * (0.5 + 0.42 * 0.5) + 12;
+    var step12Y = ch * (0.42 * 0.5 + 0.31 * 0.5) * 0.72 + 4;
+    var y2TopT = Math.min(cy - (62 + ch * 0.31 * 0.5), y1T + step12Y);
+    var y2BotT = Math.min(vh * 0.82 - cy, y1T + step12Y + 3);
 
     var sunKey = sw + "x" + vh + ":" + cy + ":" + sunW + ":" + sunH;
     if (sunKey !== listWheelSunLayoutKey) {
@@ -4978,14 +4978,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=96";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=97";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=96";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=97";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=96")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=97")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
