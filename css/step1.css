@@ -21786,5 +21786,93 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   color: #FFE4E0 !important;
 }
 
+
+/* ==========================================================================
+   V96 UNIFIED SMOKED FROSTED-GLASS QUICK DELIVERY & ADD RELATED CARDS (1:1 AMOUNT CARD MATCH)
+   ========================================================================== */
+
+/* ---- 1. QUICK DELIVERY + PAYMENT CARD: EXACT 1:1 MATCH WITH BOTTOM AMOUNT CARD ---- */
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody.cart-checkout-inline,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open #cartCheckoutBody.cart-checkout-inline,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag #cartCheckoutBody.cart-checkout-inline {
+  background: rgba(18, 28, 21, 0.34) !important;
+  background-color: rgba(18, 28, 21, 0.34) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.10) !important;
+  backdrop-filter: blur(18px) saturate(1.10) !important;
+  border: 1px solid rgba(255, 252, 244, 0.24) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 14px 28px -12px rgba(8, 14, 10, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Soft Luminous Ivory Dashed Divider Above Payment Mode (Matches Total Payable Divider!) */
+#cartDrawerPanel.cart-drawer-panel .chk-pay-full-section {
+  border-top: 1px dashed rgba(255, 252, 244, 0.26) !important;
+}
+
+/* Crisp High-Contrast Inputs, Icons & Placeholders on Smoked Glass */
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-line-field {
+  border-bottom-color: rgba(255, 252, 244, 0.26) !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-lf-ico {
+  color: #EBD4A5 !important;
+  opacity: 0.92 !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-line-input {
+  color: #FFFDF7 !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-line-input::placeholder {
+  color: rgba(248, 244, 234, 0.78) !important;
+}
+
+/* ---- 2. ADD RELATED EXPANDED PRODUCT CARDS + (+) & (x) BUTTONS: 1:1 SMOKED GLASS MATCH ---- */
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-card,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag .cart-thumbs-upsell-bar .upsell-mini-card {
+  background: rgba(18, 28, 21, 0.34) !important;
+  background-color: rgba(18, 28, 21, 0.34) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.10) !important;
+  backdrop-filter: blur(18px) saturate(1.10) !important;
+  border: 1px solid rgba(255, 252, 244, 0.24) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 12px 24px -12px rgba(8, 14, 10, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-card img {
+  border: 1px solid rgba(255, 252, 244, 0.30) !important;
+  background: #EFE7D8;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-info strong {
+  color: #FFFDF7 !important;
+  text-shadow: 0 1px 4px rgba(8, 14, 10, 0.26);
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-info small {
+  color: #EBD4A5 !important;
+  font-weight: 800 !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-card .related-add-mini {
+  background: rgba(255, 252, 244, 0.14) !important;
+  border: 1px solid rgba(255, 252, 244, 0.34) !important;
+  color: #FFFDF7 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-card .related-add-mini:active {
+  background: #1E7A44 !important;
+  border-color: rgba(154, 230, 182, 0.72) !important;
+  color: #FFFFFF !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar #cartUpsellCloseBtn.cart-upsell-x {
+  background: rgba(18, 28, 21, 0.42) !important;
+  border: 1px solid rgba(255, 252, 244, 0.30) !important;
+  color: #FFFDF7 !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow:
+    0 8px 18px -8px rgba(8, 14, 10, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
