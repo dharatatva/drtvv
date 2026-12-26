@@ -21168,5 +21168,256 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   bottom: 7.5% !important;
 }
 
+
+/* ==========================================================================
+   V94 VEDIC SURYA MANDALA CURVED CATEGORY + UNIFIED FROSTED BLUR CART DRAWER
+   ========================================================================== */
+
+/* ---- 1. INTRICATE VEDIC SURYA MANDALA & CURVED ARC CATEGORY TYPOGRAPHY ---- */
+.list-wheel-hub {
+  overflow: visible !important;
+}
+.lwh-sun-disc {
+  filter: drop-shadow(10px 0 26px rgba(226, 168, 66, 0.28)) !important;
+}
+.lwh-mandala-art path,
+.lwh-mandala-art circle {
+  stroke: rgba(154, 108, 34, 0.68);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lwh-mandala-art .lwh-m-ring {
+  stroke: rgba(146, 100, 28, 0.74);
+  stroke-width: 1.15;
+}
+.lwh-mandala-art .lwh-m-fine {
+  stroke: rgba(164, 118, 42, 0.48);
+  stroke-width: 0.78;
+}
+.lwh-mandala-art .lwh-m-dot {
+  fill: rgba(148, 102, 30, 0.68);
+  stroke: none;
+}
+.lwh-mandala-art .lwh-m-dot-soft {
+  fill: rgba(168, 122, 46, 0.50);
+  stroke: none;
+}
+.lwh-mandala-art .lwh-m-dots-ring {
+  stroke: rgba(152, 106, 34, 0.56);
+  stroke-width: 1.5;
+  stroke-dasharray: 1.1 4.6;
+}
+.lwh-cat-svg {
+  font-family: var(--font-display), "Cinzel", Georgia, serif !important;
+  font-size: 13.4px;
+  font-weight: 700;
+  letter-spacing: 3.1px;
+  fill: #6A4718;
+  text-transform: uppercase;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 4px rgba(255, 248, 226, 0.88));
+  transition: opacity 0.28s var(--ease-silk);
+}
+.lwh-cat-svg.is-swap {
+  animation: dtMandalaCatFade 0.36s var(--ease-silk);
+}
+@keyframes dtMandalaCatFade {
+  0% { opacity: 0.18; }
+  100% { opacity: 1; }
+}
+
+/* Crisp Outer Mandala 5.5s Countdown Rim */
+.list-wheel-hub .lwh-arc-bg {
+  stroke: rgba(176, 124, 42, 0.20) !important;
+  stroke-width: 1.2 !important;
+}
+.list-wheel-hub .lwh-arc-prog {
+  stroke: #C27A14 !important;
+  stroke-width: 2.8 !important;
+  filter: drop-shadow(0 0 8px rgba(226, 154, 42, 0.68)) !important;
+}
+
+/* Richer Warm Sunbeams Radiating From Behind Larger Mandala */
+.surya-atmo-beams.is-primary {
+  background: repeating-conic-gradient(
+    from -8deg at 50% 50%,
+    rgba(232, 174, 72, 0.00) 0deg,
+    rgba(232, 174, 72, 0.21) 10deg,
+    rgba(255, 234, 176, 0.26) 15deg,
+    rgba(232, 174, 72, 0.16) 20deg,
+    rgba(232, 174, 72, 0.00) 30deg,
+    rgba(232, 174, 72, 0.00) 36deg
+  ) !important;
+}
+
+/* ---- 2. CART DRAWER: EXACT USER LOGIN FROSTED BLURRED BACKDROP (ZERO LEAF IMAGE!) ---- */
+.cart-nature-bg,
+.cart-nature-bg-img,
+.cart-nature-veil {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Match .farmaan-scrim smoky radial blur behind Cart */
+.cart-scrim {
+  background: radial-gradient(
+    ellipse 92% 82% at 50% 48%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.18) 0%,
+    rgba(24, 28, 22, 0.54) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(11px) saturate(0.92) !important;
+  backdrop-filter: blur(11px) saturate(0.92) !important;
+}
+
+/* Exact Same Frosted Smoky-Sage Glass Surface as User Login Anchor (1000135742.png!) */
+.cart-drawer-panel,
+.cart-drawer-panel.is-open,
+.cart-drawer-panel.is-nature-bag,
+.cart-drawer-panel.is-checkout-open,
+.cart-drawer-panel.is-checkout-mode {
+  background-color: transparent !important;
+  background-image: radial-gradient(
+    ellipse 94% 84% at 50% 44%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.78) 0%,
+    rgba(30, 36, 28, 0.52) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(0.94) !important;
+  backdrop-filter: blur(16px) saturate(0.94) !important;
+  border-radius: 32px 32px 0 0 !important;
+  border-top: none !important;
+  box-shadow:
+    0 -10px 28px -14px rgba(18, 28, 20, 0.28),
+    0 -2px 10px -4px rgba(18, 28, 20, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+}
+
+/* ---- 3. POLISHED INNER CART CARDS TUNED FOR FROSTED SMOKY-GLASS BACKDROP ---- */
+
+/* Top Cart Header Pill ("PLACE ORDER · 5 ITEMS" / "YOUR CART") */
+.cart-drawer-panel .cart-drawer-title-group {
+  background: rgba(252, 249, 242, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.56) !important;
+  padding: 5px 13px !important;
+  border-radius: 999px !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  box-shadow:
+    0 6px 16px -8px rgba(14, 22, 16, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+.cart-drawer-panel.is-nature-bag .corner-menu-kicker {
+  color: #5E3C16 !important;
+  font-weight: 800 !important;
+}
+.cart-drawer-panel.is-nature-bag .cart-header-meta {
+  color: #1F3524 !important;
+  font-weight: 800 !important;
+}
+
+/* Royal Product Slider Glass Cards — Crisp Luminous Rim & Elevated Depth Over Smoky Blur */
+.cart-royal-glass {
+  border: 1px solid rgba(255, 253, 245, 0.26) !important;
+  box-shadow:
+    0 20px 38px -14px rgba(10, 18, 13, 0.44),
+    0 6px 14px -6px rgba(10, 18, 13, 0.26),
+    inset 0 1px 0 rgba(255, 254, 246, 0.24) !important;
+}
+
+/* "+ Add related" Pill — Luminous Frosted Ivory Chip */
+.cart-upsell-toggle-btn.is-v76-rel-btn {
+  background: rgba(253, 250, 244, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.68) !important;
+  color: #1D3323 !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  box-shadow:
+    0 8px 18px -10px rgba(12, 20, 14, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.84) !important;
+}
+
+/* Quick Delivery + Payment Mode Card — Elevated Frosted Ivory Glass Surface */
+.cart-drawer-panel .cart-checkout-inline {
+  background: rgba(253, 250, 244, 0.88) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.06) !important;
+  backdrop-filter: blur(16px) saturate(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.70) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 18px 36px -14px rgba(12, 20, 15, 0.34),
+    0 4px 12px -6px rgba(12, 20, 15, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+.cart-drawer-panel .cart-checkout-inline .pay-option-card {
+  background: rgba(255, 253, 249, 0.72);
+  border-color: rgba(45, 64, 48, 0.18);
+}
+.cart-drawer-panel .cart-checkout-inline .pay-option-card.is-selected {
+  background: rgba(236, 245, 238, 0.90);
+  border-color: #1C5B36;
+  box-shadow: 0 4px 12px -6px rgba(24, 78, 46, 0.28);
+}
+
+/* Subtotal / Discount / Shipping / Total Payable Bill Card — Matching Frosted Glass Card */
+.cart-drawer-panel .chk-bill-always-card {
+  background: rgba(253, 250, 244, 0.90) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.06) !important;
+  backdrop-filter: blur(16px) saturate(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 20px !important;
+  padding: 11px 14px !important;
+  box-shadow:
+    0 16px 32px -12px rgba(10, 18, 13, 0.38),
+    0 4px 10px -6px rgba(10, 18, 13, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+.cart-drawer-panel .chk-bill-always-card .chk-foot-total-row {
+  border-top: 1px dashed rgba(45, 64, 48, 0.24) !important;
+}
+
+/* Bottom Sticky Action Footer — Clean Smoky Glass Fade (Replaces Old Dark-Green Forest Gradient!) */
+.cart-drawer-panel.is-nature-bag .cart-sheet-footer {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(24, 30, 24, 0.00) 0%,
+    rgba(24, 30, 24, 0.34) 36%,
+    rgba(20, 26, 20, 0.66) 100%
+  ) !important;
+  border-top: none !important;
+}
+.cart-drawer-panel .cart-chk-back-btn,
+.cart-drawer-panel #cartShopMoreBtn {
+  background: rgba(22, 28, 23, 0.62) !important;
+  border: 1px solid rgba(255, 253, 246, 0.34) !important;
+  color: #FFFDF8 !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  box-shadow: 0 8px 18px -8px rgba(10, 16, 12, 0.42) !important;
+}
+.cart-drawer-panel #chkPlaceOrderBtn,
+.cart-drawer-panel #cartCheckoutBtn {
+  box-shadow:
+    0 12px 24px -8px rgba(14, 62, 34, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Empty Cart State — Clean Frosted Glass Sanctuary Card */
+.cart-drawer-panel .cart-stage-empty {
+  background: rgba(253, 250, 244, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.68) !important;
+  border-radius: 24px !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow: 0 18px 36px -14px rgba(12, 20, 14, 0.34) !important;
+}
+
+/* Order Success Screen Inside Frosted Cart */
+.cart-drawer-panel .cart-success-body .cart-success-card,
+.cart-drawer-panel .cart-success-body {
+  color: #1B281E;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

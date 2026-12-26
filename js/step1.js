@@ -2342,10 +2342,12 @@
       document.body.setAttribute("data-active-cat", prod.category);
       dom.catPillLabel.textContent = nextCatLbl;
       if (dom.listWheelCatName) {
-        dom.listWheelCatName.classList.remove("is-swap");
-        void dom.listWheelCatName.offsetWidth;
         dom.listWheelCatName.textContent = nextCatLbl;
-        dom.listWheelCatName.classList.add("is-swap");
+      }
+      if (dom.listWheelCatText) {
+        dom.listWheelCatText.classList.remove("is-swap");
+        try { void dom.listWheelCatText.getBoundingClientRect(); } catch (e) {}
+        dom.listWheelCatText.classList.add("is-swap");
       }
       renderCatPopup();
     }
@@ -2386,22 +2388,23 @@
     var sw = metrics.shellW || window.innerWidth || 390;
     var vh = metrics.vh || window.innerHeight || 844;
 
-    // Sleek Left Half-Sun tucked cleanly at edge -> leaves +10.5..12px sunlit gap beside Bigger 67.5% Hero!
-    var sunEdge = Math.round(Math.min(60, Math.max(50, sw * 0.140)));
-    var centerX = Math.round(sw * 0.505);
-    var cy = Math.round(vh * 0.464);
+    // V94 Larger Intricate Vedic Surya Mandala (Tall vertical dome ~205..245px, protrudes ~78..94px!)
+    var sunW = Math.round(Math.min(96, Math.max(80, sw * 0.218)));
+    var sunH = Math.round(sunW * 2.50);
+    var centerX = Math.round(sw * 0.535);
+    var cy = Math.round(vh * 0.462);
 
-    // Bigger Commanding Center Hero Card (~67.5% width, capped cleanly at 35.8% viewport height)
-    var cwByW = sw * 0.675;
-    var cwByH = (vh * 0.358) / 1.13;
-    var cw = Math.round(Math.min(290, Math.max(224, Math.min(cwByW, cwByH))));
+    // Commanding Hero Card (~62.5% width) positioned cleanly beside Larger Mandala (+13..16px sunlit gap!)
+    var cwByW = sw * 0.628;
+    var cwByH = (vh * 0.355) / 1.13;
+    var cw = Math.round(Math.min(276, Math.max(216, Math.min(cwByW, cwByH))));
     var ch = Math.round(cw * 1.13);
 
     // Asymmetric Top/Bottom Crescent:
     // - Top 2 cards sit cleanly below 60px top header (topEdge ~66px, zero clip!)
-    // - Immediate neighbors sit at exact +14px breathing cushion above & below Bigger Center Hero!
+    // - Immediate neighbors sit at exact +14px breathing cushion above & below Center Hero!
     // - Bottom 5th card (d=+2) lands right over Rishi Muni's Open Granth (~25% left, ~83.5% down)!
-    var cxTop = Math.round(sw * 0.14);
+    var cxTop = Math.round(sw * 0.15);
     var cxBot = Math.round(sw * 0.22);
     var y1T = ch * (0.5 + 0.40 * 0.5) + 14;
     var y2TopT = cy - (66 + ch * 0.28 * 0.5);
@@ -2409,8 +2412,8 @@
 
     if (dom.listWheelHubBtn) {
       dom.listWheelHubBtn.style.top = cy + "px";
-      dom.listWheelHubBtn.style.width = sunEdge + "px";
-      dom.listWheelHubBtn.style.height = Math.round(sunEdge * 2.58) + "px";
+      dom.listWheelHubBtn.style.width = sunW + "px";
+      dom.listWheelHubBtn.style.height = sunH + "px";
     }
     if (dom.listSunRaysPivot) {
       dom.listSunRaysPivot.style.top = cy + "px";
@@ -4969,14 +4972,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=93";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=94";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=93";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=94";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=93")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=94")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -5063,15 +5066,8 @@
 
   /* ==================== 7. FULL-SCREEN NATURE SHOWCASE CART + SMART COLLAPSE CHECKOUT (v62) ==================== */
   function ensureCartNatureBgLoaded() {
-    if (cartNatureBgLoaded || !dom.cartNatureBgImg) return;
+    // V94: Cart uses unified frosted smoky-glass backdrop (matches User Login drawer); leaf image retired!
     cartNatureBgLoaded = true;
-    dom.cartNatureBgImg.addEventListener("load", function () {
-      if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
-    }, { once: true });
-    dom.cartNatureBgImg.src = "assets/images/cart-nature-stage.webp?v=67";
-    if (dom.cartNatureBgImg.complete && dom.cartNatureBgImg.naturalWidth > 0) {
-      if (dom.cartNatureBg) dom.cartNatureBg.classList.add("is-loaded");
-    }
   }
 
   function setChkBillDrawerOpen() {
@@ -7326,7 +7322,7 @@
       "gridProductCaption", "gridCaptionTitleBtn", "gridProdTitle", "gridProdPrice", "gridProdMrp", "gridQuickAddBtn", "gridAddTxt",
       "listViewport", "listStoryBar", "listStoryFill", "listHeroStage", "listHeroImg", "listHeroVideo", "listAyurvedaSceneLayer", "listAyurvedaSceneImg",
       "listReelLayer", "listReelImgA", "listReelImgB",
-      "listSunRaysLayer", "listSunRaysPivot", "listSunRaysRotator", "listWheelStage", "listWheelHubBtn", "listWheelArcProg", "listWheelCatName", "listWheelCards", "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
+      "listSunRaysLayer", "listSunRaysPivot", "listSunRaysRotator", "listWheelStage", "listWheelHubBtn", "listWheelArcProg", "listWheelCatText", "listWheelCatName", "listWheelCards", "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
       "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuUserBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
