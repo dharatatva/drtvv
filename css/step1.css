@@ -21071,5 +21071,102 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   transition: none !important;
 }
 
+
+/* ==========================================================================
+   V93 3-BEAT SURYA UDAY -> GRANTH EMERGENCE · BIGGER HERO · HEALTH FIT · CROSSFADE
+   ========================================================================== */
+
+/* ---- 1. ZERO-BLANK-FLASH GRID <-> LIST VIEW CROSSFADE ---- */
+.ribbon-viewport {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.28s var(--ease-silk), transform 0.32s var(--ease-silk);
+}
+.ribbon-viewport.is-view-fading-out {
+  opacity: 0 !important;
+  transform: scale(0.97) !important;
+  pointer-events: none !important;
+}
+.list-viewport {
+  z-index: 4 !important;
+  opacity: 1;
+  transition: opacity 0.24s var(--ease-silk);
+}
+.list-viewport.is-sunrise-enter {
+  opacity: 0 !important;
+  transition: none !important;
+}
+.list-viewport.is-view-exiting {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.24s var(--ease-silk) !important;
+}
+
+/* ---- 2. BEAT 1 (SUN RISES 0MS) -> BEAT 2 (SUNBEAMS BLOOM 150MS + GRANTH AURA 200MS) ---- */
+.list-viewport:not(.is-sunrise-enter):not(.is-sunset-exit) .list-wheel-hub {
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+    opacity 0.38s ease 0.04s !important;
+}
+.list-viewport:not(.is-sunrise-enter):not(.is-sunset-exit) .list-sun-rays-layer {
+  transition:
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
+    opacity 0.56s ease 0.16s !important;
+}
+.list-viewport:not(.is-sunrise-enter):not(.is-sunset-exit) .list-granth-aura {
+  transition:
+    opacity 0.52s ease 0.22s,
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.22s !important;
+}
+.list-viewport.is-sunrise-enter .list-sun-rays-layer {
+  opacity: 0 !important;
+  transform: translate3d(-160px, 0, 0) scale(0.72) !important;
+  transition: none !important;
+}
+.list-viewport.is-sunrise-enter .list-wheel-hub {
+  opacity: 0 !important;
+  transform: translate3d(-115%, -50%, 0) scale(0.84) !important;
+  transition: none !important;
+}
+.list-viewport.is-sunrise-enter .list-granth-aura {
+  opacity: 0 !important;
+  transform: translateX(-50%) scale(0.68) !important;
+  transition: none !important;
+}
+/* Cards emerge smoothly via 60fps curved-arc rAF from Rishi Muni's Granth (no competing box transform!) */
+.list-viewport.is-sunrise-enter .list-wheel-cards {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* ---- 3. CLEAN HEALTH / WOMEN FIT + RICHER VISIBLE 5.5S GOLDEN COUNTDOWN HALO ---- */
+.list-wheel-hub .lwh-inner {
+  padding: 0 11px 0 3px !important;
+}
+.list-wheel-hub .lwh-cat {
+  font-size: clamp(7.8px, 2.05vw, 9.6px) !important;
+  letter-spacing: 0.045em !important;
+}
+.list-wheel-hub .lwh-arc-bg {
+  stroke: rgba(178, 122, 42, 0.32) !important;
+  stroke-width: 1.5 !important;
+}
+.list-wheel-hub .lwh-arc-prog {
+  stroke: #C67C16 !important;
+  stroke-width: 3.3 !important;
+  filter: drop-shadow(0 0 9px rgba(226, 154, 42, 0.72)) !important;
+}
+
+/* ---- 4. FULL 5-CARD CRESCENT VISIBILITY (TOP 2 BELOW HEADER + BOTTOM 2 INTO GRANTH) ---- */
+.list-wheel-stage {
+  -webkit-mask-image: linear-gradient(180deg, transparent 5.0%, #000 9.5%, #000 89.5%, transparent 96.5%) !important;
+  mask-image: linear-gradient(180deg, transparent 5.0%, #000 9.5%, #000 89.5%, transparent 96.5%) !important;
+}
+.list-granth-aura {
+  left: 25% !important;
+  bottom: 7.5% !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
