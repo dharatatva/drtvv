@@ -20072,5 +20072,31 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   box-shadow: none !important;
 }
 
+
+/* ==========================================================================
+   V83 FAST BRAND MICRO-REVEAL (0.7s SHARED PRODUCT LANDING)
+   ========================================================================== */
+.loader-overlay.is-micro-reveal {
+  opacity: 1 !important;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.loader-overlay.is-micro-reveal .skip-btn,
+.loader-overlay.is-micro-reveal .loader-meta {
+  display: none !important;
+}
+.loader-overlay.is-micro-reveal .loader-center {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  animation: dtMicroEmblemIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.loader-overlay.is-micro-reveal.is-clearing {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@keyframes dtMicroEmblemIn {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.94); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
