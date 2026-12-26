@@ -1368,6 +1368,7 @@
       openedFromDirectLink = true;
       return;
     }
+    var h = (window.location.hash || "").trim();
     var pageAlias = {
       "about": "about", "about-dharatatva": "about", "story": "about",
       "shipping": "shipping", "shipping-policy": "shipping",
@@ -4572,14 +4573,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=85";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=86";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=85";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=86";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=85")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=86")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -6838,7 +6839,7 @@
     ].forEach(function (id) { dom[id] = $(id); });
 
     bootstrapCatalogFromCache();
-    checkInitialDeepLink();
+    try { checkInitialDeepLink(); } catch (e) {}
     initPwa();
 
     window.addEventListener("dt-audio-state", function (ev) {
@@ -7228,7 +7229,7 @@
         if (!state.cartOpen || state.cartStep !== "checkout" || !state.cart.length) return;
         var ph = (dom.chkPhone && dom.chkPhone.value || "").replace(/\D/g, "").slice(-10);
         if (ph.length !== 10) return;
-        var pr = calcPricing();
+        var pr = calcCheckoutPricing();
         fetch("/api/abandoned", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
