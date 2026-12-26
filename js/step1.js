@@ -652,6 +652,7 @@
   var listWheelRiseActive = false;
   var listWheelRiseStartTs = 0;
   var viewSwitchTimer = null;
+  var listWheelSunLayoutKey = "";
   var catMeta = {};
   var totalCount = 0;
 
@@ -2410,16 +2411,21 @@
     var y2TopT = cy - (66 + ch * 0.28 * 0.5);
     var y2BotT = vh * 0.835 - cy;
 
-    if (dom.listWheelHubBtn) {
-      dom.listWheelHubBtn.style.top = cy + "px";
-      dom.listWheelHubBtn.style.width = sunW + "px";
-      dom.listWheelHubBtn.style.height = sunH + "px";
-    }
-    if (dom.listSunRaysPivot) {
-      dom.listSunRaysPivot.style.top = cy + "px";
+    var sunKey = sw + "x" + vh + ":" + cy + ":" + sunW + ":" + sunH;
+    if (sunKey !== listWheelSunLayoutKey) {
+      listWheelSunLayoutKey = sunKey;
+      if (dom.listWheelHubBtn) {
+        dom.listWheelHubBtn.style.top = cy + "px";
+        dom.listWheelHubBtn.style.width = sunW + "px";
+        dom.listWheelHubBtn.style.height = sunH + "px";
+      }
+      if (dom.listSunRaysPivot) {
+        dom.listSunRaysPivot.style.top = cy + "px";
+      }
     }
     if (dom.listSunRaysRotator) {
-      var sunDeg = (listWheelPos * 12).toFixed(2);
+      // V95 Serene slow sunbeam drift (3.2 deg per product instead of fast 12 deg spin)
+      var sunDeg = (listWheelPos * 3.2).toFixed(2);
       dom.listSunRaysRotator.style.transform = "rotate(" + sunDeg + "deg)";
     }
 
@@ -4972,14 +4978,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=94";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=95";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=94";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=95";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=94")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=95")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }

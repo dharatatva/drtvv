@@ -21419,5 +21419,372 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   color: #1B281E;
 }
 
+
+/* ==========================================================================
+   V95 ZERO-BLINK MANDALA · SLOW SUNRAYS · FULLSCREEN REEL · SHEER GLASS CART
+   ========================================================================== */
+
+/* ---- 1. ZERO-BLINK GPU-ISOLATED SURYA MANDALA + SERENE SLOW SUNRAY INERTIA ---- */
+.list-wheel-hub {
+  position: absolute !important;
+  z-index: 22 !important;
+  contain: layout style;
+  -webkit-backface-visibility: hidden !important;
+  backface-visibility: hidden !important;
+  will-change: transform, opacity !important;
+  transform: translate3d(0, -50%, 0) scale(1);
+}
+/* Remove heavy SVG drop-shadow filter that triggers Android GPU flicker during fast scroll */
+.lwh-sun-disc {
+  filter: none !important;
+}
+.lwh-cat-svg {
+  filter: none !important;
+  paint-order: stroke;
+  stroke: rgba(255, 249, 232, 0.72);
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+}
+.list-wheel-hub .lwh-arc-prog {
+  filter: none !important;
+}
+/* Smooth, unhurried sunbeam rotational drift */
+.list-sun-rays-rotator {
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* ---- 2. 100% FULL-SCREEN EDGE-TO-EDGE LIST VIEW PHOTO-REEL & VIDEO (ZERO BOX CUT!) ---- */
+.list-viewport .list-reel-layer {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.list-viewport .list-reel-layer .reel-scene-img,
+.list-viewport .list-reel-layer .reel-scene-img.is-editorial-slide {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.list-viewport .list-hero-video {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+/* Soft Top & Bottom Scrims When Fullscreen Video/Reel Plays So Header & Product Caption Stay Effortlessly Readable */
+.list-viewport .list-top-scrim {
+  opacity: 0;
+  transition: opacity 0.44s ease;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--day-rgb, 234, 227, 213), 0.76) 0%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.24) 62%,
+    transparent 100%
+  ) !important;
+}
+.list-viewport.is-video-playing .list-top-scrim {
+  opacity: 1 !important;
+}
+.list-viewport.is-video-playing .list-bottom-scrim {
+  opacity: 1 !important;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.68) 48%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.94) 100%
+  ) !important;
+}
+
+/* ---- 3. CART DRAWER: UNCUT PRODUCT PHOTO (NATURAL ASPECT FIT · ZERO EDGE CROPPING!) ---- */
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+  top: -22px !important;
+  right: -10px !important;
+  bottom: 70px !important;
+  width: 58% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+}
+.cart-drawer-panel.is-checkout-open .cart-royal-cutout-img {
+  width: auto !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  border-radius: 18px !important;
+  background: #EFE7D8 !important;
+  border: 1px solid rgba(255, 253, 245, 0.56) !important;
+  box-shadow:
+    -10px 16px 28px -8px rgba(8, 18, 12, 0.44),
+    0 3px 10px -2px rgba(8, 18, 12, 0.18) !important;
+}
+@media (max-height: 780px) {
+  .cart-drawer-panel.is-checkout-open .cart-royal-cutout-stage {
+    top: -16px !important;
+    bottom: 62px !important;
+  }
+}
+
+/* ---- 4. CART DRAWER: FULL-HEIGHT SEAMLESS BLURRED BACKDROP + SHEER SMOKED-GLASS CARDS ---- */
+
+/* Continuous Edge-to-Edge Smoky Frosted Backdrop (No Harsh Bottom Chop!) */
+.cart-drawer-panel,
+.cart-drawer-panel.is-open,
+.cart-drawer-panel.is-nature-bag,
+.cart-drawer-panel.is-checkout-open,
+.cart-drawer-panel.is-checkout-mode {
+  background-image: radial-gradient(
+    ellipse 96% 86% at 50% 40%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.72) 0%,
+    rgba(30, 38, 31, 0.58) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(0.94) !important;
+  backdrop-filter: blur(18px) saturate(0.94) !important;
+}
+
+/* Sheer Smoked-Glass Quick Delivery + Payment Mode Card (Blurred Backdrop Shines Right Through!) */
+.cart-drawer-panel .cart-checkout-inline {
+  background: rgba(18, 28, 21, 0.30) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.10) !important;
+  backdrop-filter: blur(18px) saturate(1.10) !important;
+  border: 1px solid rgba(255, 252, 244, 0.24) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 18px 36px -16px rgba(8, 14, 10, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Section Labels ("QUICK DELIVERY", "PAYMENT MODE") — Warm Champagne Gold */
+.cart-drawer-panel .cart-checkout-inline .pdp-sec-label {
+  color: #EBD4A5 !important;
+  letter-spacing: 1.7px !important;
+  text-shadow: 0 1px 4px rgba(10, 16, 12, 0.26);
+}
+.cart-drawer-panel .cart-checkout-inline .chk-opt-link {
+  color: #F2DFB6 !important;
+  border-color: rgba(242, 223, 182, 0.36) !important;
+  background: rgba(255, 252, 244, 0.08) !important;
+}
+
+/* Translucent Underline Inputs, Icons & Crisp Warm-Ivory Typography */
+.cart-drawer-panel .cart-checkout-inline .chk-line-field {
+  border-bottom-color: rgba(255, 252, 244, 0.24) !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-lf-ico {
+  color: rgba(240, 222, 184, 0.86) !important;
+  opacity: 1 !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-line-input {
+  color: #FFFDF7 !important;
+  caret-color: #F0D290 !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-line-input::placeholder {
+  color: rgba(246, 242, 232, 0.74) !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-line-bar {
+  background: #E8C782 !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-field-err {
+  color: #FFB4A9 !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-pin-eta {
+  color: #9CE6B6 !important;
+}
+
+/* Save-As Tag Pills (Home / Office / Other) */
+.cart-drawer-panel .cart-checkout-inline .chk-save-label-row {
+  color: rgba(246, 241, 228, 0.78) !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-lbl-pill {
+  background: rgba(255, 252, 244, 0.10) !important;
+  border-color: rgba(255, 252, 244, 0.24) !important;
+  color: #FAF6EC !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-lbl-pill.is-active {
+  background: rgba(34, 114, 68, 0.52) !important;
+  border-color: rgba(154, 230, 182, 0.72) !important;
+  color: #FFFFFF !important;
+}
+
+/* Coupon Row Inside Sheer Glass Form */
+.cart-drawer-panel .cart-checkout-inline .chk-coupon-text-trigger {
+  color: #F2DFB6 !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-apply-inline {
+  background: rgba(255, 252, 244, 0.16) !important;
+  border: 1px solid rgba(255, 252, 244, 0.34) !important;
+  color: #FFFDF7 !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-hint-msg {
+  color: #9BE5B4 !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-hint-msg.is-err {
+  color: #FFB4A9 !important;
+}
+
+/* Saved Address Slider & Unlock Bar Inside Sheer Glass Form */
+.cart-drawer-panel .cart-checkout-inline .chk-bill-card {
+  background: rgba(255, 252, 244, 0.10) !important;
+  border-color: rgba(255, 252, 244, 0.28) !important;
+  color: #FAF6EC !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-bill-card.is-selected {
+  background: rgba(30, 98, 58, 0.34) !important;
+  border-color: rgba(154, 230, 182, 0.74) !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-bill-card strong,
+.cart-drawer-panel .cart-checkout-inline .chk-bill-card small,
+.cart-drawer-panel .cart-checkout-inline .chk-bill-card span {
+  color: #FAF6EC !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-unlock-bar {
+  background: rgba(255, 252, 244, 0.12) !important;
+  border-color: rgba(255, 252, 244, 0.28) !important;
+  color: #FAF6EC !important;
+}
+
+/* Payment Mode Cards (UPI / Online & COD) — Sheer Glass With Luminous Emerald Active Glow */
+.cart-drawer-panel .cart-checkout-inline .chk-pay-card {
+  background: rgba(255, 253, 248, 0.08) !important;
+  border: 1.25px solid rgba(255, 252, 244, 0.24) !important;
+  border-radius: 15px !important;
+  box-shadow: none !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-pay-card.is-selected {
+  background: rgba(28, 96, 56, 0.36) !important;
+  border-color: rgba(154, 230, 182, 0.78) !important;
+  box-shadow:
+    0 6px 16px -8px rgba(10, 28, 16, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-pay-card input[type="radio"] {
+  accent-color: #7ED89E !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-pay-card strong {
+  color: #FFFDF7 !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-pay-card small {
+  color: rgba(244, 240, 228, 0.78) !important;
+}
+.cart-drawer-panel .cart-checkout-inline .chk-save-tag {
+  background: #227847 !important;
+  color: #F6FFF9 !important;
+  border: 1px solid rgba(164, 238, 190, 0.42);
+}
+.cart-drawer-panel .cart-checkout-inline .chk-cod-notice {
+  background: rgba(255, 210, 148, 0.14) !important;
+  border-color: rgba(242, 200, 134, 0.34) !important;
+  color: #FCE9C5 !important;
+}
+
+/* Legal Note & Policy Links */
+.cart-drawer-panel .cart-checkout-inline .chk-legal-note {
+  color: rgba(244, 239, 228, 0.76) !important;
+}
+.cart-drawer-panel .cart-checkout-inline .inline-policy-link {
+  color: #F5E1B8 !important;
+}
+
+/* Sheer Smoked-Glass Amount / Subtotal / Total Payable Card */
+.cart-drawer-panel .chk-bill-always-card {
+  background: rgba(18, 28, 21, 0.34) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.10) !important;
+  backdrop-filter: blur(18px) saturate(1.10) !important;
+  border: 1px solid rgba(255, 252, 244, 0.24) !important;
+  border-radius: 20px !important;
+  padding: 11px 14px !important;
+  box-shadow:
+    0 14px 28px -12px rgba(8, 14, 10, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+.cart-drawer-panel .chk-bill-always-card .chk-foot-line {
+  color: rgba(248, 244, 234, 0.88) !important;
+  font-weight: 600 !important;
+}
+.cart-drawer-panel .chk-bill-always-card .chk-foot-line.chk-line-save {
+  color: #8FE5AC !important;
+  font-weight: 800 !important;
+}
+.cart-drawer-panel .chk-bill-always-card .chk-foot-total-row {
+  border-top: 1px dashed rgba(255, 252, 244, 0.26) !important;
+}
+.cart-drawer-panel .chk-bill-always-card .chk-foot-total-row span {
+  color: #EBD4A5 !important;
+  letter-spacing: 0.9px !important;
+}
+.cart-drawer-panel .chk-bill-always-card .chk-foot-total-row strong {
+  color: #FFFDF7 !important;
+  text-shadow: 0 1px 8px rgba(10, 16, 12, 0.32);
+}
+
+/* Seamless Transparent Footer Over Continuous Smoky Blurred Backdrop (Zero Dark Band Cut!) */
+.cart-drawer-panel.is-nature-bag .cart-sheet-footer {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(18, 26, 20, 0.00) 0%,
+    rgba(18, 26, 20, 0.14) 55%,
+    rgba(16, 22, 18, 0.28) 100%
+  ) !important;
+  border-top: none !important;
+}
+.cart-drawer-panel .cart-drawer-title-group {
+  background: rgba(18, 28, 21, 0.34) !important;
+  border: 1px solid rgba(255, 252, 244, 0.28) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  box-shadow:
+    0 6px 16px -8px rgba(10, 16, 12, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+.cart-drawer-panel.is-nature-bag .corner-menu-kicker {
+  color: #EBD4A5 !important;
+}
+.cart-drawer-panel.is-nature-bag .cart-header-meta {
+  color: #FFFDF7 !important;
+}
+.cart-upsell-toggle-btn.is-v76-rel-btn {
+  background: rgba(18, 28, 21, 0.36) !important;
+  border: 1px solid rgba(255, 252, 244, 0.28) !important;
+  color: #FAF6EC !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  box-shadow:
+    0 8px 18px -10px rgba(10, 16, 12, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+.cart-upsell-toggle-btn.is-v76-rel-btn .cutb-cnt {
+  background: rgba(235, 212, 165, 0.22) !important;
+  color: #F5E1B8 !important;
+}
+.cart-drawer-panel .cart-chk-back-btn,
+.cart-drawer-panel #cartShopMoreBtn {
+  background: rgba(18, 28, 21, 0.42) !important;
+  border: 1px solid rgba(255, 252, 244, 0.32) !important;
+  color: #FFFDF7 !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.cart-drawer-panel .chk-error-msg {
+  background: rgba(180, 40, 36, 0.28) !important;
+  border: 1px solid rgba(255, 170, 160, 0.42) !important;
+  color: #FFE4E0 !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
