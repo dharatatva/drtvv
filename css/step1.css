@@ -20890,5 +20890,84 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   box-shadow: 0 24px 48px -18px rgba(26, 22, 14, 0.28) !important;
 }
 
+
+/* ==========================================================================
+   V91 TRUE-CENTER BIGGER HERO · RISHI MUNI GRANTH EMERGENCE · ZERO-GAP SURYA AST
+   ========================================================================== */
+
+/* ---- 1. EXTEND WHEEL MASK DOWN TO RISHI MUNI'S OPEN GRANTH (ZERO EARLY FADE AT TREE TOP!) ---- */
+.list-wheel-stage {
+  -webkit-mask-image: linear-gradient(180deg, transparent 3%, #000 11%, #000 88%, transparent 96%) !important;
+  mask-image: linear-gradient(180deg, transparent 3%, #000 11%, #000 88%, transparent 96%) !important;
+}
+
+/* Sleeker Left Half-Sun Hub Typography for 68..76px Width (Clean Breathing Space!) */
+.list-wheel-hub .lwh-inner {
+  padding: 0 10px 0 6px !important;
+}
+.list-wheel-hub .lwh-cat {
+  font-size: clamp(9.8px, 2.75vw, 12px) !important;
+  letter-spacing: 0.09em !important;
+}
+
+/* ---- 2. SUBTLE GOLDEN GRANTH AURA RIGHT ABOVE RISHI MUNI'S OPEN BOOK ---- */
+.list-granth-aura {
+  position: absolute;
+  left: 23%;
+  bottom: 6.5%;
+  width: 150px;
+  height: 92px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(252, 224, 152, 0.34) 0%,
+    rgba(228, 178, 86, 0.14) 48%,
+    rgba(228, 178, 86, 0) 76%
+  );
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0.92;
+  transition: opacity 0.52s var(--ease-silk), transform 0.56s var(--ease-silk);
+}
+.list-viewport.is-sunset-exit .list-granth-aura,
+.list-viewport.is-video-playing .list-granth-aura {
+  opacity: 0 !important;
+  transform: translateX(-50%) scale(0.76);
+}
+
+/* ---- 3. ZERO-BLANK-GAP SURYA AST (DELAYED OPACITY SO LEFT GLIDE IS CLEARLY VISIBLE!) ---- */
+.list-viewport.is-sunset-exit .list-sun-rays-layer {
+  opacity: 0 !important;
+  transform: translate3d(-170px, 0, 0) scale(0.76) !important;
+  transition:
+    transform 0.66s cubic-bezier(0.32, 0, 0.18, 1),
+    opacity 0.36s ease 0.24s !important;
+}
+.list-viewport.is-sunset-exit .list-wheel-hub {
+  opacity: 0 !important;
+  transform: translate3d(-125%, -50%, 0) scale(0.82) !important;
+  pointer-events: none !important;
+  transition:
+    transform 0.62s cubic-bezier(0.32, 0, 0.18, 1),
+    opacity 0.32s ease 0.24s !important;
+}
+.list-viewport.is-sunset-exit .list-wheel-cards {
+  opacity: 0 !important;
+  transform: translate3d(-110px, 0, 0) scale(0.86) !important;
+  pointer-events: none !important;
+  transition:
+    transform 0.58s cubic-bezier(0.32, 0, 0.18, 1),
+    opacity 0.32s ease 0.20s !important;
+}
+
+/* ---- 4. CLEAN ROUNDED EDITORIAL PHOTO-REEL SLIDES (ZERO SHARP SQUARE CORNERS / EXTRA BOX!) ---- */
+.list-viewport .list-reel-layer .reel-scene-img.is-editorial-slide {
+  object-fit: cover !important;
+  border-radius: 24px !important;
+  box-shadow: 0 20px 44px -16px rgba(26, 22, 14, 0.26) !important;
+  overflow: hidden !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

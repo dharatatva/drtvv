@@ -2156,7 +2156,7 @@
       void dom.listReelLayer.offsetWidth;
     }
 
-    // Beat 2 (200ms): VIDEO UDAY — Video/Reel zooms & rises cleanly from bottom (0.14 -> 1.0) and plays!
+    // Beat 2 (120ms): VIDEO UDAY — Overlaps with Surya Ast left-glide so ZERO blank paper flash occurs!
     reelState.sunsetTimer = setTimeout(function () {
       reelState.sunsetTimer = null;
       if (state.view !== "list" || reelState.status !== "playing" || document.hidden || anyOverlayOpen()) return;
@@ -2178,7 +2178,7 @@
       } else if (dom.listReelLayer) {
         dom.listReelLayer.classList.add("is-active");
       }
-    }, 200);
+    }, 120);
   }
 
   function pauseListMediaToFrontImage(markEnded) {
@@ -2353,24 +2353,24 @@
     var sw = metrics.shellW || window.innerWidth || 390;
     var vh = metrics.vh || window.innerHeight || 844;
 
-    // Optical horizontal center slightly right of Left Rising Sun so bigger Hero Card commands the stage
-    var sunEdge = Math.round(Math.min(92, Math.max(76, sw * 0.215)));
-    var centerX = Math.round(sw * 0.56);
+    // Sleeker Left Rising Sun so Hero Card sits at TRUE 50% Horizontal Center with symmetric left/right breathing space!
+    var sunEdge = Math.round(Math.min(76, Math.max(64, sw * 0.178)));
+    var centerX = Math.round(sw * 0.50);
     var cy = Math.round(vh * 0.435);
 
-    // Bigger Highlighted Center Hero Card (~54% width, 190..230px)
-    var cw = Math.round(Math.min(230, Math.max(190, sw * 0.54)));
-    var ch = Math.round(cw * 1.18);
+    // Bigger Commanding Hero Card (~59% width, 208..252px)
+    var cw = Math.round(Math.min(252, Math.max(208, sw * 0.59)));
+    var ch = Math.round(cw * 1.16);
 
-    // Gap-Free Power-Curve Elliptical Arc: uniform ~16..22px rhythm across all 5 visible cards!
-    var cx = 4;
-    var rx = Math.max(150, centerX - cx);
-    var ry = Math.round(Math.min(vh * 0.405, Math.max(278, ch * 1.24)));
+    // Elongated Elliptical Arc reaching right into Rishi Muni's Open Granth (~22% left, ~88% down)!
+    var cx = Math.round(sw * 0.12);
+    var rx = Math.max(128, centerX - cx);
+    var ry = Math.round(Math.min(vh * 0.48, Math.max(332, vh * 0.46)));
 
     if (dom.listWheelHubBtn) {
       dom.listWheelHubBtn.style.top = cy + "px";
       dom.listWheelHubBtn.style.width = sunEdge + "px";
-      dom.listWheelHubBtn.style.height = Math.round(sunEdge * 2.24) + "px";
+      dom.listWheelHubBtn.style.height = Math.round(sunEdge * 2.42) + "px";
     }
     if (dom.listSunRaysPivot) {
       dom.listSunRaysPivot.style.top = cy + "px";
@@ -2390,26 +2390,26 @@
 
       if (absD < bestDist) { bestDist = absD; bestIdx = i; }
 
-      if (absD > 2.75) {
+      if (absD > 2.85) {
         if (wn.lastVis !== "hidden") { wn.el.style.visibility = "hidden"; wn.lastVis = "hidden"; }
         if (wn.lastOpac !== "0") { wn.el.style.opacity = "0"; wn.lastOpac = "0"; }
         continue;
       }
 
-      // Smooth C1 continuous non-linear angle: d=1 -> 44°, d=2 -> 71° (eliminates the outer top/bottom chasm!)
-      var deg = absD > 0.0001 ? (44.0 * Math.pow(absD, 0.69)) : 0;
+      // Smooth C1 arc: d=1 -> 37 deg (crisp +20px gap below bigger hero), d=2 -> 71 deg (emerges right from Rishi Muni's Granth!)
+      var deg = absD > 0.0001 ? (37.0 * Math.pow(absD, 0.94)) : 0;
       var theta = (d < 0 ? -1 : 1) * deg * (Math.PI / 180);
       var x = cx + Math.cos(theta) * rx;
       var y = cy + Math.sin(theta) * ry;
 
-      // Commanding Hero vs Balanced Crescent Neighbors: d=0 -> 1.00, d=1 -> 0.54, d=2 -> 0.43
+      // Commanding Hero vs Graceful Crescent Neighbors: d=0 -> 1.00, d=1 -> 0.50, d=2 -> 0.35
       var sc = absD <= 1.0
-        ? (1.0 - absD * 0.46)
-        : Math.max(0.32, 0.54 - (absD - 1.0) * 0.11);
-      var rotDeg = (d < 0 ? -1 : 1) * (20.5 * Math.pow(absD, 0.86));
+        ? (1.0 - absD * 0.50)
+        : Math.max(0.22, 0.50 - (absD - 1.0) * 0.15);
+      var rotDeg = (d < 0 ? -1 : 1) * (19.5 * Math.pow(absD, 0.92));
       var opac = absD <= 1.0
         ? (1.0 - absD * 0.28)
-        : Math.max(0.10, 0.72 - (absD - 1.0) * 0.34);
+        : Math.max(0.08, 0.72 - (absD - 1.0) * 0.32);
       var zIdx = Math.round(60 - absD * 14);
 
       if (wn.el.style.width !== cw + "px") {
@@ -4863,14 +4863,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=90";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=91";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=90";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=91";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=90")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=91")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
