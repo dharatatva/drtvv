@@ -41,7 +41,7 @@
     autoDrift: true,
     autoDriftItemsPerSec: 0.14,
     idleResumeMs: 2600,
-    listVideoDelayMs: 3500,
+    listVideoDelayMs: 2800,
     listReelDurationMs: 9000,
     pdpGridZoomMs: 520,
     pdpTitleDelayMs: 140,
@@ -640,6 +640,14 @@
   var baseDocTitle = document.title;
 
   var nodes = [];
+  var listWheelNodes = [];
+  var listWheelPos = 0;
+  var listWheelTarget = null;
+  var listWheelVel = 0;
+  var listWheelDragging = false;
+  var listWheelWasDragged = false;
+  var listWheelLastIdx = -1;
+  var listWheelCountdownStart = 0;
   var catMeta = {};
   var totalCount = 0;
 
@@ -1563,6 +1571,9 @@
         dom.cartDrawerPanel.style.height = Math.round(cRect.height) + "px";
       }
     }
+    if (state.view === "list" && listWheelNodes.length) {
+      renderListWheel(true);
+    }
   }
 
   /* ==================== 1. BUILD CONTINUOUS RIBBON ==================== */
@@ -1600,6 +1611,7 @@
     });
 
     totalCount = nodes.length;
+    buildListWheelCards();
     calcMetrics();
   }
 
@@ -2026,53 +2038,89 @@
     pauseUntil = performance.now() + TIMING.idleResumeMs;
   }
 
-  /* ==================== 4. LIST VIEW — SINGLE-PLAY REEL & REAL MP4/WEBM SUPPORT ==================== */
+  /* ==================== 4. V88 RADIAL WHEEL LIST VIEW & FULLSCREEN AUTO-VIDEO ==================== */
+  function setListWheelArcProgress(p01) {
+    if (!dom.listWheelArcProg) return;
+    var clamped = Math.max(0, Math.min(1, Number(p01) || 0));
+    dom.listWheelArcProg.style.strokeDashoffset = (100 * (1 - clamped)).toFixed(2);
+    if (dom.listWheelHubBtn) {
+      dom.listWheelHubBtn.classList.toggle("is-counting", clamped > 0.01 && clamped < 0.999);
+    }
+  }
+
   function stopListMediaCompletely() {
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
     reelState.status = "idle";
     reelState.progress = 0;
     reelState.activeSceneIdx = -1;
-    dom.listViewport.classList.remove("is-video-playing");
-    dom.listStoryFill.style.transform = "scaleX(0)";
-    dom.listReelLayer.classList.remove("is-active");
-    dom.listReelImgA.classList.remove("is-visible");
-    dom.listReelImgB.classList.remove("is-visible");
+    listWheelCountdownStart = 0;
+    setListWheelArcProgress(0);
+    if (dom.listViewport) dom.listViewport.classList.remove("is-video-playing");
+    if (dom.listStoryFill) dom.listStoryFill.style.transform = "scaleX(0)";
+    if (dom.listReelLayer) dom.listReelLayer.classList.remove("is-active");
+    if (dom.listReelImgA) dom.listReelImgA.classList.remove("is-visible");
+    if (dom.listReelImgB) dom.listReelImgB.classList.remove("is-visible");
     if (dom.listHeroVideo) {
       try { dom.listHeroVideo.pause(); dom.listHeroVideo.currentTime = 0; } catch (e) {}
       dom.listHeroVideo.hidden = true;
     }
-    dom.listHeroImg.style.opacity = "1";
-    syncActiveCircleBadge();
+    if (dom.listHeroImg) dom.listHeroImg.style.opacity = "0";
   }
 
-  function scheduleListVideoAutoPlay(prod) {
-    stopListMediaCompletely();
+  function prepareListMediaForProduct(prod) {
+    clearTimeout(reelState.delayTimer);
+    reelState.delayTimer = null;
+    reelState.status = "idle";
+    reelState.progress = 0;
+    reelState.activeSceneIdx = -1;
     if (!prod || state.view !== "list") return;
 
     var gal = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
     reelState.scenes = gal.length >= 2 ? gal.slice(1).concat([gal[0]]) : gal;
     reelState.mode = prod.videoUrl ? "video" : "reel";
     if (prod.videoUrl && dom.listHeroVideo) {
-      dom.listHeroVideo.src = prod.videoUrl;
-      dom.listHeroVideo.load();
+      if (dom.listHeroVideo.getAttribute("data-src") !== prod.videoUrl) {
+        dom.listHeroVideo.setAttribute("data-src", prod.videoUrl);
+        dom.listHeroVideo.src = prod.videoUrl;
+        dom.listHeroVideo.load();
+      }
     }
+    if (dom.listHeroImg) {
+      dom.listHeroImg.src = prod.image;
+      dom.listHeroImg.alt = prod.name;
+    }
+  }
 
-    reelState.delayTimer = setTimeout(function () {
-      if (state.view !== "list" || anyOverlayOpen() || document.hidden) return;
-      startOrResumeListMedia();
-    }, TIMING.listVideoDelayMs);
+  function armListWheelCountdown() {
+    if (state.view !== "list" || anyOverlayOpen() || document.hidden || listWheelDragging) {
+      listWheelCountdownStart = 0;
+      setListWheelArcProgress(0);
+      return;
+    }
+    var node = nodes[state.listIndex];
+    if (!node || !node.prod) return;
+    prepareListMediaForProduct(node.prod);
+    listWheelCountdownStart = performance.now();
+    setListWheelArcProgress(0);
   }
 
   function startOrResumeListMedia() {
-    if (state.view !== "list" || document.hidden) return;
+    if (state.view !== "list" || document.hidden || anyOverlayOpen()) return;
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
+    listWheelCountdownStart = 0;
+    setListWheelArcProgress(0);
+
+    var node = nodes[state.listIndex];
+    if (node && node.prod && !reelState.scenes.length) {
+      prepareListMediaForProduct(node.prod);
+    }
 
     if (reelState.status === "ended" || reelState.progress >= 0.99) {
       reelState.progress = 0;
       reelState.activeSceneIdx = -1;
-      dom.listStoryFill.style.transform = "scaleX(0)";
+      if (dom.listStoryFill) dom.listStoryFill.style.transform = "scaleX(0)";
       if (dom.listHeroVideo) { try { dom.listHeroVideo.currentTime = 0; } catch (e) {} }
     }
 
@@ -2084,7 +2132,6 @@
       var p = dom.listHeroVideo.play();
       if (p && typeof p.catch === "function") {
         p.catch(function () {
-          // Graceful fallback to photo reel if video stream fails
           reelState.mode = "reel";
           dom.listHeroVideo.hidden = true;
           dom.listReelLayer.classList.add("is-active");
@@ -2095,19 +2142,20 @@
       dom.listReelLayer.classList.add("is-active");
       updateReelScene(reelState, dom.listReelImgA, dom.listReelImgB, reelState.progress, true);
     }
-    syncActiveCircleBadge();
   }
 
   function pauseListMediaToFrontImage(markEnded) {
     clearTimeout(reelState.delayTimer);
     reelState.delayTimer = null;
+    listWheelCountdownStart = 0;
+    setListWheelArcProgress(0);
     reelState.status = markEnded ? "ended" : "paused";
     if (markEnded) {
       reelState.progress = 0;
       reelState.activeSceneIdx = -1;
-      dom.listStoryFill.style.transform = "scaleX(0)";
+      if (dom.listStoryFill) dom.listStoryFill.style.transform = "scaleX(0)";
     }
-    dom.listViewport.classList.remove("is-video-playing");
+    if (dom.listViewport) dom.listViewport.classList.remove("is-video-playing");
 
     if (reelState.mode === "video" && dom.listHeroVideo) {
       try {
@@ -2116,17 +2164,10 @@
       } catch (e) {}
       dom.listHeroVideo.hidden = true;
     }
-    dom.listReelLayer.classList.remove("is-active");
-    dom.listReelImgA.classList.remove("is-visible");
-    dom.listReelImgB.classList.remove("is-visible");
-    dom.listHeroImg.style.opacity = "1";
-    syncActiveCircleBadge();
-  }
-
-  function toggleCenterCircleMedia() {
-    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    if (reelState.status === "playing") pauseListMediaToFrontImage(false);
-    else startOrResumeListMedia();
+    if (dom.listReelLayer) dom.listReelLayer.classList.remove("is-active");
+    if (dom.listReelImgA) dom.listReelImgA.classList.remove("is-visible");
+    if (dom.listReelImgB) dom.listReelImgB.classList.remove("is-visible");
+    if (dom.listHeroImg) dom.listHeroImg.style.opacity = "0";
   }
 
   function updateReelScene(stObj, imgA, imgB, progress01, forceScene) {
@@ -2167,7 +2208,7 @@
     if (state.view !== "list" || reelState.status !== "playing" || anyOverlayOpen()) return;
     if (reelState.mode === "video" && dom.listHeroVideo && dom.listHeroVideo.duration) {
       reelState.progress = Math.max(0, Math.min(1, dom.listHeroVideo.currentTime / dom.listHeroVideo.duration));
-      dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
+      if (dom.listStoryFill) dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
       if (dom.listHeroVideo.ended) pauseListMediaToFrontImage(true);
     } else {
       reelState.progress += (dt * 1000) / TIMING.listReelDurationMs;
@@ -2176,20 +2217,240 @@
         return;
       }
       updateReelScene(reelState, dom.listReelImgA, dom.listReelImgB, reelState.progress, false);
-      dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
+      if (dom.listStoryFill) dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
     }
   }
 
-  function syncActiveCircleBadge() {
-    var activeBtn = dom.listCirclesTrack ? dom.listCirclesTrack.querySelector(".circle-thumb-item.is-active") : null;
-    if (!activeBtn) return;
-    var playing = reelState.status === "playing";
-    activeBtn.classList.toggle("is-playing", playing);
-    var badge = activeBtn.querySelector(".circle-state-badge");
-    if (badge) {
-      badge.innerHTML = playing
-        ? '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>'
-        : '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"></polygon></svg>';
+  function buildListWheelCards() {
+    if (!dom.listWheelCards) return;
+    dom.listWheelCards.innerHTML = "";
+    listWheelNodes = [];
+
+    nodes.forEach(function (n, idx) {
+      var prod = n.prod;
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "lw-card";
+      card.setAttribute("aria-label", prod.name);
+
+      var img = document.createElement("img");
+      img.src = prod.image;
+      img.alt = prod.name;
+      img.loading = idx < 8 ? "eager" : "lazy";
+      card.appendChild(img);
+
+      card.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (listWheelWasDragged || anyOverlayOpen()) return;
+        if (reelState.status === "playing") {
+          pauseListMediaToFrontImage(false);
+          return;
+        }
+        if (idx === state.listIndex && Math.abs(wrapDelta(idx - listWheelPos, totalCount)) < 0.25) {
+          openProductPage(prod, card.getBoundingClientRect(), "list");
+        } else {
+          spinListWheelTo(idx, true);
+        }
+      });
+
+      dom.listWheelCards.appendChild(card);
+      listWheelNodes.push({ idx: idx, el: card, lastVis: "", lastOpac: "", lastZ: "" });
+    });
+  }
+
+  function syncListActiveProduct(idx, silentHaptic) {
+    if (!nodes.length) return;
+    var safeIdx = ((idx % nodes.length) + nodes.length) % nodes.length;
+    var changed = safeIdx !== listWheelLastIdx;
+    listWheelLastIdx = safeIdx;
+    state.listIndex = safeIdx;
+
+    var node = nodes[safeIdx];
+    var prod = node.prod;
+
+    if (changed && !silentHaptic) {
+      try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
+    }
+
+    dom.listHeroName.textContent = prod.name;
+    dom.listHeroPrice.textContent = fmtPrice(prod.price);
+    dom.listHeroMrp.textContent = fmtPrice(prod.mrp);
+    syncQuickAddState(dom.listAddBagBtn, dom.listAddTxt, prod);
+
+    if (changed) {
+      dom.listProductCaption.classList.remove("is-pop");
+      void dom.listProductCaption.offsetWidth;
+      dom.listProductCaption.classList.add("is-pop");
+    }
+
+    if (dom.listWheelCatCount) {
+      dom.listWheelCatCount.textContent = String(safeIdx + 1).padStart(2, "0") + " / " + String(nodes.length).padStart(2, "0");
+    }
+
+    var nextCatLbl = catLabel(prod.category);
+    if (prod.category !== activeCatId || (dom.listWheelCatName && dom.listWheelCatName.textContent !== nextCatLbl)) {
+      activeCatId = prod.category;
+      document.body.setAttribute("data-active-cat", prod.category);
+      dom.catPillLabel.textContent = nextCatLbl;
+      if (dom.listWheelCatName) {
+        dom.listWheelCatName.classList.remove("is-swap");
+        void dom.listWheelCatName.offsetWidth;
+        dom.listWheelCatName.textContent = nextCatLbl;
+        dom.listWheelCatName.classList.add("is-swap");
+      }
+      renderCatPopup();
+    }
+  }
+
+  function renderListWheel(silentHaptic) {
+    if (!listWheelNodes.length || !totalCount) return;
+    var sw = metrics.shellW || window.innerWidth || 390;
+    var vh = metrics.vh || window.innerHeight || 844;
+
+    var cx = -Math.round(sw * 0.085);
+    var cy = Math.round(vh * 0.445);
+    var hubR = Math.round(Math.min(116, sw * 0.288));
+    var orbitR = Math.round(hubR + Math.min(144, sw * 0.365));
+    var cw = Math.round(Math.min(176, Math.max(138, sw * 0.435)));
+    var ch = Math.round(cw * 1.24);
+    var angleStep = 33.5 * (Math.PI / 180);
+
+    // Align Left Half-Circle Hub directly to the wheel's mathematical pivot!
+    if (dom.listWheelHubBtn) {
+      dom.listWheelHubBtn.style.top = cy + "px";
+      dom.listWheelHubBtn.style.width = Math.round(hubR + cx + 18) + "px";
+      dom.listWheelHubBtn.style.height = Math.round(hubR * 2.08) + "px";
+    }
+
+    var bestIdx = 0;
+    var bestDist = 999;
+
+    for (var i = 0; i < totalCount; i++) {
+      var wn = listWheelNodes[i];
+      var d = wrapDelta(i - listWheelPos, totalCount);
+      var absD = Math.abs(d);
+
+      if (absD < bestDist) { bestDist = absD; bestIdx = i; }
+
+      if (absD > 3.15) {
+        if (wn.lastVis !== "hidden") { wn.el.style.visibility = "hidden"; wn.lastVis = "hidden"; }
+        if (wn.lastOpac !== "0") { wn.el.style.opacity = "0"; wn.lastOpac = "0"; }
+        continue;
+      }
+
+      var theta = d * angleStep;
+      var x = cx + Math.cos(theta) * orbitR;
+      var y = cy + Math.sin(theta) * orbitR;
+
+      var sc = absD < 1 ? (1.0 - absD * 0.36) : Math.max(0.32, 0.64 - (absD - 1) * 0.16);
+      var rotDeg = d * 24;
+      var opac = absD < 1 ? (1.0 - absD * 0.30) : Math.max(0.05, 0.70 - (absD - 1) * 0.30);
+      var zIdx = Math.round(60 - absD * 14);
+
+      if (wn.el.style.width !== cw + "px") {
+        wn.el.style.width = cw + "px";
+        wn.el.style.height = ch + "px";
+      }
+
+      var visStr = opac <= 0.02 ? "hidden" : "visible";
+      var opStr = opac.toFixed(2);
+      var zStr = String(zIdx);
+      if (wn.lastVis !== visStr) { wn.el.style.visibility = visStr; wn.lastVis = visStr; }
+      if (wn.lastOpac !== opStr) { wn.el.style.opacity = opStr; wn.lastOpac = opStr; }
+      if (wn.lastZ !== zStr) { wn.el.style.zIndex = zStr; wn.lastZ = zStr; }
+
+      wn.el.classList.toggle("is-center", absD < 0.35);
+      wn.el.style.transform =
+        "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) " +
+        "translate(-50%,-50%) rotate(" + rotDeg.toFixed(1) + "deg) scale(" + sc.toFixed(3) + ")";
+    }
+
+    if (bestIdx !== listWheelLastIdx) {
+      syncListActiveProduct(bestIdx, Boolean(silentHaptic));
+      if (!listWheelDragging && reelState.status !== "playing") {
+        listWheelCountdownStart = 0;
+        setListWheelArcProgress(0);
+      }
+    }
+  }
+
+  function spinListWheelTo(targetIdx, startCountdownAfter) {
+    if (!totalCount) return;
+    if (reelState.status === "playing") stopListMediaCompletely();
+    listWheelTarget = normalizePos(targetIdx);
+    listWheelVel = 0;
+    listWheelCountdownStart = 0;
+    setListWheelArcProgress(0);
+    if (startCountdownAfter !== false) {
+      reelState.status = "idle";
+    }
+  }
+
+  function cycleListWheelNextCategory() {
+    if (!CATS.length || !totalCount) return;
+    var curCatIdx = CATS.findIndex(function (c) { return c.id === activeCatId; });
+    for (var step = 1; step <= CATS.length; step++) {
+      var nxt = CATS[(curCatIdx + step + CATS.length) % CATS.length];
+      if (nxt && catMeta[nxt.id]) {
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+        spinListWheelTo(catMeta[nxt.id].firstIdx, true);
+        return;
+      }
+    }
+  }
+
+  function tickListWheel(dt, now) {
+    if (state.view !== "list" || anyOverlayOpen()) return;
+
+    if (reelState.status === "playing") {
+      tickListMedia(dt);
+      return;
+    }
+
+    var moved = false;
+    if (!listWheelDragging) {
+      if (listWheelTarget !== null) {
+        var diff = wrapDelta(listWheelTarget - listWheelPos, totalCount);
+        if (Math.abs(diff) < 0.005) {
+          listWheelPos = normalizePos(listWheelTarget);
+          listWheelTarget = null;
+          moved = true;
+          if (reelState.status === "idle" && listWheelCountdownStart === 0) {
+            armListWheelCountdown();
+          }
+        } else {
+          listWheelPos = normalizePos(listWheelPos + diff * Math.min(1, dt * 10.5));
+          moved = true;
+        }
+      } else if (Math.abs(listWheelVel) > 0.04) {
+        listWheelPos = normalizePos(listWheelPos + listWheelVel * dt);
+        listWheelVel *= Math.pow(0.032, dt);
+        moved = true;
+        if (Math.abs(listWheelVel) <= 0.35) {
+          listWheelVel = 0;
+          listWheelTarget = normalizePos(Math.round(listWheelPos));
+        }
+      } else {
+        var nearest = normalizePos(Math.round(listWheelPos));
+        if (Math.abs(wrapDelta(nearest - listWheelPos, totalCount)) > 0.005) {
+          listWheelTarget = nearest;
+        } else if (reelState.status === "idle" && listWheelCountdownStart === 0) {
+          armListWheelCountdown();
+        }
+      }
+    }
+
+    if (moved) {
+      renderListWheel(false);
+    }
+
+    // Drive the Half-Circle Countdown Progress Arc -> Auto-Play Fullscreen Video at 100%!
+    if (!listWheelDragging && listWheelTarget === null && reelState.status === "idle" && listWheelCountdownStart > 0) {
+      var p = Math.min(1, (now - listWheelCountdownStart) / TIMING.listVideoDelayMs);
+      setListWheelArcProgress(p);
+      if (p >= 1) {
+        startOrResumeListMedia();
+      }
     }
   }
 
@@ -2228,58 +2489,19 @@
   function renderListView() {
     var total = nodes.length;
     if (!total) return;
+    if (listWheelNodes.length !== total) buildListWheelCards();
     state.listIndex = ((state.listIndex % total) + total) % total;
 
-    var node = nodes[state.listIndex];
-    var prod = node.prod;
+    stopListMediaCompletely();
+    listWheelPos = state.listIndex;
+    listWheelTarget = null;
+    listWheelVel = 0;
+    listWheelDragging = false;
+    listWheelLastIdx = -1;
 
-    dom.listHeroImg.classList.add("is-swapping");
-    setTimeout(function () {
-      dom.listHeroImg.src = prod.image;
-      dom.listHeroImg.alt = prod.name;
-      dom.listHeroImg.classList.remove("is-swapping");
-    }, 60);
-
-    dom.listHeroName.textContent = prod.name;
-    dom.listHeroPrice.textContent = fmtPrice(prod.price);
-    dom.listHeroMrp.textContent = fmtPrice(prod.mrp);
-    syncQuickAddState(dom.listAddBagBtn, dom.listAddTxt, prod);
-
-    dom.listProductCaption.classList.remove("is-pop");
-    void dom.listProductCaption.offsetWidth;
-    dom.listProductCaption.classList.add("is-pop");
-
-    activeCatId = prod.category;
-    document.body.setAttribute("data-active-cat", prod.category);
-    dom.catPillLabel.textContent = catLabel(prod.category);
-    renderCatPopup();
-
-    var track = dom.listCirclesTrack;
-    track.innerHTML = "";
-    [-2, -1, 0, 1, 2].forEach(function (off) {
-      var idx = (state.listIndex + off + total) % total;
-      var item = nodes[idx].prod;
-      var isCenter = off === 0;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "circle-thumb-item" + (isCenter ? " is-active" : Math.abs(off) === 1 ? " is-near" : " is-far");
-      btn.setAttribute("aria-label", isCenter ? (item.name + " play or pause preview") : item.name);
-      btn.innerHTML =
-        '<span class="circle-thumb-inner"><img src="' + esc(item.image) + '" alt="" /></span>' +
-        (isCenter ? '<span class="circle-state-badge" aria-hidden="true"></span>' : '');
-
-      btn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        if (isCenter) toggleCenterCircleMedia();
-        else {
-          state.listIndex = idx;
-          renderListView();
-        }
-      });
-      track.appendChild(btn);
-    });
-
-    scheduleListVideoAutoPlay(prod);
+    syncListActiveProduct(state.listIndex, true);
+    renderListWheel(true);
+    armListWheelCountdown();
   }
 
   function renderCatPopup() {
@@ -2302,10 +2524,7 @@
         closeCatPopup();
         if (!catMeta[c.id]) return;
         if (state.view === "grid") jumpToIndex(catMeta[c.id].firstIdx);
-        else {
-          state.listIndex = catMeta[c.id].firstIdx;
-          renderListView();
-        }
+        else spinListWheelTo(catMeta[c.id].firstIdx, true);
       });
       popup.appendChild(btn);
     });
@@ -4573,14 +4792,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=87";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=88";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=87";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=88";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=87")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=88")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -6149,36 +6368,128 @@
       });
     }
 
-    // Block 2-finger pinch-zoom on List View hero/video cleanly (matches Grid & PDP behavior)
+    // V88 Radial Wheel List View: Vertical Rotary Swipe + Momentum + Video Tap-to-Return & Direct Video Swipe!
+    var lwLastY = 0, lwStartY = 0, lwLastT = 0, lwMoved = 0, lwStartedInVideo = false;
+
+    function onListWheelStart(y, target) {
+      if (state.view !== "list" || anyOverlayOpen()) return;
+      if (target && target.closest && (target.closest(".list-bottom-stack") || target.closest("#listWheelHubBtn"))) return;
+      lwStartY = y;
+      lwLastY = y;
+      lwLastT = performance.now();
+      lwMoved = 0;
+      listWheelWasDragged = false;
+      lwStartedInVideo = (reelState.status === "playing");
+      if (!lwStartedInVideo) {
+        listWheelDragging = true;
+        listWheelTarget = null;
+        listWheelVel = 0;
+        listWheelCountdownStart = 0;
+        setListWheelArcProgress(0);
+      }
+    }
+
+    function onListWheelMove(y) {
+      if (state.view !== "list" || anyOverlayOpen()) return;
+      var dy = y - lwLastY;
+      lwMoved += Math.abs(dy);
+      if (lwMoved > 9) listWheelWasDragged = true;
+
+      // Direct swipe during video playback -> immediately exit video & spin wheel smoothly!
+      if (lwStartedInVideo && !listWheelDragging && Math.abs(y - lwStartY) > 18) {
+        stopListMediaCompletely();
+        lwStartedInVideo = false;
+        listWheelDragging = true;
+        listWheelTarget = null;
+        listWheelVel = 0;
+      }
+      if (!listWheelDragging) return;
+
+      var now = performance.now();
+      var dt = Math.max(8, now - lwLastT) / 1000;
+      var dNodes = -dy / 145;
+      listWheelPos = normalizePos(listWheelPos + dNodes);
+      listWheelVel = dNodes / dt;
+      lwLastY = y;
+      lwLastT = now;
+      renderListWheel(false);
+    }
+
+    function onListWheelEnd() {
+      if (lwStartedInVideo && !listWheelDragging) {
+        // Pure tap while video was playing -> stop video and return to Radial Wheel!
+        if (!listWheelWasDragged && reelState.status === "playing") {
+          try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+          pauseListMediaToFrontImage(false);
+        }
+        lwStartedInVideo = false;
+        setTimeout(function () { listWheelWasDragged = false; }, 80);
+        return;
+      }
+      if (!listWheelDragging) return;
+      listWheelDragging = false;
+      reelState.status = "idle";
+      if (Math.abs(listWheelVel) < 0.45) {
+        listWheelVel = 0;
+        listWheelTarget = normalizePos(Math.round(listWheelPos));
+      }
+      setTimeout(function () { listWheelWasDragged = false; }, 90);
+    }
+
     dom.listViewport.addEventListener("touchstart", function (e) {
-      if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
-    }, { passive: false });
-    dom.listViewport.addEventListener("touchmove", function (e) {
-      if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+      if (e.touches && e.touches.length > 1) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      if (!e.touches.length) return;
+      onListWheelStart(e.touches[0].clientY, e.target);
     }, { passive: false });
 
-    var lx = 0, ly = 0, lSwiped = false;
-    dom.listHeroStage.addEventListener("touchstart", function (e) {
-      if (!e.touches.length) return;
-      lx = e.touches[0].clientX;
-      ly = e.touches[0].clientY;
-      lSwiped = false;
-    }, { passive: true });
-    dom.listHeroStage.addEventListener("touchend", function (e) {
-      if (!e.changedTouches.length) return;
-      var dx = e.changedTouches[0].clientX - lx;
-      var dy = e.changedTouches[0].clientY - ly;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        lSwiped = true;
-        state.listIndex = (state.listIndex + (dx < 0 ? 1 : -1) + nodes.length) % nodes.length;
-        renderListView();
+    dom.listViewport.addEventListener("touchmove", function (e) {
+      if (e.touches && e.touches.length > 1) {
+        if (e.cancelable) e.preventDefault();
+        return;
       }
-    }, { passive: true });
-    dom.listHeroStage.addEventListener("click", function () {
-      if (lSwiped || anyOverlayOpen()) return;
-      var node = nodes[state.listIndex];
-      if (node && node.prod) openProductPage(node.prod, null, "list");
+      if (!e.touches.length || (!listWheelDragging && !lwStartedInVideo)) return;
+      if (e.cancelable) e.preventDefault();
+      onListWheelMove(e.touches[0].clientY);
+    }, { passive: false });
+
+    dom.listViewport.addEventListener("touchend", onListWheelEnd, { passive: true });
+    dom.listViewport.addEventListener("touchcancel", onListWheelEnd, { passive: true });
+
+    dom.listViewport.addEventListener("mousedown", function (e) {
+      onListWheelStart(e.clientY, e.target);
     });
+    window.addEventListener("mousemove", function (e) {
+      if (state.view === "list" && (listWheelDragging || lwStartedInVideo)) onListWheelMove(e.clientY);
+    });
+    window.addEventListener("mouseup", function () {
+      if (state.view === "list" && (listWheelDragging || lwStartedInVideo)) onListWheelEnd();
+    });
+
+    dom.listViewport.addEventListener("wheel", function (e) {
+      if (state.view !== "list" || anyOverlayOpen()) return;
+      e.preventDefault();
+      if (reelState.status === "playing") stopListMediaCompletely();
+      var step = (e.deltaY || 0) > 0 ? 1 : -1;
+      spinListWheelTo(Math.round(listWheelPos) + step, true);
+    }, { passive: false });
+
+    dom.listHeroStage.addEventListener("click", function () {
+      if (listWheelWasDragged || anyOverlayOpen()) return;
+      if (reelState.status === "playing") {
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+        pauseListMediaToFrontImage(false);
+      }
+    });
+
+    if (dom.listWheelHubBtn) {
+      dom.listWheelHubBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        cycleListWheelNextCategory();
+      });
+    }
 
     // 1. PDP Clean Photo & Info Dock: Finger-Follow Live Upward Pull -> Elastic Bounce Drawer!
     var pmStartX = 0, pmStartY = 0, pmAxis = "", pmDragging = false, pmDragDx = 0, pmDragDy = 0, pmFromDock = false;
@@ -6458,7 +6769,7 @@
           }
         }
       } else if (state.view === "list") {
-        tickListMedia(dt);
+        tickListWheel(dt, now);
       }
 
       mainRafId = requestAnimationFrame(tick);
@@ -6553,7 +6864,7 @@
 
       var fromRect = dom.emblemWrap.getBoundingClientRect();
       var targetLogo = dom.pdpLogoImg || dom.headerLogoImg;
-      var toRect = targetLogo ? targetLogo.getBoundingClientRect() : { left: (window.innerWidth * 0.5) - 13, top: 18, width: 26, height: 26 };
+      var toRect = targetLogo ? targetLogo.getBoundingClientRect() : { left: (window.innerWidth * 0.5) - 14, top: 18, width: 28, height: 28 };
 
       var dx = (toRect.left + toRect.width * 0.5) - (fromRect.left + fromRect.width * 0.5);
       var dy = (toRect.top + toRect.height * 0.5) - (fromRect.top + fromRect.height * 0.5);
@@ -6834,7 +7145,7 @@
       "gridProductCaption", "gridCaptionTitleBtn", "gridProdTitle", "gridProdPrice", "gridProdMrp", "gridQuickAddBtn", "gridAddTxt",
       "listViewport", "listStoryBar", "listStoryFill", "listHeroStage", "listHeroImg", "listHeroVideo", "listAyurvedaSceneLayer", "listAyurvedaSceneImg",
       "listReelLayer", "listReelImgA", "listReelImgB",
-      "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
+      "listWheelStage", "listWheelHubBtn", "listWheelArcProg", "listWheelCatCount", "listWheelCatName", "listWheelCards", "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
       "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuUserBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",

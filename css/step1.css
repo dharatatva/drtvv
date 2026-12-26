@@ -20268,5 +20268,232 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   transform: translate3d(0, 0, 0) !important;
 }
 
+
+/* ==========================================================================
+   V88 EXACT PDP HEADER LOGO MATCH (1:1 HOME HEADER) + RADIAL WHEEL LIST VIEW
+   ========================================================================== */
+
+/* ---- 1. EXACT 1:1 PDP HEADER LOGO == HOME HEADER LOGO ---- */
+.pdp-center-lockup {
+  padding: 0 8px !important;
+  gap: 2px !important;
+}
+.pdp-center-lockup img {
+  width: 28px !important;
+  height: 28px !important;
+}
+.pdp-logo-wordmark {
+  font-family: var(--font-display) !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 2.8px !important;
+  line-height: 1 !important;
+}
+
+/* ---- 2. RADIAL WHEEL LIST VIEW (LEFT HALF-CIRCLE HUB + CURVED ORBITING CARDS) ---- */
+
+/* Hide legacy bottom circles strip; align List Caption to EXACT same height as Grid Caption! */
+#listCirclesTrack {
+  display: none !important;
+}
+.list-viewport .list-bottom-stack {
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 0 !important;
+  z-index: 28 !important;
+}
+
+/* Hide static hero image while Wheel is showing; Fullscreen Video/Reel takes over seamlessly on auto-play! */
+.list-viewport .list-hero-img {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.list-viewport .list-hero-video {
+  height: 100% !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  opacity: 0;
+  transition: opacity 0.48s var(--ease-silk);
+}
+.list-viewport.is-video-playing .list-hero-video {
+  opacity: 1;
+}
+.list-viewport .list-bottom-scrim {
+  opacity: 0;
+  transition: opacity 0.42s ease;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.72) 55%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.96) 100%
+  ) !important;
+}
+.list-viewport.is-video-playing .list-bottom-scrim {
+  opacity: 1;
+}
+
+/* Keep Bottom Caption (Product Name, Price, MRP, ADD) VISIBLE & Legible Even During Video Playback! */
+.list-viewport.is-video-playing .list-caption {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  pointer-events: auto !important;
+}
+.list-viewport .list-caption .caption-title,
+.list-viewport .list-caption .caption-sale,
+.list-viewport .list-caption .caption-mrp {
+  text-shadow: 0 1px 12px rgba(248, 243, 232, 0.96), 0 0 22px rgba(248, 243, 232, 0.90);
+}
+
+/* Main Radial Wheel Stage (Softly Masked Near Top Header & Bottom Caption, Fades Out Smoothly When Video Plays) */
+.list-wheel-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.44s var(--ease-silk),
+    transform 0.52s var(--ease-silk);
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 13%, #000 79%, transparent 88%);
+  mask-image: linear-gradient(180deg, transparent 4%, #000 13%, #000 79%, transparent 88%);
+}
+.list-viewport.is-video-playing .list-wheel-stage {
+  opacity: 0 !important;
+  transform: translate3d(-24px, 0, 0) scale(0.95) !important;
+  pointer-events: none !important;
+}
+
+/* Left-Center Half-Circle Category Hub */
+.list-wheel-hub {
+  position: absolute;
+  left: 0;
+  top: 44.5%;
+  transform: translateY(-50%);
+  width: 96px;
+  height: 230px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 32;
+  transition: transform 0.16s ease;
+}
+.list-wheel-hub:active {
+  transform: translateY(-50%) scale(0.96);
+}
+.lwh-svg {
+  position: absolute;
+  left: -14px;
+  top: 0;
+  width: calc(100% + 14px);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lwh-arc-bg {
+  stroke: rgba(45, 64, 48, 0.22);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.lwh-arc-prog {
+  stroke: #2A5B3C;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 4px rgba(42, 91, 60, 0.30));
+  transition: stroke-dashoffset 0.08s linear;
+}
+.lwh-inner {
+  position: relative;
+  z-index: 2;
+  padding-left: 11px;
+  padding-right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  pointer-events: none;
+}
+.lwh-count {
+  font-family: var(--font-sans);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: rgba(45, 64, 48, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+.lwh-cat {
+  font-family: var(--font-display) !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  line-height: 1.1;
+  color: var(--ink);
+  text-shadow: 0 1px 10px rgba(248, 243, 232, 0.92);
+}
+.lwh-cat.is-swap {
+  animation: dtLwhCatPop 0.34s var(--ease-silk);
+}
+@keyframes dtLwhCatPop {
+  0% { opacity: 0.25; transform: translate3d(-4px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.lwh-hint {
+  font-family: var(--font-sans);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: rgba(122, 86, 44, 0.72);
+  margin-top: 2px;
+}
+
+/* Curved Orbiting Product Cards */
+.list-wheel-cards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lw-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 253, 248, 0.88);
+  background: rgba(252, 248, 240, 0.96);
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform, opacity;
+  box-shadow:
+    0 12px 26px -12px rgba(28, 36, 26, 0.30),
+    0 2px 6px rgba(28, 36, 26, 0.08);
+  transition: box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.lw-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.lw-card.is-center {
+  border-color: rgba(255, 253, 248, 0.98);
+  box-shadow:
+    0 22px 40px -16px rgba(22, 34, 24, 0.38),
+    0 4px 12px -4px rgba(22, 34, 24, 0.14),
+    0 0 0 1px rgba(45, 64, 48, 0.12);
+}
+.lw-card:active {
+  filter: brightness(0.98);
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

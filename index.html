@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=87" />
+  <link rel="stylesheet" href="css/step1.css?v=88" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -275,6 +275,23 @@
         <div class="list-ayurveda-center-veil"></div>
       </div>
 
+      <!-- V88 RADIAL ROTARY WHEEL STAGE (Left Half-Circle Category Hub + Curved Orbiting Product Cards) -->
+      <div id="listWheelStage" class="list-wheel-stage" aria-label="Rotary Product Wheel">
+        <button type="button" id="listWheelHubBtn" class="list-wheel-hub" aria-label="Switch category">
+          <svg class="lwh-svg" viewBox="0 0 130 240" aria-hidden="true">
+            <path class="lwh-arc-bg" d="M 12 14 A 106 106 0 0 1 12 226" fill="none" />
+            <path id="listWheelArcProg" class="lwh-arc-prog" d="M 12 14 A 106 106 0 0 1 12 226" fill="none" pathLength="100" />
+          </svg>
+          <span class="lwh-inner">
+            <span id="listWheelCatCount" class="lwh-count">01 / 12</span>
+            <strong id="listWheelCatName" class="lwh-cat">MEN</strong>
+            <span class="lwh-hint">TAP ↻</span>
+          </span>
+        </button>
+
+        <div id="listWheelCards" class="list-wheel-cards" aria-label="Swipe up or down to spin products"></div>
+      </div>
+
       <div class="list-bottom-stack">
         <div id="listProductCaption" class="editorial-product-caption list-caption" aria-live="polite">
           <button type="button" id="listCaptionTitleBtn" class="caption-title-btn">
@@ -476,7 +493,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v87 · SLOW CINEMATIC SHARED-LINK LOADER · GOLDEN SHEEN · 960MS LOGO GLIDE) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v88 · EXACT PDP LOGO SYNC · RADIAL WHEEL LIST VIEW · AUTO-PLAY FULLSCREEN VIDEO) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -1922,10 +1939,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=87"></script>
-  <script defer src="js/step1.js?v=87"></script>
-  <script defer src="js/customer-auth.js?v=87"></script>
+  <script defer src="js/sfx.js?v=88"></script>
+  <script defer src="js/step1.js?v=88"></script>
+  <script defer src="js/customer-auth.js?v=88"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=87"></script>
+  <script defer src="js/quill.js?v=88"></script>
 </body>
 </html>
