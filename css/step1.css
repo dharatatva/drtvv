@@ -20495,5 +20495,158 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   filter: brightness(0.98);
 }
 
+
+/* ==========================================================================
+   V89 SURYA MANDALA RADIATING SUNBEAMS · CENTER HERO HIGHLIGHT · GRID-STYLE CATEGORY
+   ========================================================================== */
+
+/* ---- 1. RADIATING SUNBEAMS LAYER (Behind Product Cards, Across Top-Right, Right & Bottom-Right!) ---- */
+.list-sun-rays-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.54s var(--ease-silk), transform 0.58s var(--ease-silk);
+}
+.list-viewport.is-video-playing .list-sun-rays-layer {
+  opacity: 0 !important;
+  transform: scale(1.06);
+}
+.list-sun-rays-pivot {
+  position: absolute;
+  left: 0;
+  top: 44%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.list-sun-rays-svg {
+  position: absolute;
+  left: -960px;
+  top: -960px;
+  width: 1920px;
+  height: 1920px;
+  overflow: visible;
+  pointer-events: none;
+}
+.list-sun-rays-rotator {
+  transform-origin: 0px 0px;
+  will-change: transform;
+  transition: transform 0.14s linear;
+}
+.surya-beam-wide {
+  fill: url(#dtSuryaBeamGrad);
+}
+.surya-beam-fine {
+  fill: url(#dtSuryaFineGrad);
+}
+
+/* ---- 2. LEFT RISING HALF-SUN (SURYA) HUB + GRID-VIEW EMBOSSED CATEGORY TYPOGRAPHY ---- */
+.list-wheel-stage {
+  z-index: 16;
+  -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 13%, #000 79%, transparent 88%);
+  mask-image: linear-gradient(180deg, transparent 5%, #000 13%, #000 79%, transparent 88%);
+  transition:
+    opacity 0.52s var(--ease-silk),
+    transform 0.58s var(--ease-silk) !important;
+}
+.list-wheel-hub {
+  left: 0 !important;
+  width: 84px;
+  height: 188px;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+.list-wheel-hub .lwh-svg {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+}
+.lwh-sun-disc {
+  filter: drop-shadow(6px 0 18px rgba(217, 152, 56, 0.24));
+}
+.lwh-arc-inner {
+  stroke: rgba(182, 126, 44, 0.28);
+  stroke-width: 1.1;
+  stroke-dasharray: 2.2 4.4;
+  stroke-linecap: round;
+}
+.list-wheel-hub .lwh-arc-bg {
+  stroke: rgba(176, 122, 46, 0.34) !important;
+  stroke-width: 1.5 !important;
+}
+.list-wheel-hub .lwh-arc-prog {
+  stroke: #B8731E !important;
+  stroke-width: 2.8 !important;
+  filter: drop-shadow(0 0 7px rgba(214, 146, 44, 0.55)) !important;
+  transition: stroke-dashoffset 0.10s linear !important;
+}
+.list-wheel-hub .lwh-inner {
+  width: 100%;
+  padding: 0 14px 0 6px !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+/* Exact Grid-View Watermark Font & Warm Embossed Styling (Never Clips Outside Sun Rim!) */
+.list-wheel-hub .lwh-cat {
+  font-family: var(--font-display) !important;
+  font-size: clamp(10.5px, 3.05vw, 13px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.11em !important;
+  line-height: 1.05 !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  background: linear-gradient(180deg, #4A341A 0%, #6E4A1E 54%, #96652A 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 1px 6px rgba(255, 248, 228, 0.85));
+}
+
+/* ---- 3. HIGHLIGHTED CENTER HERO PRODUCT CARD (WARM SUNLIT AURA + CRISP ELEVATION) ---- */
+.lw-card {
+  border-radius: 22px !important;
+  border: 1.5px solid rgba(255, 252, 244, 0.84) !important;
+  box-shadow:
+    0 10px 24px -12px rgba(42, 34, 22, 0.24),
+    0 2px 6px rgba(42, 34, 22, 0.08) !important;
+  transition:
+    box-shadow 0.34s var(--ease-silk),
+    border-color 0.34s var(--ease-silk),
+    filter 0.28s ease !important;
+}
+.lw-card.is-center {
+  border: 2px solid rgba(255, 251, 240, 0.98) !important;
+  box-shadow:
+    0 26px 48px -16px rgba(34, 26, 14, 0.36),
+    0 0 38px -6px rgba(226, 168, 72, 0.42),
+    0 4px 14px -4px rgba(34, 26, 14, 0.14),
+    0 0 0 1px rgba(186, 134, 54, 0.28) !important;
+}
+
+/* ---- 4. SOFT CROSS-DISSOLVE FULLSCREEN VIDEO / REEL ENTRY ---- */
+.list-viewport .list-hero-video {
+  transform: scale(1.035);
+  transition: opacity 0.58s var(--ease-silk), transform 0.72s var(--ease-silk) !important;
+}
+.list-viewport.is-video-playing .list-hero-video {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+}
+.list-viewport .list-reel-layer {
+  transform: scale(1.03);
+  transition: opacity 0.56s var(--ease-silk), transform 0.72s var(--ease-silk) !important;
+}
+.list-viewport.is-video-playing .list-reel-layer.is-active {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

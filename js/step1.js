@@ -41,7 +41,8 @@
     autoDrift: true,
     autoDriftItemsPerSec: 0.14,
     idleResumeMs: 2600,
-    listVideoDelayMs: 2800,
+    listVideoDelayMs: 5500,
+    listVideoSettleMs: 500,
     listReelDurationMs: 9000,
     pdpGridZoomMs: 520,
     pdpTitleDelayMs: 140,
@@ -2283,10 +2284,6 @@
       dom.listProductCaption.classList.add("is-pop");
     }
 
-    if (dom.listWheelCatCount) {
-      dom.listWheelCatCount.textContent = String(safeIdx + 1).padStart(2, "0") + " / " + String(nodes.length).padStart(2, "0");
-    }
-
     var nextCatLbl = catLabel(prod.category);
     if (prod.category !== activeCatId || (dom.listWheelCatName && dom.listWheelCatName.textContent !== nextCatLbl)) {
       activeCatId = prod.category;
@@ -2307,19 +2304,33 @@
     var sw = metrics.shellW || window.innerWidth || 390;
     var vh = metrics.vh || window.innerHeight || 844;
 
-    var cx = -Math.round(sw * 0.085);
-    var cy = Math.round(vh * 0.445);
-    var hubR = Math.round(Math.min(116, sw * 0.288));
-    var orbitR = Math.round(hubR + Math.min(144, sw * 0.365));
-    var cw = Math.round(Math.min(176, Math.max(138, sw * 0.435)));
-    var ch = Math.round(cw * 1.24);
-    var angleStep = 33.5 * (Math.PI / 180);
+    // Optical horizontal center between Left Rising Sun (~84px) and Right Margin (~84px)
+    var sunEdge = Math.round(Math.min(92, Math.max(76, sw * 0.215)));
+    var centerX = Math.round(sw * 0.545);
+    var cy = Math.round(vh * 0.44);
 
-    // Align Left Half-Circle Hub directly to the wheel's mathematical pivot!
+    // Bold Highlighted Center Hero Card
+    var cw = Math.round(Math.min(204, Math.max(162, sw * 0.47)));
+    var ch = Math.round(cw * 1.22);
+
+    // Elliptical Radial Orbit -> Hero centered, airy +13px vertical clearance (zero overlap!), outer cards peek cleanly on left
+    var cx = 6;
+    var rx = Math.max(140, centerX - cx);
+    var ry = Math.round(Math.min(vh * 0.395, Math.max(268, ch * 1.32)));
+    var angleStep = 38.5 * (Math.PI / 180);
+
+    // Align Rising Half-Sun Hub & Radiating Sunbeams Pivot directly to wheel vertical center
     if (dom.listWheelHubBtn) {
       dom.listWheelHubBtn.style.top = cy + "px";
-      dom.listWheelHubBtn.style.width = Math.round(hubR + cx + 18) + "px";
-      dom.listWheelHubBtn.style.height = Math.round(hubR * 2.08) + "px";
+      dom.listWheelHubBtn.style.width = sunEdge + "px";
+      dom.listWheelHubBtn.style.height = Math.round(sunEdge * 2.24) + "px";
+    }
+    if (dom.listSunRaysPivot) {
+      dom.listSunRaysPivot.style.top = cy + "px";
+    }
+    if (dom.listSunRaysRotator) {
+      var sunDeg = (listWheelPos * 14).toFixed(2);
+      dom.listSunRaysRotator.style.transform = "rotate(" + sunDeg + "deg)";
     }
 
     var bestIdx = 0;
@@ -2332,19 +2343,20 @@
 
       if (absD < bestDist) { bestDist = absD; bestIdx = i; }
 
-      if (absD > 3.15) {
+      if (absD > 2.85) {
         if (wn.lastVis !== "hidden") { wn.el.style.visibility = "hidden"; wn.lastVis = "hidden"; }
         if (wn.lastOpac !== "0") { wn.el.style.opacity = "0"; wn.lastOpac = "0"; }
         continue;
       }
 
       var theta = d * angleStep;
-      var x = cx + Math.cos(theta) * orbitR;
-      var y = cy + Math.sin(theta) * orbitR;
+      var x = cx + Math.cos(theta) * rx;
+      var y = cy + Math.sin(theta) * ry;
 
-      var sc = absD < 1 ? (1.0 - absD * 0.36) : Math.max(0.32, 0.64 - (absD - 1) * 0.16);
-      var rotDeg = d * 24;
-      var opac = absD < 1 ? (1.0 - absD * 0.30) : Math.max(0.05, 0.70 - (absD - 1) * 0.30);
+      // Strong Hero Emphasis: Center = 1.00, Neighbors = 0.53 (airy gap), Outer = 0.35
+      var sc = absD < 1 ? (1.0 - absD * 0.47) : Math.max(0.28, 0.53 - (absD - 1) * 0.18);
+      var rotDeg = d * 21.5;
+      var opac = absD < 1 ? (1.0 - absD * 0.34) : Math.max(0.06, 0.66 - (absD - 1) * 0.32);
       var zIdx = Math.round(60 - absD * 14);
 
       if (wn.el.style.width !== cw + "px") {
@@ -2444,12 +2456,18 @@
       renderListWheel(false);
     }
 
-    // Drive the Half-Circle Countdown Progress Arc -> Auto-Play Fullscreen Video at 100%!
+    // Drive the Rising Half-Sun Golden Countdown Halo (500ms calm settle -> 5.5s slow fill -> Fullscreen Video!)
     if (!listWheelDragging && listWheelTarget === null && reelState.status === "idle" && listWheelCountdownStart > 0) {
-      var p = Math.min(1, (now - listWheelCountdownStart) / TIMING.listVideoDelayMs);
-      setListWheelArcProgress(p);
-      if (p >= 1) {
-        startOrResumeListMedia();
+      var elapsedMs = now - listWheelCountdownStart;
+      var settleMs = TIMING.listVideoSettleMs || 500;
+      if (elapsedMs > settleMs) {
+        var p = Math.min(1, (elapsedMs - settleMs) / TIMING.listVideoDelayMs);
+        setListWheelArcProgress(p);
+        if (p >= 1) {
+          startOrResumeListMedia();
+        }
+      } else {
+        setListWheelArcProgress(0);
       }
     }
   }
@@ -4792,14 +4810,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=88";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=89";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=88";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=89";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=88")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=89")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -7145,7 +7163,7 @@
       "gridProductCaption", "gridCaptionTitleBtn", "gridProdTitle", "gridProdPrice", "gridProdMrp", "gridQuickAddBtn", "gridAddTxt",
       "listViewport", "listStoryBar", "listStoryFill", "listHeroStage", "listHeroImg", "listHeroVideo", "listAyurvedaSceneLayer", "listAyurvedaSceneImg",
       "listReelLayer", "listReelImgA", "listReelImgB",
-      "listWheelStage", "listWheelHubBtn", "listWheelArcProg", "listWheelCatCount", "listWheelCatName", "listWheelCards", "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
+      "listSunRaysLayer", "listSunRaysPivot", "listSunRaysRotator", "listWheelStage", "listWheelHubBtn", "listWheelArcProg", "listWheelCatName", "listWheelCards", "listCirclesTrack", "listProductCaption", "listCaptionTitleBtn", "listHeroName", "listHeroPrice", "listHeroMrp", "listAddBagBtn", "listAddTxt",
       "siteHeader", "menuToggleBtn", "headerLockup", "headerLogoImg", "headerWordmark",
       "userToggleBtn", "cartToggleBtn", "cartCountBadge",
       "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuUserBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
