@@ -19842,5 +19842,235 @@ body.is-pdp-open .cart-scrim::before {
   color: #FFFDF8;
 }
 
+
+/* ==========================================================================
+   V82 DRAWER PHYSICS, PDP-TO-CART LOCK, 32PX SEAMLESS CORNERS & NO PINCH ZOOM:
+   1. Viewport Pinch-Zoom Disabled (touch-action: pan-x pan-y)
+   2. PDP -> Add to Bag -> Cart Fix: Persistent Header & Dark Cross Always Visible Over Cart + Zero GPU Compositor Freeze on Bill / Place Order / Product Images!
+   3. Menu Drawer: Elastic Rubber-Band Pop From Top-Left Menu Icon & Elastic Snap-Back Close Into Menu Icon
+   4. All Drawers: Deeper 32px Top-Left & Top-Right Rounded Corners + Seamless Soft Feathered Top Shadow (Zero Harsh Line!)
+   5. Guest Login Drawer: Strictly Zero Bottom Nav Leak + Rounded 32px Top Curve Below Header (No Flat Cut!)
+   6. Cart Close: Content Rides Down Cleanly (Zero Empty Valley Flash) + Crisp Frosted Title Pill When Empty
+   ========================================================================== */
+
+/* ---- 1. DISABLE TWO-FINGER PINCH-ZOOM & DOUBLE-TAP ZOOM ---- */
+html,
+body {
+  touch-action: pan-x pan-y;
+  -ms-touch-action: pan-x pan-y;
+  overscroll-behavior-y: none;
+}
+
+/* ---- 2. PDP -> CART LOCK: ALWAYS SHOW PERSISTENT HEADER + DARK CROSS OVER CART (EVEN WHEN PDP IS OPEN!) ---- */
+body.is-cart-open .site-header {
+  z-index: 940 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-bottom: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.is-cart-open .site-header::before {
+  content: none !important;
+  display: none !important;
+}
+body.is-pdp-open.is-cart-open .pdp-top-chrome {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Fix Chrome Android GPU Compositor Drop on Cart Bill, Place Order & Product Cutout Swipe */
+.cart-drawer-panel {
+  contain: none !important;
+  will-change: transform !important;
+}
+.cart-drawer-panel.is-open .cart-drawer-inner,
+.cart-drawer-panel.is-closing .cart-drawer-inner {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.cart-drawer-panel.is-open .cart-checkout-inline:not(.is-slide-out),
+.cart-drawer-panel.is-open .chk-foot-bill-wrap:not(.is-slide-out) {
+  opacity: 1;
+}
+.cart-drawer-panel.is-nature-bag .cart-sheet-footer {
+  overflow: visible !important;
+  position: relative;
+  z-index: 12;
+  transform: translateZ(0);
+}
+.cart-royal-cutout-stage {
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.cart-royal-cutout-img {
+  transform: translateZ(0) !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: auto !important;
+}
+.cart-stage-slide.is-centered .cart-royal-cutout-img {
+  transform: translate3d(0, -2px, 0) !important;
+}
+
+/* Crisp Frosted Pill Behind "YOUR CART · 0 ITEMS" When Empty (Zero Leaf Clutter!) */
+.cart-drawer-panel.is-cart-empty .cart-drawer-title-group {
+  background: rgba(252, 249, 242, 0.84);
+  border: 1px solid rgba(45, 64, 48, 0.14);
+  padding: 5px 12px;
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 14px -8px rgba(18, 30, 20, 0.20);
+}
+
+/* ---- 3. SEAMLESS FEATHERED TOP HEADER SHELF & 32PX ROUNDED CORNERS ACROSS ALL DRAWERS ---- */
+:root {
+  --v82-drawer-top: calc(var(--header-h, 58px) + env(safe-area-inset-top, 0px) + 4px);
+}
+
+/* Soft Translucent Recessed Shelf Above Drawers — Feathers Seamlessly With Zero Hard Line! */
+.menu-scrim::before,
+.cart-scrim::before,
+.farmaan-scrim::before {
+  height: calc(var(--v82-drawer-top) + 38px) !important;
+  background-color: var(--day-paper, #EFE6D4) !important;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(26, 34, 24, 0.055) 0%,
+      rgba(26, 34, 24, 0.040) 68%,
+      rgba(26, 34, 24, 0.015) 100%
+    ),
+    var(--paper-grain-soft),
+    var(--paper-mottle) !important;
+}
+
+/* Cart Anchor: 16px Top Shadow Runway Above 32px Rounded Corners So Seamless Ambient Shadow Never Clips! */
+.cart-drawer-anchor {
+  top: calc(var(--v82-drawer-top) - 16px) !important;
+  padding-top: 16px !important;
+  bottom: 0 !important;
+  overflow: hidden !important;
+}
+.cart-drawer-panel,
+.cart-drawer-panel.is-open {
+  border-radius: 32px 32px 0 0 !important;
+  border-top: none !important;
+  box-shadow:
+    0 -10px 26px -14px rgba(18, 28, 20, 0.24),
+    0 -2px 10px -4px rgba(18, 28, 20, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+
+/* ---- 4. MENU DRAWER: ELASTIC RUBBER-BAND POP FROM MENU ICON & SNAP-BACK CLOSE INTO MENU ICON ---- */
+.corner-menu-anchor {
+  top: var(--v82-drawer-top) !important;
+  overflow: visible !important;
+}
+.corner-menu-panel {
+  border-radius: 32px 32px 28px 28px !important;
+  border-top: none !important;
+  box-shadow:
+    0 -8px 24px -14px rgba(18, 28, 20, 0.20),
+    0 20px 38px -18px rgba(18, 28, 20, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.80) !important;
+  transform-origin: 26px -14px !important;
+  transform: translate3d(-8px, -16px, 0) scale(0.10) !important;
+  opacity: 0;
+  contain: none !important;
+  transition:
+    transform 0.36s cubic-bezier(0.56, -0.26, 0.72, 0.22),
+    opacity 0.16s ease 0.14s,
+    visibility 0s linear 0.36s !important;
+}
+.corner-menu-panel.is-open {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  opacity: 1;
+  transition:
+    transform 0.52s cubic-bezier(0.34, 1.32, 0.64, 1),
+    opacity 0.18s ease 0s,
+    visibility 0s linear 0s !important;
+}
+.corner-menu-panel.is-closing {
+  transform: translate3d(-8px, -18px, 0) scale(0.08) !important;
+  opacity: 0;
+  transition:
+    transform 0.36s cubic-bezier(0.56, -0.28, 0.72, 0.20),
+    opacity 0.15s ease 0.16s,
+    visibility 0s linear 0.36s !important;
+}
+/* Keep Menu Content Visible While Rubber-Banding Back Into Menu Icon */
+.corner-menu-panel.is-closing .corner-menu-scroll,
+.corner-menu-panel.is-closing .corner-menu-footer,
+.corner-menu-panel.is-closing .corner-menu-kicker {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* ---- 5. USER DRAWER: STRICT GUEST BOTTOM-NAV LOCK + 32PX TOP ROUNDING & SEAMLESS SHADOW ---- */
+
+/* Ironclad Block: Guest Login Scroll NEVER Shows DATA / ORDERS / PROFILE Bottom Nav or Notch! */
+body:not(.is-auth-member) #accTabsBar,
+body:not(.is-auth-member) #accNavNotch,
+.user-menu-panel:not(.is-member-app) #accTabsBar,
+.user-menu-panel:not(.is-member-app) #accNavNotch {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Logged-In User Sanctuary: 32px Top Corners + Seamless Feathered Shadow */
+.user-menu-anchor.is-farmaan-anchor {
+  top: var(--v82-drawer-top) !important;
+  bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
+  border-radius: 32px 32px 26px 26px !important;
+  border-top: none !important;
+  box-shadow:
+    0 -10px 26px -14px rgba(18, 28, 20, 0.22),
+    0 18px 34px -18px rgba(14, 24, 17, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 10px 0 20px -15px rgba(var(--day-edge-rgb, 86, 70, 50), 0.08),
+    inset -10px 0 20px -15px rgba(var(--day-edge-rgb, 86, 70, 50), 0.08) !important;
+}
+
+/* Guest Login Drawer: Clean 32px Rounded Top-Left & Top-Right Stage Below Header (Zero Flat Header Cut!) */
+body:not(.is-auth-member) .farmaan-scrim::before {
+  height: calc(var(--v82-drawer-top) + 38px) !important;
+}
+body:not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor {
+  top: var(--v82-drawer-top) !important;
+  bottom: 0 !important;
+  padding: 14px 8px calc(12px + env(safe-area-inset-bottom, 0px)) 8px !important;
+  border-radius: 32px 32px 0 0 !important;
+  background: radial-gradient(
+    ellipse 94% 84% at 50% 44%,
+    rgba(var(--day-rgb, 234, 227, 213), 0.88) 0%,
+    rgba(30, 36, 28, 0.44) 100%
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 -10px 26px -14px rgba(18, 28, 20, 0.22),
+    0 -2px 10px -4px rgba(18, 28, 20, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+}
+body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
