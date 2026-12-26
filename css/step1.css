@@ -22205,5 +22205,128 @@ body:not(.is-auth-member) .farmaan-scrim::before {
   font-weight: 800 !important;
 }
 
+
+/* ==========================================================================
+   V100 SINGLE-BACKDROP TRANSPARENT CART DRAWER · CLEAN MINIMAL UI POLISH
+   ========================================================================== */
+
+/* ---- 1. SINGLE FROSTED BACKDROP ONLY (.cart-scrim) — ZERO DOUBLE RISING BACKGROUND! ---- */
+.cart-scrim {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(32, 42, 34, 0.36) 0%,
+    rgba(24, 34, 26, 0.48) 54%,
+    rgba(18, 26, 20, 0.56) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.02) !important;
+  backdrop-filter: blur(10px) saturate(1.02) !important;
+}
+
+/* Rising Cart Panel & Sticky Footer -> 100% Transparent (ONLY data/cards slide up from bottom!) */
+#cartDrawerPanel.cart-drawer-panel,
+#cartDrawerPanel.cart-drawer-panel.is-open,
+#cartDrawerPanel.cart-drawer-panel.is-closing,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-mode {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag .cart-sheet-footer {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-top: none !important;
+  box-shadow: none !important;
+}
+
+/* ---- 2. SHIFT "PLACE ORDER · X ITEMS" SLIGHTLY RIGHT (CLEAN ALIGNMENT WITH PRODUCT CARD!) ---- */
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag .cart-drawer-top {
+  padding-left: 26px !important;
+}
+
+/* ---- 3. REMOVE SEPARATOR LINE BETWEEN QUICK DELIVERY & PAYMENT MODE ---- */
+#cartDrawerPanel.cart-drawer-panel .chk-pay-full-section,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open .chk-pay-full-section {
+  border-top: none !important;
+  margin-top: 4px !important;
+  padding-top: 6px !important;
+}
+
+/* ---- 4. "ADD RELATED" -> ALL CAPS UNDERLINED TEXT LINK (ZERO PILL / BG / BORDER!) ---- */
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .cart-upsell-toggle-btn.is-v76-rel-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-bottom: 1.5px solid rgba(244, 223, 180, 0.78) !important;
+  border-radius: 0 !important;
+  height: auto !important;
+  padding: 2px 2px 4px 2px !important;
+  gap: 5px !important;
+  color: #FFFDF7 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 4px rgba(10, 16, 12, 0.36);
+}
+#cartDrawerPanel.cart-drawer-panel .cart-upsell-toggle-btn.is-v76-rel-btn .cutb-prod-ico {
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-upsell-toggle-btn.is-v76-rel-btn .cutb-rel-txt {
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .cart-upsell-toggle-btn.is-v76-rel-btn .cutb-cnt {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 0 0 2px !important;
+  color: #F4DFB4 !important;
+  font-style: normal !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .cart-upsell-toggle-btn.is-v76-rel-btn .cutb-cnt::before {
+  content: "(";
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .cart-upsell-toggle-btn.is-v76-rel-btn .cutb-cnt::after {
+  content: ")";
+}
+
+/* ---- 5. "SHOP MORE" BUTTON -> OUTLINE BORDER ONLY (ZERO BACKGROUND FILL!) ---- */
+#cartDrawerPanel.cart-drawer-panel #cartChkBackBtn.cart-back-pill,
+#cartDrawerPanel.cart-drawer-panel #cartShopMoreBtn.cart-shop-more-btn,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag .cart-back-pill,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag .cart-shop-more-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: 1.25px solid rgba(255, 252, 244, 0.62) !important;
+  color: #FFFDF7 !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartChkBackBtn.cart-back-pill:active,
+#cartDrawerPanel.cart-drawer-panel #cartShopMoreBtn.cart-shop-more-btn:active {
+  background: rgba(255, 252, 244, 0.12) !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
