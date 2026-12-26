@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=89" />
+  <link rel="stylesheet" href="css/step1.css?v=90" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -275,70 +275,32 @@
         <div class="list-ayurveda-center-veil"></div>
       </div>
 
-      <!-- V89 SURYA MANDALA RADIATING SUNBEAMS LAYER (Behind Product Cards, Across Full Viewport!) -->
+      <!-- V90 SEAMLESS ATMOSPHERIC MORNING SUNLIGHT LAYER (Pure GPU Feathered Conic Light Shafts · Zero Hard Fan Edges!) -->
       <div id="listSunRaysLayer" class="list-sun-rays-layer" aria-hidden="true">
         <div id="listSunRaysPivot" class="list-sun-rays-pivot">
-          <svg class="list-sun-rays-svg" viewBox="-960 -960 1920 1920" aria-hidden="true">
-            <defs>
-              <radialGradient id="dtSuryaBeamGrad" cx="0" cy="0" r="880" gradientUnits="userSpaceOnUse">
-                <stop offset="6%" stop-color="#D99838" stop-opacity="0.34" />
-                <stop offset="32%" stop-color="#D69C44" stop-opacity="0.16" />
-                <stop offset="68%" stop-color="#CFA054" stop-opacity="0.06" />
-                <stop offset="100%" stop-color="#CFA054" stop-opacity="0" />
-              </radialGradient>
-              <radialGradient id="dtSuryaFineGrad" cx="0" cy="0" r="820" gradientUnits="userSpaceOnUse">
-                <stop offset="8%" stop-color="#C88224" stop-opacity="0.30" />
-                <stop offset="45%" stop-color="#CE9238" stop-opacity="0.12" />
-                <stop offset="100%" stop-color="#CE9238" stop-opacity="0" />
-              </radialGradient>
-              <radialGradient id="dtSuryaHaloGrad" cx="0" cy="0" r="340" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#F6D07C" stop-opacity="0.42" />
-                <stop offset="40%" stop-color="#E5AF50" stop-opacity="0.16" />
-                <stop offset="100%" stop-color="#E5AF50" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="0" cy="0" r="340" fill="url(#dtSuryaHaloGrad)" />
-            <g id="listSunRaysRotator" class="list-sun-rays-rotator">
-            <path class="surya-beam-wide" d="M 61.8 -5.0 L 956.9 -77.0 L 956.9 77.0 L 61.8 5.0 Z" />
-            <path class="surya-beam-fine" d="M 58.8 19.7 L 910.4 304.6 L 893.2 351.8 L 57.7 22.7 Z" />
-            <path class="surya-beam-wide" d="M 50.5 35.9 L 782.5 556.1 L 683.5 674.1 L 44.1 43.5 Z" />
-            <path class="surya-beam-fine" d="M 32.4 52.9 L 501.6 818.5 L 458.1 843.7 L 29.6 54.5 Z" />
-            <path class="surya-beam-wide" d="M 15.6 60.0 L 242.0 929.0 L 90.3 955.7 L 5.8 61.7 Z" />
-            <path class="surya-beam-fine" d="M -9.2 61.3 L -141.9 949.5 L -191.4 940.7 L -12.4 60.8 Z" />
-            <path class="surya-beam-wide" d="M -26.6 56.0 L -411.8 867.2 L -545.1 790.2 L -35.2 51.0 Z" />
-            <path class="surya-beam-fine" d="M -46.4 41.1 L -719.0 636.1 L -751.3 597.6 L -48.5 38.6 Z" />
-            <path class="surya-beam-wide" d="M -56.4 25.8 L -872.9 399.6 L -925.5 254.9 L -59.8 16.5 Z" />
-            <path class="surya-beam-fine" d="M -62.0 1.6 L -959.7 25.1 L -959.7 -25.1 L -62.0 -1.6 Z" />
-            <path class="surya-beam-wide" d="M -59.8 -16.5 L -925.5 -254.9 L -872.9 -399.6 L -56.4 -25.8 Z" />
-            <path class="surya-beam-fine" d="M -48.5 -38.6 L -751.3 -597.6 L -719.0 -636.1 L -46.4 -41.1 Z" />
-            <path class="surya-beam-wide" d="M -35.2 -51.0 L -545.1 -790.2 L -411.8 -867.2 L -26.6 -56.0 Z" />
-            <path class="surya-beam-fine" d="M -12.4 -60.8 L -191.4 -940.7 L -141.9 -949.5 L -9.2 -61.3 Z" />
-            <path class="surya-beam-wide" d="M 5.8 -61.7 L 90.3 -955.7 L 242.0 -929.0 L 15.6 -60.0 Z" />
-            <path class="surya-beam-fine" d="M 29.6 -54.5 L 458.1 -843.7 L 501.6 -818.5 L 32.4 -52.9 Z" />
-            <path class="surya-beam-wide" d="M 44.1 -43.5 L 683.5 -674.1 L 782.5 -556.1 L 50.5 -35.9 Z" />
-            <path class="surya-beam-fine" d="M 57.7 -22.7 L 893.2 -351.8 L 910.4 -304.6 L 58.8 -19.7 Z" />
-            </g>
-          </svg>
+          <div class="list-sun-corona"></div>
+          <div id="listSunRaysRotator" class="list-sun-rays-rotator">
+            <div class="surya-atmo-beams is-primary"></div>
+            <div class="surya-atmo-beams is-shimmer"></div>
+          </div>
         </div>
       </div>
 
-      <!-- V89 SURYA RADIAL ROTARY WHEEL STAGE (Left Rising Half-Sun Category Hub + Centered Hero Product Wheel) -->
+      <!-- V90 SURYA RADIAL WHEEL STAGE (Seamless Rising Half-Sun + Bigger Centered Hero + Continuous Gap-Free Arc) -->
       <div id="listWheelStage" class="list-wheel-stage" aria-label="Rotary Product Wheel">
         <button type="button" id="listWheelHubBtn" class="list-wheel-hub" aria-label="Switch category">
           <svg class="lwh-svg" viewBox="0 0 136 240" aria-hidden="true">
             <defs>
-              <radialGradient id="dtSunDiscGrad" cx="12%" cy="50%" r="88%">
-                <stop offset="0%" stop-color="#FFF5D6" stop-opacity="0.90" />
-                <stop offset="52%" stop-color="#F1CF86" stop-opacity="0.54" />
-                <stop offset="84%" stop-color="#DCA64D" stop-opacity="0.26" />
-                <stop offset="100%" stop-color="#C98D32" stop-opacity="0.06" />
+              <radialGradient id="dtSunDiscGrad" cx="6%" cy="50%" r="94%">
+                <stop offset="0%" stop-color="#FFF8E2" stop-opacity="0.88" />
+                <stop offset="46%" stop-color="#F6D996" stop-opacity="0.46" />
+                <stop offset="80%" stop-color="#E2AE58" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#D4983C" stop-opacity="0" />
               </radialGradient>
             </defs>
-            <!-- Soft Glowing Half-Sun Body -->
-            <path class="lwh-sun-disc" d="M 0 16 A 104 104 0 0 1 0 224 Z" fill="url(#dtSunDiscGrad)" />
-            <!-- Inner Delicate Vedic Dotted Orbit -->
-            <path class="lwh-arc-inner" d="M 0 28 A 92 92 0 0 1 0 212" fill="none" />
-            <!-- Outer Warm Solar Rim + Slow 5.5s Golden Countdown Halo -->
+            <!-- Seamless Glowing Half-Sun Body (Melts Into Radiating Sunbeams Behind It!) -->
+            <path class="lwh-sun-disc" d="M 0 14 A 106 106 0 0 1 0 226 Z" fill="url(#dtSunDiscGrad)" />
+            <!-- Ultra-Fine Solar Rim + Slow 5.5s Golden Countdown Halo (Zero Inner Clutter!) -->
             <path class="lwh-arc-bg" d="M 0 14 A 106 106 0 0 1 0 226" fill="none" />
             <path id="listWheelArcProg" class="lwh-arc-prog" d="M 0 14 A 106 106 0 0 1 0 226" fill="none" pathLength="100" />
           </svg>
@@ -551,7 +513,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v89 · SURYA MANDALA RADIAL WHEEL · RADIATING SUNBEAMS · CENTERED HERO CARD · 5.5S SLOW HALO) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v90 · SEAMLESS ATMOSPHERIC SUNLIGHT · BIGGER GAP-FREE HERO WHEEL · SURYA AST VIDEO UDAY) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -1997,10 +1959,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=89"></script>
-  <script defer src="js/step1.js?v=89"></script>
-  <script defer src="js/customer-auth.js?v=89"></script>
+  <script defer src="js/sfx.js?v=90"></script>
+  <script defer src="js/step1.js?v=90"></script>
+  <script defer src="js/customer-auth.js?v=90"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=89"></script>
+  <script defer src="js/quill.js?v=90"></script>
 </body>
 </html>

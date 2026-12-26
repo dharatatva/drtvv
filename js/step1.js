@@ -620,7 +620,7 @@
     myOrders: loadStableJson("dt_my_orders", [], [])
   };
 
-  var reelState = { status: "idle", mode: "reel", progress: 0, delayTimer: null, activeSceneIdx: -1, usingSlotA: true, scenes: [] };
+  var reelState = { status: "idle", mode: "reel", progress: 0, delayTimer: null, sunsetTimer: null, videoHideTimer: null, riseHoldUntil: 0, activeSceneIdx: -1, usingSlotA: true, scenes: [] };
   var pdpMedia = { status: "idle", mode: "reel", progress: 0, delayTimer: null, activeSceneIdx: -1, usingSlotA: true, scenes: [] };
 
   var writeObservers = {};
@@ -2051,13 +2051,20 @@
 
   function stopListMediaCompletely() {
     clearTimeout(reelState.delayTimer);
+    clearTimeout(reelState.sunsetTimer);
+    clearTimeout(reelState.videoHideTimer);
     reelState.delayTimer = null;
+    reelState.sunsetTimer = null;
+    reelState.videoHideTimer = null;
+    reelState.riseHoldUntil = 0;
     reelState.status = "idle";
     reelState.progress = 0;
     reelState.activeSceneIdx = -1;
     listWheelCountdownStart = 0;
     setListWheelArcProgress(0);
-    if (dom.listViewport) dom.listViewport.classList.remove("is-video-playing");
+    if (dom.listViewport) {
+      dom.listViewport.classList.remove("is-video-playing", "is-sunset-exit");
+    }
     if (dom.listStoryFill) dom.listStoryFill.style.transform = "scaleX(0)";
     if (dom.listReelLayer) dom.listReelLayer.classList.remove("is-active");
     if (dom.listReelImgA) dom.listReelImgA.classList.remove("is-visible");
@@ -2071,7 +2078,9 @@
 
   function prepareListMediaForProduct(prod) {
     clearTimeout(reelState.delayTimer);
+    clearTimeout(reelState.sunsetTimer);
     reelState.delayTimer = null;
+    reelState.sunsetTimer = null;
     reelState.status = "idle";
     reelState.progress = 0;
     reelState.activeSceneIdx = -1;
@@ -2109,7 +2118,11 @@
   function startOrResumeListMedia() {
     if (state.view !== "list" || document.hidden || anyOverlayOpen()) return;
     clearTimeout(reelState.delayTimer);
+    clearTimeout(reelState.sunsetTimer);
+    clearTimeout(reelState.videoHideTimer);
     reelState.delayTimer = null;
+    reelState.sunsetTimer = null;
+    reelState.videoHideTimer = null;
     listWheelCountdownStart = 0;
     setListWheelArcProgress(0);
 
@@ -2126,28 +2139,56 @@
     }
 
     reelState.status = "playing";
-    dom.listViewport.classList.add("is-video-playing");
+    reelState.riseHoldUntil = performance.now() + 520;
 
+    // Beat 1 (0ms): SURYA AST — Sun, atmospheric rays & radial wheel smoothly glide left into horizon!
+    if (dom.listViewport) {
+      dom.listViewport.classList.remove("is-video-playing");
+      dom.listViewport.classList.add("is-sunset-exit");
+    }
+
+    // Pre-mount first frame at collapsed bottom scale(0.14) before blooming up
     if (reelState.mode === "video" && dom.listHeroVideo) {
       dom.listHeroVideo.hidden = false;
-      var p = dom.listHeroVideo.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(function () {
-          reelState.mode = "reel";
-          dom.listHeroVideo.hidden = true;
-          dom.listReelLayer.classList.add("is-active");
-          updateReelScene(reelState, dom.listReelImgA, dom.listReelImgB, reelState.progress, true);
-        });
-      }
-    } else {
-      dom.listReelLayer.classList.add("is-active");
+      void dom.listHeroVideo.offsetWidth;
+    } else if (dom.listReelLayer) {
       updateReelScene(reelState, dom.listReelImgA, dom.listReelImgB, reelState.progress, true);
+      void dom.listReelLayer.offsetWidth;
     }
+
+    // Beat 2 (200ms): VIDEO UDAY — Video/Reel zooms & rises cleanly from bottom (0.14 -> 1.0) and plays!
+    reelState.sunsetTimer = setTimeout(function () {
+      reelState.sunsetTimer = null;
+      if (state.view !== "list" || reelState.status !== "playing" || document.hidden || anyOverlayOpen()) return;
+
+      if (dom.listViewport) dom.listViewport.classList.add("is-video-playing");
+
+      if (reelState.mode === "video" && dom.listHeroVideo) {
+        var p = dom.listHeroVideo.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {
+            reelState.mode = "reel";
+            dom.listHeroVideo.hidden = true;
+            if (dom.listReelLayer) {
+              dom.listReelLayer.classList.add("is-active");
+              updateReelScene(reelState, dom.listReelImgA, dom.listReelImgB, reelState.progress, true);
+            }
+          });
+        }
+      } else if (dom.listReelLayer) {
+        dom.listReelLayer.classList.add("is-active");
+      }
+    }, 200);
   }
 
   function pauseListMediaToFrontImage(markEnded) {
     clearTimeout(reelState.delayTimer);
+    clearTimeout(reelState.sunsetTimer);
+    clearTimeout(reelState.videoHideTimer);
     reelState.delayTimer = null;
+    reelState.sunsetTimer = null;
+    reelState.videoHideTimer = null;
+    reelState.riseHoldUntil = 0;
     listWheelCountdownStart = 0;
     setListWheelArcProgress(0);
     reelState.status = markEnded ? "ended" : "paused";
@@ -2156,18 +2197,25 @@
       reelState.activeSceneIdx = -1;
       if (dom.listStoryFill) dom.listStoryFill.style.transform = "scaleX(0)";
     }
-    if (dom.listViewport) dom.listViewport.classList.remove("is-video-playing");
+
+    // Reverse Choreography: Video shrinks softly downward while Sun, rays & wheel glide back from the left!
+    if (dom.listViewport) {
+      dom.listViewport.classList.remove("is-video-playing", "is-sunset-exit");
+    }
 
     if (reelState.mode === "video" && dom.listHeroVideo) {
       try {
         dom.listHeroVideo.pause();
         if (markEnded) dom.listHeroVideo.currentTime = 0;
       } catch (e) {}
-      dom.listHeroVideo.hidden = true;
+      reelState.videoHideTimer = setTimeout(function () {
+        reelState.videoHideTimer = null;
+        if (reelState.status !== "playing" && dom.listHeroVideo) {
+          dom.listHeroVideo.hidden = true;
+        }
+      }, 420);
     }
     if (dom.listReelLayer) dom.listReelLayer.classList.remove("is-active");
-    if (dom.listReelImgA) dom.listReelImgA.classList.remove("is-visible");
-    if (dom.listReelImgB) dom.listReelImgB.classList.remove("is-visible");
     if (dom.listHeroImg) dom.listHeroImg.style.opacity = "0";
   }
 
@@ -2212,6 +2260,7 @@
       if (dom.listStoryFill) dom.listStoryFill.style.transform = "scaleX(" + reelState.progress.toFixed(4) + ")";
       if (dom.listHeroVideo.ended) pauseListMediaToFrontImage(true);
     } else {
+      if (reelState.riseHoldUntil && performance.now() < reelState.riseHoldUntil) return;
       reelState.progress += (dt * 1000) / TIMING.listReelDurationMs;
       if (reelState.progress >= 1) {
         pauseListMediaToFrontImage(true);
@@ -2304,22 +2353,20 @@
     var sw = metrics.shellW || window.innerWidth || 390;
     var vh = metrics.vh || window.innerHeight || 844;
 
-    // Optical horizontal center between Left Rising Sun (~84px) and Right Margin (~84px)
+    // Optical horizontal center slightly right of Left Rising Sun so bigger Hero Card commands the stage
     var sunEdge = Math.round(Math.min(92, Math.max(76, sw * 0.215)));
-    var centerX = Math.round(sw * 0.545);
-    var cy = Math.round(vh * 0.44);
+    var centerX = Math.round(sw * 0.56);
+    var cy = Math.round(vh * 0.435);
 
-    // Bold Highlighted Center Hero Card
-    var cw = Math.round(Math.min(204, Math.max(162, sw * 0.47)));
-    var ch = Math.round(cw * 1.22);
+    // Bigger Highlighted Center Hero Card (~54% width, 190..230px)
+    var cw = Math.round(Math.min(230, Math.max(190, sw * 0.54)));
+    var ch = Math.round(cw * 1.18);
 
-    // Elliptical Radial Orbit -> Hero centered, airy +13px vertical clearance (zero overlap!), outer cards peek cleanly on left
-    var cx = 6;
-    var rx = Math.max(140, centerX - cx);
-    var ry = Math.round(Math.min(vh * 0.395, Math.max(268, ch * 1.32)));
-    var angleStep = 38.5 * (Math.PI / 180);
+    // Gap-Free Power-Curve Elliptical Arc: uniform ~16..22px rhythm across all 5 visible cards!
+    var cx = 4;
+    var rx = Math.max(150, centerX - cx);
+    var ry = Math.round(Math.min(vh * 0.405, Math.max(278, ch * 1.24)));
 
-    // Align Rising Half-Sun Hub & Radiating Sunbeams Pivot directly to wheel vertical center
     if (dom.listWheelHubBtn) {
       dom.listWheelHubBtn.style.top = cy + "px";
       dom.listWheelHubBtn.style.width = sunEdge + "px";
@@ -2329,7 +2376,7 @@
       dom.listSunRaysPivot.style.top = cy + "px";
     }
     if (dom.listSunRaysRotator) {
-      var sunDeg = (listWheelPos * 14).toFixed(2);
+      var sunDeg = (listWheelPos * 12).toFixed(2);
       dom.listSunRaysRotator.style.transform = "rotate(" + sunDeg + "deg)";
     }
 
@@ -2343,20 +2390,26 @@
 
       if (absD < bestDist) { bestDist = absD; bestIdx = i; }
 
-      if (absD > 2.85) {
+      if (absD > 2.75) {
         if (wn.lastVis !== "hidden") { wn.el.style.visibility = "hidden"; wn.lastVis = "hidden"; }
         if (wn.lastOpac !== "0") { wn.el.style.opacity = "0"; wn.lastOpac = "0"; }
         continue;
       }
 
-      var theta = d * angleStep;
+      // Smooth C1 continuous non-linear angle: d=1 -> 44°, d=2 -> 71° (eliminates the outer top/bottom chasm!)
+      var deg = absD > 0.0001 ? (44.0 * Math.pow(absD, 0.69)) : 0;
+      var theta = (d < 0 ? -1 : 1) * deg * (Math.PI / 180);
       var x = cx + Math.cos(theta) * rx;
       var y = cy + Math.sin(theta) * ry;
 
-      // Strong Hero Emphasis: Center = 1.00, Neighbors = 0.53 (airy gap), Outer = 0.35
-      var sc = absD < 1 ? (1.0 - absD * 0.47) : Math.max(0.28, 0.53 - (absD - 1) * 0.18);
-      var rotDeg = d * 21.5;
-      var opac = absD < 1 ? (1.0 - absD * 0.34) : Math.max(0.06, 0.66 - (absD - 1) * 0.32);
+      // Commanding Hero vs Balanced Crescent Neighbors: d=0 -> 1.00, d=1 -> 0.54, d=2 -> 0.43
+      var sc = absD <= 1.0
+        ? (1.0 - absD * 0.46)
+        : Math.max(0.32, 0.54 - (absD - 1.0) * 0.11);
+      var rotDeg = (d < 0 ? -1 : 1) * (20.5 * Math.pow(absD, 0.86));
+      var opac = absD <= 1.0
+        ? (1.0 - absD * 0.28)
+        : Math.max(0.10, 0.72 - (absD - 1.0) * 0.34);
       var zIdx = Math.round(60 - absD * 14);
 
       if (wn.el.style.width !== cw + "px") {
@@ -2371,7 +2424,7 @@
       if (wn.lastOpac !== opStr) { wn.el.style.opacity = opStr; wn.lastOpac = opStr; }
       if (wn.lastZ !== zStr) { wn.el.style.zIndex = zStr; wn.lastZ = zStr; }
 
-      wn.el.classList.toggle("is-center", absD < 0.35);
+      wn.el.classList.toggle("is-center", absD < 0.34);
       wn.el.style.transform =
         "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) " +
         "translate(-50%,-50%) rotate(" + rotDeg.toFixed(1) + "deg) scale(" + sc.toFixed(3) + ")";
@@ -4810,14 +4863,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=89";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=90";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=89";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=90";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=89")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=90")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
