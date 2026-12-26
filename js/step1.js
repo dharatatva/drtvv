@@ -2366,20 +2366,20 @@
     var rx = Math.max(100, centerX - cx);
 
     var yOff = ad <= 1.0 ? (y1T * ad) : (y1T + (y2T - y1T) * (ad - 1.0));
-    var deg = ad <= 1.0 ? (38.0 * ad) : (38.0 + 34.0 * (ad - 1.0));
+    var deg = ad <= 1.0 ? (37.5 * ad) : (37.5 + 37.5 * (ad - 1.0));
     var th = Math.min(104.0, deg) * (Math.PI / 180);
 
     var x = cx + Math.cos(th) * rx;
     var y = cy + sgn * yOff;
 
-    // V97 Tight Cohesive 5-Card Crescent: d=0 -> 1.00, d=±1 -> 0.42, d=±2 -> 0.31
+    // V98 Full-Corner Balanced 5-Card Crescent: larger outer cards (0.46 / 0.36) fill top-left & bottom-left smoothly!
     var sc = ad <= 1.0
-      ? (1.0 - ad * 0.58)
-      : Math.max(0.22, 0.42 - (ad - 1.0) * 0.11);
-    var rotDeg = sgn * (18.0 * Math.pow(Math.max(0.0001, ad), 0.88));
+      ? (1.0 - ad * 0.54)
+      : Math.max(0.24, 0.46 - (ad - 1.0) * 0.10);
+    var rotDeg = sgn * (19.0 * Math.pow(Math.max(0.0001, ad), 0.88));
     var opac = ad <= 1.0
-      ? (1.0 - ad * 0.20)
-      : Math.max(0.30, 0.80 - (ad - 1.0) * 0.22);
+      ? (1.0 - ad * 0.18)
+      : Math.max(0.34, 0.82 - (ad - 1.0) * 0.22);
 
     return { x: x, y: y, sc: sc, rotDeg: rotDeg, opac: opac };
   }
@@ -2395,21 +2395,21 @@
     var centerX = Math.round(sw * 0.535);
     var cy = Math.round(vh * 0.462);
 
-    // Commanding Hero Card (~62.5% width) positioned cleanly beside Larger Mandala (+13..16px sunlit gap!)
+    // Commanding Hero Card (~62.8% width) positioned cleanly beside Larger Mandala (+13..16px sunlit gap!)
     var cwByW = sw * 0.628;
     var cwByH = (vh * 0.355) / 1.13;
-    var cw = Math.round(Math.min(276, Math.max(216, Math.min(cwByW, cwByH))));
+    var cw = Math.round(Math.min(276, Math.max(218, Math.min(cwByW, cwByH))));
     var ch = Math.round(cw * 1.13);
 
-    // V97 Tight Balanced 5-Card Crescent:
-    // - Center Hero <-> d=±1: crisp +12px breathing cushion
-    // - d=±1 <-> d=±2 (top-most & bottom-most): tight, even +11..15px diagonal rhythm (zero big gap!)
-    var cxTop = Math.round(sw * 0.15);
-    var cxBot = Math.round(sw * 0.18);
-    var y1T = ch * (0.5 + 0.42 * 0.5) + 12;
-    var step12Y = ch * (0.42 * 0.5 + 0.31 * 0.5) * 0.72 + 4;
-    var y2TopT = Math.min(cy - (62 + ch * 0.31 * 0.5), y1T + step12Y);
-    var y2BotT = Math.min(vh * 0.82 - cy, y1T + step12Y + 3);
+    // V98 Balanced Top-Left to Bottom-Left Granth Crescent:
+    // - Fills top-left cleanly below 62px header & sweeps down into Rishi Muni's Granth at bottom-left
+    // - Larger outer cards (0.46 & 0.36) eliminate BOTH inter-card gap AND empty left corners!
+    var cxTop = Math.round(sw * 0.075);
+    var cxBot = Math.round(sw * 0.115);
+    var y1T = ch * (0.5 + 0.46 * 0.5) + 11;
+    var step12Y = ch * (0.46 * 0.5 + 0.36 * 0.5) * 0.86 + 10;
+    var y2TopT = Math.min(cy - (62 + ch * 0.36 * 0.5), y1T + step12Y);
+    var y2BotT = Math.min(vh * 0.825 - cy, y1T + step12Y + 4);
 
     var sunKey = sw + "x" + vh + ":" + cy + ":" + sunW + ":" + sunH;
     if (sunKey !== listWheelSunLayoutKey) {
@@ -4978,14 +4978,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=97";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=98";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=97";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=98";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=97")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=98")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -5213,7 +5213,7 @@
 
     var aRect = dom.cartDrawerAnchor.getBoundingClientRect();
     var fullW = Math.round(aRect.width || metrics.shellW);
-    var fullH = Math.round(Math.max(360, (aRect.height || (metrics.vh - 60)) - 16));
+    var fullH = Math.round(Math.max(360, aRect.height || (metrics.vh - 60)));
     dom.cartDrawerInner.style.width = fullW + "px";
     dom.cartDrawerInner.style.height = fullH + "px";
     dom.cartDrawerPanel.style.width = fullW + "px";

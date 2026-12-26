@@ -22000,5 +22000,122 @@ body:not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor {
   color: #F5E1B8 !important;
 }
 
+
+/* ==========================================================================
+   V98 ZERO HEADER DARKNESS · FULL-BOTTOM CART · SEAMLESS SHADOW · CRISP INPUTS · BOLD MANDALA
+   ========================================================================== */
+
+/* ---- 1. 100% UNTOUCHED NATIVE HOME HEADER ACROSS ALL DRAWERS (ZERO BLACKNESS / ZERO SHADOW!) ---- */
+.menu-scrim::before,
+.cart-scrim::before,
+.farmaan-scrim::before,
+body.is-pdp-open .cart-scrim::before,
+body:not(.is-auth-member) .farmaan-scrim::before {
+  display: none !important;
+  content: none !important;
+}
+.menu-scrim,
+.cart-scrim,
+.farmaan-scrim {
+  top: var(--v82-drawer-top) !important;
+  bottom: 0 !important;
+  border-radius: 32px 32px 0 0 !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+}
+
+/* ---- 2. CART DRAWER: 100% FLUSH TO BOTTOM EDGE (ZERO BOTTOM GAP!) ---- */
+.cart-drawer-anchor {
+  top: var(--v82-drawer-top) !important;
+  bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  height: auto !important;
+}
+#cartDrawerPanel.cart-drawer-panel,
+#cartDrawerPanel.cart-drawer-panel.is-open,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-mode {
+  height: 100% !important;
+  min-height: 100% !important;
+  border-radius: 32px 32px 0 0 !important;
+  /* Remove washed-out bright white radial center hotspot -> even, rich smoky frosted glass so inputs stay razor-sharp! */
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(30, 40, 33, 0.50) 0%,
+    rgba(23, 32, 25, 0.62) 48%,
+    rgba(16, 24, 18, 0.72) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(0.95) !important;
+  backdrop-filter: blur(18px) saturate(0.95) !important;
+  box-shadow: none !important;
+}
+#cartDrawerInner.cart-drawer-inner {
+  height: 100% !important;
+}
+
+/* ---- 3. SEAMLESS PRODUCT CARD SHADOW (ELIMINATES CLIPPED BLACK HORIZONTAL LINE BELOW CARD!) ---- */
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open .cart-showcase-track {
+  padding: 32px 7% 36px 7% !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-royal-glass {
+  border: 1px solid rgba(255, 253, 245, 0.22) !important;
+  box-shadow:
+    0 14px 26px -10px rgba(8, 16, 11, 0.34),
+    0 4px 10px -4px rgba(8, 16, 11, 0.16),
+    inset 0 1px 0 rgba(255, 254, 246, 0.24) !important;
+}
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open .cart-thumbs-upsell-bar.is-v76-related-only {
+  margin-top: -24px !important;
+  position: relative;
+  z-index: 9;
+}
+
+/* ---- 4. RAZOR-SHARP QUICK DELIVERY INPUTS OVER EVEN SMOKED GLASS (ZERO WHITE WASH-OUT!) ---- */
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .pdp-sec-label {
+  color: #F4DFB4 !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 4px rgba(8, 14, 10, 0.36) !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-line-field {
+  border-bottom: 1px solid rgba(255, 252, 244, 0.32) !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-lf-ico {
+  color: #F2DBAE !important;
+  opacity: 0.96 !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-line-input {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 3px rgba(8, 14, 10, 0.28);
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-line-input::placeholder {
+  color: rgba(255, 253, 246, 0.86) !important;
+  opacity: 1 !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-pay-card {
+  background: rgba(14, 22, 16, 0.26) !important;
+  border-color: rgba(255, 252, 244, 0.28) !important;
+}
+#cartDrawerPanel.cart-drawer-panel #cartCheckoutBody .chk-pay-card.is-selected {
+  background: rgba(26, 98, 56, 0.44) !important;
+  border-color: rgba(160, 236, 188, 0.84) !important;
+}
+
+/* ---- 5. BOLD, CRISP SURYA MANDALA CATEGORY NAME (ZERO WHITE BORDER OUTLINE!) ---- */
+.lwh-cat-svg {
+  font-family: var(--font-display), "Cinzel", Georgia, serif !important;
+  font-size: 15.2px !important;
+  font-weight: 800 !important;
+  letter-spacing: 2.5px !important;
+  fill: #4E2F0B !important;
+  stroke: #4E2F0B !important;
+  stroke-width: 0.42px !important;
+  paint-order: fill stroke !important;
+  filter: none !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
