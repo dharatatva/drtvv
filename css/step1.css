@@ -20206,5 +20206,67 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   transition: opacity 0.18s ease, transform 0.22s ease !important;
 }
 
+
+/* ==========================================================================
+   V87 SLOW CINEMATIC SHARED-LINK LOADER & 960MS LOGO GLIDE POLISH
+   ========================================================================== */
+/* Keep LOADING... 000%..100% cleanly visible on shared product links (only hide Skip button) */
+.loader-overlay.is-pdp-glide .loader-meta {
+  display: flex !important;
+}
+.loader-overlay.is-pdp-glide.is-clearing .loader-meta,
+.loader-overlay.is-pdp-glide.is-revealing .loader-meta {
+  opacity: 0 !important;
+  transform: translate3d(0, 8px, 0) !important;
+  transition: opacity 0.22s ease, transform 0.24s ease !important;
+}
+/* Smooth entrance of centered emblem & text when .is-ready triggers */
+.loader-overlay.is-pdp-glide .loader-center {
+  opacity: 0 !important;
+  transform: scale(0.93) !important;
+  transition: opacity 0.36s ease, transform 0.44s var(--ease-silk) !important;
+}
+.loader-overlay.is-pdp-glide.is-ready .loader-center {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+}
+/* Gentle slower paper wash dissolve synced with 960ms slow-motion logo ascent */
+.loader-overlay.is-pdp-glide.is-revealing .loader-wash {
+  opacity: 0 !important;
+  transition: opacity 0.56s var(--ease-silk) !important;
+}
+/* Keep ALL PDP layers (including floating sound button) hidden until rise begins — ZERO early bottom peek! */
+.pdp-page.is-pdp-glide-stage #pdpSoundBtn {
+  opacity: 0 !important;
+  transform: translate3d(0, 24px, 0) !important;
+  transition: opacity 0.52s ease 0.24s, transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.24s !important;
+}
+.pdp-page.is-pdp-glide-stage.is-pdp-glide-rise #pdpSoundBtn {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+.pdp-page.is-pdp-glide-stage .pdp-media-frame {
+  opacity: 0 !important;
+  transform: translate3d(0, 96px, 0) scale(0.945) !important;
+  transition:
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.62s ease !important;
+}
+.pdp-page.is-pdp-glide-stage .pdp-info-dock {
+  opacity: 0 !important;
+  transform: translate3d(0, 76px, 0) !important;
+  transition:
+    transform 0.96s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+    opacity 0.64s ease 0.08s !important;
+}
+.pdp-page.is-pdp-glide-stage.is-pdp-glide-rise .pdp-media-frame {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+}
+.pdp-page.is-pdp-glide-stage.is-pdp-glide-rise .pdp-info-dock {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

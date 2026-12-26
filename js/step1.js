@@ -4573,14 +4573,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=86";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=87";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=86";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=87";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=86")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=87")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -6492,10 +6492,9 @@
     deepLinkFallbackTimer = null;
 
     if (!prod) {
-      // Fallback if product ID truly doesn't exist in live catalog
       pendingDeepLinkId = "";
       openedFromDirectLink = false;
-      dom.loaderOverlay.classList.remove("is-pdp-glide", "is-ready", "is-clearing", "is-revealing");
+      dom.loaderOverlay.classList.remove("is-pdp-glide", "is-ready", "is-full", "is-clearing", "is-revealing");
       finishLoaderImmediately();
       return;
     }
@@ -6503,23 +6502,51 @@
     pendingDeepLinkId = "";
     if (dom.loaderSub) dom.loaderSub.textContent = prod.name || "Elements of Earth";
 
-    // Preload hero image immediately so it appears razor-sharp as the stage rises!
+    // Preload hero image immediately so it is 100% sharp when the stage rises!
     if (prod.image) {
       try { var pre = new Image(); pre.src = prod.image; } catch (e) {}
     }
 
-    // Mount PDP silently behind the handmade paper wash so we can measure exact #pdpLogoImg coordinates
+    // Mount PDP silently behind the solid handmade paper wash so #pdpLogoImg coordinates can be measured cleanly
     isPoppingHistory = true;
     openProductPage(prod, null, state.view, { isDirectGlide: true });
     setTimeout(function () { isPoppingHistory = false; }, 100);
 
-    // Phase 1 (240ms): Let centered emblem & product title breathe, then fade text cleanly
+    // Beat 1: Calm settle (160ms) -> Visible 0%..100% loading fill (920ms)
+    var fillDurationMs = 920;
     timers.push(setTimeout(function () {
-      dom.loaderOverlay.classList.add("is-clearing");
-    }, 240));
+      dom.loaderOverlay.classList.add("is-ready");
+      if (dom.progressFill) dom.progressFill.style.transition = "none";
+      var c0 = performance.now();
 
-    // Phase 2 (370ms): Launch slow-motion center-to-PDP-header logo glide + rising product hero & buy dock!
-    timers.push(setTimeout(function () {
+      function tickPdpCounter(now) {
+        var p = Math.min(1, (now - c0) / fillDurationMs);
+        var e = gentleCounterEase(p);
+        if (dom.counterText) dom.counterText.textContent = String(Math.round(e * 100)).padStart(3, "0") + "%";
+        if (dom.progressFill) dom.progressFill.style.transform = "scaleX(" + e.toFixed(4) + ")";
+        if (p < 1) {
+          counterRafId = requestAnimationFrame(tickPdpCounter);
+        } else {
+          counterRafId = null;
+          if (dom.counterText) dom.counterText.textContent = "100%";
+          if (dom.progressFill) dom.progressFill.style.transform = "scaleX(1)";
+          holdAndGlideToPdpHeader();
+        }
+      }
+      counterRafId = requestAnimationFrame(tickPdpCounter);
+    }, 160));
+
+    // Beat 2: Loading Complete -> Golden Sheen & Emblem Pulse (420ms) -> Clean Text Fade (230ms)
+    function holdAndGlideToPdpHeader() {
+      dom.loaderOverlay.classList.add("is-full");
+      timers.push(setTimeout(function () {
+        dom.loaderOverlay.classList.add("is-clearing");
+        timers.push(setTimeout(launchSlowPdpLogoGlide, 230));
+      }, 420));
+    }
+
+    // Beat 3: Slow-Motion Center-to-PDP-Header Logo Glide (960ms) + Graceful Rising Product Stage!
+    function launchSlowPdpLogoGlide() {
       document.body.classList.remove("is-loading");
       document.body.classList.add("is-header-ready", "is-chrome-ready");
       dom.loaderOverlay.classList.add("is-revealing");
@@ -6532,18 +6559,19 @@
       var dy = (toRect.top + toRect.height * 0.5) - (fromRect.top + fromRect.height * 0.5);
       var sc = Math.max(0.18, toRect.width / Math.max(1, fromRect.width));
 
-      dom.emblemWrap.style.transition = "transform 640ms cubic-bezier(0.42, 0, 0.18, 1)";
+      var glideMs = 960;
+      dom.emblemWrap.style.transition = "transform " + glideMs + "ms cubic-bezier(0.45, 0, 0.20, 1)";
       requestAnimationFrame(function () {
         dom.emblemWrap.style.transform =
           "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(4) + ")";
       });
 
-      // Sync rising Product Image & Bottom Buy Dock 110ms into the glide!
+      // Product Photo & Buy Dock rise smoothly from below right after logo begins its ascent
       timers.push(setTimeout(function () {
         if (dom.pdpPage) dom.pdpPage.classList.add("is-pdp-glide-rise", "is-dock-in");
-      }, 110));
+      }, 180));
 
-      // Phase 3 (615ms): Seamless emblem lock into PDP header + dismiss overlay
+      // Seamless hand-off into PDP header emblem right as slow-motion glide lands!
       timers.push(setTimeout(function () {
         if (dom.pdpPage) dom.pdpPage.classList.remove("is-pdp-logo-gliding");
         dom.loaderOverlay.classList.add("is-done");
@@ -6551,14 +6579,14 @@
 
         timers.push(setTimeout(function () {
           dom.loaderOverlay.style.display = "none";
-          dom.loaderOverlay.classList.remove("is-pdp-glide", "is-ready", "is-clearing", "is-revealing");
+          dom.loaderOverlay.classList.remove("is-pdp-glide", "is-ready", "is-full", "is-clearing", "is-revealing");
           dom.emblemWrap.style.transition = "";
           dom.emblemWrap.style.transform = "";
           if (dom.loaderSub) dom.loaderSub.textContent = "Elements of Earth";
           if (dom.pdpPage) dom.pdpPage.classList.remove("is-instant", "is-pdp-glide-stage", "is-pdp-glide-rise");
-        }, 260));
-      }, 615));
-    }, 370));
+        }, 280));
+      }, glideMs - 20));
+    }
   }
 
   function runDeepLinkMicroReveal() {
@@ -6584,22 +6612,23 @@
     }
 
     dom.loaderOverlay.style.display = "flex";
-    dom.loaderOverlay.classList.remove("is-done", "is-clearing", "is-full", "is-revealing", "is-micro-reveal");
-    dom.loaderOverlay.classList.add("is-pdp-glide", "is-ready");
+    dom.loaderOverlay.classList.remove("is-done", "is-clearing", "is-full", "is-revealing", "is-micro-reveal", "is-ready");
+    dom.loaderOverlay.classList.add("is-pdp-glide");
     dom.emblemWrap.style.transition = "none";
     dom.emblemWrap.style.transform = "translate3d(0,0,0) scale(1)";
+    if (dom.counterText) dom.counterText.textContent = "000%";
     if (dom.progressFill) {
-      dom.progressFill.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
-      dom.progressFill.style.transform = "scaleX(0.22)";
-      requestAnimationFrame(function () {
-        dom.progressFill.style.transform = "scaleX(1)";
-      });
+      dom.progressFill.style.transition = "none";
+      dom.progressFill.style.transform = "scaleX(0)";
     }
 
     if (prodMatch) {
       executePdpLogoGlide(prodMatch);
     } else {
-      // First-time visitor whose product isn't in local fallback yet -> hold clean centered emblem until /api/catalog responds!
+      // First-time visitor whose product isn't in local fallback yet -> show centered logo while /api/catalog loads
+      timers.push(setTimeout(function () {
+        dom.loaderOverlay.classList.add("is-ready");
+      }, 80));
       deepLinkGlideWaitingCatalog = true;
       deepLinkFallbackTimer = setTimeout(function () {
         if (!deepLinkGlideStarted) {
