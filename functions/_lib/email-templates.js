@@ -1,7 +1,8 @@
 /**
- * Dharatatva v80 — Locked Short-n-Sweet WhatsApp & Luxury Transactional Email Templates
+ * Dharatatva v82 — Locked Short-n-Sweet WhatsApp & Luxury Transactional Email Templates
  * - WhatsApp Login Verified (OTP)
- * - Order Stages: Confirmed · Packed · Shipped (Dispatched / Out for Delivery) · Delivered
+ * - Order Stages: Placed/Pending · Confirmed · Packed · Shipped (Dispatched / Out for Delivery) · Delivered · Cancelled
+ * - Backward-compatible `buildOrderLifecycleEmail` export for `api/auth/post-order-sync.js` & legacy callers
  * - Damage/Leak Claim Resolution Templates
  * - Direct Third-Party Courier Tracking URL Builder
  */
@@ -87,7 +88,7 @@ function wrapLuxuryEmail({ preheader = "", badge = "", title = "", bodyHtml = ""
 </html>`;
 }
 
-export function buildAuthOtpEmail({ otpCode = "", recipientName = "", siteUrl = "https://drtvv.pages.dev" }) {
+export function buildAuthOtpEmail({ otpCode = "", recipientName = "", siteUrl = "https://drtvv.pages.dev" } = {}) {
   const nm = firstNameOf(recipientName);
   const subject = `✨ ${otpCode} — Your Dharatatva Sanctuary Login Code`;
   const bodyHtml = `
@@ -107,7 +108,7 @@ export function buildAuthOtpEmail({ otpCode = "", recipientName = "", siteUrl = 
   };
 }
 
-export function buildWhatsAppOtpMessage({ name = "", loginUrl = "" }) {
+export function buildWhatsAppOtpMessage({ name = "", loginUrl = "" } = {}) {
   const nm = firstNameOf(name);
   return [
     `🙏 *Namasté, ${nm} ji!*`,
@@ -122,20 +123,23 @@ export function buildWhatsAppOtpMessage({ name = "", loginUrl = "" }) {
   ].join("\n");
 }
 
-export function buildWhatsAppOrderStageMessage({ stage, order, items = [], courierName = "", awbNumber = "" }) {
-  const st = String(stage || "").toLowerCase();
-  const nm = firstNameOf(order && order.customer_name);
-  const oid = (order && order.id) || "";
-  const total = fmtInr(order && order.total_amount);
-  const payLbl = String((order && order.payment_mode) || "UPI").toUpperCase() === "COD" ? "COD" : "UPI Paid";
-  const courier = courierName || (order && order.courier_name) || "Courier Partner";
-  const awb = awbNumber || (order && order.awb_number) || "";
+export function buildWhatsAppOrderStageMessage({ stage, order, items = [], courierName = "", awbNumber = "" } = {}) {
+  const stRaw = String(stage || "").toLowerCase().trim();
+  const st = stRaw === "shipped" ? "dispatched" : stRaw;
+  const nm = firstNameOf(order && (order.customer_name || order.name));
+  const oid = (order && (order.id || order.order_id)) || "";
+  const total = fmtInr(order && (order.total_amount ?? order.total));
+  const payLbl = String((order && (order.payment_mode || order.paymentMode)) || "UPI").toUpperCase() === "COD" ? "COD" : "UPI Paid";
+  const courier = courierName || (order && (order.courier_name || order.courier)) || "Courier Partner";
+  const awb = awbNumber || (order && (order.awb_number || order.awb)) || "";
   const trackUrl = awb ? buildDirectTrackUrl(courier, awb) : "https://drtvv.pages.dev/#account";
 
-  if (st === "confirmed") {
+  if (st === "confirmed" || st === "placed" || st === "pending") {
     const itemLines = (items.length ? items : []).map((it) => {
-      const v = it.variant_label ? ` (${it.variant_label})` : "";
-      return `• ${it.product_name}${v} ×${it.qty || 1}`;
+      const pName = it.product_name || it.name || "Dharatatva Formulation";
+      const vLbl = it.variant_label || it.size || "";
+      const v = vLbl ? ` (${vLbl})` : "";
+      return `• ${pName}${v} ×${it.qty || 1}`;
     }).join("\n") || "• Your Dharatatva Ritual";
 
     return [
@@ -218,19 +222,77 @@ export function buildWhatsAppOrderStageMessage({ stage, order, items = [], couri
   return "";
 }
 
-export function buildOrderStageEmail({ stage, order, items = [], courierName = "", awbNumber = "", siteUrl = "https://drtvv.pages.dev", whatsappPhone = "" }) {
-  const st = String(stage || "").toLowerCase();
-  const nm = firstNameOf(order && order.customer_name);
-  const oid = (order && order.id) || "";
-  const total = fmtInr(order && order.total_amount);
-  const shipFee = Number(order && order.shipping_fee) || 0;
-  const discount = Number(order && order.discount) || 0;
-  const payMode = String((order && order.payment_mode) || "UPI").toUpperCase();
-  const addr = [order && order.address_line, order && order.city, order && order.state, order && order.pincode].filter(Boolean).join(", ");
-  const courier = courierName || (order && order.courier_name) || "Courier Partner";
-  const awb = awbNumber || (order && order.awb_number) || "";
+function normalizeOrderEmailInput(arg1, arg2, arg3) {
+  let opts = {};
+  if (typeof arg1 === "string") {
+    opts = Object.assign({}, arg3 || {}, { stage: arg1, order: arg2 || {} });
+  } else if (arg1 && typeof arg1 === "object") {
+    opts = arg1;
+  }
+
+  const rawOrd = (opts.order && typeof opts.order === "object") ? opts.order : {};
+  const order = {
+    id: rawOrd.id || rawOrd.order_id || opts.orderId || opts.order_id || opts.id || "",
+    customer_name: rawOrd.customer_name || rawOrd.name || opts.customerName || opts.customer_name || opts.recipientName || opts.name || "",
+    total_amount: rawOrd.total_amount ?? rawOrd.total ?? opts.totalAmount ?? opts.total_amount ?? opts.total ?? 0,
+    shipping_fee: rawOrd.shipping_fee ?? rawOrd.shipping ?? opts.shippingFee ?? opts.shipping_fee ?? 0,
+    discount: rawOrd.discount ?? opts.discount ?? 0,
+    payment_mode: rawOrd.payment_mode || rawOrd.paymentMode || opts.paymentMode || opts.payment_mode || "UPI",
+    address_line: rawOrd.address_line || rawOrd.address || opts.address || opts.address_line || "",
+    city: rawOrd.city || opts.city || "",
+    state: rawOrd.state || opts.state || "",
+    pincode: rawOrd.pincode || opts.pincode || "",
+    courier_name: rawOrd.courier_name || rawOrd.courier || opts.courierName || opts.courier_name || opts.courier || "",
+    awb_number: rawOrd.awb_number || rawOrd.awb || opts.awbNumber || opts.awb_number || opts.awb || "",
+  };
+
+  const rawItems = Array.isArray(opts.items)
+    ? opts.items
+    : (Array.isArray(rawOrd.items) ? rawOrd.items : []);
+
+  const items = rawItems.map((it) => {
+    const qty = Math.max(1, Number(it.qty || it.quantity) || 1);
+    const unitPrice = Number(it.unit_price ?? it.price) || 0;
+    const lineTotal = Number(it.line_total ?? it.lineTotal) || (unitPrice * qty);
+    return {
+      product_name: it.product_name || it.name || "Dharatatva Formulation",
+      variant_label: it.variant_label || it.size || it.variant || "",
+      unit_price: unitPrice,
+      qty,
+      line_total: lineTotal,
+    };
+  });
+
+  const stageRaw = String(opts.stage || opts.status || rawOrd.order_status || "placed").toLowerCase().trim();
+  const stage = stageRaw === "shipped" ? "dispatched" : stageRaw;
+
+  return {
+    stage,
+    order,
+    items,
+    courierName: opts.courierName || opts.courier_name || order.courier_name || "",
+    awbNumber: opts.awbNumber || opts.awb_number || order.awb_number || "",
+    siteUrl: opts.siteUrl || opts.site_url || "https://drtvv.pages.dev",
+    whatsappPhone: opts.whatsappPhone || opts.whatsapp_phone || "",
+  };
+}
+
+export function buildOrderStageEmail(arg1, arg2, arg3) {
+  const { stage, order, items, courierName, awbNumber, siteUrl, whatsappPhone } = normalizeOrderEmailInput(arg1, arg2, arg3);
+  const st = stage;
+  const nm = firstNameOf(order.customer_name);
+  const oid = order.id || "";
+  const total = fmtInr(order.total_amount);
+  const shipFee = Number(order.shipping_fee) || 0;
+  const discount = Number(order.discount) || 0;
+  const payMode = String(order.payment_mode || "UPI").toUpperCase();
+  const addr = [order.address_line, order.city, order.state, order.pincode].filter(Boolean).join(", ");
+  const courier = courierName || order.courier_name || "Courier Partner";
+  const awb = awbNumber || order.awb_number || "";
   const trackUrl = awb ? buildDirectTrackUrl(courier, awb) : `${siteUrl}/#account`;
-  const waHelpUrl = whatsappPhone ? `https://wa.me/${String(whatsappPhone).replace(/\D/g, "")}?text=${encodeURIComponent(`Namasté Dharatatva, regarding Order #${oid}`)}` : `${siteUrl}/#account`;
+  const waHelpUrl = whatsappPhone
+    ? `https://wa.me/${String(whatsappPhone).replace(/\D/g, "")}?text=${encodeURIComponent(`Namasté Dharatatva, regarding Order #${oid}`)}`
+    : `${siteUrl}/#account`;
 
   const itemsTable = (items || []).map((it) => {
     const v = it.variant_label ? ` (${escHtml(it.variant_label)})` : "";
@@ -241,11 +303,19 @@ export function buildOrderStageEmail({ stage, order, items = [], courierName = "
     </tr>`;
   }).join("");
 
-  if (st === "confirmed") {
-    const subject = `🌿 Order Confirmed · #${oid} — Your Ritual Begins`;
+  if (st === "placed" || st === "pending" || st === "new" || st === "received" || st === "confirmed") {
+    const isPlaced = st !== "confirmed";
+    const subject = isPlaced
+      ? `🌿 Order Received · #${oid} — Your Ritual Begins`
+      : `🌿 Order Confirmed · #${oid} — Your Ritual Begins`;
+    const badge = isPlaced ? "🌿 ORDER RECEIVED" : "🌿 ORDER CONFIRMED";
+    const intro = isPlaced
+      ? `<em>Thank you for choosing 100% pure, preservative-free care.</em> We have received your order <strong>#${escHtml(oid)}</strong> and our Indore apothecary is reviewing it for small-batch preparation.`
+      : `<em>Thank you for choosing 100% pure, preservative-free care.</em> Your order <strong>#${escHtml(oid)}</strong> is confirmed and reserved from our fresh batch.`;
+
     const bodyHtml = `
       <p style="margin:0 0 12px;"><strong>Namasté, ${escHtml(nm)} ji,</strong></p>
-      <p style="margin:0 0 16px;"><em>Thank you for choosing 100% pure, preservative-free care.</em> Your order <strong>#${escHtml(oid)}</strong> is confirmed and reserved from our fresh batch.</p>
+      <p style="margin:0 0 16px;">${intro}</p>
       <div style="background:#F7F2E7;border:1px solid #E2D7C3;border-radius:14px;padding:14px 16px;margin:14px 0;">
         <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#6E5739;text-transform:uppercase;margin-bottom:8px;">Order Summary</div>
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
@@ -260,8 +330,8 @@ export function buildOrderStageEmail({ stage, order, items = [], courierName = "
     `;
     return {
       subject,
-      html: wrapLuxuryEmail({ preheader: `Order #${oid} confirmed — ${total}`, badge: "🌿 ORDER CONFIRMED", bodyHtml, siteUrl }),
-      text: `Namasté, ${nm} ji!\nYour Dharatatva order #${oid} (${total} · ${payMode}) is confirmed and reserved. Freshly packed within 24–48 hrs.\n\n— Team Dharatatva`,
+      html: wrapLuxuryEmail({ preheader: `Order #${oid} — ${total}`, badge, bodyHtml, siteUrl }),
+      text: `Namasté, ${nm} ji!\nYour Dharatatva order #${oid} (${total} · ${payMode}) has been ${isPlaced ? "received" : "confirmed"}. Freshly packed within 24–48 hrs.\n\n— Team Dharatatva`,
     };
   }
 
@@ -272,7 +342,7 @@ export function buildOrderStageEmail({ stage, order, items = [], courierName = "
       <p style="margin:0 0 14px;">Your order <strong>#${escHtml(oid)}</strong> has been quality-checked, safely sealed, and is now awaiting courier pickup at our Indore apothecary.</p>
       <div style="background:#F7F2E7;border:1px solid #E2D7C3;border-radius:14px;padding:13px 16px;margin:14px 0;font-size:13px;">
         <div>✨ <strong>Items:</strong> ${escHtml(items.length || 1)} botanical formulation(s)</div>
-        ${(order && (order.city || order.pincode)) ? `<div style="margin-top:6px;">📍 <strong>Destination:</strong> ${escHtml([order.city, order.pincode].filter(Boolean).join(" – "))}</div>` : ""}
+        ${(order.city || order.pincode) ? `<div style="margin-top:6px;">📍 <strong>Destination:</strong> ${escHtml([order.city, order.pincode].filter(Boolean).join(" – "))}</div>` : ""}
       </div>
       <p style="margin:10px 0 0;font-size:13px;"><em>Your live tracking link will arrive in your inbox as soon as it dispatches.</em></p>
     `;
@@ -335,10 +405,41 @@ export function buildOrderStageEmail({ stage, order, items = [], courierName = "
     };
   }
 
-  return null;
+  if (st === "cancelled" || st === "canceled") {
+    const subject = `Order Cancelled · #${oid} — Dharatatva`;
+    const bodyHtml = `
+      <p style="margin:0 0 12px;"><strong>Namasté, ${escHtml(nm)} ji,</strong></p>
+      <p style="margin:0 0 14px;">Your order <strong>#${escHtml(oid)}</strong> has been cancelled. If any prepaid amount was collected, it will be refunded to your original payment method.</p>
+      <p style="margin:8px 0 0;font-size:13px;"><em>Need any assistance? Reach out to our care desk anytime.</em></p>
+    `;
+    return {
+      subject,
+      html: wrapLuxuryEmail({ preheader: `Order #${oid} cancelled`, badge: "ORDER CANCELLED", bodyHtml, ctaLabel: "WhatsApp Care Desk 💚", ctaUrl: waHelpUrl, siteUrl }),
+      text: `Namasté, ${nm} ji!\nYour Dharatatva order #${oid} has been cancelled.\n\n— Team Dharatatva`,
+    };
+  }
+
+  // Safe fallback for any unrecognized stage string
+  return buildOrderStageEmail({ stage: "placed", order, items, courierName, awbNumber, siteUrl, whatsappPhone });
 }
 
-export function buildClaimResolutionWhatsApp({ orderId, customerName, resolution, replacementOrderId = "", refundRef = "", note = "" }) {
+/* ==================== BACKWARD-COMPATIBLE EXPORTS FOR EXISTING REPO FUNCTIONS ==================== */
+export function buildOrderLifecycleEmail(arg1, arg2, arg3) {
+  return buildOrderStageEmail(arg1, arg2, arg3);
+}
+
+export function buildOrderConfirmationEmail(arg1, arg2, arg3) {
+  if (typeof arg1 === "object" && arg1 !== null) {
+    return buildOrderStageEmail(Object.assign({ stage: "placed" }, arg1));
+  }
+  return buildOrderStageEmail("placed", arg1, arg2);
+}
+
+export function buildOtpEmail(opts) {
+  return buildAuthOtpEmail(opts);
+}
+
+export function buildClaimResolutionWhatsApp({ orderId, customerName, resolution, replacementOrderId = "", refundRef = "", note = "" } = {}) {
   const nm = firstNameOf(customerName);
   if (resolution === "replacement") {
     return [
