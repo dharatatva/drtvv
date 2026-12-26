@@ -20098,5 +20098,113 @@ body:not(.is-user-open):not(.is-auth-member) .user-menu-anchor.is-farmaan-anchor
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
+
+/* ==========================================================================
+   V85 PDP TOP-CENTER LOGO · SLOW-MOTION SHARED-LINK GLIDE · RISING PRODUCT STAGE
+   ========================================================================== */
+
+/* 1. Balanced 3-Column PDP Top Header (‹ Back/Store | Center Dharatatva Emblem | Share + Cart) */
+.pdp-top-chrome {
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr !important;
+  align-items: center !important;
+}
+.pdp-back-btn {
+  justify-self: start;
+}
+.pdp-top-right-group {
+  justify-self: end;
+}
+.pdp-center-lockup {
+  justify-self: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.20s ease, transform 0.16s ease;
+}
+.pdp-center-lockup:active {
+  transform: scale(0.92);
+}
+.pdp-center-lockup img {
+  width: 26px;
+  height: 26px;
+  display: block;
+  filter: drop-shadow(0 1px 6px rgba(244, 237, 223, 0.92));
+}
+.pdp-logo-wordmark {
+  font-family: var(--font-serif);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: 0 1px 10px rgba(244, 237, 223, 0.95);
+}
+
+/* Hide PDP header emblem until flying center emblem lands cleanly on exact pixel coordinates! */
+.pdp-page.is-pdp-logo-gliding .pdp-center-lockup {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.pdp-page.is-pdp-logo-gliding .pdp-back-btn,
+.pdp-page.is-pdp-logo-gliding .pdp-top-right-group {
+  opacity: 0 !important;
+  transform: translate3d(0, -8px, 0);
+  transition: opacity 0.34s ease, transform 0.38s var(--ease-silk);
+}
+.pdp-page.is-pdp-glide-rise:not(.is-pdp-logo-gliding) .pdp-back-btn,
+.pdp-page.is-pdp-glide-rise:not(.is-pdp-logo-gliding) .pdp-top-right-group {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 2. Rising Product Photo & Buy Dock Choreographed With Center-to-Header Logo Glide */
+.pdp-page.is-pdp-glide-stage .pdp-media-frame {
+  opacity: 0;
+  transform: translate3d(0, 74px, 0) scale(0.955);
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.44s ease;
+}
+.pdp-page.is-pdp-glide-stage .pdp-info-dock {
+  opacity: 0;
+  transform: translate3d(0, 56px, 0);
+  transition:
+    transform 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+    opacity 0.46s ease 0.06s;
+}
+.pdp-page.is-pdp-glide-stage.is-pdp-glide-rise .pdp-media-frame {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.pdp-page.is-pdp-glide-stage.is-pdp-glide-rise .pdp-info-dock {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 3. Fast Shared-Link Loader State (.is-pdp-glide: Clean Emblem + Product Name, Zero 000% Counter!) */
+.loader-overlay.is-pdp-glide .skip-btn,
+.loader-overlay.is-pdp-glide .loader-meta {
+  display: none !important;
+}
+.loader-overlay.is-pdp-glide .loader-center {
+  opacity: 1 !important;
+}
+.loader-overlay.is-pdp-glide.is-clearing .loader-wordmark,
+.loader-overlay.is-pdp-glide.is-clearing .loader-sub,
+.loader-overlay.is-pdp-glide.is-clearing .progress-track {
+  opacity: 0 !important;
+  transform: translate3d(0, 6px, 0) !important;
+  transition: opacity 0.18s ease, transform 0.22s ease !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

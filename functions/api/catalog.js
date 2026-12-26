@@ -119,6 +119,7 @@ export async function onRequestGet({ env }) {
     details: parseJsonSafe(p.details_json, null),
     usageDays: (parseJsonSafe(p.details_json, {}) || {}).usageDays || 30,
     refillAlertDays: (parseJsonSafe(p.details_json, {}) || {}).refillAlertDays || 5,
+    shareImage: (parseJsonSafe(p.details_json, {}) || {}).shareImage || "",
     rating: p.rating,
     reviewCount: totalCount,
     reviews: mergedReviews,

@@ -1061,6 +1061,7 @@
     $("pfSolWord").value = det.solutionWord || "";
     if ($("pfUsageDays")) $("pfUsageDays").value = (det.usageDays && Number(det.usageDays) >= 5) ? det.usageDays : 30;
     if ($("pfRefillAlertDays")) $("pfRefillAlertDays").value = (det.refillAlertDays && Number(det.refillAlertDays) >= 1) ? det.refillAlertDays : 5;
+    if ($("pfShareImage")) $("pfShareImage").value = det.shareImage || "";
     $("pfRitualSteps").value = Array.isArray(det.steps) ? det.steps.map((s) => (typeof s === "string" ? s : s.label)).join(", ") : "";
     $("pfBenefits").value = Array.isArray(det.benefits) ? det.benefits.map((b) => (typeof b === "string" ? b : b.text)).join("\n") : "";
     $("pfRitualTip").value = det.ritualTip || "";
@@ -1122,6 +1123,7 @@
     if (uDays && uDays >= 5 && uDays <= 365) details.usageDays = uDays;
     const aDays = $("pfRefillAlertDays") ? Number.parseInt($("pfRefillAlertDays").value, 10) : 5;
     if (aDays && aDays >= 1 && aDays <= 60) details.refillAlertDays = aDays;
+    if ($("pfShareImage") && $("pfShareImage").value.trim()) details.shareImage = $("pfShareImage").value.trim();
 
     const payload = {
       id: $("pfId").value.trim() || undefined,
@@ -2850,6 +2852,7 @@
     $("uploadMainFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "products", true); if (u) { $("pfImage").value = u; updateImgPreview(u); } e.target.value = ""; });
     $("uploadGalFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "gallery", true); if (u) { const c = $("pfGallery").value.trim(); $("pfGallery").value = c ? `${c}\n${u}` : u; } e.target.value = ""; });
     $("uploadVideoFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "reels", false); if (u) $("pfVideo").value = u; e.target.value = ""; });
+    if ($("uploadShareFile")) $("uploadShareFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "share", true); if (u) { $("pfShareImage").value = u; showToast("Wide WhatsApp share banner ready!"); } e.target.value = ""; });
     $("uploadAudioFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "audio", false); if (u) { $("pfAudio").value = u; $("pfAudioPreview").src = URL.createObjectURL(f); $("pfAudioPreview").hidden = false; } e.target.value = ""; });
     $("addVariantRowBtn").addEventListener("click", () => addVariantRow({}));
     $("presetLiquidBtn").addEventListener("click", () => { const b = Number($("pfPrice").value) || 349, m = Number($("pfMrp").value) || Math.round(b * 1.2); addVariantRow({ label: "100 ml", price: b, mrp: m, stock_qty: 40 }); addVariantRow({ label: "200 ml", price: Math.round(b * 1.8), mrp: Math.round(m * 1.85), stock_qty: 30 }); });

@@ -632,6 +632,10 @@
   var deferredInstallPrompt = null;
   var pendingDeepLinkId = "";
   var pendingDeepPage = "";
+  var openedFromDirectLink = false;
+  var deepLinkGlideWaitingCatalog = false;
+  var deepLinkGlideStarted = false;
+  var deepLinkFallbackTimer = null;
   var isPoppingHistory = false;
   var baseDocTitle = document.title;
 
@@ -1344,10 +1348,24 @@
     }
   }
 
-  function checkInitialDeepLink() {
+  function extractProductIdFromLocation() {
+    try {
+      var sp = new URLSearchParams(window.location.search || "");
+      var qp = (sp.get("product") || sp.get("p") || "").trim();
+      if (qp) return qp;
+    } catch (e) {}
     var h = (window.location.hash || "").trim();
     if (h.indexOf("#product/") === 0) {
-      pendingDeepLinkId = decodeURIComponent(h.slice(9));
+      return decodeURIComponent(h.slice(9)).trim();
+    }
+    return "";
+  }
+
+  function checkInitialDeepLink() {
+    var pid = extractProductIdFromLocation();
+    if (pid) {
+      pendingDeepLinkId = pid;
+      openedFromDirectLink = true;
       return;
     }
     var pageAlias = {
@@ -1372,9 +1390,13 @@
     if (pendingDeepLinkId && !state.pdpOpen) {
       var prod = PRODUCTS.find(function (p) { return p.id === pendingDeepLinkId; });
       if (prod) {
+        if (deepLinkGlideWaitingCatalog && !deepLinkGlideStarted) {
+          executePdpLogoGlide(prod);
+          return;
+        }
         pendingDeepLinkId = "";
         isPoppingHistory = true;
-        openProductPage(prod, null, state.view);
+        openProductPage(prod, null, state.view, { isDirect: openedFromDirectLink });
         setTimeout(function () { isPoppingHistory = false; }, 80);
         return;
       }
@@ -4340,8 +4362,19 @@
   }
 
   /* OPTION A: SINGLE-MOTION 60FPS EDITORIAL DEPTH-LIFT PDP OPEN & CLOSE (ZERO JUMP, ZERO GHOST!) */
-  function openProductPage(prod, sourceRect, originView) {
-    if (loaderActive || !prod || state.pdpOpen) return;
+  function syncPdpBackCue(isDirect) {
+    if (dom.pdpBackLabel) {
+      dom.pdpBackLabel.textContent = isDirect ? "Store" : t("backBtn");
+    }
+    if (dom.pdpBackBtn) {
+      dom.pdpBackBtn.setAttribute("aria-label", isDirect ? "Explore Store" : "Back to catalog");
+    }
+  }
+
+  function openProductPage(prod, sourceRect, originView, opts) {
+    opts = opts || {};
+    var isDirectGlide = Boolean(opts.isDirectGlide);
+    if ((loaderActive && !isDirectGlide) || !prod || state.pdpOpen) return;
     clearListTimers(pdpAnimTimers);
     hideToast(); closeCatPopup(); closeMenu(false, true); closeUserMenu(false, true); closeCartDrawer(false, true); closeInfoSheet();
 
@@ -4358,14 +4391,34 @@
     state.pdpOpen = true;
     state.pdpOriginView = originView || state.view;
     state.pdpSourceRect = null;
+    var isDirect = isDirectGlide || Boolean(opts.isDirect);
+    openedFromDirectLink = isDirect;
+    syncPdpBackCue(isDirect);
+
     document.title = prod.name + " — Dharatatva";
-    pushOverlayHistory("pdp", "#product/" + encodeURIComponent(prod.id));
-    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+    if (isDirect) {
+      try {
+        window.history.replaceState({ dtOverlay: "pdp" }, "", window.location.pathname + "#product/" + encodeURIComponent(prod.id));
+      } catch (e) {}
+    } else {
+      pushOverlayHistory("pdp", "#product/" + encodeURIComponent(prod.id));
+    }
+    if (!isDirectGlide) {
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+    }
 
-    dom.pdpPage.classList.remove("is-closing-slide", "is-instant", "is-tab-open");
+    dom.pdpPage.classList.remove("is-closing-slide", "is-instant", "is-tab-open", "is-pdp-glide-stage", "is-pdp-glide-rise", "is-pdp-logo-gliding");
     dom.pdpPage.setAttribute("aria-hidden", "false");
-    void dom.pdpPage.offsetWidth;
 
+    if (isDirectGlide) {
+      // Mount instantly in hidden-rise state behind loader wash so #pdpLogoImg coordinates can be measured cleanly!
+      dom.pdpPage.classList.add("is-instant", "is-open", "is-pdp-glide-stage", "is-pdp-logo-gliding");
+      document.body.classList.add("is-pdp-open");
+      void dom.pdpPage.offsetWidth;
+      return;
+    }
+
+    void dom.pdpPage.offsetWidth;
     requestAnimationFrame(function () {
       if (!state.pdpOpen) return;
       document.body.classList.add("is-pdp-open");
@@ -4383,6 +4436,8 @@
     resetAllPdpCurtains();
     state.pdpActiveTab = null;
     state.pdpOpen = false;
+    openedFromDirectLink = false;
+    syncPdpBackCue(false);
     document.title = baseDocTitle;
     clearOverlayHashIfMatches("#product/");
 
@@ -4390,7 +4445,7 @@
     velocity = 0;
     pauseUntil = performance.now() + TIMING.idleResumeMs;
 
-    dom.pdpPage.classList.remove("is-tab-open", "is-open", "is-dock-in");
+    dom.pdpPage.classList.remove("is-tab-open", "is-open", "is-dock-in", "is-instant", "is-pdp-glide-stage", "is-pdp-glide-rise", "is-pdp-logo-gliding");
     dom.pdpPage.classList.add("is-closing-slide");
     document.body.classList.remove("is-pdp-open");
 
@@ -4517,14 +4572,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=84";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=85";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=84";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=85";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=84")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=85")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -6428,52 +6483,130 @@
     tryOpenPendingDeepLink();
   }
 
+  function executePdpLogoGlide(prod) {
+    if (deepLinkGlideStarted) return;
+    deepLinkGlideStarted = true;
+    deepLinkGlideWaitingCatalog = false;
+    clearTimeout(deepLinkFallbackTimer);
+    deepLinkFallbackTimer = null;
+
+    if (!prod) {
+      // Fallback if product ID truly doesn't exist in live catalog
+      pendingDeepLinkId = "";
+      openedFromDirectLink = false;
+      dom.loaderOverlay.classList.remove("is-pdp-glide", "is-ready", "is-clearing", "is-revealing");
+      finishLoaderImmediately();
+      return;
+    }
+
+    pendingDeepLinkId = "";
+    if (dom.loaderSub) dom.loaderSub.textContent = prod.name || "Elements of Earth";
+
+    // Preload hero image immediately so it appears razor-sharp as the stage rises!
+    if (prod.image) {
+      try { var pre = new Image(); pre.src = prod.image; } catch (e) {}
+    }
+
+    // Mount PDP silently behind the handmade paper wash so we can measure exact #pdpLogoImg coordinates
+    isPoppingHistory = true;
+    openProductPage(prod, null, state.view, { isDirectGlide: true });
+    setTimeout(function () { isPoppingHistory = false; }, 100);
+
+    // Phase 1 (240ms): Let centered emblem & product title breathe, then fade text cleanly
+    timers.push(setTimeout(function () {
+      dom.loaderOverlay.classList.add("is-clearing");
+    }, 240));
+
+    // Phase 2 (370ms): Launch slow-motion center-to-PDP-header logo glide + rising product hero & buy dock!
+    timers.push(setTimeout(function () {
+      document.body.classList.remove("is-loading");
+      document.body.classList.add("is-header-ready", "is-chrome-ready");
+      dom.loaderOverlay.classList.add("is-revealing");
+
+      var fromRect = dom.emblemWrap.getBoundingClientRect();
+      var targetLogo = dom.pdpLogoImg || dom.headerLogoImg;
+      var toRect = targetLogo ? targetLogo.getBoundingClientRect() : { left: (window.innerWidth * 0.5) - 13, top: 18, width: 26, height: 26 };
+
+      var dx = (toRect.left + toRect.width * 0.5) - (fromRect.left + fromRect.width * 0.5);
+      var dy = (toRect.top + toRect.height * 0.5) - (fromRect.top + fromRect.height * 0.5);
+      var sc = Math.max(0.18, toRect.width / Math.max(1, fromRect.width));
+
+      dom.emblemWrap.style.transition = "transform 640ms cubic-bezier(0.42, 0, 0.18, 1)";
+      requestAnimationFrame(function () {
+        dom.emblemWrap.style.transform =
+          "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(4) + ")";
+      });
+
+      // Sync rising Product Image & Bottom Buy Dock 110ms into the glide!
+      timers.push(setTimeout(function () {
+        if (dom.pdpPage) dom.pdpPage.classList.add("is-pdp-glide-rise", "is-dock-in");
+      }, 110));
+
+      // Phase 3 (615ms): Seamless emblem lock into PDP header + dismiss overlay
+      timers.push(setTimeout(function () {
+        if (dom.pdpPage) dom.pdpPage.classList.remove("is-pdp-logo-gliding");
+        dom.loaderOverlay.classList.add("is-done");
+        loaderActive = false;
+
+        timers.push(setTimeout(function () {
+          dom.loaderOverlay.style.display = "none";
+          dom.loaderOverlay.classList.remove("is-pdp-glide", "is-ready", "is-clearing", "is-revealing");
+          dom.emblemWrap.style.transition = "";
+          dom.emblemWrap.style.transform = "";
+          if (dom.loaderSub) dom.loaderSub.textContent = "Elements of Earth";
+          if (dom.pdpPage) dom.pdpPage.classList.remove("is-instant", "is-pdp-glide-stage", "is-pdp-glide-rise");
+        }, 260));
+      }, 615));
+    }, 370));
+  }
+
   function runDeepLinkMicroReveal() {
     clearTimers();
+    clearTimeout(deepLinkFallbackTimer);
     loaderActive = true;
     riseActive = false;
+    deepLinkGlideStarted = false;
+    deepLinkGlideWaitingCatalog = false;
     document.body.classList.add("is-loading");
-    document.body.classList.remove("is-rising");
+    document.body.classList.remove("is-rising", "is-header-ready", "is-chrome-ready");
 
-    // Prepare catalog/ribbon silently in background while 0.7s micro-reveal veils the screen
+    // Prepare catalog/ribbon silently in background
     renderRibbon(null);
     startMainLoop();
 
     var prodMatch = PRODUCTS.find(function (p) { return p.id === pendingDeepLinkId; });
     if (dom.loaderSub) {
-      dom.loaderSub.textContent = (prodMatch && prodMatch.name) ? prodMatch.name : "Elements of Earth";
+      dom.loaderSub.textContent = (prodMatch && prodMatch.name) ? prodMatch.name : "Opening Ritual...";
+    }
+    if (prodMatch && prodMatch.image) {
+      try { var pre = new Image(); pre.src = prodMatch.image; } catch (e) {}
     }
 
     dom.loaderOverlay.style.display = "flex";
-    dom.loaderOverlay.classList.remove("is-done", "is-clearing", "is-full");
-    dom.loaderOverlay.classList.add("is-micro-reveal", "is-ready");
+    dom.loaderOverlay.classList.remove("is-done", "is-clearing", "is-full", "is-revealing", "is-micro-reveal");
+    dom.loaderOverlay.classList.add("is-pdp-glide", "is-ready");
+    dom.emblemWrap.style.transition = "none";
+    dom.emblemWrap.style.transform = "translate3d(0,0,0) scale(1)";
     if (dom.progressFill) {
-      dom.progressFill.style.transition = "transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)";
-      dom.progressFill.style.transform = "scaleX(0.15)";
+      dom.progressFill.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
+      dom.progressFill.style.transform = "scaleX(0.22)";
       requestAnimationFrame(function () {
         dom.progressFill.style.transform = "scaleX(1)";
       });
     }
 
-    // Open Product Page cleanly behind the fading veil at 440ms -> fade veil out at 620ms!
-    timers.push(setTimeout(function () {
-      loaderActive = false;
-      document.body.classList.add("is-header-ready", "is-chrome-ready");
-      tryOpenPendingDeepLink();
-    }, 440));
-
-    timers.push(setTimeout(function () {
-      dom.loaderOverlay.classList.add("is-clearing");
-      document.body.classList.remove("is-loading");
-    }, 620));
-
-    timers.push(setTimeout(function () {
-      dom.loaderOverlay.classList.add("is-done");
-      dom.loaderOverlay.classList.remove("is-micro-reveal", "is-clearing", "is-ready");
-      dom.loaderOverlay.style.display = "none";
-      if (dom.loaderSub) dom.loaderSub.textContent = "Elements of Earth";
-      if (dom.progressFill) dom.progressFill.style.transition = "";
-    }, 920));
+    if (prodMatch) {
+      executePdpLogoGlide(prodMatch);
+    } else {
+      // First-time visitor whose product isn't in local fallback yet -> hold clean centered emblem until /api/catalog responds!
+      deepLinkGlideWaitingCatalog = true;
+      deepLinkFallbackTimer = setTimeout(function () {
+        if (!deepLinkGlideStarted) {
+          var retryProd = PRODUCTS.find(function (p) { return p.id === pendingDeepLinkId; }) || null;
+          executePdpLogoGlide(retryProd);
+        }
+      }, 2800);
+    }
   }
 
   function runSequence(isReplay) {
@@ -6677,7 +6810,7 @@
       "dtThemeColorMeta", "cornerMenuScrim", "cornerMenuAnchor", "cornerMenuPanel", "cornerMenuInner", "menuCloseBtn", "menuUserBtn", "menuCareHours", "menuCareEmail", "pwaInstallRow", "pwaInstallBtn",
       "userMenuScrim", "userMenuAnchor", "userMenuPanel", "userMenuInner", "userScrollTopImg", "userScrollBotImg", "userCloseBtn",
       "accountNameLabel", "accountSubLabel", "accountNameInput", "accountPhoneInput", "accountLoginBtn", "accountOrdersList", "accountTrackBtn", "accountBagBtn", "accountFaqBtn",
-      "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
+      "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpBackLabel", "pdpLogoBtn", "pdpLogoImg", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
       "pdpStageShell", "pdpMediaFrame", "pdpSliderTrack", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB",
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
       "pdpInfoDock", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
@@ -6742,6 +6875,21 @@
 
     // Android Hardware Back Button + Deep Links
     window.addEventListener("popstate", handlePopState);
+    window.addEventListener("hashchange", function () {
+      var pid = extractProductIdFromLocation();
+      if (!pid) return;
+      if (state.pdpOpen && state.pdpProduct && state.pdpProduct.id === pid) return;
+      var found = PRODUCTS.find(function (p) { return p.id === pid; });
+      if (found) {
+        if (state.pdpOpen) closeProductPage();
+        openedFromDirectLink = true;
+        openProductPage(found, null, state.view, { isDirect: true });
+      } else {
+        pendingDeepLinkId = pid;
+        openedFromDirectLink = true;
+        fetchLiveCatalog();
+      }
+    });
 
     initAyurvedaSceneArt();
     initVineFoliage();
@@ -6903,6 +7051,15 @@
 
     // PDP Chrome, Play/Pause, 4-Tab Overlay & Compact White Pill
     dom.pdpBackBtn.addEventListener("click", function () { hapticClose(); closeProductPage(); });
+    if (dom.pdpLogoBtn) {
+      dom.pdpLogoBtn.addEventListener("click", function () {
+        hapticClose();
+        closeProductPage();
+        closeAllPopups();
+        if (state.view === "list") switchView("grid");
+        jumpToIndex(0);
+      });
+    }
     dom.pdpShareBtn.addEventListener("click", shareActiveProduct);
     dom.pdpCartBtn.addEventListener("click", function () { if (state.cartOpen) closeCartDrawer(false, false); else openCartDrawer(); });
     dom.pdpPlayToggleBtn.addEventListener("click", function (ev) {

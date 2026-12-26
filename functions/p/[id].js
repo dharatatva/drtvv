@@ -1,8 +1,7 @@
 /**
- * Dharatatva v83 — Dynamic Product Share Route (/p/:id)
- * - Serves Instagram-style Large 1-Tap WhatsApp / Telegram / iMessage Rich Link Preview
- * - Dynamic Product og:title, og:image (Large Card), and PNG Favicon (Right-Side Brand Logo)
- * - Crawlers get 200 OK OG metadata; Human browsers glide straight to /#product/:id
+ * Dharatatva v85 — Dynamic Product Share Route (/p/:id)
+ * - WhatsApp / Meta / Telegram / iMessage crawlers: 200 OK rich OG card (supports optional wide 1200x630 shareImage!)
+ * - Real human clicks: Instant HTTP 302 redirect to /?product=:id#product/:id (100% 1st-click deep-link reliability, even on cold PWA start!)
  */
 
 function escHtml(v) {
@@ -28,7 +27,7 @@ function resolveAbsUrl(raw, origin) {
 }
 
 function isPreviewBot(ua) {
-  return /(whatsapp|facebookexternalhit|facebot|instagram|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|pinterest|googlebot|bingbot|applebot|embedly|quora|vkshare)/i.test(String(ua || ""));
+  return /(whatsapp|facebookexternalhit|facebot|instagram|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|pinterest|googlebot|bingbot|applebot|embedly|quora|vkshare|meta-externalagent)/i.test(String(ua || ""));
 }
 
 export async function onRequestGet({ params, request, env }) {
@@ -37,12 +36,39 @@ export async function onRequestGet({ params, request, env }) {
   const rawId = decodeURIComponent(String((params && params.id) || "")).trim();
   const safeId = rawId.replace(/[^a-zA-Z0-9_\-]/g, "");
 
+  const targetUrl = safeId
+    ? `${origin}/?product=${encodeURIComponent(safeId)}#product/${encodeURIComponent(safeId)}`
+    : `${origin}/`;
+
+  const ua = request.headers.get("User-Agent") || "";
+  const bot = isPreviewBot(ua);
+
+  // Instant 302 redirect for real human clicks -> zero intermediate page, survives cold PWA boot!
+  if (!bot) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: targetUrl,
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        Vary: "User-Agent",
+      },
+    });
+  }
+
   let prod = null;
   if (env && env.DB && safeId) {
     try {
       prod = await env.DB.prepare(
-        "SELECT id, name, price, mrp, size_label, image, story, category_id FROM products WHERE id = ? LIMIT 1"
+        "SELECT id, name, price, mrp, size_label, image, story, category_id, details_json FROM products WHERE id = ? LIMIT 1"
       ).bind(safeId).first();
+    } catch {}
+  }
+
+  let shareImgRaw = "";
+  if (prod && prod.details_json) {
+    try {
+      const det = JSON.parse(prod.details_json);
+      if (det && det.shareImage) shareImgRaw = String(det.shareImage).trim();
     } catch {}
   }
 
@@ -51,32 +77,23 @@ export async function onRequestGet({ params, request, env }) {
   const priceStr = prod ? fmtInr(prod.price) : "";
   const sizeStr = (prod && prod.size_label) ? String(prod.size_label).trim() : "";
 
-  // Compact 2-line card title (Just like Instagram's WhatsApp card!)
   const ogTitle = prod
     ? `${prodName}${priceStr ? " · " + priceStr : ""} — ${brandName}`
     : "Dharatatva — Pure Ayurvedic Apothecary";
 
+  // Crisp single-line description so WhatsApp gives maximum visual area to the product card image!
   const ogDesc = prod
-    ? [
-        sizeStr ? `${sizeStr}` : "",
-        "100% Natural, Preservative-Free Small-Batch Ayurveda · Elements of Earth",
-      ].filter(Boolean).join(" · ")
-    : "100% natural, preservative-free Ayurvedic personal care & granular wellness churnas.";
+    ? [sizeStr, "100% Natural Small-Batch Ayurveda"].filter(Boolean).join(" · ")
+    : "100% Natural Small-Batch Ayurveda · Elements of Earth";
 
-  const ogImage = resolveAbsUrl(prod && prod.image, origin);
+  const hasWideBanner = Boolean(shareImgRaw);
+  const ogImage = resolveAbsUrl(shareImgRaw || (prod && prod.image), origin);
+  const imgWidth = hasWideBanner ? "1200" : "1080";
+  const imgHeight = hasWideBanner ? "630" : "1080";
+
   const shareUrl = `${origin}/p/${encodeURIComponent(safeId || "home")}`;
-  const targetUrl = safeId ? `${origin}/#product/${encodeURIComponent(safeId)}` : `${origin}/`;
   const iconPng = `${origin}/assets/icons/icon-192.png`;
   const appleIcon = `${origin}/assets/icons/apple-touch-icon.png`;
-
-  const ua = request.headers.get("User-Agent") || "";
-  const bot = isPreviewBot(ua);
-
-  // Instant JS/meta redirect ONLY for real human clicks (never breaks WhatsApp/Meta OG crawler!)
-  const redirectHead = bot
-    ? ""
-    : `<meta http-equiv="refresh" content="0;url=${escHtml(targetUrl)}" />
-  <script>try{window.location.replace(${JSON.stringify(targetUrl)});}catch(e){window.location.href=${JSON.stringify(targetUrl)};}</script>`;
 
   const html = `<!doctype html>
 <html lang="en">
@@ -101,23 +118,17 @@ export async function onRequestGet({ params, request, env }) {
   <meta property="og:image" content="${escHtml(ogImage)}" />
   <meta property="og:image:secure_url" content="${escHtml(ogImage)}" />
   <meta property="og:image:alt" content="${escHtml(prodName)}" />
-  <meta property="og:image:width" content="1080" />
-  <meta property="og:image:height" content="1080" />
+  <meta property="og:image:width" content="${imgWidth}" />
+  <meta property="og:image:height" content="${imgHeight}" />
 
-  <!-- Twitter / X & Universal Rich Card -->
+  <!-- Twitter / X & Universal Large Rich Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escHtml(ogTitle)}" />
   <meta name="twitter:description" content="${escHtml(ogDesc)}" />
   <meta name="twitter:image" content="${escHtml(ogImage)}" />
-  ${redirectHead}
 </head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#EFE6D4;font-family:Georgia,serif;color:#1D3525;text-align:center;padding:24px;">
-  <div>
-    <img src="${escHtml(iconPng)}" alt="Dharatatva" width="56" height="56" style="border-radius:50%;margin-bottom:12px;" />
-    <div style="font-size:18px;font-weight:700;letter-spacing:1.4px;">DHARATATVA</div>
-    <p style="font-family:sans-serif;font-size:13px;color:#556358;margin:8px 0 16px;">Opening ${escHtml(prodName)}...</p>
-    <a href="${escHtml(targetUrl)}" style="display:inline-block;padding:10px 20px;border-radius:999px;background:#195A36;color:#FFFDF8;text-decoration:none;font-family:sans-serif;font-size:13px;font-weight:700;">View Product →</a>
-  </div>
+<body>
+  <a href="${escHtml(targetUrl)}">${escHtml(ogTitle)}</a>
 </body>
 </html>`;
 
@@ -125,7 +136,8 @@ export async function onRequestGet({ params, request, env }) {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": bot ? "public, max-age=300, s-maxage=600" : "no-store",
+      "Cache-Control": "public, max-age=300, s-maxage=600",
+      Vary: "User-Agent",
     },
   });
 }
