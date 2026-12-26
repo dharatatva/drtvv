@@ -2942,6 +2942,21 @@
     }
   }
 
+  /* ==================== EDITORIAL FAQ ENGINE (FINE-LINE ICONS + FOLDER-TAB Q|A CARDS) ==================== */
+  var FAQ_SVGS = {
+    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+    drop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7 5.6 9.1a8 8 0 1 0 12.8 0L12 2.7Z"></path><path d="M9.5 15.5a3 3 0 0 0 4.5 1.5"></path></svg>',
+    sunmoon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="12" r="4"></circle><path d="M10 4v2"></path><path d="M10 18v2"></path><path d="M4.3 6.3 5.7 7.7"></path><path d="M4.3 17.7 5.7 16.3"></path><path d="M17.5 6.5a5.5 5.5 0 0 0 0 11 4.5 4.5 0 0 1 0-11Z"></path></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M4.5 13.5c2.2-1 4.8-1 7.5 0s5.3 1 7.5 0"></path><path d="M10 8.5v2"></path><path d="M9 9.5h2"></path><path d="M15.5 9.5v2"></path><path d="M14.5 10.5h2"></path></svg>',
+    face: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11.5" r="6.5"></circle><path d="M8.8 10.8h.8"></path><path d="M12.6 10.8h.8"></path><path d="M9.8 14h2.6"></path><path d="M17.5 13.5c1.6 1.8 2.5 3.1 2.5 4.2a2.5 2.5 0 0 1-5 0c0-1.1.9-2.4 2.5-4.2Z"></path></svg>',
+    truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h9v12Z"></path><path d="M14 9h4l3 3v4a1 1 0 0 1-1 1h-1"></path><circle cx="7.5" cy="17.5" r="2"></circle><circle cx="16.5" cy="17.5" r="2"></circle></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>',
+    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h5"></path><circle cx="16.5" cy="12.5" r="1"></circle></svg>',
+    jar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="7" width="12" height="13" rx="3"></rect><path d="M8 7V4.8A.8.8 0 0 1 8.8 4h6.4a.8.8 0 0 1 .8.8V7"></path><path d="M9 12.5h6"></path><path d="M9 15.5h4"></path></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg>'
+  };
+
   function inferFaqMeta(faqObj, idx) {
     var txt = ((faqObj.q || "") + " " + (faqObj.a || "")).toLowerCase();
     if (txt.indexOf("how often") !== -1 || txt.indexOf("routine") !== -1 || txt.indexOf("use ") !== -1) {
@@ -4502,14 +4517,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=83";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=84";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=83";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=84";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=83")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=84")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
