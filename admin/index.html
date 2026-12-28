@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#DCE2C8" />
-  <title>Dharatatva Admin — v100</title>
+  <title>Dharatatva Admin — v101</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="admin.css?v=42" />
   <style id="v80OpsStyles">
     .v80-batch-bar {
@@ -216,6 +219,312 @@
       object-fit: cover;
     }
   </style>
+  <style id="v101AdminPolish">
+    :root {
+      --adm-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Crisp Monospace for Technical Metadata, Order IDs, Prices, Dates & Labels */
+    .f-chip, .ord-id, .ord-amt, .ord-date, .badge, .st-pill, .v101-mono,
+    .v101-var-cols, .v101-tl-date, .v101-tl-lbl, #cdTotalSpent, #cdOrderCountBadge,
+    #cdLastSeen, .cd-order-head strong, .cd-order-head small {
+      font-family: var(--adm-mono) !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Manual Size Variants Column Header */
+    .v101-var-cols {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.9fr 0.75fr 26px;
+      gap: 6px;
+      padding: 2px 2px 4px 2px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted, #606B5E);
+      text-transform: uppercase;
+    }
+
+    /* Slimmer Single-Row Filter Strip on Orders Tab */
+    #ordStageChips.filter-strip {
+      gap: 5px !important;
+      padding: 2px 0 6px 0 !important;
+      margin-bottom: 4px !important;
+    }
+    #ordStageChips .f-chip {
+      height: 27px !important;
+      padding: 0 9px !important;
+      font-size: 10.5px !important;
+      letter-spacing: 0.02em;
+    }
+
+    /* High-Density Compact Expandable Order Rows (5–6 orders visible per phone screen!) */
+    #ordersList {
+      display: flex;
+      flex-direction: column;
+      gap: 7px !important;
+    }
+    .order-card.is-v101-compact {
+      padding: 0 !important;
+      border-radius: 15px !important;
+      background: rgba(255, 253, 248, 0.94) !important;
+      border: 1px solid rgba(45, 64, 48, 0.13) !important;
+      box-shadow: 0 4px 14px -10px rgba(18, 30, 20, 0.22) !important;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .order-card.is-v101-compact.is-expanded {
+      border-color: rgba(25, 90, 54, 0.34) !important;
+      box-shadow: 0 12px 26px -14px rgba(18, 34, 22, 0.30) !important;
+    }
+
+    /* 2-Line Collapsed Summary Row */
+    .v101-ord-summary {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .v101-ord-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .v101-st-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #9B7424;
+    }
+    .v101-st-dot.is-pending { background: #D07D18; box-shadow: 0 0 0 3px rgba(208, 125, 24, 0.16); }
+    .v101-st-dot.is-confirmed { background: #2D6FA8; box-shadow: 0 0 0 3px rgba(45, 111, 168, 0.15); }
+    .v101-st-dot.is-packed { background: #6A49B8; box-shadow: 0 0 0 3px rgba(106, 73, 184, 0.15); }
+    .v101-st-dot.is-dispatched,
+    .v101-st-dot.is-out_for_delivery { background: #1A7F5A; box-shadow: 0 0 0 3px rgba(26, 127, 90, 0.16); }
+    .v101-st-dot.is-delivered { background: #1E7E43; }
+    .v101-st-dot.is-cancelled { background: #B83228; }
+
+    .v101-ord-idline {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      line-height: 1.2;
+    }
+    .v101-ord-idline strong {
+      font-family: var(--adm-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #162419;
+    }
+    .v101-ord-dt {
+      font-family: var(--adm-mono);
+      font-size: 10px;
+      color: #6B7568;
+    }
+    .v101-ord-subline {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: #364538;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .v101-ord-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .v101-ord-amtcol {
+      text-align: right;
+      line-height: 1.15;
+    }
+    .v101-ord-amt {
+      font-family: var(--adm-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #142217;
+    }
+    .v101-ord-tags {
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .v101-mini-tag {
+      font-family: var(--adm-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(45, 64, 48, 0.09);
+      color: #26392A;
+      text-transform: uppercase;
+    }
+    .v101-mini-tag.is-cod { background: rgba(196, 128, 28, 0.16); color: #8A530B; }
+    .v101-mini-tag.is-upi { background: rgba(25, 114, 64, 0.14); color: #145B32; }
+    .v101-mini-tag.is-danger { background: rgba(188, 42, 34, 0.15); color: #9C1F18; }
+    .v101-chev {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(45, 64, 48, 0.07);
+      color: #344737;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s ease, background 0.18s ease;
+    }
+    .order-card.is-expanded .v101-chev {
+      transform: rotate(180deg);
+      background: rgba(25, 90, 54, 0.14);
+      color: #164C2E;
+    }
+
+    /* Expanded Detail Body */
+    .v101-ord-detail {
+      padding: 0 11px 11px 11px;
+      border-top: 1px dashed rgba(45, 64, 48, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(247, 244, 236, 0.56);
+    }
+    .v101-ord-detail[hidden] { display: none !important; }
+
+    /* Sleek Horizontal Dotted Timeline With Exact Dates */
+    .v101-dot-timeline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 9px 2px 2px 2px;
+      gap: 2px;
+    }
+    .v101-tl-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 38px;
+      flex: 0 0 auto;
+    }
+    .v101-tl-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.8px solid rgba(45, 64, 48, 0.28);
+      background: #FAF8F2;
+    }
+    .v101-tl-node.is-done .v101-tl-dot {
+      background: #1E7B44;
+      border-color: #1E7B44;
+    }
+    .v101-tl-node.is-now .v101-tl-dot {
+      background: #1B4E31;
+      border-color: #1B4E31;
+      box-shadow: 0 0 0 3px rgba(30, 123, 68, 0.22);
+    }
+    .v101-tl-lbl {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #6B7568;
+      text-transform: uppercase;
+    }
+    .v101-tl-node.is-done .v101-tl-lbl,
+    .v101-tl-node.is-now .v101-tl-lbl {
+      color: #183422;
+    }
+    .v101-tl-date {
+      font-size: 8px;
+      color: #7D8679;
+      min-height: 10px;
+    }
+    .v101-tl-conn {
+      flex: 1;
+      height: 0;
+      margin-top: 5px;
+      border-top: 1.5px dotted rgba(45, 64, 48, 0.26);
+    }
+    .v101-tl-conn.is-done {
+      border-top-style: solid;
+      border-top-color: #1E7B44;
+    }
+
+    /* Compact Customer + Address + Items Summary Block */
+    .v101-detail-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255, 253, 248, 0.85);
+      border: 1px solid rgba(45, 64, 48, 0.10);
+    }
+    .v101-detail-addr {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: #2E3B30;
+    }
+    .v101-detail-items {
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #1E2B20;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(45, 64, 48, 0.045);
+    }
+
+    /* Single Compact Action Strip (Replaces Giant Full-Width Confirm & Slide-to-Cancel Bars!) */
+    .v101-act-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .v101-act-bar .btn-dark {
+      height: 33px !important;
+      padding: 0 12px !important;
+      font-family: var(--adm-mono);
+      font-size: 11px !important;
+      border-radius: 10px !important;
+    }
+    .v101-act-bar .btn-soft,
+    .v101-act-bar .btn-wa,
+    .v101-act-bar .v101-cancel-btn {
+      height: 33px !important;
+      padding: 0 10px !important;
+      font-family: var(--adm-mono);
+      font-size: 10.5px !important;
+      border-radius: 10px !important;
+    }
+    .v101-cancel-btn {
+      margin-left: auto;
+      background: rgba(182, 42, 34, 0.08);
+      border: 1px solid rgba(182, 42, 34, 0.24);
+      color: #9A1E17;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .v101-cancel-btn.is-armed {
+      background: #B2241C;
+      border-color: #B2241C;
+      color: #FFFFFF;
+    }
+  </style>
 </head>
 <body>
 
@@ -225,7 +534,7 @@
       <div class="login-brand">
         <div class="login-logo-box"><img src="../assets/logo.svg" alt="Dharatatva" /></div>
         <h1>DHARATATVA</h1>
-        <p>Apothecary Command · v100</p>
+        <p>Apothecary Command · v101</p>
       </div>
 
       <form id="loginForm" class="login-form">
@@ -1177,10 +1486,11 @@
           <div class="card-head">
             <strong style="font-size:12px;">Size Variants</strong>
             <div class="btn-row-wrap">
-              <button type="button" id="presetLiquidBtn" class="btn-ghost btn-xs">100/200ml</button>
-              <button type="button" id="presetJarBtn" class="btn-ghost btn-xs">100/200g</button>
               <button type="button" id="addVariantRowBtn" class="btn-soft btn-xs">+ Row</button>
             </div>
+          </div>
+          <div class="v101-var-cols" aria-hidden="true">
+            <span>SIZE</span><span>SALE ₹</span><span>MRP ₹</span><span>STOCK</span><span></span>
           </div>
           <div id="variantsEditorList" class="simple-list"></div>
         </div>
@@ -1229,7 +1539,7 @@
 
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="admin.js?v=50"></script>
+  <script defer src="admin.js?v=51"></script>
 
   <!-- V80 COURIER HANDOVER MANIFESTS SHEET -->
   <div id="manifestsBackdrop" class="sheet-backdrop" hidden>

@@ -4978,14 +4978,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=100";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=101";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=100";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=101";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=100")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=101")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -5189,6 +5189,7 @@
         dom.chkFooterBillWrap.classList.remove("is-slide-in", "is-slide-out");
       }
       dom.cartDrawerKicker.textContent = t("confirmedKicker");
+      if (dom.cartHeaderMeta) dom.cartHeaderMeta.textContent = "THANK YOU";
       dom.cartSuccessBody.scrollTop = 0;
     }
   }
@@ -5510,11 +5511,60 @@
     state.appliedCoupon = null;
     saveCart();
 
-    dom.successOrderIdLine.textContent = "Order ID: " + orderRecord.id;
+    var firstName = String(orderRecord.name || "Patron").trim().split(/\s+/)[0] || "Patron";
+    var greetTitle = $("successGreetingTitle");
+    var greetSub = $("successGreetingSub");
+    if (greetTitle) greetTitle.textContent = "Dhanyavaad, " + firstName + " ji!";
+    if (greetSub) greetSub.textContent = "Aapka fresh Ayurvedic ritual ab tayyar ho raha hai.";
+
+    dom.successOrderIdLine.innerHTML =
+      '<span>ORDER ID · ' + esc(orderRecord.id) + '</span>' +
+      '<span class="suc-copy-tag">COPY</span>';
+    dom.successOrderIdLine.onclick = function () {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(orderRecord.id);
+        }
+      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+      showToast("Order ID " + orderRecord.id + " copied!");
+    };
+
+    var etaText = estimateIndoreDeliveryEta(String(orderRecord.pincode || "")) || "Estimated delivery: 2–5 days";
+    var snapItems = Array.isArray(orderRecord.items) ? orderRecord.items : [];
+    var itemsMiniHtml = snapItems.length
+      ? '<div class="suc-ticket-items">' + snapItems.slice(0, 4).map(function (it) {
+          var imgTag = it.image ? '<img src="' + esc(it.image) + '" alt="" class="suc-item-thumb" />' : '';
+          return '<div class="suc-item-chip">' + imgTag +
+            '<div class="suc-item-meta"><strong>' + esc(it.name) + '</strong>' +
+            '<small>' + esc(it.size ? (it.size + " · ") : "") + 'QTY ' + esc(it.qty) + '</small></div></div>';
+        }).join("") + (snapItems.length > 4 ? '<div class="suc-item-more">+' + (snapItems.length - 4) + ' more</div>' : '') + '</div>'
+      : (orderRecord.itemsText ? '<div class="suc-ticket-items-txt">' + esc(orderRecord.itemsText) + '</div>' : '');
+
     dom.successSummaryBox.innerHTML =
-      "<div><strong>" + esc(orderRecord.name) + "</strong> · +91 " + esc(orderRecord.phone) + "</div>" +
-      "<div>" + esc(orderRecord.address) + ", " + esc(orderRecord.city) + " - " + esc(orderRecord.pincode) + "</div>" +
-      "<div style='margin-top:6px;'><strong>Payment:</strong> " + esc(orderRecord.paymentMode) + " · <strong>Total: " + esc(fmtPrice(orderRecord.total)) + "</strong></div>";
+      '<div class="suc-ticket-top">' +
+        '<div class="suc-tracker" aria-label="Order progress">' +
+          '<div class="suc-trk-step is-done"><span class="suc-trk-dot">✓</span><small>PLACED</small></div>' +
+          '<span class="suc-trk-line is-active"></span>' +
+          '<div class="suc-trk-step is-next"><span class="suc-trk-dot"></span><small>PACKING</small></div>' +
+          '<span class="suc-trk-line"></span>' +
+          '<div class="suc-trk-step"><span class="suc-trk-dot"></span><small>DISPATCH</small></div>' +
+          '<span class="suc-trk-line"></span>' +
+          '<div class="suc-trk-step"><span class="suc-trk-dot"></span><small>AT DOOR</small></div>' +
+        '</div>' +
+        itemsMiniHtml +
+      '</div>' +
+      '<div class="suc-ticket-perf" aria-hidden="true"><span></span></div>' +
+      '<div class="suc-ticket-bot">' +
+        '<div class="suc-kv-row"><span class="suc-k">DELIVERING TO</span><strong class="suc-v">' + esc(orderRecord.name) + ' · +91 ' + esc(orderRecord.phone) + '</strong></div>' +
+        '<div class="suc-addr-line">' + esc(orderRecord.address) + ', ' + esc(orderRecord.city) + ' — ' + esc(orderRecord.pincode) + '</div>' +
+        '<div class="suc-eta-pill">🌿 ' + esc(etaText) + '</div>' +
+        '<div class="suc-pay-strip">' +
+          '<div><span class="suc-k">PAYMENT</span><strong class="suc-v-mono">' + esc(orderRecord.paymentMode) + '</strong></div>' +
+          '<div style="text-align:right;"><span class="suc-k">TOTAL PAID</span><strong class="suc-v-total">' + esc(fmtPrice(orderRecord.total)) + '</strong></div>' +
+        '</div>' +
+        '<div class="suc-trust-note">Fresh batch QC ke baad live tracking link WhatsApp par share hoga.</div>' +
+      '</div>';
 
     checkoutSubmitting = false;
     if (orderRecord && orderRecord.phone) {
@@ -5672,6 +5722,9 @@
         }
         var d = result.data;
         var summaryItems = state.cart.map(function (c) { return c.name + " (" + c.size + ") x" + c.qty; }).join(", ");
+        var itemsSnap = state.cart.map(function (c) {
+          return { name: c.name, size: c.size || "", qty: c.qty || 1, image: c.image || "", price: c.price || 0 };
+        });
         var record = {
           id: d.order_id,
           name: name,
@@ -5682,6 +5735,7 @@
           paymentMode: d.payment_mode,
           total: d.total_amount,
           itemsText: summaryItems,
+          items: itemsSnap,
           date: new Date().toLocaleDateString("en-IN")
         };
 
@@ -5801,7 +5855,11 @@
       dom.pdpBagCount.textContent = String(total);
     }
     if (dom.cartHeaderMeta) {
-      dom.cartHeaderMeta.textContent = total + (total === 1 ? " ITEM" : " ITEMS");
+      if (state.cartStep === "success") {
+        dom.cartHeaderMeta.textContent = "THANK YOU";
+      } else {
+        dom.cartHeaderMeta.textContent = total + (total === 1 ? " ITEM" : " ITEMS");
+      }
     }
   }
 

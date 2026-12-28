@@ -53,6 +53,7 @@
     custCityFilter: "all",
     custRadarFilter: "all",
     selectedOrderIds: {},
+    expandedOrderIds: {},
     handoverCourier: "DTDC",
     claims: [],
     manifests: [],
@@ -1302,65 +1303,83 @@
     $("manifestsBackdrop").hidden = false;
   }
 
+  function fmtShortOrdDate(raw) {
+    if (!raw) return "";
+    const s = String(raw).trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return s.slice(0, 6);
+    const mos = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const mo = mos[Math.max(0, Math.min(11, Number(m[2]) - 1))] || m[2];
+    return `${Number(m[3])} ${mo}`;
+  }
+
+  function renderOrderDotTimeline(o) {
+    if (o.order_status === "cancelled") {
+      return `<div class="v101-mono" style="font-size:10.5px;font-weight:700;color:#A1271C;padding-top:6px;">✕ ORDER CANCELLED · ${esc(fmtShortOrdDate(o.created_at))}</div>`;
+    }
+    const steps = [
+      { k: "pending", lbl: "New", dt: o.created_at },
+      { k: "confirmed", lbl: "Conf", dt: o.confirmed_at },
+      { k: "packed", lbl: "Pack", dt: o.batch_printed_at || o.packed_at },
+      { k: "dispatched", lbl: "Ship", dt: o.dispatched_at },
+      { k: "out_for_delivery", lbl: "OFD", dt: "" },
+      { k: "delivered", lbl: "Done", dt: o.delivered_at }
+    ];
+    const curIdx = steps.findIndex((s) => s.k === o.order_status);
+    return `<div class="v101-dot-timeline">${steps.map((s, idx) => {
+      const done = curIdx > idx;
+      const now = curIdx === idx;
+      const cls = done ? "is-done" : now ? "is-now" : "";
+      const dateTxt = (done || now) ? fmtShortOrdDate(s.dt) : "";
+      const conn = idx < steps.length - 1 ? `<span class="v101-tl-conn ${curIdx > idx ? "is-done" : ""}"></span>` : "";
+      return `<div class="v101-tl-node ${cls}"><span class="v101-tl-dot"></span><span class="v101-tl-lbl">${s.lbl}</span><span class="v101-tl-date">${esc(dateTxt)}</span></div>${conn}`;
+    }).join("")}</div>`;
+  }
+
   function renderOrderStageBody(o) {
     const st = o.order_status;
     const delayed = isOrderDelayed(o);
     const trkUrl = o.awb_number ? buildAdminTrackUrl(o.courier_name, o.awb_number) : "";
 
-    // STAGE 1: NEW ORDER -> Strictly ONLY Confirm (+ Offer UPI if COD) + Slide Cancel
     if (st === "pending") {
       return `
-        <div class="ord-stage-banner"><span>Step 1 · Verify &amp; Confirm</span><span>${o.wa_window_active ? "🟢 24h Free WA Ready" : "✉️ Auto Email"}</span></div>
-        <div class="ord-seq-primary-row">
-          <button type="button" class="btn-dark btn-sm act-next" data-next="confirmed" style="flex:1;">✓ Confirm Order</button>
-          ${o.payment_mode === "COD" ? '<button type="button" class="btn-soft btn-sm act-cod-upi">Offer UPI</button>' : ""}
-        </div>
-        <div class="glass-swipe is-delete" style="height:36px;">
-          <span class="glass-swipe-label">Slide to Cancel Order</span>
-          <input type="range" class="glass-swipe-range act-cancel-slider" min="0" max="100" value="0" aria-label="Slide to cancel order" />
+        <div class="v101-act-bar">
+          <button type="button" class="btn-dark act-next" data-next="confirmed">✓ Confirm</button>
+          ${o.payment_mode === "COD" ? '<button type="button" class="btn-soft act-cod-upi">Offer UPI</button>' : ""}
+          <button type="button" class="btn-soft act-invoice">Invoice</button>
+          <button type="button" class="v101-cancel-btn act-cancel-tap">Cancel</button>
         </div>`;
     }
 
-    // STAGE 2: CONFIRMED (TO PACK) -> Strictly Mark Packed + Label/Invoice Print
     if (st === "confirmed") {
       return `
-        <div class="ord-stage-banner"><span>Step 2 · Pack Parcel &amp; Print Slip</span><span>${o.confirmed_at ? "Conf: " + esc(String(o.confirmed_at).slice(5, 10)) : ""}</span></div>
-        <div class="ord-seq-primary-row">
-          <button type="button" class="btn-dark btn-sm act-next" data-next="packed" style="flex:1;">📦 Freeze &amp; Mark Packed</button>
-          <button type="button" class="btn-soft btn-xs act-label">4×6 Label</button>
-          <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
-          <button type="button" class="btn-wa btn-xs act-wa-confirm">WA</button>
-        </div>
-        <div class="glass-swipe is-delete" style="height:36px;">
-          <span class="glass-swipe-label">Slide to Cancel &amp; Restock</span>
-          <input type="range" class="glass-swipe-range act-cancel-slider" min="0" max="100" value="0" aria-label="Slide to cancel order" />
+        <div class="v101-act-bar">
+          <button type="button" class="btn-dark act-next" data-next="packed">📦 Mark Packed</button>
+          <button type="button" class="btn-soft act-label">4×6 Label</button>
+          <button type="button" class="btn-soft act-invoice">Invoice</button>
+          <button type="button" class="btn-wa act-wa-confirm">WA</button>
+          <button type="button" class="v101-cancel-btn act-cancel-tap">Cancel</button>
         </div>`;
     }
 
-    // STAGE 3: PACKED (TO SHIP) -> Courier & AWB Handover ONLY
     if (st === "packed") {
       return `
-        <div class="ord-stage-banner"><span>Step 3 · Courier Handover &amp; AWB</span><span>${o.batch_printed_at ? "🔒 Frozen" : "Packed"}</span></div>
-        <div class="pair-grid">
+        <div class="pair-grid" style="margin-top:2px;">
           <div class="ln-field"><input type="text" class="ln-input ord-courier" list="courierDatalist" placeholder="Courier (DTDC / Delhivery)" value="${esc(o.courier_name || state.handoverCourier || "")}" /><span class="ln-bar"></span></div>
-          <div class="v81-awb-row"><div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB / Tracking No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div><button type="button" class="v81-scan-btn act-scan-awb" title="Scan barcode with camera">📷</button></div>
+          <div class="v81-awb-row"><div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB / Tracking No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div><button type="button" class="v81-scan-btn act-scan-awb" title="Scan barcode">📷</button></div>
         </div>
-        <div class="ord-seq-primary-row">
-          <button type="button" class="btn-dark btn-sm act-ship-now" style="flex:1;">🚚 Handover &amp; Ship</button>
-          <button type="button" class="btn-soft btn-xs act-label">Reprint</button>
-          <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
+        <div class="v101-act-bar">
+          <button type="button" class="btn-dark act-ship-now">🚚 Save &amp; Ship</button>
+          <button type="button" class="btn-soft act-label">4×6 Label</button>
+          <button type="button" class="btn-soft act-invoice">Invoice</button>
+          <button type="button" class="v101-cancel-btn act-cancel-tap">Cancel</button>
         </div>`;
     }
 
-    // STAGE 4: IN TRANSIT (DISPATCHED) -> Live Tracking, Overdue Flag, Mark OFD or Delivered, NDR Protection
     if (st === "dispatched") {
       return `
-        <div class="ord-stage-banner">
-          <span>Step 4 · In Transit ${o.expected_delivery_at ? "· ETA " + esc(o.expected_delivery_at) : ""}</span>
-          <span>${delayed ? '<b style="color:#A61E16;">⚠ OVERDUE</b>' : (o.manifest_id ? esc(o.manifest_id) : "Tracking")}</span>
-        </div>
         <div class="ord-awb-saved">
-          <span>🚚 <strong>${esc(o.courier_name || "Courier")}</strong> · AWB: <strong>${esc(o.awb_number || "Pending")}</strong></span>
+          <span class="v101-mono" style="font-size:11px;">🚚 <strong>${esc(o.courier_name || "Courier")}</strong> · AWB: <strong>${esc(o.awb_number || "Pending")}</strong>${delayed ? ' · <b style="color:#A61E16;">OVERDUE</b>' : ""}</span>
           <div style="display:flex;gap:5px;">
             ${trkUrl ? `<a href="${esc(trkUrl)}" target="_blank" rel="noopener" class="btn-soft btn-xs" style="text-decoration:none;">Live ↗</a>` : ""}
             <button type="button" class="btn-soft btn-xs act-toggle-awb">Edit</button>
@@ -1371,40 +1390,36 @@
           <div class="v81-awb-row"><div class="ln-field"><input type="text" class="ln-input ord-awb" placeholder="AWB No." value="${esc(o.awb_number || "")}" /><span class="ln-bar"></span></div><button type="button" class="v81-scan-btn act-scan-awb" title="Scan barcode">📷</button></div>
           <button type="button" class="btn-soft btn-xs act-save-awb" style="grid-column:1/-1;">Save Updated AWB</button>
         </div>
-        <div class="ord-seq-primary-row">
-          <button type="button" class="btn-soft btn-sm act-next" data-next="out_for_delivery">🛵 Out for Delivery</button>
-          <button type="button" class="btn-dark btn-sm act-next" data-next="delivered" style="flex:1;">✅ Delivered</button>
-          <button type="button" class="btn-soft btn-xs act-toggle-ndr" style="${o.ndr_flag ? 'background:#FCE4E2;color:#981B14;' : ''}">${o.ndr_flag ? "⚠ NDR On" : "NDR"}</button>
-          <button type="button" class="btn-wa btn-xs act-wa-dispatch">WA</button>
+        <div class="v101-act-bar">
+          <button type="button" class="btn-dark act-next" data-next="delivered">✅ Delivered</button>
+          <button type="button" class="btn-soft act-next" data-next="out_for_delivery">OFD</button>
+          <button type="button" class="btn-soft act-toggle-ndr" style="${o.ndr_flag ? 'background:#FCE4E2;color:#981B14;' : ''}">${o.ndr_flag ? "⚠ NDR" : "NDR"}</button>
+          <button type="button" class="btn-wa act-wa-dispatch">WA</button>
         </div>`;
     }
 
-    // STAGE 4B: OUT FOR DELIVERY TODAY -> Final Delivery Confirmation
     if (st === "out_for_delivery") {
       return `
-        <div class="ord-stage-banner"><span>Step 4B · Out for Delivery Today</span><span>${esc(o.courier_name || "Courier")}</span></div>
         <div class="ord-awb-saved">
-          <span>🛵 AWB: <strong>${esc(o.awb_number || "—")}</strong></span>
+          <span class="v101-mono" style="font-size:11px;">🛵 ${esc(o.courier_name || "Courier")} · AWB: <strong>${esc(o.awb_number || "—")}</strong></span>
           ${trkUrl ? `<a href="${esc(trkUrl)}" target="_blank" rel="noopener" class="btn-soft btn-xs" style="text-decoration:none;">Live ↗</a>` : ""}
         </div>
-        <div class="ord-seq-primary-row">
-          <button type="button" class="btn-dark btn-sm act-next" data-next="delivered" style="flex:1;">✅ Mark Delivered</button>
-          <button type="button" class="btn-soft btn-xs act-toggle-ndr" style="${o.ndr_flag ? 'background:#FCE4E2;color:#981B14;' : ''}">${o.ndr_flag ? "⚠ NDR On" : "NDR"}</button>
-          <button type="button" class="btn-wa btn-xs act-wa-ofd">WA OFD</button>
+        <div class="v101-act-bar">
+          <button type="button" class="btn-dark act-next" data-next="delivered">✅ Mark Delivered</button>
+          <button type="button" class="btn-soft act-toggle-ndr" style="${o.ndr_flag ? 'background:#FCE4E2;color:#981B14;' : ''}">${o.ndr_flag ? "⚠ NDR" : "NDR"}</button>
+          <button type="button" class="btn-wa act-wa-ofd">WA OFD</button>
         </div>`;
     }
 
-    // STAGE 5: DELIVERED -> Completed + Refill Countdown
     if (st === "delivered") {
       return `
-        <div class="ord-stage-banner"><span>✓ Delivered ${o.delivered_at ? "· " + esc(String(o.delivered_at).slice(0, 10)) : ""}</span><span>${o.awb_number ? `AWB: ${esc(o.awb_number)}` : ""}</span></div>
-        <div class="ord-seq-primary-row">
-          <button type="button" class="btn-soft btn-xs act-invoice">Invoice</button>
-          <button type="button" class="btn-wa btn-xs act-wa-feedback">WA Delivered / Refill</button>
+        <div class="v101-act-bar">
+          <button type="button" class="btn-soft act-invoice">Invoice</button>
+          <button type="button" class="btn-wa act-wa-feedback">WA Delivered / Refill</button>
         </div>`;
     }
 
-    return `<div class="ord-stage-banner" style="color:#A1271C;"><span>✕ Order Cancelled</span></div>`;
+    return `<div class="v101-act-bar"><button type="button" class="btn-soft act-invoice">Invoice</button></div>`;
   }
 
   function stopAwbScanner() {
@@ -1777,61 +1792,71 @@
     }
 
     const countMap = getCustomerOrderCountMap();
-    const flowSteps = ["pending", "confirmed", "packed", "dispatched", "out_for_delivery", "delivered"];
-    const stepLabels = { pending: "New", confirmed: "Conf", packed: "Pack", dispatched: "Ship", out_for_delivery: "OFD", delivered: "Done" };
     const showCheck = (sf === "confirmed" || sf === "packed");
 
     wrap.innerHTML = list.map((o) => {
       const ph = normPhone(o.customer_phone);
       const custCnt = countMap[ph] || 1;
+      const isExp = Boolean(state.expandedOrderIds[o.id]);
+      const itemCnt = (o.items || []).reduce((s, it) => s + (Number(it.qty) || 1), 0);
       const itemsHtml = (o.items || []).map((it) =>
-        `• ${esc(it.product_name)} (${esc(it.variant_label || "")}) ×${esc(it.qty || 1)} — <strong>${fmtMoney(it.line_total)}</strong>`
+        `• ${esc(it.product_name)} (${esc(it.variant_label || "")}) ×${esc(it.qty || 1)} — <strong class="v101-mono">${fmtMoney(it.line_total)}</strong>`
       ).join("<br>");
-      const curIdx = flowSteps.indexOf(o.order_status);
-      const stepperHtml = o.order_status === "cancelled" ? "" : `<div class="ord-stepper">${flowSteps.map((s, idx) =>
-        `<span class="${idx < curIdx ? "is-done" : idx === curIdx ? "is-now" : ""}">${stepLabels[s]}</span>`
-      ).join("")}</div>`;
 
-      const badges = [
-        o.wa_window_active ? '<span class="v80-badge is-wa">🟢 24h Free WA</span>' : "",
-        o.is_replacement ? '<span class="v80-badge is-rep">FREE REPL</span>' : "",
-        isOrderDelayed(o) ? '<span class="v80-badge is-overdue">OVERDUE</span>' : "",
-        o.ndr_flag ? '<span class="v80-badge is-ndr">⚠ NDR/RTO</span>' : ""
-      ].filter(Boolean).join(" ");
+      const alertTag = isOrderDelayed(o)
+        ? '<span class="v101-mini-tag is-danger">LATE</span>'
+        : o.ndr_flag ? '<span class="v101-mini-tag is-danger">NDR</span>'
+        : o.is_replacement ? '<span class="v101-mini-tag">REPL</span>' : "";
+
+      const shortDate = fmtShortOrdDate(o.created_at);
+      const shortTime = String(o.created_at || "").slice(11, 16);
 
       return `
-        <article class="order-card" data-oid="${esc(o.id)}">
-          <div class="ord-top">
-            <div style="display:flex;align-items:flex-start;gap:8px;">
-              ${showCheck ? `<input type="checkbox" class="ord-batch-chk" data-chk-oid="${esc(o.id)}" ${state.selectedOrderIds[o.id] ? "checked" : ""} style="margin-top:3px;" />` : ""}
-              <div>
-                <div class="ord-id">${esc(o.id)}</div>
-                <div class="ord-date">${esc(String(o.created_at || "").slice(0, 16))} · <span class="badge ${o.payment_mode === "COD" ? "b-warn" : "b-ok"}">${esc(o.payment_mode)}</span> ${badges}</div>
+        <article class="order-card is-v101-compact ${isExp ? "is-expanded" : ""}" data-oid="${esc(o.id)}">
+          <div class="v101-ord-summary act-toggle-ord" role="button" tabindex="0" aria-expanded="${isExp ? "true" : "false"}">
+            <div class="v101-ord-left">
+              ${showCheck ? `<input type="checkbox" class="ord-batch-chk" data-chk-oid="${esc(o.id)}" ${state.selectedOrderIds[o.id] ? "checked" : ""} />` : ""}
+              <span class="v101-st-dot is-${esc(o.order_status)}" aria-hidden="true"></span>
+              <div style="min-width:0;flex:1;">
+                <div class="v101-ord-idline">
+                  <strong>${esc(o.id)}</strong>
+                  <span class="v101-ord-dt">${esc(shortDate)}${shortTime ? " · " + esc(shortTime) : ""}</span>
+                  ${alertTag}
+                </div>
+                <div class="v101-ord-subline">${esc(o.customer_name)} · ${itemCnt} ${itemCnt === 1 ? "item" : "items"}${o.city ? " · " + esc(titleCase(o.city)) : ""}</div>
               </div>
             </div>
-            <div style="text-align:right;">
-              <div class="ord-amt">${fmtMoney(o.total_amount)}</div>
-              <span class="badge ${o.order_status === "delivered" ? "b-ok" : o.order_status === "cancelled" ? "b-danger" : "b-soft"}">${esc(o.order_status.replace(/_/g, " "))}</span>
+            <div class="v101-ord-right">
+              <div class="v101-ord-amtcol">
+                <div class="v101-ord-amt">${fmtMoney(o.total_amount)}</div>
+                <div class="v101-ord-tags">
+                  <span class="v101-mini-tag ${o.payment_mode === "COD" ? "is-cod" : "is-upi"}">${esc(o.payment_mode)}</span>
+                  <span class="v101-mini-tag">${esc(o.order_status.replace(/_/g, " "))}</span>
+                </div>
+              </div>
+              <span class="v101-chev" aria-hidden="true">▾</span>
             </div>
           </div>
 
-          ${stepperHtml}
+          <div class="v101-ord-detail" ${isExp ? "" : "hidden"}>
+            ${renderOrderDotTimeline(o)}
 
-          <div class="ord-cust-strip">
-            <button type="button" class="ord-cust-link" data-open-cust="${esc(ph)}">
-              <strong>${esc(o.customer_name)}</strong>
-              <span class="badge b-soft">${custCnt} ${custCnt === 1 ? "Order" : "Orders"}</span>
-            </button>
-            <div class="icon-contact-pair">
-              <a href="tel:+91${esc(ph)}" class="ico-circle-btn is-call" aria-label="Call">${ICONS.call}</a>
-              <button type="button" class="ico-circle-btn is-wa act-wa-direct" aria-label="WhatsApp">${ICONS.wa}</button>
+            <div class="v101-detail-meta">
+              <button type="button" class="ord-cust-link" data-open-cust="${esc(ph)}" style="padding:0;">
+                <strong style="font-size:12.5px;">${esc(o.customer_name)}</strong>
+                <span class="badge b-soft">${custCnt} ${custCnt === 1 ? "order" : "orders"} ▸</span>
+              </button>
+              <div class="icon-contact-pair">
+                <a href="tel:+91${esc(ph)}" class="ico-circle-btn is-call" style="width:28px;height:28px;" aria-label="Call">${ICONS.call}</a>
+                <button type="button" class="ico-circle-btn is-wa act-wa-direct" style="width:28px;height:28px;" aria-label="WhatsApp">${ICONS.wa}</button>
+              </div>
             </div>
+
+            <div class="v101-detail-addr">${esc(o.address_line)}, ${esc(o.city)}${o.state ? ", " + esc(o.state) : ""} — <strong class="v101-mono">${esc(o.pincode)}</strong></div>
+            <div class="v101-detail-items">${itemsHtml}</div>
+
+            ${renderOrderStageBody(o)}
           </div>
-
-          <div class="ord-addr">${esc(o.address_line)}, ${esc(o.city)}${o.state ? ", " + esc(o.state) : ""} - <strong>${esc(o.pincode)}</strong></div>
-          <div class="ord-items">${itemsHtml}</div>
-
-          ${renderOrderStageBody(o)}
         </article>`;
     }).join("");
 
@@ -1840,8 +1865,24 @@
       const o = state.orders.find((x) => x.id === oid);
       if (!o) return;
 
+      const sumBtn = card.querySelector(".act-toggle-ord");
+      const detailEl = card.querySelector(".v101-ord-detail");
+      if (sumBtn && detailEl) {
+        sumBtn.addEventListener("click", (ev) => {
+          if (ev.target && ev.target.closest && ev.target.closest("input, button, a")) return;
+          haptic(6);
+          const next = !Boolean(state.expandedOrderIds[oid]);
+          if (next) state.expandedOrderIds[oid] = true;
+          else delete state.expandedOrderIds[oid];
+          card.classList.toggle("is-expanded", next);
+          detailEl.hidden = !next;
+          sumBtn.setAttribute("aria-expanded", String(next));
+        });
+      }
+
       const chk = card.querySelector("[data-chk-oid]");
-      if (chk) chk.addEventListener("change", () => {
+      if (chk) chk.addEventListener("change", (ev) => {
+        ev.stopPropagation();
         state.selectedOrderIds[oid] = chk.checked;
         renderOrderBatchBar(list, sf);
       });
@@ -1944,14 +1985,24 @@
       const invBtn = card.querySelector(".act-invoice");
       if (invBtn) invBtn.addEventListener("click", () => openInvoicePreviewSheet(o.id));
 
-      const cs = card.querySelector(".act-cancel-slider");
-      if (cs) {
-        const checkCancel = () => {
-          if (Number(cs.value) >= 88) patchOrd("cancelled");
-          else cs.value = "0";
-        };
-        cs.addEventListener("change", checkCancel);
-        cs.addEventListener("touchend", checkCancel);
+      // Safe 2-Tap Cancel (Zero accidental cancellations, zero giant maroon slider bar!)
+      const cancelBtn = card.querySelector(".act-cancel-tap");
+      if (cancelBtn) {
+        let armTimer = null;
+        cancelBtn.addEventListener("click", () => {
+          if (cancelBtn.classList.contains("is-armed")) {
+            clearTimeout(armTimer);
+            patchOrd("cancelled");
+          } else {
+            haptic(10);
+            cancelBtn.classList.add("is-armed");
+            cancelBtn.textContent = "Confirm Cancel?";
+            armTimer = setTimeout(() => {
+              cancelBtn.classList.remove("is-armed");
+              cancelBtn.textContent = "Cancel";
+            }, 4000);
+          }
+        });
       }
     });
   }
@@ -2317,11 +2368,10 @@
             </div>
             <div class="cd-order-items">${itemsLine || "Order details"}</div>
             <div class="cd-order-foot">
-              <span style="font-size:11px;font-weight:700;color:var(--ink-muted);">${esc(o.payment_mode)} · ${esc(titleCase(o.city || ""))}</span>
+              <span class="v101-mono" style="font-size:10.5px;font-weight:600;color:var(--ink-muted);">${esc(o.payment_mode)} · ${esc(titleCase(o.city || ""))}</span>
               <div style="display:inline-flex;align-items:center;gap:6px;">
+                ${(o.order_status === "confirmed" || o.order_status === "packed" || o.order_status === "dispatched" || o.order_status === "out_for_delivery") ? `<button type="button" class="btn-soft btn-xs" data-cd-lbl="${esc(o.id)}">4×6 Label</button>` : ""}
                 <button type="button" class="btn-soft btn-xs" data-cd-inv="${esc(o.id)}">Invoice</button>
-                <a href="tel:+91${esc(bunch.phone)}" class="ico-circle-btn is-call" style="width:28px;height:28px;" aria-label="Call">${ICONS.call}</a>
-                <button type="button" class="ico-circle-btn is-wa" style="width:28px;height:28px;" data-cd-wa="${esc(o.id)}" aria-label="WhatsApp">${ICONS.wa}</button>
               </div>
             </div>
           </div>`;
@@ -2330,10 +2380,10 @@
       listWrap.querySelectorAll("[data-cd-inv]").forEach((b) => {
         b.addEventListener("click", () => openInvoicePreviewSheet(b.getAttribute("data-cd-inv")));
       });
-      listWrap.querySelectorAll("[data-cd-wa]").forEach((b) => {
+      listWrap.querySelectorAll("[data-cd-lbl]").forEach((b) => {
         b.addEventListener("click", () => {
-          const ord = bunch.orders.find((x) => x.id === b.getAttribute("data-cd-wa"));
-          if (ord) openWaMessage(bunch.phone, `Namaste ${bunch.name} ji 🌿\nRegarding your Dharatatva order *${ord.id}* (${fmtMoney(ord.total_amount)} · ${ord.order_status.toUpperCase()}).`);
+          const ord = bunch.orders.find((x) => x.id === b.getAttribute("data-cd-lbl"));
+          if (ord) printShippingLabel(ord);
         });
       });
     }
@@ -2855,8 +2905,7 @@
     if ($("uploadShareFile")) $("uploadShareFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "share", true); if (u) { $("pfShareImage").value = u; showToast("Wide WhatsApp share banner ready!"); } e.target.value = ""; });
     $("uploadAudioFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const u = await processAndStoreMedia(f, "audio", false); if (u) { $("pfAudio").value = u; $("pfAudioPreview").src = URL.createObjectURL(f); $("pfAudioPreview").hidden = false; } e.target.value = ""; });
     $("addVariantRowBtn").addEventListener("click", () => addVariantRow({}));
-    $("presetLiquidBtn").addEventListener("click", () => { const b = Number($("pfPrice").value) || 349, m = Number($("pfMrp").value) || Math.round(b * 1.2); addVariantRow({ label: "100 ml", price: b, mrp: m, stock_qty: 40 }); addVariantRow({ label: "200 ml", price: Math.round(b * 1.8), mrp: Math.round(m * 1.85), stock_qty: 30 }); });
-    $("presetJarBtn").addEventListener("click", () => { const b = Number($("pfPrice").value) || 449, m = Number($("pfMrp").value) || Math.round(b * 1.2); addVariantRow({ label: "100 g", price: b, mrp: m, stock_qty: 40 }); addVariantRow({ label: "200 g", price: Math.round(b * 1.78), mrp: Math.round(m * 1.82), stock_qty: 30 }); });
+    // V101: Variant presets removed — size variants are added manually via "+ Row".
     $("addFaqRowBtn").addEventListener("click", () => addFaqRow({}));
     $("addRevRowBtn").addEventListener("click", () => addReviewRow({}));
 
