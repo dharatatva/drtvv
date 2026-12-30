@@ -23286,5 +23286,50 @@ body.is-pdp-open .list-viewport {
   transition: transform 0.88s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.68s ease !important;
 }
 
+
+/* ==========================================================================
+   V105 ZERO-GHOST-FLASH SEAMLESS PDP HERO ZOOM-OUT · CLEAN BACK NAVIGATION
+   ========================================================================== */
+
+/* 1. IRONCLAD LOCK: A closed PDP (aria-hidden="true") can NEVER paint or run a ghost transition! */
+.pdp-page[aria-hidden="true"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+.pdp-page[aria-hidden="true"] .pdp-media-frame,
+.pdp-page:not(.is-pdp-glide-stage):not(.is-open):not(.is-hero-zoom-stage) .pdp-media-frame {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+/* 2. SILKY ZERO-JUMP REVERSE HERO ZOOM-OUT (EXACT CLIP-PATH INTERPOLATION + CLEAN HANDOFF) */
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-media-frame {
+  opacity: 0 !important;
+  transform-origin: 50% 50% !important;
+  transform: translate3d(var(--hz-tx, 0px), var(--hz-ty, 0px), 0) scale(var(--hz-sc, 0.55)) !important;
+  clip-path: var(--hz-clip-from, inset(0px 0px 0px 0px round 22px 22px 22px 22px)) !important;
+  -webkit-clip-path: var(--hz-clip-from, inset(0px 0px 0px 0px round 22px 22px 22px 22px)) !important;
+  box-shadow: 0 18px 36px -14px rgba(24, 18, 10, 0.28) !important;
+  transition:
+    transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-clip-path 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease 0.36s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-ambient-wrap {
+  opacity: 0 !important;
+  transition: opacity 0.42s ease 0.02s !important;
+}
+
+/* 3. SYNCHRONIZED CATALOG RETURN (Grid/List glides back from 0.955 -> 1.0 in sync with zoom-out!) */
+body:not(.is-pdp-open) .ribbon-viewport:not(.is-view-fading-out),
+body:not(.is-pdp-open) .list-viewport:not(.is-sunrise-enter):not(.is-view-exiting) {
+  transition:
+    transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.44s ease !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

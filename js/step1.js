@@ -4991,19 +4991,30 @@
 
     var useHeroZoomClose = dom.pdpPage.classList.contains("is-hero-zoom-stage");
     if (useHeroZoomClose) {
-      // Refresh return rect if product card is still on screen in Grid/List View
-      var liveRect = resolveFallbackHeroRect(state.view, state.pdpProductId);
-      if (liveRect && liveRect.width > 24 && liveRect.height > 24) {
-        applyPdpHeroZoomVars(liveRect, state.view, state.pdpProductId);
+      // 1) Restore full-frame clip-path baseline before starting reverse zoom (eliminates frame-1 corner jump!)
+      if (dom.pdpPage.classList.contains("is-hero-zoom-settled")) {
+        dom.pdpPage.classList.remove("is-hero-zoom-settled");
+        void dom.pdpMediaFrame.offsetWidth;
       }
-      dom.pdpPage.classList.remove("is-tab-open", "is-dock-in", "is-instant", "is-hero-zoom-open", "is-hero-zoom-settled");
+
+      // 2) Reverse-zoom straight back into the exact unscaled 1.0 card coordinates locked on open
+      dom.pdpPage.classList.remove("is-tab-open", "is-dock-in", "is-instant", "is-hero-zoom-open");
       dom.pdpPage.classList.add("is-hero-zoom-closing");
       document.body.classList.remove("is-pdp-open");
 
+      // 3) Teardown with transition-lock (is-instant + aria-hidden) so NO ghost PDP screen can ever re-appear!
       pdpAnimTimers.push(setTimeout(function () {
-        dom.pdpPage.classList.remove("is-open", "is-hero-zoom-stage", "is-hero-zoom-closing", "is-closing-slide");
+        if (state.pdpOpen || !dom.pdpPage) return;
+        dom.pdpPage.classList.add("is-instant");
         dom.pdpPage.setAttribute("aria-hidden", "true");
-      }, 620));
+        dom.pdpPage.classList.remove("is-open", "is-hero-zoom-stage", "is-hero-zoom-closing", "is-closing-slide");
+        void dom.pdpPage.offsetWidth;
+        requestAnimationFrame(function () {
+          if (!state.pdpOpen && dom.pdpPage) {
+            dom.pdpPage.classList.remove("is-instant");
+          }
+        });
+      }, 600));
       return;
     }
 
@@ -5012,8 +5023,14 @@
     document.body.classList.remove("is-pdp-open");
 
     pdpAnimTimers.push(setTimeout(function () {
-      dom.pdpPage.classList.remove("is-closing-slide");
+      if (state.pdpOpen || !dom.pdpPage) return;
+      dom.pdpPage.classList.add("is-instant");
       dom.pdpPage.setAttribute("aria-hidden", "true");
+      dom.pdpPage.classList.remove("is-closing-slide");
+      void dom.pdpPage.offsetWidth;
+      requestAnimationFrame(function () {
+        if (!state.pdpOpen && dom.pdpPage) dom.pdpPage.classList.remove("is-instant");
+      });
     }, 520));
   }
 
@@ -5134,14 +5151,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=104";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=105";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=104";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=105";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=104")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=105")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
