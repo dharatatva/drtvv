@@ -37,6 +37,7 @@
     logoGlideMs: 920,
     ribbonDelayAfterGlideMs: 120,
     ribbonRiseMs: 1180,
+    ribbonSwitchRiseMs: 920,
     chromeRevealAfterRiseMs: 40,
     autoDrift: true,
     autoDriftItemsPerSec: 0.14,
@@ -682,6 +683,7 @@
   var loaderActive = false;
   var riseActive = false;
   var riseStartTs = 0;
+  var riseDurationMs = 1180;
   var menuOpenedAt = 0;
   var userOpenedAt = 0;
   var cartOpenedAt = 0;
@@ -1876,8 +1878,9 @@
     if (Math.abs(stepDelta) > 0.0005) scrollDir = stepDelta >= 0 ? 1 : -1;
     prevScrollPos = scrollPos;
 
+    var activeRiseDur = riseDurationMs || TIMING.ribbonRiseMs;
     var globalRiseP = (typeof riseElapsed === "number")
-      ? Math.max(0, Math.min(1, riseElapsed / TIMING.ribbonRiseMs))
+      ? Math.max(0, Math.min(1, riseElapsed / activeRiseDur))
       : 1;
     renderRopeSvg(easeOutQuint(globalRiseP));
 
@@ -1931,8 +1934,9 @@
       }
 
       if (typeof riseElapsed === "number") {
-        var stagger = Math.max(0, (d + 2.6) * 65);
-        var localP = Math.max(0, Math.min(1, (riseElapsed - stagger) / TIMING.ribbonRiseMs));
+        var staggerStep = activeRiseDur < 1000 ? 48 : 65;
+        var stagger = Math.max(0, (d + 2.6) * staggerStep);
+        var localP = Math.max(0, Math.min(1, (riseElapsed - stagger) / activeRiseDur));
         var ep = easeOutQuint(localP);
         var inv = 1 - ep;
         cardY += inv * (vh * 0.96);
@@ -2451,17 +2455,23 @@
       var riseScaleMul = 1;
 
       if (isRising) {
-        // Beat 3: Staggered Slow-Motion Emergence directly OUT of Rishi Muni's Open Granth (d = +2.45) along the curved arc!
-        var orderRank = d + 2; // d=-2 (top) emerges first (0), d=0 (hero) at 2, d=+2 (granth) settles last (4)
-        var delayMs = 175 + Math.max(0, orderRank) * 85;
-        var durMs = Math.max(580, 860 - Math.max(0, orderRank) * 55);
+        // V102 Step 3 (880ms..1860ms): Wait until Sun rises (Step 1) & Sunbeams touch borders/Granth (Step 2),
+        // then emerge each card cleanly one-by-one from Rishi Muni's Open Granth along the curved arc!
+        var orderRank = d + 2; // d=-2 (top) rises first (0), d=0 (Hero) at 2, d=+2 (Granth) settles last (4)
+        var delayMs = 880 + Math.max(0, orderRank) * 112;
+        var durMs = Math.max(520, 680 - Math.max(0, orderRank) * 34);
+        if (riseElapsed <= delayMs) {
+          if (wn.lastVis !== "hidden") { wn.el.style.visibility = "hidden"; wn.lastVis = "hidden"; }
+          if (wn.lastOpac !== "0") { wn.el.style.opacity = "0"; wn.lastOpac = "0"; }
+          continue;
+        }
         var localP = Math.max(0, Math.min(1, (riseElapsed - delayMs) / durMs));
         var ep = easeOutQuint(localP);
 
-        var startD = 2.48;
+        var startD = 2.55;
         curD = startD + (d - startD) * ep;
-        riseAlpha = Math.min(1, localP * 2.4);
-        riseScaleMul = 0.62 + 0.38 * ep;
+        riseAlpha = Math.min(1, localP * 2.6);
+        riseScaleMul = 0.56 + 0.44 * ep;
       }
 
       var slot = computeListWheelSlot(curD, sw, vh, centerX, cy, cw, ch, cxTop, cxBot, y1T, y2TopT, y2BotT);
@@ -2533,7 +2543,7 @@
     // Drive Beat 3: 60fps Slow-Motion Emergence from Rishi Muni's Open Granth!
     if (listWheelRiseActive) {
       var riseElapsed = now - listWheelRiseStartTs;
-      if (riseElapsed >= 1180) {
+      if (riseElapsed >= 1860) {
         listWheelRiseActive = false;
         renderListWheel(true, null);
         if (reelState.status === "idle" && listWheelCountdownStart === 0) {
@@ -2617,13 +2627,21 @@
       listWheelRiseActive = false;
       stopListMediaCompletely();
 
-      // Prepare Grid View underneath, then smoothly cross-fade List View out over 240ms!
+      // V102 Signature List -> Grid Return:
+      // List View (Sun + rays) retracts cleanly while Grid View rises from bottom-to-top along the curved rope!
       dom.ribbonViewport.classList.remove("is-view-fading-out");
       dom.ribbonViewport.hidden = false;
       scrollPos = normalizePos(state.listIndex);
       prevScrollPos = scrollPos;
       activeProdIdx = -1;
-      renderRibbon(null);
+      velocity = 0;
+      targetPos = null;
+      dragging = false;
+
+      riseDurationMs = TIMING.ribbonSwitchRiseMs || 920;
+      riseActive = true;
+      riseStartTs = performance.now() + 90;
+      renderRibbon(0);
       swapBackgroundCategory(catLabel(activeCatId || "men"), true);
       dom.catPillLabel.textContent = catLabel(activeCatId || "men");
       renderCatPopup();
@@ -2636,8 +2654,10 @@
           dom.listViewport.hidden = true;
           dom.listViewport.classList.remove("is-view-exiting");
         }
-      }, 250);
+      }, 280);
     } else {
+      riseActive = false;
+      riseDurationMs = TIMING.ribbonRiseMs;
       // Zero-Blank-Flash 3-Beat Entrance:
       // Keep Grid softly fading out underneath while List View cross-fades in -> Sun Rises -> Rays Bloom -> Cards Emerge from Granth!
       dom.ribbonViewport.classList.add("is-view-fading-out");
@@ -4978,14 +4998,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=101";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=102";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=101";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=102";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=101")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=102")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -6533,7 +6553,13 @@
     var lastY = 0, lastT = 0, movedPx = 0;
 
     function onStart(y) {
-      if (loaderActive || riseActive || state.view !== "grid" || anyOverlayOpen()) return;
+      if (loaderActive || state.view !== "grid" || anyOverlayOpen()) return;
+      if (riseActive) {
+        if (!document.body.classList.contains("is-chrome-ready")) return;
+        riseActive = false;
+        document.body.classList.remove("is-rising");
+        renderRibbon(null);
+      }
       lastY = y;
       lastT = performance.now();
       movedPx = 0;
@@ -6586,7 +6612,13 @@
     window.addEventListener("mouseup", onEnd);
 
     dom.ribbonViewport.addEventListener("wheel", function (e) {
-      if (loaderActive || riseActive || state.view !== "grid" || anyOverlayOpen()) return;
+      if (loaderActive || state.view !== "grid" || anyOverlayOpen()) return;
+      if (riseActive) {
+        if (!document.body.classList.contains("is-chrome-ready")) return;
+        riseActive = false;
+        document.body.classList.remove("is-rising");
+        renderRibbon(null);
+      }
       e.preventDefault();
       targetPos = null;
       var dNodes = (e.deltaY || 0) / (metrics.stepY * 2.1);
@@ -6980,11 +7012,12 @@
       } else if (state.view === "grid") {
         if (riseActive) {
           var elapsed = now - riseStartTs;
+          var curRiseDur = riseDurationMs || TIMING.ribbonRiseMs;
           renderRibbon(elapsed);
-          if (elapsed >= TIMING.ribbonRiseMs * 0.68 && !document.body.classList.contains("is-chrome-ready")) {
+          if (elapsed >= curRiseDur * 0.68 && !document.body.classList.contains("is-chrome-ready")) {
             document.body.classList.add("is-chrome-ready");
           }
-          if (elapsed >= TIMING.ribbonRiseMs + 140) {
+          if (elapsed >= curRiseDur + 140) {
             riseActive = false;
             renderRibbon(null);
             document.body.classList.remove("is-rising");

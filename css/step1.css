@@ -22747,5 +22747,142 @@ body:not(.is-auth-member) .farmaan-scrim::before {
   background: rgba(255, 252, 244, 0.12) !important;
 }
 
+
+/* ==========================================================================
+   V102 3-STEP SURYA UDAY -> BORDER-TO-BORDER KIRAN PRASAR -> GRANTH CARDS · CENTERED MANDALA TEXT
+   ========================================================================== */
+
+/* ---- 1. DEAD-CENTER, LARGER & BOLDER SURYA MANDALA CATEGORY NAME ---- */
+.lwh-cat-svg {
+  font-family: var(--font-display), "Cinzel", Georgia, serif !important;
+  font-size: 17.2px !important;
+  font-weight: 800 !important;
+  letter-spacing: 2.6px !important;
+  fill: #4A2B08 !important;
+  stroke: #4A2B08 !important;
+  stroke-width: 0.46px !important;
+  paint-order: fill stroke !important;
+  filter: none !important;
+}
+
+/* ---- 2. FULL-BORDER REACHING SUNLIGHT CANVAS + RADIAL BLOOM WRAPPER AT EXACT SUN HEART ---- */
+.list-sun-bloom-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  transform: scale(1);
+  opacity: 1;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Expand ray radius to 920px (1840px dia) & extend outer feather mask so beams visibly touch top, right & bottom screen edges! */
+.list-sun-rays-rotator {
+  left: -920px !important;
+  top: -920px !important;
+  width: 1840px !important;
+  height: 1840px !important;
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.36) 6%,
+    rgba(0, 0, 0, 0.96) 13%,
+    rgba(0, 0, 0, 0.84) 38%,
+    rgba(0, 0, 0, 0.56) 66%,
+    rgba(0, 0, 0, 0.22) 86%,
+    rgba(0, 0, 0, 0) 98%
+  ) !important;
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.36) 6%,
+    rgba(0, 0, 0, 0.96) 13%,
+    rgba(0, 0, 0, 0.84) 38%,
+    rgba(0, 0, 0, 0.56) 66%,
+    rgba(0, 0, 0, 0.22) 86%,
+    rgba(0, 0, 0, 0) 98%
+  ) !important;
+}
+
+/* Subtle serene ambient shimmer breathing once rays have settled (zero fast spin!) */
+.list-viewport:not(.is-sunrise-enter):not(.is-sunset-exit):not(.is-video-playing) .surya-atmo-beams.is-shimmer {
+  animation: dtSuryaCalmBreath 7.5s ease-in-out infinite alternate;
+}
+@keyframes dtSuryaCalmBreath {
+  0% { opacity: 0.54; }
+  100% { opacity: 0.88; }
+}
+
+/* ---- 3. CLEAR, VISIBLE 3-STEP GRID -> LIST ENTRANCE CHOREOGRAPHY ---- */
+/* Keep outer rays container pinned at 0,0 during sunrise so #listSunBloomWrap blooms radially from the Sun's exact center! */
+.list-viewport.is-sunrise-enter .list-sun-rays-layer {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  transition: none !important;
+}
+
+/* STEP 1 (0ms -> 420ms): ONLY THE VEDIC SURYA MANDALA RISES FROM LEFT HORIZON */
+.list-viewport.is-sunrise-enter .list-wheel-hub {
+  opacity: 0 !important;
+  transform: translate3d(-118%, -50%, 0) scale(0.84) !important;
+  transition: none !important;
+}
+.list-viewport:not(.is-sunrise-enter):not(.is-sunset-exit):not(.is-view-exiting) .list-wheel-hub {
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.02s,
+    opacity 0.32s ease 0.02s !important;
+}
+
+/* STEP 2 (380ms -> 1060ms): SUNBEAMS BLOOM RADIALLY FROM SUN OUTWARD TO TOP, RIGHT & BOTTOM BORDERS */
+.list-viewport.is-sunrise-enter .list-sun-bloom-wrap {
+  opacity: 0 !important;
+  transform: scale(0.035) !important;
+  transition: none !important;
+}
+.list-viewport:not(.is-sunrise-enter):not(.is-sunset-exit):not(.is-view-exiting) .list-sun-bloom-wrap {
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 0.72s cubic-bezier(0.22, 0.90, 0.30, 1) 0.38s,
+    opacity 0.40s ease 0.38s !important;
+}
+
+/* GRANTH AWAKENING GLOW (760ms): Lights up right as rays reach Rishi Muni's Open Book, cueing Step 3 Cards! */
+.list-viewport.is-sunrise-enter .list-granth-aura {
+  opacity: 0 !important;
+  transform: translateX(-50%) scale(0.55) !important;
+  transition: none !important;
+}
+.list-viewport:not(.is-sunrise-enter):not(.is-sunset-exit):not(.is-view-exiting) .list-granth-aura {
+  transition:
+    opacity 0.48s ease 0.76s,
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.76s !important;
+}
+
+/* ---- 4. GRACEFUL LIST -> GRID EXIT (SUN & RAYS SOFTLY RETRACT LEFT WHILE GRID RISES FROM BOTTOM!) ---- */
+.list-viewport.is-view-exiting {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.26s var(--ease-silk) 0.02s !important;
+}
+.list-viewport.is-view-exiting .list-wheel-hub {
+  opacity: 0 !important;
+  transform: translate3d(-108%, -50%, 0) scale(0.86) !important;
+  transition: transform 0.24s ease-in, opacity 0.20s ease !important;
+}
+.list-viewport.is-view-exiting .list-sun-bloom-wrap {
+  opacity: 0 !important;
+  transform: scale(0.35) !important;
+  transition: transform 0.24s ease-in, opacity 0.20s ease !important;
+}
+.list-viewport.is-view-exiting .list-wheel-cards {
+  opacity: 0 !important;
+  transform: translate3d(0, 22px, 0) scale(0.95) !important;
+  transition: transform 0.22s ease-in, opacity 0.18s ease !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
