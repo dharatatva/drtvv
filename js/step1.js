@@ -2048,10 +2048,13 @@
   }
 
   /* ==================== 4. V88 RADIAL WHEEL LIST VIEW & FULLSCREEN AUTO-VIDEO ==================== */
+  var lastListWheelArcVal = -1;
   function setListWheelArcProgress(p01) {
     if (!dom.listWheelArcProg) return;
     var clamped = Math.max(0, Math.min(1, Number(p01) || 0));
-    dom.listWheelArcProg.style.strokeDashoffset = (100 * (1 - clamped)).toFixed(2);
+    if (clamped !== 0 && clamped !== 1 && Math.abs(clamped - lastListWheelArcVal) < 0.004) return;
+    lastListWheelArcVal = clamped;
+    dom.listWheelArcProg.style.strokeDashoffset = (100 * (1 - clamped)).toFixed(1);
     if (dom.listWheelHubBtn) {
       dom.listWheelHubBtn.classList.toggle("is-counting", clamped > 0.01 && clamped < 0.999);
     }
@@ -2294,7 +2297,8 @@
       var img = document.createElement("img");
       img.src = prod.image;
       img.alt = prod.name;
-      img.loading = idx < 8 ? "eager" : "lazy";
+      img.loading = "eager";
+      img.decoding = "async";
       card.appendChild(img);
 
       card.addEventListener("click", function (ev) {
@@ -2669,9 +2673,11 @@
 
       void dom.listViewport.offsetWidth;
       requestAnimationFrame(function () {
-        if (state.view === "list") {
-          dom.listViewport.classList.remove("is-sunrise-enter");
-        }
+        requestAnimationFrame(function () {
+          if (state.view === "list") {
+            dom.listViewport.classList.remove("is-sunrise-enter");
+          }
+        });
       });
 
       viewSwitchTimer = setTimeout(function () {
@@ -4846,9 +4852,11 @@
 
     void dom.pdpPage.offsetWidth;
     requestAnimationFrame(function () {
-      if (!state.pdpOpen) return;
-      document.body.classList.add("is-pdp-open");
-      dom.pdpPage.classList.add("is-open", "is-dock-in");
+      requestAnimationFrame(function () {
+        if (!state.pdpOpen) return;
+        document.body.classList.add("is-pdp-open");
+        dom.pdpPage.classList.add("is-open", "is-dock-in");
+      });
     });
   }
 
@@ -4878,7 +4886,7 @@
     pdpAnimTimers.push(setTimeout(function () {
       dom.pdpPage.classList.remove("is-closing-slide");
       dom.pdpPage.setAttribute("aria-hidden", "true");
-    }, 280));
+    }, 520));
   }
 
   /* ==================== 6. CORNER-MORPH DRAWERS (MENU, SEARCH, USER, CART) ==================== */
@@ -4998,14 +5006,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=102";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=103";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=102";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=103";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=102")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=103")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }

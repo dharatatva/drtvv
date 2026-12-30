@@ -22884,5 +22884,187 @@ body:not(.is-auth-member) .farmaan-scrim::before {
   transition: transform 0.22s ease-in, opacity 0.18s ease !important;
 }
 
+
+/* ==========================================================================
+   V103 ZERO-FLICKER GPU COMPOSITOR · SLOW-MOTION BOTTOM-UP PDP RISE · UNCUT EDITORIAL SLIDES
+   ========================================================================== */
+
+/* ---- 1. ZERO-FLICKER GPU COMPOSITOR LOCK (ELIMINATES MANDALA + BOTTOM DOCK BULB FLICKER!) ---- */
+.list-viewport {
+  isolation: isolate;
+  contain: layout paint;
+}
+
+/* Stabilize fixed top header & bottom dock on their own clean compositor layers so view switches NEVER blink them! */
+.bottom-dock,
+.site-header {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Strip heavy nested GPU mask-image layers + infinite shimmer animation + soft-light blend that starved Android GPU memory! */
+.list-sun-rays-layer {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  will-change: auto !important;
+  contain: strict;
+}
+/* Lightweight paper-mist edge attenuation over bottom-left tree (zero GPU mask buffer!) */
+.list-sun-rays-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 52% 34% at 14% 92%,
+      rgba(var(--day-rgb, 234, 227, 213), 0.72) 0%,
+      rgba(var(--day-rgb, 234, 227, 213), 0.34) 48%,
+      rgba(var(--day-rgb, 234, 227, 213), 0) 84%
+    ),
+    radial-gradient(
+      circle at 0% 46%,
+      rgba(var(--day-rgb, 234, 227, 213), 0) 0%,
+      rgba(var(--day-rgb, 234, 227, 213), 0) 58%,
+      rgba(var(--day-rgb, 234, 227, 213), 0.52) 88%,
+      rgba(var(--day-rgb, 234, 227, 213), 0.88) 100%
+    );
+}
+
+.list-sun-bloom-wrap {
+  will-change: auto !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Compact 1360px Sunbeam Canvas (45% less GPU texture RAM than 1840px · still reaches every mobile border cleanly!) */
+.list-sun-rays-rotator {
+  left: -680px !important;
+  top: -680px !important;
+  width: 1360px !important;
+  height: 1360px !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  will-change: auto !important;
+}
+
+/* Remove continuous infinite animation & soft-light recompositing on shimmer beams */
+.surya-atmo-beams.is-shimmer,
+.list-viewport:not(.is-sunrise-enter):not(.is-sunset-exit):not(.is-video-playing) .surya-atmo-beams.is-shimmer {
+  animation: none !important;
+  mix-blend-mode: normal !important;
+  opacity: 0.52 !important;
+}
+
+/* Release excess GPU tile reservations on Mandala & Wheel Cards */
+.list-wheel-hub {
+  will-change: auto !important;
+  contain: none !important;
+  -webkit-backface-visibility: hidden !important;
+  backface-visibility: hidden !important;
+}
+.lw-card {
+  will-change: auto !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* ---- 2. UNCUT EDITORIAL PHOTO-REEL SLIDES IN LIST VIEW (FULL READABLE TEXT!) ---- */
+.list-viewport .list-reel-layer .reel-scene-img.is-editorial-slide {
+  object-fit: contain !important;
+  background-color: var(--day-paper, #EFE6D4) !important;
+  padding: 58px 8px 118px 8px !important;
+  box-sizing: border-box !important;
+}
+
+/* ---- 3. LUXURY SLOW-MOTION BOTTOM-TO-TOP PDP RISE & SMOOTH SLIDE-DOWN CLOSE ---- */
+/* Normal Grid/List -> PDP transition (direct-link .is-pdp-glide-stage stays untouched!) */
+.pdp-page:not(.is-pdp-glide-stage) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 100%, 0) scale(1) !important;
+  border-radius: 28px 28px 0 0;
+  will-change: transform, opacity;
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease,
+    border-radius 0.70s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.78s !important;
+}
+.pdp-page:not(.is-pdp-glide-stage).is-open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  border-radius: 0 !important;
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    border-radius 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s !important;
+}
+.pdp-page:not(.is-pdp-glide-stage).is-closing-slide {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 100%, 0) scale(1) !important;
+  border-radius: 28px 28px 0 0 !important;
+  transition:
+    transform 0.48s cubic-bezier(0.32, 0, 0.20, 1),
+    opacity 0.34s ease 0.08s,
+    border-radius 0.36s ease,
+    visibility 0s linear 0.48s !important;
+}
+
+/* Staggered Internal Bottom-Up Motion Inside PDP So Media, Info Dock & Top Chrome Rise Visibly! */
+.pdp-page:not(.is-pdp-glide-stage):not(.is-open) .pdp-media-frame {
+  opacity: 0.45;
+  transform: translate3d(0, 56px, 0) scale(0.965);
+  transition: none !important;
+}
+.pdp-page:not(.is-pdp-glide-stage).is-open:not(.is-tab-open) .pdp-media-frame {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.86s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+    opacity 0.56s ease 0.04s !important;
+}
+
+.pdp-page:not(.is-pdp-glide-stage):not(.is-open) .pdp-info-dock {
+  opacity: 0;
+  transform: translate3d(0, 64px, 0);
+  transition: none !important;
+}
+.pdp-page:not(.is-pdp-glide-stage).is-open:not(.is-tab-open) .pdp-info-dock {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
+    opacity 0.52s ease 0.14s !important;
+}
+
+.pdp-page:not(.is-pdp-glide-stage):not(.is-open) .pdp-top-chrome {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  transition: none !important;
+}
+.pdp-page:not(.is-pdp-glide-stage).is-open:not(.is-tab-open) .pdp-top-chrome {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+    opacity 0.44s ease 0.18s !important;
+}
+
+/* Smooth Background Retreat While PDP Rises From Below */
+body.is-pdp-open .ribbon-viewport,
+body.is-pdp-open .list-viewport {
+  transform: scale(0.96);
+  opacity: 0.34;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s ease !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
