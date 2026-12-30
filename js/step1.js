@@ -3200,6 +3200,9 @@
       pausePdpMediaToFrontImage(true);
     }
 
+    if (isOpen && dom.pdpPage.classList.contains("is-hero-zoom-stage")) {
+      dom.pdpPage.classList.add("is-hero-zoom-settled");
+    }
     dom.pdpPage.classList.toggle("is-tab-open", isOpen);
     dom.pdpTabOverlay.setAttribute("aria-hidden", String(!isOpen));
     dom.pdpWhitePill.setAttribute("aria-hidden", String(!isOpen));
@@ -4803,6 +4806,91 @@
     }
   }
 
+  function resolveFallbackHeroRect(originView, prodId) {
+    var vw = metrics.shellW || window.innerWidth || 390;
+    var vh = metrics.vh || window.innerHeight || 844;
+    if (originView === "list" && listWheelNodes.length) {
+      var lIdx = prodId ? nodes.findIndex(function (n) { return n && n.prod && n.prod.id === prodId; }) : state.listIndex;
+      if (lIdx < 0) lIdx = state.listIndex;
+      var wn = listWheelNodes[lIdx];
+      if (wn && wn.el && wn.el.style.visibility !== "hidden") {
+        var lr = wn.el.getBoundingClientRect();
+        if (lr && lr.width > 30 && lr.height > 30) return lr;
+      }
+    } else if (originView === "grid" && nodes.length) {
+      var gIdx = prodId ? nodes.findIndex(function (n) { return n && n.prod && n.prod.id === prodId; }) : activeProdIdx;
+      if (gIdx < 0) gIdx = activeProdIdx;
+      var gn = nodes[gIdx];
+      if (gn && gn.el && gn.el.style.visibility !== "hidden") {
+        var gr = gn.el.getBoundingClientRect();
+        if (gr && gr.width > 30 && gr.height > 30) return gr;
+      }
+    }
+    var fw = Math.round(Math.min(250, Math.max(180, vw * 0.54)));
+    var fh = Math.round(fw * 1.14);
+    return {
+      left: Math.round((vw - fw) * 0.5),
+      top: Math.round(vh * 0.44 - fh * 0.5),
+      width: fw,
+      height: fh
+    };
+  }
+
+  function applyPdpHeroZoomVars(sourceRect, originView, prodId) {
+    if (!dom.pdpPage || !dom.pdpMediaFrame) return false;
+    var rect = (sourceRect && sourceRect.width > 24 && sourceRect.height > 24)
+      ? sourceRect
+      : resolveFallbackHeroRect(originView, prodId);
+    if (!rect || rect.width <= 24 || rect.height <= 24) return false;
+
+    state.pdpSourceRect = {
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height
+    };
+
+    // Measure un-transformed target #pdpMediaFrame coordinates cleanly
+    dom.pdpPage.classList.add("is-hero-zoom-measure");
+    var target = dom.pdpMediaFrame.getBoundingClientRect();
+    dom.pdpPage.classList.remove("is-hero-zoom-measure");
+    if (!target || target.width < 40 || target.height < 40) return false;
+
+    // Uniform scale (zero bottle stretch/squish!) + exact clip-path inset matching clicked card size & corner radius
+    var sx = rect.width / target.width;
+    var sy = rect.height / target.height;
+    var k = Math.max(0.18, Math.min(0.95, Math.max(sx, sy)));
+
+    var scx = rect.left + rect.width * 0.5;
+    var scy = rect.top + rect.height * 0.5;
+    var tcx = target.left + target.width * 0.5;
+    var tcy = target.top + target.height * 0.5;
+    var dx = scx - tcx;
+    var dy = scy - tcy;
+
+    var clipX = Math.max(0, (target.width * k - rect.width) / (2 * k));
+    var clipY = Math.max(0, (target.height * k - rect.height) / (2 * k));
+    var cardRad = originView === "list" ? 22 : 18;
+    var rUnscaled = Math.min(96, cardRad / k);
+
+    var clipFrom =
+      "inset(" +
+      clipY.toFixed(1) + "px " +
+      clipX.toFixed(1) + "px " +
+      clipY.toFixed(1) + "px " +
+      clipX.toFixed(1) + "px round " +
+      rUnscaled.toFixed(1) + "px " +
+      rUnscaled.toFixed(1) + "px " +
+      rUnscaled.toFixed(1) + "px " +
+      rUnscaled.toFixed(1) + "px)";
+
+    dom.pdpPage.style.setProperty("--hz-tx", dx.toFixed(1) + "px");
+    dom.pdpPage.style.setProperty("--hz-ty", dy.toFixed(1) + "px");
+    dom.pdpPage.style.setProperty("--hz-sc", k.toFixed(4));
+    dom.pdpPage.style.setProperty("--hz-clip-from", clipFrom);
+    return true;
+  }
+
   function openProductPage(prod, sourceRect, originView, opts) {
     opts = opts || {};
     var isDirectGlide = Boolean(opts.isDirectGlide);
@@ -4822,6 +4910,7 @@
     }
     state.pdpOpen = true;
     state.pdpOriginView = originView || state.view;
+    state.pdpProductId = prod.id;
     state.pdpSourceRect = null;
     var isDirect = isDirectGlide || Boolean(opts.isDirect);
     openedFromDirectLink = isDirect;
@@ -4839,7 +4928,11 @@
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     }
 
-    dom.pdpPage.classList.remove("is-closing-slide", "is-instant", "is-tab-open", "is-pdp-glide-stage", "is-pdp-glide-rise", "is-pdp-logo-gliding");
+    dom.pdpPage.classList.remove(
+      "is-closing-slide", "is-instant", "is-tab-open",
+      "is-pdp-glide-stage", "is-pdp-glide-rise", "is-pdp-logo-gliding",
+      "is-hero-zoom-stage", "is-hero-zoom-open", "is-hero-zoom-settled", "is-hero-zoom-closing"
+    );
     dom.pdpPage.setAttribute("aria-hidden", "false");
 
     if (isDirectGlide) {
@@ -4850,14 +4943,31 @@
       return;
     }
 
+    // V104 Shared-Element Slow-Motion Hero Product Zoom -> Cascading Bottom Content!
+    var hasZoom = applyPdpHeroZoomVars(sourceRect, state.pdpOriginView, prod.id);
+    if (hasZoom) {
+      dom.pdpPage.classList.add("is-hero-zoom-stage");
+    }
+
     void dom.pdpPage.offsetWidth;
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (!state.pdpOpen) return;
         document.body.classList.add("is-pdp-open");
         dom.pdpPage.classList.add("is-open", "is-dock-in");
+        if (hasZoom) {
+          dom.pdpPage.classList.add("is-hero-zoom-open");
+        }
       });
     });
+
+    if (hasZoom) {
+      pdpAnimTimers.push(setTimeout(function () {
+        if (state.pdpOpen && dom.pdpPage) {
+          dom.pdpPage.classList.add("is-hero-zoom-settled");
+        }
+      }, 1780));
+    }
   }
 
   function closeProductPage() {
@@ -4878,6 +4988,24 @@
     // Keep ribbon anchored cleanly on the viewed product for 2.6s after returning
     velocity = 0;
     pauseUntil = performance.now() + TIMING.idleResumeMs;
+
+    var useHeroZoomClose = dom.pdpPage.classList.contains("is-hero-zoom-stage");
+    if (useHeroZoomClose) {
+      // Refresh return rect if product card is still on screen in Grid/List View
+      var liveRect = resolveFallbackHeroRect(state.view, state.pdpProductId);
+      if (liveRect && liveRect.width > 24 && liveRect.height > 24) {
+        applyPdpHeroZoomVars(liveRect, state.view, state.pdpProductId);
+      }
+      dom.pdpPage.classList.remove("is-tab-open", "is-dock-in", "is-instant", "is-hero-zoom-open", "is-hero-zoom-settled");
+      dom.pdpPage.classList.add("is-hero-zoom-closing");
+      document.body.classList.remove("is-pdp-open");
+
+      pdpAnimTimers.push(setTimeout(function () {
+        dom.pdpPage.classList.remove("is-open", "is-hero-zoom-stage", "is-hero-zoom-closing", "is-closing-slide");
+        dom.pdpPage.setAttribute("aria-hidden", "true");
+      }, 620));
+      return;
+    }
 
     dom.pdpPage.classList.remove("is-tab-open", "is-open", "is-dock-in", "is-instant", "is-pdp-glide-stage", "is-pdp-glide-rise", "is-pdp-logo-gliding");
     dom.pdpPage.classList.add("is-closing-slide");
@@ -5006,14 +5134,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=103";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=104";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=103";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=104";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=103")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=104")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -7667,7 +7795,9 @@
 
     dom.listCaptionTitleBtn.addEventListener("click", function () {
       var node = nodes[state.listIndex];
-      if (node && node.prod) openProductPage(node.prod, null, "list");
+      var wn = listWheelNodes[state.listIndex];
+      var rect = wn && wn.el ? wn.el.getBoundingClientRect() : null;
+      if (node && node.prod) openProductPage(node.prod, rect, "list");
     });
     dom.listAddBagBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();

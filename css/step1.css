@@ -23066,5 +23066,225 @@ body.is-pdp-open .list-viewport {
   transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s ease !important;
 }
 
+
+/* ==========================================================================
+   V104 LUXURY SLOW-MOTION HERO PRODUCT ZOOM PDP -> STAGGERED BOTTOM CONTENT CASCADE
+   ========================================================================== */
+
+/* Temporary layout measurement state (invisible, un-transformed, 0 paint flash) */
+.pdp-page.is-hero-zoom-measure {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Outer PDP shell stays pinned at (0,0) with transparent background so clicked product visually lifts right out of Grid/List! */
+.pdp-page.is-hero-zoom-stage {
+  background-color: transparent !important;
+  background-image: none !important;
+  transform: none !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition: none !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing {
+  pointer-events: none !important;
+}
+
+/* Handmade Ayurvedic Paper Backdrop Fades In Smoothly Behind the Zooming Product */
+.pdp-page.is-hero-zoom-stage .pdp-ambient-wrap {
+  background-color: var(--day-paper, #EFE6D4);
+  background-image:
+    linear-gradient(90deg, rgba(var(--day-edge-rgb, 86, 70, 50), 0.05) 0%, transparent 10%, transparent 90%, rgba(var(--day-edge-rgb, 86, 70, 50), 0.05) 100%),
+    linear-gradient(0deg, rgba(var(--day-edge-rgb, 86, 70, 50), 0.045) 0%, transparent 14%),
+    var(--paper-fibres),
+    var(--paper-grain),
+    var(--paper-relief),
+    var(--paper-mottle);
+  background-size: auto, auto, 220px 220px, 160px 160px, 200px 200px, 340px 340px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat;
+  opacity: 0;
+  transition: none !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pdp-ambient-wrap {
+  opacity: 1;
+  transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.14s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-ambient-wrap {
+  opacity: 0;
+  transition: opacity 0.46s ease 0.04s !important;
+}
+
+/* ---- BEAT 1 (0ms -> 980ms): SLOW-MOTION SHARED-ELEMENT PRODUCT ZOOM ---- */
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open):not(.is-hero-zoom-closing) .pdp-media-frame {
+  opacity: 1 !important;
+  transform-origin: 50% 50% !important;
+  transform: translate3d(var(--hz-tx, 0px), var(--hz-ty, 0px), 0) scale(var(--hz-sc, 0.55)) !important;
+  clip-path: var(--hz-clip-from, inset(0px 0px 0px 0px round 22px 22px 22px 22px)) !important;
+  -webkit-clip-path: var(--hz-clip-from, inset(0px 0px 0px 0px round 22px 22px 22px 22px)) !important;
+  box-shadow: 0 28px 58px -18px rgba(24, 18, 10, 0.42) !important;
+  will-change: transform, clip-path;
+  transition: none !important;
+}
+
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-media-frame {
+  opacity: 1 !important;
+  transform-origin: 50% 50% !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  clip-path: inset(0px 0px 0px 0px round 0px 0px 38px 38px) !important;
+  -webkit-clip-path: inset(0px 0px 0px 0px round 0px 0px 38px 38px) !important;
+  box-shadow: 0 18px 38px -18px rgba(32, 22, 10, 0.28) !important;
+  transition:
+    transform 0.98s cubic-bezier(0.19, 1, 0.22, 1),
+    clip-path 0.98s cubic-bezier(0.19, 1, 0.22, 1),
+    -webkit-clip-path 0.98s cubic-bezier(0.19, 1, 0.22, 1),
+    box-shadow 0.90s ease !important;
+}
+
+/* Once settled (or when a tab is tapped), drop clip-path & will-change so tab blur/scale stays 100% crisp! */
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-settled:not(.is-hero-zoom-closing) .pdp-media-frame {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  will-change: auto !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-settled.is-tab-open .pdp-media-frame {
+  transition: transform 0.42s var(--ease-silk), filter 0.36s ease, opacity 0.36s ease !important;
+}
+
+/* Reverse Zoom-Out Back Into the Product Card on Back Tap */
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-media-frame {
+  opacity: 0 !important;
+  transform-origin: 50% 50% !important;
+  transform: translate3d(var(--hz-tx, 0px), var(--hz-ty, 0px), 0) scale(var(--hz-sc, 0.55)) !important;
+  clip-path: var(--hz-clip-from, inset(0px 0px 0px 0px round 22px 22px 22px 22px)) !important;
+  -webkit-clip-path: var(--hz-clip-from, inset(0px 0px 0px 0px round 22px 22px 22px 22px)) !important;
+  transition:
+    transform 0.58s cubic-bezier(0.32, 0, 0.20, 1),
+    clip-path 0.58s cubic-bezier(0.32, 0, 0.20, 1),
+    -webkit-clip-path 0.58s cubic-bezier(0.32, 0, 0.20, 1),
+    opacity 0.16s ease 0.42s !important;
+}
+
+/* Keep Media Frame Overlay Controls (Slide Dots + Play Button) Hidden Until Zoom Almost Settles */
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-slide-dots,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-play-btn,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-slide-dots,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-play-btn {
+  opacity: 0 !important;
+  transition: opacity 0.18s ease !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-hero-zoom-settled) .pdp-slide-dots,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-hero-zoom-settled) .pdp-play-btn {
+  opacity: 1 !important;
+  transition: opacity 0.52s ease 0.72s !important;
+}
+
+/* ---- BEAT 2 (460ms -> 1740ms): SLOW-MOTION CASCADING BOTTOM CONTENT & TOP CHROME ---- */
+
+/* Top Chrome (Back, Logo, Share & Cart) */
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-top-chrome,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-top-chrome {
+  opacity: 0 !important;
+  transform: translate3d(0, -12px, 0) !important;
+  transition: opacity 0.20s ease, transform 0.24s ease !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open):not(.is-hero-zoom-settled) .pdp-top-chrome {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition:
+    opacity 0.56s ease 0.46s,
+    transform 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0.46s !important;
+}
+
+/* Keep outer #pdpInfoDock container transparent-positioned while its rows cascade individually in slow motion! */
+.pdp-page.is-hero-zoom-stage .pdp-info-dock {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.pdp-page.is-hero-zoom-stage.is-tab-open .pdp-info-dock {
+  opacity: 0 !important;
+  transform: translate3d(0, 16px, 0) !important;
+  transition: opacity 0.24s ease, transform 0.26s ease !important;
+}
+
+/* Pre-Open & Closing States for Individual Bottom Content Rows */
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-dock-row1,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-dock-row2,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-dock-row3,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-explore-cue,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-bottom-tab-dock {
+  opacity: 0 !important;
+  transition: none !important;
+}
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-dock-row1 { transform: translate3d(0, 26px, 0) !important; }
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-dock-row2 { transform: translate3d(0, 30px, 0) !important; }
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-dock-row3 { transform: translate3d(0, 34px, 0) !important; }
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-explore-cue { transform: translate3d(0, 22px, 0) !important; }
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-bottom-tab-dock { transform: translate3d(0, 38px, 0) !important; }
+
+/* Staggered Slow-Motion Entrance (Row 1 -> Row 2 -> Row 3 -> Explore Cue -> Bottom Tab Bar) */
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pdp-dock-row1 {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.56s,
+    opacity 0.58s ease 0.56s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pdp-dock-row2 {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition:
+    transform 0.80s cubic-bezier(0.22, 1, 0.36, 1) 0.68s,
+    opacity 0.58s ease 0.68s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pdp-dock-row3 {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition:
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.80s,
+    opacity 0.58s ease 0.80s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pdp-explore-cue {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition:
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.92s,
+    opacity 0.54s ease 0.92s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pdp-bottom-tab-dock {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition:
+    transform 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.96s,
+    opacity 0.58s ease 0.96s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open.is-tab-open .pdp-explore-cue {
+  opacity: 0 !important;
+  transition: opacity 0.18s ease !important;
+}
+
+/* Swift, Clean Fade-Down of Bottom Content When Returning to Grid / List */
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-dock-row1,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-dock-row2,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-dock-row3,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-explore-cue,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-bottom-tab-dock {
+  opacity: 0 !important;
+  transform: translate3d(0, 22px, 0) !important;
+  transition: opacity 0.22s ease, transform 0.24s ease !important;
+}
+
+/* Gentle Background Catalog Scale-Back During Product Zoom */
+body.is-pdp-open .ribbon-viewport,
+body.is-pdp-open .list-viewport {
+  transform: scale(0.955);
+  opacity: 0.22;
+  transition: transform 0.88s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.68s ease !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
