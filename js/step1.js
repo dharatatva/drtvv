@@ -3200,9 +3200,6 @@
       pausePdpMediaToFrontImage(true);
     }
 
-    if (isOpen && dom.pdpPage.classList.contains("is-hero-zoom-stage")) {
-      dom.pdpPage.classList.add("is-hero-zoom-settled");
-    }
     dom.pdpPage.classList.toggle("is-tab-open", isOpen);
     dom.pdpTabOverlay.setAttribute("aria-hidden", String(!isOpen));
     dom.pdpWhitePill.setAttribute("aria-hidden", String(!isOpen));
@@ -4655,6 +4652,11 @@
 
     var catObj = CATS.find(function (c) { return c.id === prod.category; });
     if (dom.pdpAmbientImg) dom.pdpAmbientImg.src = prod.image;
+    if (dom.pdpMediaFrame && prod.image) {
+      dom.pdpMediaFrame.style.backgroundImage = 'url("' + String(prod.image).replace(/"/g, '\\"') + '")';
+      dom.pdpMediaFrame.style.backgroundSize = "cover";
+      dom.pdpMediaFrame.style.backgroundPosition = "center 48%";
+    }
 
     // 1. Build Swipeable Image Slides + Line/Dot Indicators
     var imgs = (prod.gallery && prod.gallery.length) ? prod.gallery.slice() : [prod.image];
@@ -4850,16 +4852,16 @@
       height: rect.height
     };
 
-    // Measure un-transformed target #pdpMediaFrame coordinates cleanly
+    // Measure un-transformed target #pdpMediaFrame coordinates cleanly (offscreen opacity:0)
     dom.pdpPage.classList.add("is-hero-zoom-measure");
     var target = dom.pdpMediaFrame.getBoundingClientRect();
     dom.pdpPage.classList.remove("is-hero-zoom-measure");
     if (!target || target.width < 40 || target.height < 40) return false;
 
-    // Uniform scale (zero bottle stretch/squish!) + exact clip-path inset matching clicked card size & corner radius
+    // V106 Pure-GPU Uniform Scale (Zero clip-path! Zero bottle-cap crop! Zero CPU/GPU desync!)
     var sx = rect.width / target.width;
     var sy = rect.height / target.height;
-    var k = Math.max(0.18, Math.min(0.95, Math.max(sx, sy)));
+    var k = Math.max(0.22, Math.min(0.92, Math.min(sx, sy) * 1.04));
 
     var scx = rect.left + rect.width * 0.5;
     var scy = rect.top + rect.height * 0.5;
@@ -4868,26 +4870,13 @@
     var dx = scx - tcx;
     var dy = scy - tcy;
 
-    var clipX = Math.max(0, (target.width * k - rect.width) / (2 * k));
-    var clipY = Math.max(0, (target.height * k - rect.height) / (2 * k));
     var cardRad = originView === "list" ? 22 : 18;
-    var rUnscaled = Math.min(96, cardRad / k);
-
-    var clipFrom =
-      "inset(" +
-      clipY.toFixed(1) + "px " +
-      clipX.toFixed(1) + "px " +
-      clipY.toFixed(1) + "px " +
-      clipX.toFixed(1) + "px round " +
-      rUnscaled.toFixed(1) + "px " +
-      rUnscaled.toFixed(1) + "px " +
-      rUnscaled.toFixed(1) + "px " +
-      rUnscaled.toFixed(1) + "px)";
+    var rStart = Math.min(72, Math.max(24, cardRad / k));
 
     dom.pdpPage.style.setProperty("--hz-tx", dx.toFixed(1) + "px");
     dom.pdpPage.style.setProperty("--hz-ty", dy.toFixed(1) + "px");
     dom.pdpPage.style.setProperty("--hz-sc", k.toFixed(4));
-    dom.pdpPage.style.setProperty("--hz-clip-from", clipFrom);
+    dom.pdpPage.style.setProperty("--hz-rad", rStart.toFixed(1) + "px");
     return true;
   }
 
@@ -4901,6 +4890,8 @@
     if (state.view === "list") {
       if (reelState.delayTimer) { clearTimeout(reelState.delayTimer); reelState.delayTimer = null; }
       if (reelState.status === "playing") pauseListMediaToFrontImage(false);
+      listWheelCountdownStart = 0;
+      setListWheelArcProgress(0);
     }
 
     populatePdpContent(prod);
@@ -4936,14 +4927,13 @@
     dom.pdpPage.setAttribute("aria-hidden", "false");
 
     if (isDirectGlide) {
-      // Mount instantly in hidden-rise state behind loader wash so #pdpLogoImg coordinates can be measured cleanly!
       dom.pdpPage.classList.add("is-instant", "is-open", "is-pdp-glide-stage", "is-pdp-logo-gliding");
       document.body.classList.add("is-pdp-open");
       void dom.pdpPage.offsetWidth;
       return;
     }
 
-    // V104 Shared-Element Slow-Motion Hero Product Zoom -> Cascading Bottom Content!
+    // V106 Blink-Free Pure-GPU Hero Product Zoom -> Staggered Bottom Content Cascade (NO 1780ms settle timer!)
     var hasZoom = applyPdpHeroZoomVars(sourceRect, state.pdpOriginView, prod.id);
     if (hasZoom) {
       dom.pdpPage.classList.add("is-hero-zoom-stage");
@@ -4951,23 +4941,13 @@
 
     void dom.pdpPage.offsetWidth;
     requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        if (!state.pdpOpen) return;
-        document.body.classList.add("is-pdp-open");
-        dom.pdpPage.classList.add("is-open", "is-dock-in");
-        if (hasZoom) {
-          dom.pdpPage.classList.add("is-hero-zoom-open");
-        }
-      });
+      if (!state.pdpOpen) return;
+      document.body.classList.add("is-pdp-open");
+      dom.pdpPage.classList.add("is-open", "is-dock-in");
+      if (hasZoom) {
+        dom.pdpPage.classList.add("is-hero-zoom-open");
+      }
     });
-
-    if (hasZoom) {
-      pdpAnimTimers.push(setTimeout(function () {
-        if (state.pdpOpen && dom.pdpPage) {
-          dom.pdpPage.classList.add("is-hero-zoom-settled");
-        }
-      }, 1780));
-    }
   }
 
   function closeProductPage() {
@@ -4991,18 +4971,11 @@
 
     var useHeroZoomClose = dom.pdpPage.classList.contains("is-hero-zoom-stage");
     if (useHeroZoomClose) {
-      // 1) Restore full-frame clip-path baseline before starting reverse zoom (eliminates frame-1 corner jump!)
-      if (dom.pdpPage.classList.contains("is-hero-zoom-settled")) {
-        dom.pdpPage.classList.remove("is-hero-zoom-settled");
-        void dom.pdpMediaFrame.offsetWidth;
-      }
-
-      // 2) Reverse-zoom straight back into the exact unscaled 1.0 card coordinates locked on open
-      dom.pdpPage.classList.remove("is-tab-open", "is-dock-in", "is-instant", "is-hero-zoom-open");
+      // Pure GPU reverse zoom straight back to the clicked card's coordinates (Zero clip-path jump!)
+      dom.pdpPage.classList.remove("is-tab-open", "is-dock-in", "is-instant", "is-hero-zoom-open", "is-hero-zoom-settled");
       dom.pdpPage.classList.add("is-hero-zoom-closing");
       document.body.classList.remove("is-pdp-open");
 
-      // 3) Teardown with transition-lock (is-instant + aria-hidden) so NO ghost PDP screen can ever re-appear!
       pdpAnimTimers.push(setTimeout(function () {
         if (state.pdpOpen || !dom.pdpPage) return;
         dom.pdpPage.classList.add("is-instant");
@@ -5014,7 +4987,7 @@
             dom.pdpPage.classList.remove("is-instant");
           }
         });
-      }, 600));
+      }, 560));
       return;
     }
 
@@ -5151,14 +5124,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=105";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=106";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=105";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=106";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=105")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=106")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }

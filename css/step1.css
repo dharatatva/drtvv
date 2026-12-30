@@ -23331,5 +23331,124 @@ body:not(.is-pdp-open) .list-viewport:not(.is-sunrise-enter):not(.is-view-exitin
     opacity 0.44s ease !important;
 }
 
+
+/* ==========================================================================
+   V106 BLINK-FREE PURE-GPU PDP HERO ZOOM · ZERO CLIP-PATH · CLEAN OVERLAY REVEAL
+   ========================================================================== */
+
+/* 1. PURE GPU UNIFORM SCALE + SMOOTH BORDER-RADIUS (ZERO CLIP-PATH IN ALL STATES!) */
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open):not(.is-hero-zoom-closing) .pdp-media-frame {
+  opacity: 1 !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  transform-origin: 50% 50% !important;
+  transform: translate3d(var(--hz-tx, 0px), var(--hz-ty, 0px), 0) scale(var(--hz-sc, 0.50)) !important;
+  border-radius: var(--hz-rad, 34px) !important;
+  box-shadow: 0 24px 52px -16px rgba(24, 18, 10, 0.36) !important;
+  will-change: transform !important;
+  -webkit-backface-visibility: hidden !important;
+  backface-visibility: hidden !important;
+  transition: none !important;
+}
+
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-media-frame {
+  opacity: 1 !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  transform-origin: 50% 50% !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  border-radius: 0 0 38px 38px !important;
+  box-shadow: 0 18px 38px -18px rgba(32, 22, 10, 0.28) !important;
+  will-change: transform !important;
+  -webkit-backface-visibility: hidden !important;
+  backface-visibility: hidden !important;
+  transition:
+    transform 0.94s cubic-bezier(0.19, 1, 0.22, 1),
+    border-radius 0.86s cubic-bezier(0.19, 1, 0.22, 1),
+    box-shadow 0.86s ease !important;
+}
+
+/* Smooth Tab-Open Blur/Scale directly from open state (no settled-class toggle!) */
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open.is-tab-open .pdp-media-frame {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  border-radius: 0 0 38px 38px !important;
+  transform: scale(1.03) !important;
+  filter: blur(18px) brightness(0.68) saturate(0.88) !important;
+  opacity: 0.78 !important;
+  transition: transform 0.42s var(--ease-silk), filter 0.36s ease, opacity 0.36s ease !important;
+}
+
+/* Zero-Jump Pure GPU Reverse Zoom-Out on Back Tap */
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-media-frame {
+  opacity: 0 !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  transform-origin: 50% 50% !important;
+  transform: translate3d(var(--hz-tx, 0px), var(--hz-ty, 0px), 0) scale(var(--hz-sc, 0.50)) !important;
+  border-radius: var(--hz-rad, 34px) !important;
+  box-shadow: 0 18px 36px -14px rgba(24, 18, 10, 0.26) !important;
+  will-change: transform, opacity !important;
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease 0.34s !important;
+}
+
+/* 2. CLEAN PLAY BUTTON & SLIDE DOTS REVEAL (ZERO HALF-CUT BLEED DURING ZOOM!) */
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-slide-dots,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-play-btn,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-slide-dots,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-play-btn {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.14s ease, visibility 0s linear 0.14s !important;
+}
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-play-btn,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-play-btn {
+  transform: scale(0.82) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-slide-dots {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition: opacity 0.44s ease 0.78s, visibility 0s linear 0.78s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-play-btn {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: scale(1) !important;
+  transition:
+    opacity 0.44s ease 0.78s,
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.78s,
+    visibility 0s linear 0.78s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pdp-media-frame.is-playing-media .pdp-slide-dots {
+  opacity: 0.45 !important;
+  transition: opacity 0.22s ease !important;
+}
+
+/* 3. STABLE TOP CHROME REVEAL (NO SETTLED-CLASS SWITCH BLINK!) */
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-top-chrome {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  filter: none !important;
+  pointer-events: auto !important;
+  transition:
+    opacity 0.54s ease 0.46s,
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.46s,
+    filter 0.30s ease !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open.is-tab-open .pdp-top-chrome {
+  opacity: 0.26 !important;
+  filter: blur(6px) !important;
+  pointer-events: none !important;
+  transition: filter 0.30s ease, opacity 0.30s ease !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
