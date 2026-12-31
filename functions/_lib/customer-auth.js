@@ -508,7 +508,10 @@ export async function sendEmailOtp(env, toEmail, otpCode, recipientName = "", si
 }
 
 export async function sendWhatsAppReply(env, toPhoneWithCc, textBody) {
-  if (!env.WHATSAPP_ACCESS_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) return false;
+  if (!env.WHATSAPP_ACCESS_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) {
+    console.error("[WA-REPLY] Missing WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID");
+    return false;
+  }
   const cleanTo = String(toPhoneWithCc || "").replace(/\D/g, "");
   if (cleanTo.length < 10) return false;
   const fullTo = cleanTo.length === 10 ? "91" + cleanTo : cleanTo;
@@ -529,6 +532,10 @@ export async function sendWhatsAppReply(env, toPhoneWithCc, textBody) {
       }),
     }
   );
+  if (!r.ok) {
+    const errTxt = await r.text().catch(() => "");
+    console.error("[WA-REPLY-ERR]", r.status, errTxt.slice(0, 300));
+  }
   return r.ok;
 }
 export async function getCustomerLoyalty(db, acc) {

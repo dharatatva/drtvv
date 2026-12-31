@@ -1,5 +1,5 @@
 import {
-  jsonRes, ensureOpsSchema, cleanPhone, sendWhatsAppReply, randomHex, verifyMetaSignature,
+  jsonRes, ensureOpsSchema, cleanPhone, sha256Hex, sendWhatsAppReply, randomHex, verifyMetaSignature,
   logOrderWaEvent, hasOrderWaEventSent, getStoreWaSettings,
   sendOrderInvoiceViaWhatsApp, buildWhatsAppOrderDetailsFollowup
 } from "../../_lib/customer-auth.js";
@@ -7,6 +7,38 @@ import { buildWhatsAppOtpMessage } from "../../_lib/email-templates.js";
 
 function sleepMs(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isNotExpired(expiresAtRaw) {
+  if (!expiresAtRaw) return false;
+  const s = String(expiresAtRaw).trim();
+  const iso = s.includes("T") ? s : s.replace(" ", "T") + "Z";
+  const ts = Date.parse(iso);
+  return Number.isFinite(ts) && ts > Date.now();
+}
+
+async function otpRowMatchesCode(row, code4) {
+  if (!row || !code4) return false;
+  const stored = String(row.otp_hash || "").trim().toLowerCase();
+  if (!stored) return false;
+  const idClean = cleanPhone(row.identifier || "") || String(row.identifier || "").trim();
+  const candidates = [
+    code4,
+    `DHT-${code4}`,
+    `DT-${code4}`,
+    `${idClean}:${code4}`,
+    `${row.identifier || ""}:${code4}`,
+    `${idClean}:DHT-${code4}`,
+    `${row.identifier || ""}:DHT-${code4}`,
+    `whatsapp_reverse:${idClean}:${code4}`,
+    `whatsapp:${idClean}:${code4}`,
+  ];
+  for (const c of candidates) {
+    if (stored === c.toLowerCase()) return true;
+    const h = await sha256Hex(c);
+    if (stored === h) return true;
+  }
+  return false;
 }
 
 export async function onRequestGet({ request, env }) {
@@ -65,8 +97,76 @@ export async function onRequestPost(context) {
           acc = { id: newId, phone, name: profileName };
         }
 
-        // 2. Check Order Reference (explicit DT-YYMMDD-XXXX or latest recent order for this phone)
+        // 2. Check Order Reference (explicit DT-YYMMDD-XXXX)
         const orderMatch = textBody.match(/\b(DT-\d{6}-[A-Z0-9]{4,8})\b/i);
+
+        // 3. Handle WhatsApp Reverse OTP Login FIRST (supports both channel='whatsapp_reverse' & 'whatsapp', ISO expires_at & Dual-SIM code match!)
+        if (!orderMatch) {
+          const explicitKeyMatch = textBody.match(/(?:DHT|DT)[-\s]*(\d{4})\b/i);
+          const plain4Match = !explicitKeyMatch ? textBody.match(/\b(\d{4})\b/) : null;
+          const code4 = (explicitKeyMatch && explicitKeyMatch[1]) || (plain4Match && plain4Match[1]) || "";
+
+          if (code4) {
+            const pendingRes = await env.DB.prepare(
+              `SELECT * FROM customer_otps
+               WHERE channel IN ('whatsapp_reverse', 'whatsapp')
+                 AND COALESCE(verified_at, '') = ''
+                 AND datetime(expires_at) > datetime('now')
+               ORDER BY created_at DESC LIMIT 15`
+            ).all().catch(() => ({ results: [] }));
+
+            const liveRows = (pendingRes.results || []).filter((r) => isNotExpired(r.expires_at));
+            let matchedOtp = null;
+
+            // Priority A: Exact phone match + code hash match
+            for (const row of liveRows) {
+              if (cleanPhone(row.identifier) === phone && (await otpRowMatchesCode(row, code4))) {
+                matchedOtp = row;
+                break;
+              }
+            }
+            // Priority B: Exact phone match (most recent active WhatsApp OTP for this phone)
+            if (!matchedOtp) {
+              matchedOtp = liveRows.find((row) => cleanPhone(row.identifier) === phone) || null;
+            }
+            // Priority C: Dual-SIM fallback — code matches a fresh pending OTP initiated from another SIM on the same device
+            if (!matchedOtp && explicitKeyMatch) {
+              for (const row of liveRows) {
+                if (await otpRowMatchesCode(row, code4)) {
+                  matchedOtp = row;
+                  break;
+                }
+              }
+            }
+
+            if (matchedOtp && matchedOtp.poll_token) {
+              await env.DB.prepare(
+                "UPDATE customer_otps SET verified_at = datetime('now') WHERE id = ?"
+              ).bind(matchedOtp.id).run();
+
+              // Also refresh 24h WA window on the browser-entered phone if Dual-SIM was used
+              const idPhone = cleanPhone(matchedOtp.identifier);
+              if (idPhone && idPhone !== phone) {
+                await env.DB.prepare(
+                  "UPDATE customer_accounts SET wa_window_until = ?, updated_at = datetime('now') WHERE phone = ?"
+                ).bind(winUntilIso, idPhone).run().catch(() => {});
+              }
+
+              const loginUrl = `${siteUrl}/?wa_auth=${encodeURIComponent(matchedOtp.poll_token)}`;
+              const replyText = buildWhatsAppOtpMessage({
+                name: (acc && acc.name) || profileName || "Patron",
+                loginUrl,
+              });
+              const sentOk = await sendWhatsAppReply(env, fromRaw || ("91" + phone), replyText);
+              console.log("[WA-OTP-VERIFIED]", { phone, idPhone, channel: matchedOtp.channel, replySent: sentOk });
+              continue;
+            } else {
+              console.log("[WA-OTP-NO-MATCH]", { phone, code4, pendingCount: liveRows.length });
+            }
+          }
+        }
+
+        // 4. V107 Auto-Invoice + Timed Order Details Flow (Duplicate-Safe!)
         let targetOrder = null;
         if (orderMatch) {
           const reqOrdId = orderMatch[1].toUpperCase();
@@ -74,7 +174,6 @@ export async function onRequestPost(context) {
             "SELECT * FROM orders WHERE UPPER(id) = ? LIMIT 1"
           ).bind(reqOrdId).first();
         } else {
-          // If customer sent any message without an Order ID, look up latest non-cancelled order from last 7 days
           targetOrder = await env.DB.prepare(
             `SELECT * FROM orders
              WHERE (customer_phone = ? OR customer_phone LIKE ?)
@@ -84,30 +183,7 @@ export async function onRequestPost(context) {
           ).bind(phone, `%${phone}`).first();
         }
 
-        // 3. Handle 4-digit WhatsApp OTP login ONLY if message is not an Order Invoice message
-        if (!orderMatch) {
-          const codeMatch = textBody.match(/(?:DT[-\s]*)?(\d{4})/i);
-          if (codeMatch) {
-            const otpRow = await env.DB.prepare(
-              `SELECT * FROM customer_otps
-               WHERE channel = 'whatsapp' AND verified_at = '' AND expires_at > datetime('now')
-                 AND (identifier = ? OR identifier LIKE ?)
-               ORDER BY created_at DESC LIMIT 1`
-            ).bind(phone, `%${phone}`).first();
-
-            if (otpRow && otpRow.poll_token) {
-              await env.DB.prepare("UPDATE customer_otps SET verified_at = datetime('now') WHERE id = ?").bind(otpRow.id).run();
-              const loginUrl = `${siteUrl}/?wa_auth=${encodeURIComponent(otpRow.poll_token)}`;
-              const replyText = buildWhatsAppOtpMessage({ name: (acc && acc.name) || profileName || "Patron", loginUrl });
-              await sendWhatsAppReply(env, fromRaw || ("91" + phone), replyText);
-              continue;
-            }
-          }
-        }
-
-        // 4. V107 Auto-Invoice + Timed Order Details Flow (Duplicate-Safe!)
         if (targetOrder) {
-          // Always record session_opened once per order so Admin sees exact 24h session start
           const alreadyLoggedSession = await hasOrderWaEventSent(env.DB, targetOrder.id, "session_opened");
           if (!alreadyLoggedSession) {
             await logOrderWaEvent(env.DB, {
@@ -131,7 +207,7 @@ export async function onRequestPost(context) {
 
             // Message 1 (Instant): Real PDF Invoice (with clean text fallback)
             if (!alreadySentInv) {
-              await sendOrderInvoiceViaWhatsApp({
+              const invRes = await sendOrderInvoiceViaWhatsApp({
                 env,
                 db: env.DB,
                 order: targetOrder,
@@ -139,6 +215,7 @@ export async function onRequestPost(context) {
                 toPhoneRaw: toAddr,
                 settings: storeCfg,
               });
+              console.log("[WA-AUTO-INV]", { orderId: targetOrder.id, sent: invRes.sent, mode: invRes.mode, err: invRes.error });
             }
 
             // Message 2 (Timed Follow-Up, default 18s): Detailed Order Summary + Delivery ETA + Next Steps
