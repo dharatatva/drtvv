@@ -90,6 +90,7 @@
       loyalty_pts_per_unit: "1",
       default_transit_days: "4",
       claim_window_hours: "48",
+      wa_auto_detail_delay_sec: "18",
       gstin: "URP",
       sender_address: "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016",
       ambient_audio_url: "",
@@ -1303,6 +1304,81 @@
     $("manifestsBackdrop").hidden = false;
   }
 
+  function getWaRemainingMeta(o) {
+    if (!o) return { state: "idle", shortTxt: "⚪ No WA", longTxt: "⚪ Waiting for customer WhatsApp tap" };
+    const raw = o.wa_window_until || "";
+    const iso = raw ? (raw.includes("T") ? raw : raw.replace(" ", "T") + "Z") : "";
+    const ts = iso ? Date.parse(iso) : NaN;
+    const diffMs = Number.isFinite(ts) ? (ts - Date.now()) : -1;
+    if (o.wa_window_active && diffMs > 0) {
+      const totalMins = Math.max(1, Math.floor(diffMs / 60000));
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      const shortTxt = hrs >= 1 ? `🟢 WA ${hrs}h` : `🟢 WA ${mins}m`;
+      const longTxt = `🟢 24h Free Session Active · ${hrs}h ${mins}m left`;
+      return { state: "live", shortTxt, longTxt };
+    }
+    if (o.wa_window_ever || (Array.isArray(o.wa_logs) && o.wa_logs.length > 0)) {
+      return { state: "exp", shortTxt: "🔴 WA Exp", longTxt: "🔴 24h Free Session Expired" };
+    }
+    return { state: "idle", shortTxt: "⚪ No WA", longTxt: "⚪ Waiting for customer WhatsApp tap" };
+  }
+
+  function fmtWaLogTime(raw) {
+    if (!raw) return "";
+    const s = String(raw).trim();
+    const iso = s.includes("T") ? s : s.replace(" ", "T") + "Z";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return s.slice(11, 16);
+    try {
+      return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
+    } catch {
+      return s.slice(11, 16);
+    }
+  }
+
+  function renderOrderWaLogStrip(o) {
+    const meta = getWaRemainingMeta(o);
+    const logs = Array.isArray(o.wa_logs) ? o.wa_logs : [];
+    const byType = {};
+    logs.forEach((lg) => {
+      const k = String(lg.event_type || "").toLowerCase();
+      if (!byType[k] || lg.status === "sent") byType[k] = lg;
+    });
+
+    const checklist = [
+      { key: "invoice_pdf", lbl: "Invoice PDF" },
+      { key: "order_details", lbl: "Details" },
+      { key: "confirmed", lbl: "Confirmed" },
+      { key: "packed", lbl: "Packed" },
+      { key: "dispatched", lbl: "Shipped" },
+      { key: "delivered", lbl: "Delivered" }
+    ];
+
+    const pillsHtml = checklist.map((item) => {
+      const rec = byType[item.key];
+      if (rec && rec.status === "sent") {
+        const tm = fmtWaLogTime(rec.created_at);
+        const modeTag = (item.key === "invoice_pdf" && rec.detail === "text_fallback") ? " txt" : "";
+        return `<span class="v107-wa-pill is-sent">✓ ${item.lbl}${modeTag}${tm ? ` (${tm})` : ""}</span>`;
+      }
+      if (rec && rec.status === "failed") {
+        return `<span class="v107-wa-pill is-fail">✕ ${item.lbl}</span>`;
+      }
+      return `<span class="v107-wa-pill">○ ${item.lbl}</span>`;
+    }).join("");
+
+    const resendLabel = meta.state === "live" ? "↻ Resend Invoice" : "Send on WA";
+    return `
+      <div class="v107-wa-log-box">
+        <div class="v107-wa-log-head">
+          <span class="v107-wa-status-txt is-${meta.state}">${meta.longTxt}</span>
+          <button type="button" class="v107-resend-btn act-resend-wa-inv">${resendLabel}</button>
+        </div>
+        <div class="v107-wa-pills">${pillsHtml}</div>
+      </div>`;
+  }
+
   function fmtShortOrdDate(raw) {
     if (!raw) return "";
     const s = String(raw).trim();
@@ -1821,6 +1897,7 @@
                 <div class="v101-ord-idline">
                   <strong>${esc(o.id)}</strong>
                   <span class="v101-ord-dt">${esc(shortDate)}${shortTime ? " · " + esc(shortTime) : ""}</span>
+                  <span class="v107-wa-chip is-${getWaRemainingMeta(o).state}">${getWaRemainingMeta(o).shortTxt}</span>
                   ${alertTag}
                 </div>
                 <div class="v101-ord-subline">${esc(o.customer_name)} · ${itemCnt} ${itemCnt === 1 ? "item" : "items"}${o.city ? " · " + esc(titleCase(o.city)) : ""}</div>
@@ -1854,6 +1931,8 @@
 
             <div class="v101-detail-addr">${esc(o.address_line)}, ${esc(o.city)}${o.state ? ", " + esc(o.state) : ""} — <strong class="v101-mono">${esc(o.pincode)}</strong></div>
             <div class="v101-detail-items">${itemsHtml}</div>
+
+            ${renderOrderWaLogStrip(o)}
 
             ${renderOrderStageBody(o)}
           </div>
@@ -1984,6 +2063,35 @@
       if (lblBtn) lblBtn.addEventListener("click", () => printShippingLabel(o));
       const invBtn = card.querySelector(".act-invoice");
       if (invBtn) invBtn.addEventListener("click", () => openInvoicePreviewSheet(o.id));
+
+      const resendWaBtn = card.querySelector(".act-resend-wa-inv");
+      if (resendWaBtn) {
+        resendWaBtn.addEventListener("click", async () => {
+          const meta = getWaRemainingMeta(o);
+          haptic(10);
+          if (meta.state !== "live" || state.demoMode) {
+            const itemsTxt = (o.items || []).map((it) => `• ${it.product_name}${it.variant_label ? ` (${it.variant_label})` : ""} x${it.qty || 1} — ${fmtMoney(it.line_total)}`).join("\n");
+            openWaMessage(o.customer_phone, `🧾 *DHARATATVA · ORDER INVOICE*\nOrder ID: *#${o.id}*\n\n${itemsTxt}\n\n💳 ${o.payment_mode} · Total *${fmtMoney(o.total_amount)}*\n📍 ${o.address_line}, ${o.city} - ${o.pincode}`);
+            return;
+          }
+          resendWaBtn.disabled = true;
+          resendWaBtn.textContent = "Sending...";
+          try {
+            const resp = await api("/api/admin/orders", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "resend_wa_invoice", order_id: o.id })
+            });
+            if (resp && Array.isArray(resp.wa_logs)) o.wa_logs = resp.wa_logs;
+            renderOrders();
+            showToast(resp && resp.mode === "pdf" ? `PDF Invoice sent to ${o.customer_name} via free 24h WA!` : `Invoice sent via free 24h WA!`);
+          } catch (err) {
+            resendWaBtn.disabled = false;
+            resendWaBtn.textContent = "↻ Resend Invoice";
+            showToast(err.message || "WhatsApp invoice send failed");
+          }
+        });
+      }
 
       // Safe 2-Tap Cancel (Zero accidental cancellations, zero giant maroon slider bar!)
       const cancelBtn = card.querySelector(".act-cancel-tap");
@@ -2562,6 +2670,7 @@
     if ($("setLoyaltyPtsPerUnit")) $("setLoyaltyPtsPerUnit").value = s.loyalty_pts_per_unit ?? "1";
     if ($("setTransitDays")) $("setTransitDays").value = s.default_transit_days || "4";
     if ($("setClaimWinHrs")) $("setClaimWinHrs").value = s.claim_window_hours || "48";
+    if ($("setWaDetailDelay")) $("setWaDetailDelay").value = s.wa_auto_detail_delay_sec || "18";
     if ($("loyaltyRulePreview")) {
       $("loyaltyRulePreview").textContent = `₹${s.loyalty_spend_unit || "100"} = ${s.loyalty_pts_per_unit ?? "1"} Pt`;
     }
@@ -2812,6 +2921,7 @@
         loyalty_pts_per_unit: $("setLoyaltyPtsPerUnit") ? String(Math.max(0, Number($("setLoyaltyPtsPerUnit").value) || 0)) : "1",
         default_transit_days: $("setTransitDays") ? String(Math.max(1, Math.min(20, Number($("setTransitDays").value) || 4))) : "4",
         claim_window_hours: $("setClaimWinHrs") ? String(Math.max(12, Math.min(720, Number($("setClaimWinHrs").value) || 48))) : "48",
+        wa_auto_detail_delay_sec: $("setWaDetailDelay") ? String(Math.max(5, Math.min(25, Number($("setWaDetailDelay").value) || 18))) : "18",
         ambient_audio_url: $("setAmbientAudio").value.trim()
       });
       if ($("loyaltyRulePreview") && $("setLoyaltySpendUnit") && $("setLoyaltyPtsPerUnit")) {

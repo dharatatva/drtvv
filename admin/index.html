@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#DCE2C8" />
-  <title>Dharatatva Admin — v106</title>
+  <title>Dharatatva Admin — v107</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -524,6 +524,86 @@
       border-color: #B2241C;
       color: #FFFFFF;
     }
+
+    /* V107 WhatsApp 24h Free Session Indicator & Sent Checklist Log */
+    .v107-wa-chip {
+      font-family: var(--adm-mono);
+      font-size: 8.8px;
+      font-weight: 700;
+      padding: 1.5px 5.5px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .v107-wa-chip.is-live { background: rgba(25, 134, 72, 0.14); color: #126134; border: 1px solid rgba(25, 134, 72, 0.28); }
+    .v107-wa-chip.is-exp  { background: rgba(186, 44, 34, 0.12); color: #992018; border: 1px solid rgba(186, 44, 34, 0.24); }
+    .v107-wa-chip.is-idle { background: rgba(96, 107, 94, 0.10); color: #586357; border: 1px solid rgba(96, 107, 94, 0.18); }
+
+    .v107-wa-log-box {
+      padding: 8px 9px;
+      border-radius: 11px;
+      background: rgba(255, 253, 248, 0.90);
+      border: 1px solid rgba(25, 90, 54, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .v107-wa-log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .v107-wa-status-txt {
+      font-family: var(--adm-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #163B25;
+    }
+    .v107-wa-status-txt.is-exp { color: #9A1E17; }
+    .v107-wa-status-txt.is-idle { color: #5C675B; }
+    .v107-resend-btn {
+      height: 24px !important;
+      padding: 0 8px !important;
+      border-radius: 8px !important;
+      font-family: var(--adm-mono) !important;
+      font-size: 9.5px !important;
+      font-weight: 700 !important;
+      background: rgba(25, 114, 64, 0.12);
+      border: 1px solid rgba(25, 114, 64, 0.30);
+      color: #145B32;
+      cursor: pointer;
+    }
+    .v107-resend-btn:disabled { opacity: 0.55; }
+    .v107-wa-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .v107-wa-pill {
+      font-family: var(--adm-mono);
+      font-size: 9px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(45, 64, 48, 0.06);
+      color: #697367;
+      border: 1px solid rgba(45, 64, 48, 0.10);
+    }
+    .v107-wa-pill.is-sent {
+      background: rgba(25, 134, 72, 0.13);
+      color: #125E32;
+      border-color: rgba(25, 134, 72, 0.28);
+    }
+    .v107-wa-pill.is-fail {
+      background: rgba(186, 44, 34, 0.12);
+      color: #9A1E17;
+      border-color: rgba(186, 44, 34, 0.28);
+    }
   </style>
 </head>
 <body>
@@ -534,7 +614,7 @@
       <div class="login-brand">
         <div class="login-logo-box"><img src="../assets/logo.svg" alt="Dharatatva" /></div>
         <h1>DHARATATVA</h1>
-        <p>Apothecary Command · v106</p>
+        <p>Apothecary Command · v107</p>
       </div>
 
       <form id="loginForm" class="login-form">
@@ -1174,6 +1254,10 @@
                   <div class="ln-field"><input type="number" id="setClaimWinHrs" class="ln-input" min="12" max="720" value="48" /><span class="ln-bar"></span></div>
                 </div>
               </div>
+              <div class="ln-wrap" style="margin-top:8px;">
+                <label class="ln-label" for="setWaDetailDelay">WhatsApp Auto-Detail Delay (Sec · 5–25s after PDF Invoice)</label>
+                <div class="ln-field"><input type="number" id="setWaDetailDelay" class="ln-input" min="5" max="25" value="18" /><span class="ln-bar"></span></div>
+              </div>
             </div>
 
             <div class="clean-card">
@@ -1539,7 +1623,7 @@
 
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="admin.js?v=51"></script>
+  <script defer src="admin.js?v=52"></script>
 
   <!-- V80 COURIER HANDOVER MANIFESTS SHEET -->
   <div id="manifestsBackdrop" class="sheet-backdrop" hidden>

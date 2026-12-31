@@ -5124,14 +5124,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=106";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=107";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=106";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=107";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=106")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=107")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -5709,7 +5709,7 @@
           '<div><span class="suc-k">PAYMENT</span><strong class="suc-v-mono">' + esc(orderRecord.paymentMode) + '</strong></div>' +
           '<div style="text-align:right;"><span class="suc-k">TOTAL PAID</span><strong class="suc-v-total">' + esc(fmtPrice(orderRecord.total)) + '</strong></div>' +
         '</div>' +
-        '<div class="suc-trust-note">Fresh batch QC ke baad live tracking link WhatsApp par share hoga.</div>' +
+        '<div class="suc-trust-note">Apna <strong>PDF Invoice aur Live Tracking</strong> WhatsApp par turant paane ke liye neeche tap karein.</div>' +
       '</div>';
 
     checkoutSubmitting = false;
@@ -8019,19 +8019,10 @@
     dom.successWaBtn.addEventListener("click", function () {
       var o = state.lastOrder;
       if (!o) return;
-      var msg =
-        "*DHARATATVA · Order Confirmation*\n\n" +
-        "Namasté, Dharatatva.\n" +
-        "I have just placed an apothecary order:\n\n" +
-        "*Order Reference:* #" + o.id + "\n" +
-        "*Patron:* " + o.name + " (+91 " + o.phone + ")\n" +
-        "*Ritual Items:* " + o.itemsText + "\n" +
-        "*Order Value:* " + fmtPrice(o.total) + " (" + o.paymentMode + ")\n" +
-        "*Delivery Address:* " + o.address + ", " + o.city + " - " + o.pincode + "\n\n" +
-        "Please keep me updated on dispatch.";
+      var msg = "Hi Dharatatva, please send my Invoice & Live Tracking for Order #" + o.id;
       window.open("https://wa.me/" + STORE_SETTINGS.whatsapp_phone + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
     });
-    dom.successTrackBtn.addEventListener("click", function () {
+    if (dom.successTrackBtn) dom.successTrackBtn.addEventListener("click", function () {
       var o = state.lastOrder;
       closeCartDrawer(false, true);
       if (o) openInfoSheet("track", o.id, o.phone);

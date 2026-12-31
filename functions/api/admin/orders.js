@@ -1,7 +1,8 @@
 import * as AdminAuth from "../../_lib/auth.js";
 import {
   jsonRes, ensureOpsSchema, cleanStr, cleanPhone, randomHex,
-  isWhatsAppWindowActive, dispatchOrderStageNotifications
+  isWhatsAppWindowActive, findActiveWhatsAppWindow,
+  dispatchOrderStageNotifications, sendOrderInvoiceViaWhatsApp, getStoreWaSettings
 } from "../../_lib/customer-auth.js";
 
 async function checkAdminGate(request, env) {
@@ -72,10 +73,25 @@ export async function onRequestGet({ request, env }) {
   }
 
   const waMap = {};
+  const waEverMap = {};
   try {
     const accRes = await env.DB.prepare("SELECT phone, wa_window_until FROM customer_accounts WHERE wa_window_until != ''").all();
     for (const a of accRes.results || []) {
-      if (a.phone && isWhatsAppWindowActive(a.wa_window_until)) waMap[cleanPhone(a.phone)] = a.wa_window_until;
+      const cph = cleanPhone(a.phone);
+      if (!cph) continue;
+      waEverMap[cph] = a.wa_window_until;
+      if (isWhatsAppWindowActive(a.wa_window_until)) waMap[cph] = a.wa_window_until;
+    }
+  } catch {}
+
+  const waLogsByOrd = {};
+  try {
+    const lgRes = await env.DB.prepare(
+      `SELECT id, order_id, event_type, status, detail, created_at FROM order_wa_logs WHERE order_id IN (${phs}) ORDER BY created_at ASC`
+    ).bind(...ids).all();
+    for (const lg of lgRes.results || []) {
+      if (!waLogsByOrd[lg.order_id]) waLogsByOrd[lg.order_id] = [];
+      waLogsByOrd[lg.order_id].push(lg);
     }
   } catch {}
 
@@ -93,7 +109,9 @@ export async function onRequestGet({ request, env }) {
       ...o,
       order_status: String(o.order_status || "pending").toLowerCase(),
       wa_window_active: Boolean(cph && waMap[cph]),
-      wa_window_until: (cph && waMap[cph]) || "",
+      wa_window_until: (cph && (waMap[cph] || waEverMap[cph])) || "",
+      wa_window_ever: Boolean(cph && waEverMap[cph]),
+      wa_logs: waLogsByOrd[o.id] || [],
       claim: claimByOrd[o.id] || null,
       items: itemsByOrd[o.id] || [],
     };
@@ -255,6 +273,39 @@ export async function onRequestPost({ request, env }) {
       ).bind(manifestId, courierName, pickupPerson, JSON.stringify(shippedIds), JSON.stringify(awbList), shippedIds.length).run();
     }
     return jsonRes({ ok: true, manifest_id: manifestId, shipped_count: shippedIds.length, wa_sent: waSentCount, email_sent: emailSentCount });
+  }
+
+  if (action === "resend_wa_invoice") {
+    const oid = cleanStr(b.order_id || b.id, 60);
+    if (!oid) return jsonRes({ ok: false, error: "Order ID missing" }, 400);
+    const ord = await env.DB.prepare("SELECT * FROM orders WHERE id = ? LIMIT 1").bind(oid).first();
+    if (!ord) return jsonRes({ ok: false, error: "Order not found" }, 404);
+
+    const win = await findActiveWhatsAppWindow(env.DB, ord.customer_phone);
+    if (!win.active) {
+      return jsonRes({
+        ok: false,
+        wa_window_active: false,
+        error: "24h free WhatsApp session active nahi hai. Customer ke WhatsApp message ke baad free API send unlock hoga."
+      }, 400);
+    }
+
+    const itRes = await env.DB.prepare("SELECT * FROM order_items WHERE order_id = ?").bind(oid).all().catch(() => ({ results: [] }));
+    const cfg = await getStoreWaSettings(env.DB);
+    const resInv = await sendOrderInvoiceViaWhatsApp({
+      env, db: env.DB, order: ord, items: itRes.results || [], toPhoneRaw: "91" + win.phone, settings: cfg,
+    });
+    const lgRes = await env.DB.prepare(
+      `SELECT id, order_id, event_type, status, detail, created_at FROM order_wa_logs WHERE order_id = ? ORDER BY created_at ASC`
+    ).bind(oid).all().catch(() => ({ results: [] }));
+
+    return jsonRes({
+      ok: Boolean(resInv.sent),
+      sent: Boolean(resInv.sent),
+      mode: resInv.mode,
+      error: resInv.sent ? "" : (resInv.error || "WhatsApp invoice send failed"),
+      wa_logs: lgRes.results || [],
+    }, resInv.sent ? 200 : 502);
   }
 
   return jsonRes({ ok: false, error: "Unsupported action" }, 400);

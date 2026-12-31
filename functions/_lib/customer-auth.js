@@ -718,6 +718,16 @@ export async function ensureOpsSchema(db) {
       updated_at TEXT DEFAULT (datetime('now')),
       created_at TEXT DEFAULT (datetime('now'))
     )`,
+    `CREATE TABLE IF NOT EXISTS order_wa_logs (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL,
+      phone TEXT DEFAULT '',
+      event_type TEXT NOT NULL,
+      status TEXT DEFAULT 'sent',
+      detail TEXT DEFAULT '',
+      created_at TEXT DEFAULT (datetime('now'))
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_wa_logs_order ON order_wa_logs(order_id)`,
   ];
   for (const sql of tables) {
     try { await db.prepare(sql).run(); } catch {}
@@ -785,6 +795,13 @@ export async function dispatchOrderStageNotifications({ env, db, order, items = 
       const waText = buildWhatsAppOrderStageMessage({ stage: st, order, items, courierName, awbNumber });
       if (waText) {
         result.wa_sent = Boolean(await sendWhatsAppReply(env, "91" + win.phone, waText));
+        await logOrderWaEvent(db, {
+          orderId: order.id,
+          phone: win.phone,
+          eventType: st,
+          status: result.wa_sent ? "sent" : "failed",
+          detail: awbNumber ? `AWB ${awbNumber}` : st,
+        });
       }
     }
   } catch {}
@@ -815,4 +832,429 @@ export async function verifyMetaSignature(rawBody, signatureHeader, appSecret) {
   } catch {
     return false;
   }
+}
+
+
+/* ==================== V107 WHATSAPP 24H SESSION LOGS, PDF INVOICE & TIMED ORDER DETAILS ==================== */
+
+export async function logOrderWaEvent(db, { orderId, phone = "", eventType, status = "sent", detail = "" }) {
+  if (!db || !orderId || !eventType) return;
+  try {
+    const id = "wal_" + randomHex(8);
+    await db.prepare(
+      `INSERT INTO order_wa_logs (id, order_id, phone, event_type, status, detail)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).bind(
+      id,
+      cleanStr(orderId, 60),
+      cleanPhone(phone),
+      cleanStr(eventType, 40),
+      cleanStr(status, 20),
+      cleanStr(detail, 160)
+    ).run();
+  } catch {}
+}
+
+export async function hasOrderWaEventSent(db, orderId, eventType) {
+  if (!db || !orderId || !eventType) return false;
+  try {
+    const row = await db.prepare(
+      `SELECT id FROM order_wa_logs WHERE order_id = ? AND event_type = ? AND status = 'sent' LIMIT 1`
+    ).bind(cleanStr(orderId, 60), cleanStr(eventType, 40)).first();
+    return Boolean(row && row.id);
+  } catch {
+    return false;
+  }
+}
+
+export async function getStoreWaSettings(db) {
+  const out = {
+    brand_name: "DHARATATVA",
+    sender_address: "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016",
+    gstin: "URP",
+    whatsapp_phone: "",
+    wa_auto_detail_delay_sec: 18,
+  };
+  if (!db) return out;
+  try {
+    const res = await db.prepare(
+      `SELECT key, value FROM settings WHERE key IN ('brand_name', 'sender_address', 'gstin', 'whatsapp_phone', 'wa_auto_detail_delay_sec')`
+    ).all();
+    for (const r of res.results || []) {
+      if (r.key === "wa_auto_detail_delay_sec") {
+        const n = Number(r.value);
+        if (Number.isFinite(n)) out.wa_auto_detail_delay_sec = Math.max(5, Math.min(25, Math.round(n)));
+      } else if (r.value) {
+        out[r.key] = String(r.value);
+      }
+    }
+  } catch {}
+  return out;
+}
+
+function pdfAscii(str, maxLen = 96) {
+  const cleaned = String(str || "")
+    .replace(/₹/g, "Rs. ")
+    .replace(/[–—]/g, "-")
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/×/g, "x")
+    .replace(/·/g, " - ")
+    .replace(/[^\x20-\x7E]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned.length > maxLen ? cleaned.slice(0, maxLen - 3) + "..." : cleaned;
+}
+
+function pdfEsc(str) {
+  return String(str || "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+
+function pdfMoney(n) {
+  const v = Math.round(Number(n) || 0);
+  return "Rs. " + v.toLocaleString("en-IN");
+}
+
+function wrapAsciiLines(text, maxChars) {
+  const words = pdfAscii(text, 300).split(" ");
+  const lines = [];
+  let cur = "";
+  for (const w of words) {
+    if (!cur) { cur = w; }
+    else if ((cur + " " + w).length <= maxChars) { cur += " " + w; }
+    else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [""];
+}
+
+export function buildInvoicePdfBytes(order, items = [], settings = {}) {
+  const brand = pdfAscii(settings.brand_name || "DHARATATVA", 40).toUpperCase();
+  const sellerAddr = settings.sender_address || "Dharatatva Apothecary, Bicholi Mardana, Indore, MP - 452016";
+  const gstin = pdfAscii(settings.gstin || "URP", 32);
+  const ordId = pdfAscii(order.id || "DT-ORDER", 40);
+  const ordDate = pdfAscii(String(order.created_at || new Date().toISOString()).slice(0, 16), 30);
+  const payMode = pdfAscii(order.payment_mode || "UPI", 24).toUpperCase();
+  const ordStatus = pdfAscii(String(order.order_status || "PENDING").replace(/_/g, " "), 24).toUpperCase();
+
+  const ops = [];
+  const txt = (x, y, size, font, s, rgb = [0.10, 0.16, 0.12]) => {
+    ops.push(`BT /${font} ${size} Tf ${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} rg 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${pdfEsc(s)}) Tj ET`);
+  };
+  const rectFill = (x, y, w, h, rgb) => {
+    ops.push(`${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} rg ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
+  };
+  const hLine = (x1, y1, x2, rgb = [0.80, 0.78, 0.72], lw = 0.7) => {
+    ops.push(`${lw.toFixed(2)} w ${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} RG ${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y1.toFixed(1)} l S`);
+  };
+
+  // Warm parchment page tint
+  rectFill(0, 0, 595, 842, [0.985, 0.976, 0.955]);
+
+  // Top Forest Green Brand Header Bar
+  rectFill(0, 742, 595, 100, [0.106, 0.231, 0.161]);
+  txt(42, 796, 22, "F2", brand, [0.98, 0.96, 0.90]);
+  txt(42, 774, 9.5, "F1", "PURE AYURVEDIC APOTHECARY  |  ELEMENTS OF EARTH", [0.88, 0.79, 0.59]);
+  txt(42, 756, 8.5, "F1", pdfAscii(sellerAddr, 82), [0.82, 0.87, 0.82]);
+
+  txt(420, 798, 14, "F2", "ORDER INVOICE", [0.96, 0.88, 0.67]);
+  txt(420, 780, 9.5, "F2", ordId, [1, 1, 1]);
+  txt(420, 765, 8.5, "F1", "Date: " + ordDate, [0.84, 0.90, 0.85]);
+
+  // Order Meta & Customer Block
+  rectFill(42, 622, 511, 102, [0.955, 0.942, 0.910]);
+  hLine(42, 724, 553, [0.76, 0.68, 0.52], 1.0);
+
+  txt(54, 706, 8.5, "F2", "BILLED & DELIVERED TO", [0.42, 0.30, 0.12]);
+  txt(54, 689, 11.5, "F2", pdfAscii(order.customer_name || "Valued Patron", 46), [0.10, 0.16, 0.12]);
+  txt(54, 674, 9.5, "F1", "Phone: +91 " + pdfAscii(cleanPhone(order.customer_phone || ""), 16) + (order.customer_email ? "  |  " + pdfAscii(order.customer_email, 36) : ""), [0.22, 0.28, 0.23]);
+  const fullAddr = [order.address_line, order.city, order.state, order.pincode].filter(Boolean).join(", ");
+  const addrLines = wrapAsciiLines(fullAddr || "India", 58).slice(0, 2);
+  addrLines.forEach((ln, idx) => txt(54, 658 - idx * 13, 9, "F1", ln, [0.24, 0.30, 0.25]));
+
+  txt(392, 706, 8.5, "F2", "PAYMENT & TAX INFO", [0.42, 0.30, 0.12]);
+  txt(392, 689, 9.5, "F2", "Mode: " + payMode, [0.10, 0.16, 0.12]);
+  txt(392, 674, 9.0, "F1", "Status: " + ordStatus, [0.18, 0.36, 0.24]);
+  txt(392, 659, 9.0, "F1", "GSTIN: " + gstin, [0.25, 0.30, 0.25]);
+  if (order.awb_number) {
+    txt(392, 644, 8.5, "F1", "AWB: " + pdfAscii(order.awb_number, 24), [0.18, 0.36, 0.24]);
+  }
+
+  // Table Header
+  let y = 594;
+  rectFill(42, y - 6, 511, 24, [0.145, 0.282, 0.200]);
+  txt(52, y + 2, 9, "F2", "#", [0.98, 0.96, 0.90]);
+  txt(76, y + 2, 9, "F2", "AYURVEDIC PRODUCT & PACK SIZE", [0.98, 0.96, 0.90]);
+  txt(362, y + 2, 9, "F2", "QTY", [0.98, 0.96, 0.90]);
+  txt(410, y + 2, 9, "F2", "RATE", [0.98, 0.96, 0.90]);
+  txt(482, y + 2, 9, "F2", "AMOUNT", [0.98, 0.96, 0.90]);
+  y -= 26;
+
+  let calcSub = 0;
+  const rows = (items && items.length) ? items.slice(0, 14) : [{
+    product_name: "Dharatatva Ayurvedic Order",
+    variant_label: "",
+    qty: 1,
+    unit_price: order.total_amount || 0,
+    line_total: order.total_amount || 0,
+  }];
+
+  rows.forEach((it, idx) => {
+    const qty = Number(it.qty) || 1;
+    const lineTot = Number(it.line_total) || (Number(it.unit_price || 0) * qty);
+    const rate = Number(it.unit_price) || Math.round(lineTot / Math.max(1, qty));
+    calcSub += lineTot;
+    const nameLbl = pdfAscii(
+      (it.product_name || "Product") + (it.variant_label ? ` (${it.variant_label})` : ""),
+      46
+    );
+    if (idx % 2 === 1) rectFill(42, y - 7, 511, 22, [0.962, 0.952, 0.928]);
+    txt(52, y, 9.2, "F1", String(idx + 1), [0.28, 0.33, 0.28]);
+    txt(76, y, 9.4, "F2", nameLbl, [0.10, 0.16, 0.12]);
+    txt(368, y, 9.2, "F1", String(qty), [0.14, 0.20, 0.16]);
+    txt(410, y, 9.2, "F1", pdfMoney(rate), [0.22, 0.28, 0.23]);
+    txt(482, y, 9.4, "F2", pdfMoney(lineTot), [0.10, 0.16, 0.12]);
+    hLine(42, y - 7, 553, [0.87, 0.85, 0.80], 0.5);
+    y -= 23;
+  });
+
+  // Totals Summary Box
+  y -= 10;
+  const subVal = Number(order.subtotal) || calcSub;
+  const discVal = Number(order.discount_amount) || 0;
+  const shipVal = Number(order.shipping_fee) || 0;
+  const totalVal = Number(order.total_amount) || Math.max(0, subVal - discVal + shipVal);
+
+  const boxTop = y + 8;
+  const sumLines = [
+    ["Subtotal", pdfMoney(subVal), false],
+  ];
+  if (discVal > 0) sumLines.push(["Discount / Online Savings", "- " + pdfMoney(discVal), true]);
+  sumLines.push(["Shipping & Handling", shipVal > 0 ? pdfMoney(shipVal) : "FREE", false]);
+
+  const boxH = sumLines.length * 18 + 38;
+  rectFill(322, boxTop - boxH, 231, boxH, [0.950, 0.938, 0.905]);
+  hLine(322, boxTop, 553, [0.76, 0.68, 0.52], 0.9);
+
+  let sy = boxTop - 16;
+  for (const [lbl, val, isSave] of sumLines) {
+    txt(334, sy, 9.2, "F1", lbl, isSave ? [0.11, 0.45, 0.24] : [0.24, 0.30, 0.25]);
+    txt(474, sy, 9.4, "F2", val, isSave ? [0.11, 0.45, 0.24] : [0.10, 0.16, 0.12]);
+    sy -= 18;
+  }
+  hLine(334, sy + 6, 542, [0.70, 0.65, 0.56], 0.8);
+  txt(334, sy - 10, 11, "F2", "TOTAL PAYABLE", [0.10, 0.22, 0.15]);
+  txt(470, sy - 10, 12.5, "F2", pdfMoney(totalVal), [0.10, 0.22, 0.15]);
+
+  // Footer Authenticity Stamp
+  hLine(42, 82, 553, [0.78, 0.72, 0.60], 0.8);
+  txt(42, 66, 9, "F2", "CERTIFIED 100% NATURAL  |  SMALL-BATCH AYURVEDIC APOTHECARY", [0.42, 0.30, 0.12]);
+  txt(42, 52, 8.2, "F1", "This is a computer-generated order invoice from " + brand + ". No physical signature required.", [0.35, 0.40, 0.36]);
+  if (settings.whatsapp_phone) {
+    txt(42, 39, 8.2, "F1", "Customer Care WhatsApp: +" + pdfAscii(settings.whatsapp_phone, 18), [0.20, 0.36, 0.24]);
+  }
+
+  const streamStr = ops.join("\n");
+  const enc = new TextEncoder();
+  const streamBytesLen = enc.encode(streamStr).length;
+
+  const objects = [
+    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n",
+    "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
+    "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+    `6 0 obj\n<< /Length ${streamBytesLen} >>\nstream\n${streamStr}\nendstream\nendobj\n`,
+  ];
+
+  const header = "%PDF-1.4\n";
+  const parts = [header];
+  const offsets = [0];
+  let curOffset = enc.encode(header).length;
+
+  for (const obj of objects) {
+    offsets.push(curOffset);
+    parts.push(obj);
+    curOffset += enc.encode(obj).length;
+  }
+
+  const xrefStart = curOffset;
+  let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  }
+  const trailer = `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+  parts.push(xref, trailer);
+
+  return enc.encode(parts.join(""));
+}
+
+export async function uploadWhatsAppPdf(env, pdfBytes, filename) {
+  if (!env || !env.WHATSAPP_ACCESS_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) {
+    return { ok: false, mediaId: "", error: "WA credentials missing" };
+  }
+  try {
+    const fd = new FormData();
+    fd.append("messaging_product", "whatsapp");
+    fd.append("type", "application/pdf");
+    fd.append("file", new Blob([pdfBytes], { type: "application/pdf" }), filename);
+
+    const res = await fetch(
+      `https://graph.facebook.com/v21.0/${env.WHATSAPP_PHONE_NUMBER_ID}/media`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}` },
+        body: fd,
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data && data.id) return { ok: true, mediaId: String(data.id), error: "" };
+    return { ok: false, mediaId: "", error: (data && data.error && data.error.message) || `HTTP ${res.status}` };
+  } catch (err) {
+    return { ok: false, mediaId: "", error: String(err && err.message || "Upload error") };
+  }
+}
+
+export async function sendWhatsAppDocument(env, toPhoneWithCc, mediaId, filename, caption = "") {
+  if (!env || !env.WHATSAPP_ACCESS_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID || !mediaId) {
+    return { ok: false, error: "WA document params missing" };
+  }
+  const cleanTo = String(toPhoneWithCc || "").replace(/\D/g, "");
+  if (cleanTo.length < 10) return { ok: false, error: "Invalid phone" };
+  const fullTo = cleanTo.length === 10 ? "91" + cleanTo : cleanTo;
+
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/v21.0/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          to: fullTo,
+          type: "document",
+          document: {
+            id: mediaId,
+            filename: filename || "Dharatatva-Invoice.pdf",
+            caption: caption || "",
+          },
+        }),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return { ok: true, error: "" };
+    return { ok: false, error: (data && data.error && data.error.message) || `HTTP ${res.status}` };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message || "Document send error") };
+  }
+}
+
+export function buildWhatsAppTextInvoice(order, items = [], settings = {}) {
+  const fn = String(order.customer_name || "Patron").trim().split(/\s+/)[0] || "Patron";
+  const lines = (items || []).map((it, i) =>
+    `${i + 1}. ${it.product_name || "Product"}${it.variant_label ? ` (${it.variant_label})` : ""} x${it.qty || 1} — ₹${Math.round(Number(it.line_total) || 0).toLocaleString("en-IN")}`
+  );
+  return [
+    `🧾 *DHARATATVA · OFFICIAL ORDER INVOICE*`,
+    `Order ID: *${order.id}*`,
+    `Patron: *${order.customer_name || fn}*`,
+    `Date: ${String(order.created_at || "").slice(0, 16)}`,
+    ``,
+    lines.length ? lines.join("\n") : `• Ayurvedic Order Items`,
+    ``,
+    `💳 Payment: *${order.payment_mode || "UPI"}*`,
+    `💰 Total Payable: *₹${Math.round(Number(order.total_amount) || 0).toLocaleString("en-IN")}*`,
+    `📍 ${[order.address_line, order.city, order.pincode].filter(Boolean).join(", ")}`,
+    ``,
+    `_100% Natural · Small-Batch Ayurvedic Apothecary_ 🌿`,
+  ].join("\n");
+}
+
+function estimateEtaLineFromPin(pinRaw) {
+  const pin = String(pinRaw || "").replace(/\D/g, "");
+  if (pin.length !== 6) return "Estimated delivery: 2–5 days";
+  const p2 = Number(pin.slice(0, 2));
+  if (pin.slice(0, 3) === "452") return "Indore Local Priority Delivery: 1–2 days";
+  if (p2 >= 45 && p2 <= 48) return "MP Dispatch from Indore: 2–3 days";
+  if ((p2 >= 40 && p2 <= 44) || (p2 >= 30 && p2 <= 39) || (p2 >= 11 && p2 <= 28)) return "Estimated Delivery from Indore: 3–4 days";
+  return "Estimated Delivery from Indore: 4–6 days";
+}
+
+export function buildWhatsAppOrderDetailsFollowup(order, items = [], siteUrl = "") {
+  const fn = String(order.customer_name || "Patron").trim().split(/\s+/)[0] || "Patron";
+  const itemLines = (items || []).map((it) =>
+    `• *${it.product_name || "Product"}*${it.variant_label ? ` (${it.variant_label})` : ""} × ${it.qty || 1}`
+  );
+  const eta = estimateEtaLineFromPin(order.pincode);
+  const addr = [order.address_line, order.city, order.state, order.pincode].filter(Boolean).join(", ");
+  const trackUrl = siteUrl ? `${String(siteUrl).replace(/\/+$/, "")}/#account` : "";
+
+  return [
+    `🙏 *Namasté, ${fn} ji!*`,
+    `Aapka order *#${order.id}* ab hamare *Fresh Batch QC & Packing* queue mein aa gaya hai 🌿`,
+    ``,
+    `*Aapke Ritual Items:*`,
+    itemLines.length ? itemLines.join("\n") : `• Your Dharatatva Ritual`,
+    ``,
+    `🚚 *${eta}*`,
+    `📍 ${addr}`,
+    `💳 ${order.payment_mode || "UPI"} · Total *₹${Math.round(Number(order.total_amount) || 0).toLocaleString("en-IN")}*`,
+    ``,
+    `Jaise hi aapka parcel pack aur dispatch hoga, *live courier AWB tracking link* seedha yahin WhatsApp par aa jayega.${trackUrl ? `\n\n🔗 Track anytime: ${trackUrl}` : ""}`,
+  ].join("\n");
+}
+
+export async function sendOrderInvoiceViaWhatsApp({ env, db, order, items = [], toPhoneRaw = "", settings = null }) {
+  const ph = cleanPhone(toPhoneRaw || order.customer_phone);
+  if (!ph) return { sent: false, mode: "none", error: "Invalid phone" };
+  const cfg = settings || (await getStoreWaSettings(db));
+  const toFull = String(toPhoneRaw || "").replace(/\D/g, "").length > 10 ? String(toPhoneRaw).replace(/\D/g, "") : ("91" + ph);
+  const filename = `Dharatatva-Invoice-${String(order.id || "Order").replace(/[^A-Za-z0-9_-]/g, "")}.pdf`;
+  const fn = String(order.customer_name || "Patron").trim().split(/\s+/)[0] || "Patron";
+  const caption = `🙏 Dhanyavaad ${fn} ji! Yeh raha aapke Order *#${order.id}* ka official PDF Invoice 🌿`;
+
+  let sent = false;
+  let mode = "none";
+  let errMsg = "";
+
+  try {
+    const pdfBytes = buildInvoicePdfBytes(order, items, cfg);
+    const up = await uploadWhatsAppPdf(env, pdfBytes, filename);
+    if (up.ok && up.mediaId) {
+      const docRes = await sendWhatsAppDocument(env, toFull, up.mediaId, filename, caption);
+      if (docRes.ok) {
+        sent = true;
+        mode = "pdf";
+      } else {
+        errMsg = docRes.error || "Document send failed";
+      }
+    } else {
+      errMsg = up.error || "Media upload failed";
+    }
+  } catch (err) {
+    errMsg = String(err && err.message || "PDF error");
+  }
+
+  // Automatic clean text-invoice fallback if PDF upload/document send failed
+  if (!sent) {
+    const txtInv = buildWhatsAppTextInvoice(order, items, cfg);
+    const txtOk = Boolean(await sendWhatsAppReply(env, toFull, txtInv));
+    if (txtOk) {
+      sent = true;
+      mode = "text_fallback";
+    }
+  }
+
+  await logOrderWaEvent(db, {
+    orderId: order.id,
+    phone: ph,
+    eventType: "invoice_pdf",
+    status: sent ? "sent" : "failed",
+    detail: sent ? mode : (errMsg || "send_failed"),
+  });
+
+  return { sent, mode, error: sent ? "" : errMsg };
 }

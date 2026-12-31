@@ -23450,5 +23450,96 @@ body:not(.is-pdp-open) .list-viewport:not(.is-sunrise-enter):not(.is-view-exitin
   transition: filter 0.30s ease, opacity 0.30s ease !important;
 }
 
+
+/* ==========================================================================
+   V107 PDP-CART HEADER OVERLAP FIX · 2-BUTTON WHATSAPP INVOICE & TRACK CTA
+   ========================================================================== */
+
+/* ---- 1. FIX HEADER ICON OVERLAP WHEN CART OPENS FROM PRODUCT DETAIL PAGE (PDP) ---- */
+body.is-cart-open .pdp-page .pdp-top-chrome,
+body.is-pdp-open.is-cart-open .pdp-top-chrome,
+body.is-pdp-open.is-cart-open .pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pdp-top-chrome {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.14s ease, visibility 0s linear 0.14s !important;
+}
+
+/* ---- 2. CLEAN 2-BUTTON ORDER CONFIRMED ACTION BAR (36% SHOP MORE | 64% GET BILL & TRACK ->) ---- */
+#cartDrawerPanel.cart-drawer-panel .success-actions.success-actions-2col {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: 36fr 64fr !important;
+  gap: 9px !important;
+  margin-top: 8px !important;
+  align-items: center !important;
+}
+#cartDrawerPanel.cart-drawer-panel .success-actions-2col .success-shop-btn {
+  width: 100% !important;
+  height: 44px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1.25px solid rgba(255, 252, 244, 0.56) !important;
+  color: #FFFDF7 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10.2px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+#cartDrawerPanel.cart-drawer-panel .success-actions-2col .success-shop-btn:active {
+  background: rgba(255, 252, 244, 0.12) !important;
+  transform: scale(0.97);
+}
+#cartDrawerPanel.cart-drawer-panel .success-actions-2col .success-wa-cta {
+  width: 100% !important;
+  height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #229252 0%, #166839 100%) !important;
+  border: 1px solid rgba(176, 246, 202, 0.54) !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  white-space: nowrap !important;
+  box-shadow:
+    0 12px 26px -8px rgba(14, 72, 38, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .success-actions-2col .success-wa-cta:active {
+  transform: scale(0.97);
+}
+#cartDrawerPanel.cart-drawer-panel .suc-wa-ico {
+  flex-shrink: 0;
+}
+#cartDrawerPanel.cart-drawer-panel .suc-wa-arr {
+  font-size: 13px;
+  line-height: 1;
+}
+#cartDrawerPanel.cart-drawer-panel .suc-trust-note {
+  margin-top: 4px !important;
+  padding: 6px 9px !important;
+  border-radius: 10px !important;
+  background: rgba(244, 223, 180, 0.12) !important;
+  border: 1px solid rgba(244, 223, 180, 0.24) !important;
+  color: rgba(255, 251, 242, 0.92) !important;
+  font-size: 11px !important;
+  line-height: 1.42 !important;
+}
+#cartDrawerPanel.cart-drawer-panel .suc-trust-note strong {
+  color: #F4DFB4 !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

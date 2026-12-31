@@ -1,7 +1,13 @@
 import {
-  jsonRes, ensureAuthSchema, cleanPhone, sendWhatsAppReply, randomHex, verifyMetaSignature
+  jsonRes, ensureOpsSchema, cleanPhone, sendWhatsAppReply, randomHex, verifyMetaSignature,
+  logOrderWaEvent, hasOrderWaEventSent, getStoreWaSettings,
+  sendOrderInvoiceViaWhatsApp, buildWhatsAppOrderDetailsFollowup
 } from "../../_lib/customer-auth.js";
 import { buildWhatsAppOtpMessage } from "../../_lib/email-templates.js";
+
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -13,7 +19,8 @@ export async function onRequestGet({ request, env }) {
   return new Response("Forbidden", { status: 403 });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env, waitUntil } = context;
   const rawBody = await request.text();
   if (env.WHATSAPP_APP_SECRET) {
     const sig = request.headers.get("X-Hub-Signature-256") || "";
@@ -25,8 +32,9 @@ export async function onRequestPost({ request, env }) {
   const entries = (body && body.entry) || [];
   if (!env.DB || !entries.length) return jsonRes({ ok: true });
 
-  await ensureAuthSchema(env.DB);
+  await ensureOpsSchema(env.DB);
   const siteUrl = (env.SITE_URL || new URL(request.url).origin || "https://drtvv.pages.dev").replace(/\/+$/, "");
+  const storeCfg = await getStoreWaSettings(env.DB);
 
   for (const entry of entries) {
     for (const change of (entry.changes || [])) {
@@ -43,6 +51,7 @@ export async function onRequestPost({ request, env }) {
         const profileName = (contacts[0] && contacts[0].profile && contacts[0].profile.name) || "";
         const winUntilIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
+        // 1. Open or refresh 24-hour free Meta service window
         let acc = await env.DB.prepare("SELECT * FROM customer_accounts WHERE phone = ? LIMIT 1").bind(phone).first();
         if (acc) {
           await env.DB.prepare(
@@ -56,20 +65,111 @@ export async function onRequestPost({ request, env }) {
           acc = { id: newId, phone, name: profileName };
         }
 
-        const codeMatch = textBody.match(/(?:DT[-\s]*)?(\d{4})/i);
-        if (codeMatch) {
-          const otpRow = await env.DB.prepare(
-            `SELECT * FROM customer_otps
-             WHERE channel = 'whatsapp' AND verified_at = '' AND expires_at > datetime('now')
-               AND (identifier = ? OR identifier LIKE ?)
+        // 2. Check Order Reference (explicit DT-YYMMDD-XXXX or latest recent order for this phone)
+        const orderMatch = textBody.match(/\b(DT-\d{6}-[A-Z0-9]{4,8})\b/i);
+        let targetOrder = null;
+        if (orderMatch) {
+          const reqOrdId = orderMatch[1].toUpperCase();
+          targetOrder = await env.DB.prepare(
+            "SELECT * FROM orders WHERE UPPER(id) = ? LIMIT 1"
+          ).bind(reqOrdId).first();
+        } else {
+          // If customer sent any message without an Order ID, look up latest non-cancelled order from last 7 days
+          targetOrder = await env.DB.prepare(
+            `SELECT * FROM orders
+             WHERE (customer_phone = ? OR customer_phone LIKE ?)
+               AND LOWER(COALESCE(order_status, 'pending')) != 'cancelled'
+               AND created_at >= datetime('now', '-7 days')
              ORDER BY created_at DESC LIMIT 1`
           ).bind(phone, `%${phone}`).first();
+        }
 
-          if (otpRow && otpRow.poll_token) {
-            await env.DB.prepare("UPDATE customer_otps SET verified_at = datetime('now') WHERE id = ?").bind(otpRow.id).run();
-            const loginUrl = `${siteUrl}/?wa_auth=${encodeURIComponent(otpRow.poll_token)}`;
-            const replyText = buildWhatsAppOtpMessage({ name: (acc && acc.name) || profileName || "Patron", loginUrl });
-            await sendWhatsAppReply(env, fromRaw || ("91" + phone), replyText);
+        // 3. Handle 4-digit WhatsApp OTP login ONLY if message is not an Order Invoice message
+        if (!orderMatch) {
+          const codeMatch = textBody.match(/(?:DT[-\s]*)?(\d{4})/i);
+          if (codeMatch) {
+            const otpRow = await env.DB.prepare(
+              `SELECT * FROM customer_otps
+               WHERE channel = 'whatsapp' AND verified_at = '' AND expires_at > datetime('now')
+                 AND (identifier = ? OR identifier LIKE ?)
+               ORDER BY created_at DESC LIMIT 1`
+            ).bind(phone, `%${phone}`).first();
+
+            if (otpRow && otpRow.poll_token) {
+              await env.DB.prepare("UPDATE customer_otps SET verified_at = datetime('now') WHERE id = ?").bind(otpRow.id).run();
+              const loginUrl = `${siteUrl}/?wa_auth=${encodeURIComponent(otpRow.poll_token)}`;
+              const replyText = buildWhatsAppOtpMessage({ name: (acc && acc.name) || profileName || "Patron", loginUrl });
+              await sendWhatsAppReply(env, fromRaw || ("91" + phone), replyText);
+              continue;
+            }
+          }
+        }
+
+        // 4. V107 Auto-Invoice + Timed Order Details Flow (Duplicate-Safe!)
+        if (targetOrder) {
+          // Always record session_opened once per order so Admin sees exact 24h session start
+          const alreadyLoggedSession = await hasOrderWaEventSent(env.DB, targetOrder.id, "session_opened");
+          if (!alreadyLoggedSession) {
+            await logOrderWaEvent(env.DB, {
+              orderId: targetOrder.id,
+              phone,
+              eventType: "session_opened",
+              status: "sent",
+              detail: orderMatch ? "via order CTA" : "via inbound msg",
+            });
+          }
+
+          const alreadySentInv = await hasOrderWaEventSent(env.DB, targetOrder.id, "invoice_pdf");
+          const alreadySentDet = await hasOrderWaEventSent(env.DB, targetOrder.id, "order_details");
+
+          if (!alreadySentInv || !alreadySentDet) {
+            const itRes = await env.DB.prepare(
+              "SELECT * FROM order_items WHERE order_id = ?"
+            ).bind(targetOrder.id).all().catch(() => ({ results: [] }));
+            const ordItems = itRes.results || [];
+            const toAddr = fromRaw || ("91" + phone);
+
+            // Message 1 (Instant): Real PDF Invoice (with clean text fallback)
+            if (!alreadySentInv) {
+              await sendOrderInvoiceViaWhatsApp({
+                env,
+                db: env.DB,
+                order: targetOrder,
+                items: ordItems,
+                toPhoneRaw: toAddr,
+                settings: storeCfg,
+              });
+            }
+
+            // Message 2 (Timed Follow-Up, default 18s): Detailed Order Summary + Delivery ETA + Next Steps
+            if (!alreadySentDet) {
+              const delaySec = Math.max(5, Math.min(25, Number(storeCfg.wa_auto_detail_delay_sec) || 18));
+              const ordSnap = { ...targetOrder };
+              const itemsSnap = ordItems.slice();
+
+              const sendDelayedDetails = async () => {
+                try {
+                  await sleepMs(delaySec * 1000);
+                  const sentCheck = await hasOrderWaEventSent(env.DB, ordSnap.id, "order_details");
+                  if (sentCheck) return;
+                  const detailMsg = buildWhatsAppOrderDetailsFollowup(ordSnap, itemsSnap, siteUrl);
+                  const ok = Boolean(await sendWhatsAppReply(env, toAddr, detailMsg));
+                  await logOrderWaEvent(env.DB, {
+                    orderId: ordSnap.id,
+                    phone,
+                    eventType: "order_details",
+                    status: ok ? "sent" : "failed",
+                    detail: `${delaySec}s auto-detail`,
+                  });
+                } catch {}
+              };
+
+              if (typeof waitUntil === "function") {
+                waitUntil(sendDelayedDetails());
+              } else {
+                await sendDelayedDetails();
+              }
+            }
           }
         }
       }
