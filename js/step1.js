@@ -4712,6 +4712,9 @@
     state.pdpSheetExpanded = Boolean(expanded);
     if (dom.pdpPage) dom.pdpPage.classList.toggle("is-sheet-scrolled", state.pdpSheetExpanded);
     if (dom.pdpSheetHandleBtn) dom.pdpSheetHandleBtn.setAttribute("aria-expanded", String(state.pdpSheetExpanded));
+    if (dom.pdpSheetCueTxt) {
+      dom.pdpSheetCueTxt.textContent = state.pdpSheetExpanded ? "Hide Packs ↓" : "View Packs & Offers ↑";
+    }
     if (!state.pdpSheetExpanded && dom.pdpSheetScroll) {
       dom.pdpSheetScroll.scrollTop = 0;
     }
@@ -4782,6 +4785,9 @@
     dom.pdpReviewCountTxt.textContent = "(" + (prod.reviewCount || 18) + ")";
 
     renderPdpHeroUsps(prod);
+    if (dom.pdpCollapsedStory) {
+      dom.pdpCollapsedStory.textContent = prod.story || "Pure small-batch Ayurvedic care crafted with natural botanicals.";
+    }
     if (dom.pdpSheetLead) {
       dom.pdpSheetLead.textContent = prod.story || "";
       dom.pdpSheetLead.hidden = !prod.story;
@@ -4792,8 +4798,12 @@
     var varList = (prod.variants && prod.variants.length)
       ? prod.variants
       : [{ label: prod.sizeLabel || "Standard Pack", price: prod.price, mrp: prod.mrp, stockQty: prod.stockQty }];
+    var isSingleVar = varList.length === 1;
+    dom.pdpVariantsRow.classList.toggle("is-single-var", isSingleVar);
+    dom.pdpVariantsRow.classList.toggle("is-two-var", varList.length === 2);
+    dom.pdpVariantsRow.classList.toggle("is-multi-var", varList.length >= 3);
 
-    // Pick BEST VALUE badge index (highest rupee saving, or 2nd variant when 2+ packs exist)
+    // Pick BEST VALUE / MOST POPULAR badge index
     var bestValIdx = -1;
     if (varList.length >= 2) {
       var maxSave = 0;
@@ -4804,28 +4814,53 @@
       if (bestValIdx < 0) bestValIdx = 1;
     }
 
+    var packSubtitles = ["Trial Pack", "Complete Care", "Family Ritual", "Bulk Value"];
+    var prodThumbSrc = prod.image || "";
+
     varList.forEach(function (v, idx) {
       var vPrice = Number(v.price) || Number(prod.price) || 0;
       var vMrp = Number(v.mrp) || 0;
       var vSave = vMrp > vPrice ? Math.round(vMrp - vPrice) : 0;
       var isBest = idx === bestValIdx;
+      var badgeTxt = (varList.length >= 3 && idx === 1) ? "MOST POPULAR" : (isBest ? "BEST VALUE" : "");
+      var subLbl = isSingleVar ? "Signature Small-Batch" : (packSubtitles[idx] || "Fresh Batch");
       var isOos = (typeof v.stockQty === "number" && v.stockQty <= 0) || (typeof v.stock_qty === "number" && v.stock_qty <= 0);
 
       var vb = document.createElement("button");
       vb.type = "button";
-      vb.className = "pdp-var-btn pdp-var-card" + (idx === 0 ? " is-active" : "") + (isBest ? " is-best-val" : "") + (isOos ? " is-oos" : "");
+      vb.className = "pdp-var-btn pdp-var-card" + (idx === 0 ? " is-active" : "") + (badgeTxt ? " is-best-val" : "") + (isOos ? " is-oos" : "") + (isSingleVar ? " is-single-card" : "");
       vb.setAttribute("role", "radio");
       vb.setAttribute("aria-checked", String(idx === 0));
-      vb.innerHTML =
-        (isBest ? '<span class="pdp-vc-badge">BEST VALUE</span>' : '') +
-        '<span class="pdp-vc-size">' + esc(v.label || "Standard") + '</span>' +
-        '<span class="pdp-vc-prices">' +
-          '<strong>' + esc(fmtPrice(vPrice)) + '</strong>' +
-          (vMrp > vPrice ? '<del>' + esc(fmtPrice(vMrp)) + '</del>' : '') +
-        '</span>' +
-        (vSave > 0
-          ? '<span class="pdp-vc-save">SAVE ₹' + esc(vSave) + '</span>'
-          : '<span class="pdp-vc-sub">' + (isOos ? 'Out of Stock' : 'Fresh Batch') + '</span>');
+
+      var thumbHtml = prodThumbSrc
+        ? '<span class="pdp-vc-thumb"><img src="' + esc(prodThumbSrc) + '" alt="" loading="eager" /></span>'
+        : '';
+
+      if (isSingleVar) {
+        vb.innerHTML =
+          thumbHtml +
+          '<div class="pdp-vc-single-info">' +
+            '<span class="pdp-vc-size">' + esc(v.label || "Standard Pack") + '</span>' +
+            '<span class="pdp-vc-sub">' + esc(isOos ? "Out of Stock" : subLbl) + '</span>' +
+          '</div>' +
+          '<div class="pdp-vc-single-price">' +
+            '<span class="pdp-vc-prices"><strong>' + esc(fmtPrice(vPrice)) + '</strong>' + (vMrp > vPrice ? '<del>' + esc(fmtPrice(vMrp)) + '</del>' : '') + '</span>' +
+            (vSave > 0 ? '<span class="pdp-vc-save-bar">SAVE ₹' + esc(vSave) + '</span>' : '') +
+          '</div>';
+      } else {
+        vb.innerHTML =
+          (badgeTxt ? '<span class="pdp-vc-badge">' + badgeTxt + '</span>' : '') +
+          '<span class="pdp-vc-size">' + esc(v.label || "Standard") + '</span>' +
+          '<span class="pdp-vc-sub">' + esc(isOos ? "Out of Stock" : subLbl) + '</span>' +
+          thumbHtml +
+          '<span class="pdp-vc-prices">' +
+            '<strong>' + esc(fmtPrice(vPrice)) + '</strong>' +
+            (vMrp > vPrice ? '<del>' + esc(fmtPrice(vMrp)) + '</del>' : '') +
+          '</span>' +
+          (vSave > 0
+            ? '<span class="pdp-vc-save-bar">SAVE ₹' + esc(vSave) + '</span>'
+            : '<span class="pdp-vc-save-bar is-neutral">' + (isOos ? 'OUT OF STOCK' : 'FRESH BATCH') + '</span>');
+      }
 
       vb.addEventListener("click", function () {
         sfx("cartStep");
@@ -5244,14 +5279,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=110";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=111";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=110";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=111";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=110")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=111")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -7124,6 +7159,13 @@
         setPdpSheetExpanded(!state.pdpSheetExpanded, false);
       });
     }
+    if (dom.pdpReadMoreBtn) {
+      dom.pdpReadMoreBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        sfx("paperOpen");
+        setPdpTab("details");
+      });
+    }
     var dockTouchY = 0, dockTouchX = 0, dockSwiping = false;
     dom.pdpInfoDock.addEventListener("touchstart", function (e) {
       if (!state.pdpOpen || state.pdpActiveTab || e.touches.length !== 1) return;
@@ -7708,7 +7750,7 @@
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpBackLabel", "pdpLogoBtn", "pdpLogoImg", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
       "pdpStageShell", "pdpMediaFrame", "pdpSliderTrack", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB",
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
-      "pdpHeroUsps", "pdpInfoDock", "pdpSheetHandleBtn", "pdpSheetScroll", "pdpSheetLead", "pdpVarActiveHint", "pdpFrozenBar", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
+      "pdpHeroUsps", "pdpInfoDock", "pdpSheetHandleBtn", "pdpSheetCueTxt", "pdpCollapsedStoryRow", "pdpCollapsedStory", "pdpReadMoreBtn", "pdpSheetScroll", "pdpSheetLead", "pdpVarActiveHint", "pdpFrozenBar", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
       "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
       "pdpTabOverlay", "pdpOverlayHeader", "pdpPullCueTop", "pdpPullCueTopTxt", "pdpPullCueBot", "pdpPullCueBotTxt", "pdpPullProgBar", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",
@@ -8055,6 +8097,11 @@
         try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
         state.cartUpsellOpen = !state.cartUpsellOpen;
         syncCartUpsellUI();
+        if (state.cartUpsellOpen && dom.cartUpsellBlock) {
+          setTimeout(function () {
+            try { dom.cartUpsellBlock.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+          }, 80);
+        }
       });
     }
     if (dom.cartUpsellCloseBtn) {

@@ -154,27 +154,42 @@
 
     var cx, cy;
     if (isTextarea) {
+      mirrorEl.style.boxSizing = "border-box";
       mirrorEl.style.fontFamily = cs.fontFamily;
       mirrorEl.style.fontSize = cs.fontSize;
       mirrorEl.style.fontWeight = cs.fontWeight;
       mirrorEl.style.fontStyle = cs.fontStyle;
       mirrorEl.style.letterSpacing = cs.letterSpacing;
+      mirrorEl.style.wordSpacing = cs.wordSpacing;
       mirrorEl.style.textTransform = cs.textTransform;
       mirrorEl.style.lineHeight = cs.lineHeight;
       mirrorEl.style.paddingLeft = cs.paddingLeft;
       mirrorEl.style.paddingRight = cs.paddingRight;
       mirrorEl.style.paddingTop = cs.paddingTop;
       mirrorEl.style.paddingBottom = cs.paddingBottom;
+      mirrorEl.style.borderLeftWidth = "0px";
+      mirrorEl.style.borderRightWidth = "0px";
+      mirrorEl.style.borderTopWidth = "0px";
+      mirrorEl.style.borderBottomWidth = "0px";
       mirrorEl.style.width = el.clientWidth + "px";
       mirrorEl.style.whiteSpace = "pre-wrap";
       mirrorEl.style.wordWrap = "break-word";
+      mirrorEl.style.overflowWrap = "break-word";
+      mirrorEl.style.overflow = "visible";
       mirrorEl.textContent = textBefore;
       var marker = document.createElement("span");
       marker.textContent = "\u200b";
       mirrorEl.appendChild(marker);
 
-      cx = rect.left + bdrL + marker.offsetLeft - el.scrollLeft + 9;
-      cy = rect.top + bdrT + marker.offsetTop - el.scrollTop + fontSize * 0.85;
+      var mRect = mirrorEl.getBoundingClientRect();
+      var kRect = marker.getBoundingClientRect();
+      var relX = kRect.left - mRect.left;
+      var relY = kRect.top - mRect.top;
+      var lineH = parseFloat(cs.lineHeight);
+      if (!isFinite(lineH) || lineH < fontSize) lineH = fontSize * 1.42;
+
+      cx = rect.left + bdrL + relX - el.scrollLeft + 10;
+      cy = rect.top + bdrT + relY - el.scrollTop + Math.min(lineH * 0.78, fontSize * 0.92);
     } else {
       mirrorTextEl.style.fontFamily = cs.fontFamily;
       mirrorTextEl.style.fontSize = cs.fontSize;
@@ -336,7 +351,20 @@
       if (activeEl && quillEl && quillEl.classList.contains("is-visible")) schedulePosition(false);
     }, { passive: true });
     if (window.visualViewport) {
+      var lastVvH = window.visualViewport.height || window.innerHeight;
       window.visualViewport.addEventListener("resize", function () {
+        var curH = window.visualViewport.height || window.innerHeight;
+        // Mobile keyboard dismissed (viewport expanded significantly while an input was focused)
+        if (activeEl && (curH - lastVvH) > 110) {
+          var elToBlur = activeEl;
+          lastVvH = curH;
+          hideQuill();
+          if (document.activeElement === elToBlur) {
+            try { elToBlur.blur(); } catch (e) {}
+          }
+          return;
+        }
+        lastVvH = curH;
         if (activeEl && quillEl && quillEl.classList.contains("is-visible")) schedulePosition(false);
       }, { passive: true });
     }
@@ -345,6 +373,16 @@
   window.DT_QUILL = {
     hide: hideQuill,
     refresh: function () { if (activeEl) schedulePosition(false); },
+    rest: function () {
+      clearTimeout(idleTimer);
+      clearTimeout(fadeTimer);
+      if (!activeEl) { hideQuill(); return; }
+      resting = true;
+      schedulePosition(false);
+      fadeTimer = setTimeout(function () {
+        if (activeEl && document.activeElement !== activeEl) hideQuill();
+      }, 950);
+    },
     track: function (el, triggerStroke) {
       if (!el || !isEligibleInput(el)) return;
       ensureElements();

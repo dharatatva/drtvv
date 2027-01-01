@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=110" />
+  <link rel="stylesheet" href="css/step1.css?v=111" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -589,7 +589,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v110 · SINGLE MOR-PANKH SERIF INPUTS · PDP LEFT AUTO-HIDE USPS · SLIDE REVIEW BARS · SCROLL-OVER VARIANTS · EDGE-TO-EDGE DRAWERS) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v111 · REFERENCE VERTICAL VARIANT SHOWCASE · ZERO-REFLOW PDP · FULLSCREEN REVIEW PORTAL · EXACT MOR-PANKH · ZERO-FLASH SANCTUARY) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -946,81 +946,6 @@
               </div>
             </div>
 
-            <!-- TAP-TAP + VOICE MIC + PHOTO VERIFIED REVIEW OVERLAY -->
-            <div id="accReviewModal" class="acc-review-modal" hidden role="dialog" aria-modal="true" aria-label="Rate and Review Product">
-              <div class="acc-rev-head">
-                <div class="acc-rev-prod">
-                  <img id="accRevProdImg" src="assets/logo.svg" alt="" />
-                  <div>
-                    <span class="acc-rev-kicker">WRITE A REVIEW</span>
-                    <strong id="accRevProdName">Product Name</strong>
-                    <small>Share your honest thoughts about this product</small>
-                  </div>
-                </div>
-                <button type="button" id="accRevCloseBtn" class="auth-mini-x" aria-label="Close review">×</button>
-              </div>
-
-              <div class="acc-rev-body">
-                <div class="acc-rev-stars-box">
-                  <span class="acc-rev-lbl">HOW DID THIS RITUAL FEEL?</span>
-                  <div id="accRevStarRow" class="acc-rev-star-row" role="radiogroup" aria-label="Overall rating">
-                    <button type="button" class="acc-star-btn is-lit" data-star="1">★</button>
-                    <button type="button" class="acc-star-btn is-lit" data-star="2">★</button>
-                    <button type="button" class="acc-star-btn is-lit" data-star="3">★</button>
-                    <button type="button" class="acc-star-btn is-lit" data-star="4">★</button>
-                    <button type="button" class="acc-star-btn is-lit" data-star="5">★</button>
-                  </div>
-                  <div id="accRevStarMood" class="acc-rev-star-mood">Pure Bliss ✨</div>
-                </div>
-
-                <div class="acc-rev-sec">
-                  <span class="acc-rev-lbl">SLIDE OR TAP PARAMETERS (1★ TO 5★)</span>
-                  <div id="accRevParamsGrid" class="acc-rev-params-grid"></div>
-                </div>
-
-                <div class="acc-rev-sec">
-                  <span class="acc-rev-lbl">QUICK HIGHLIGHTS (OPTIONAL)</span>
-                  <div id="accRevQuickTags" class="acc-rev-tags-row"></div>
-                </div>
-
-                <div class="acc-rev-sec">
-                  <div class="acc-rev-voice-head">
-                    <span class="acc-rev-lbl">SPEAK OR WRITE YOUR EXPERIENCE</span>
-                    <div class="acc-rev-voice-right">
-                      <span id="accRevLiveChip" class="acc-rev-live-chip" hidden aria-live="polite"><i></i>Listening</span>
-                      <button type="button" id="accRevVoiceBtn" class="acc-voice-mic-btn">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
-                        <span id="accRevVoiceTxt">Tap &amp; Speak</span>
-                      </button>
-                    </div>
-                  </div>
-                  <textarea id="accRevTextInput" class="acc-rev-textarea is-kalam-single" rows="4" maxlength="500" placeholder="Tap the Mic and speak freely in Hindi or English, or write with Mor-Pankh..."></textarea>
-                </div>
-
-                <div class="acc-rev-sec">
-                  <div class="acc-rev-photo-bar">
-                    <label class="acc-photo-add-btn" for="accRevPhotoFile">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg>
-                      <span>Add Photo (max 2)</span>
-                    </label>
-                    <input type="file" id="accRevPhotoFile" accept="image/*" multiple hidden />
-                    <div id="accRevPhotoPreview" class="acc-rev-photo-previews"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="acc-rev-foot">
-                <button type="button" id="accRevSubmitBtn" class="auth-elevated-pill is-wa-style acc-full-pill">✓ Post Verified Review</button>
-              </div>
-            
-              <div id="accRevSuccessStamp" class="acc-rev-success-stamp" hidden aria-live="polite">
-                <div class="acc-mudra-badge" aria-hidden="true">✓</div>
-                <strong>Dhanyavaad!</strong>
-                <span>Your verified Ayurvedic review is now sealed &amp; live.</span>
-              </div>
-            </div>
-
-
             <!-- V80 DELIVERED-ONLY TRANSIT DAMAGE / LEAK CLAIM SHEET -->
             <div id="accClaimModal" class="acc-review-modal acc-claim-modal" hidden role="dialog" aria-modal="true" aria-label="Report Delivery Issue">
               <div class="acc-rev-head">
@@ -1213,10 +1138,11 @@
         </button>
       </div>
 
-      <!-- 2. V110 SCROLL-OVER FROSTED CONTENT SHEET (Slides over fixed hero photo) + COMPACT FROZEN ACTION BAR -->
-      <div id="pdpInfoDock" class="pdp-info-dock is-v110-sheet">
-        <button type="button" id="pdpSheetHandleBtn" class="pdp-sheet-handle-btn" aria-label="Expand pack options and highlights" aria-expanded="false">
+      <!-- 2. V111 FIXED-HERO SCROLL-OVER FROSTED SHEET + REFERENCE VERTICAL VARIANT SHOWCASE + FROZEN BAR -->
+      <div id="pdpInfoDock" class="pdp-info-dock is-v110-sheet is-v111-sheet">
+        <button type="button" id="pdpSheetHandleBtn" class="pdp-sheet-handle-btn" aria-label="View pack options and offers" aria-expanded="false">
           <span class="pdp-sheet-handle-bar" aria-hidden="true"></span>
+          <span id="pdpSheetCueTxt" class="pdp-sheet-cue-txt">View Packs &amp; Offers ↑</span>
         </button>
 
         <!-- Row 1: Product Name (left) + Clickable Rating & Review Count (right) -->
@@ -1229,34 +1155,38 @@
           </button>
         </div>
 
-        <!-- Row 2: Scroll-Over Frosted Variant Cards + 3-Pillar Ayurvedic Trust Strip -->
+        <!-- Clean 2-Line Story Preview in Collapsed State (Zero half-cut variant cards!) -->
+        <div id="pdpCollapsedStoryRow" class="pdp-collapsed-story-row">
+          <p id="pdpCollapsedStory" class="pdp-collapsed-story"></p>
+          <button type="button" id="pdpReadMoreBtn" class="pdp-read-more-link">read more</button>
+        </div>
+
+        <!-- Row 2: Scroll-Over Frosted Panel (Reveals Reference Vertical Variant Cards + Trust Pillars cleanly!) -->
         <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2">
           <p id="pdpSheetLead" class="pdp-sheet-lead"></p>
 
           <div class="pdp-var-cards-head">
-            <span class="pdp-var-kicker">SELECT PACK / SIZE</span>
+            <span class="pdp-var-kicker">SELECT SACRED VOLUME</span>
             <span id="pdpVarActiveHint" class="pdp-var-active-hint">Fresh Small-Batch</span>
           </div>
           <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid" role="radiogroup" aria-label="Select pack size"></div>
 
-          <!-- 3-Pillar Ayurvedic Trust Strip (Revealed cleanly as user scrolls sheet over photo) -->
-          <div class="pdp-trust-pillars" aria-label="Purity guarantees">
+          <!-- Minimalist Emoji-Free 3-Pillar Trust Strip + Vedic Guarantee -->
+          <div class="pdp-trust-pillars is-v111-clean" aria-label="Purity guarantees">
             <div class="pdp-trust-item">
-              <span class="pdp-trust-ico" aria-hidden="true">🌿</span>
-              <strong>100% Natural</strong>
-              <small>0% Preservatives</small>
-            </div>
-            <div class="pdp-trust-item">
-              <span class="pdp-trust-ico" aria-hidden="true">⚗️</span>
-              <strong>Small-Batch</strong>
-              <small>Freshly Crafted</small>
-            </div>
-            <div class="pdp-trust-item">
-              <span class="pdp-trust-ico" aria-hidden="true">📦</span>
-              <strong>Fast Dispatch</strong>
+              <strong>FREE EXPRESS</strong>
               <small>Pan-India Tracked</small>
             </div>
+            <div class="pdp-trust-item">
+              <strong>CASH ON DELIVERY</strong>
+              <small>UPI &amp; COD Ready</small>
+            </div>
+            <div class="pdp-trust-item">
+              <strong>100% HERBAL</strong>
+              <small>0% Preservatives</small>
+            </div>
           </div>
+          <div class="pdp-vedic-guarantee">100% AUTHENTIC VEDIC GUARANTEE</div>
         </div>
 
         <!-- Row 3: COMPACT FROZEN ACTION STRIP (Price + Qty + Add to Bag stay sleek & always accessible!) -->
@@ -2086,12 +2016,86 @@
     </div>
   </div>
 
+  <!-- TAP-TAP + VOICE MIC + PHOTO VERIFIED REVIEW OVERLAY -->
+            <div id="accReviewModal" class="acc-review-modal" hidden role="dialog" aria-modal="true" aria-label="Rate and Review Product">
+              <div class="acc-rev-head">
+                <div class="acc-rev-prod">
+                  <img id="accRevProdImg" src="assets/logo.svg" alt="" />
+                  <div>
+                    <span class="acc-rev-kicker">WRITE A REVIEW</span>
+                    <strong id="accRevProdName">Product Name</strong>
+                    <small>Share your honest thoughts about this product</small>
+                  </div>
+                </div>
+                <button type="button" id="accRevCloseBtn" class="auth-mini-x" aria-label="Close review">×</button>
+              </div>
+
+              <div class="acc-rev-body">
+                <div class="acc-rev-stars-box">
+                  <span class="acc-rev-lbl">HOW DID THIS RITUAL FEEL?</span>
+                  <div id="accRevStarRow" class="acc-rev-star-row" role="radiogroup" aria-label="Overall rating">
+                    <button type="button" class="acc-star-btn is-lit" data-star="1">★</button>
+                    <button type="button" class="acc-star-btn is-lit" data-star="2">★</button>
+                    <button type="button" class="acc-star-btn is-lit" data-star="3">★</button>
+                    <button type="button" class="acc-star-btn is-lit" data-star="4">★</button>
+                    <button type="button" class="acc-star-btn is-lit" data-star="5">★</button>
+                  </div>
+                  <div id="accRevStarMood" class="acc-rev-star-mood">Pure Bliss ✨</div>
+                </div>
+
+                <div class="acc-rev-sec">
+                  <span class="acc-rev-lbl">SLIDE OR TAP PARAMETERS (1★ TO 5★)</span>
+                  <div id="accRevParamsGrid" class="acc-rev-params-grid"></div>
+                </div>
+
+                <div class="acc-rev-sec">
+                  <span class="acc-rev-lbl">QUICK HIGHLIGHTS (OPTIONAL)</span>
+                  <div id="accRevQuickTags" class="acc-rev-tags-row"></div>
+                </div>
+
+                <div class="acc-rev-sec">
+                  <div class="acc-rev-voice-head">
+                    <span class="acc-rev-lbl">SPEAK OR WRITE YOUR EXPERIENCE</span>
+                    <div class="acc-rev-voice-right">
+                      <span id="accRevLiveChip" class="acc-rev-live-chip" hidden aria-live="polite"><i></i>Listening</span>
+                      <button type="button" id="accRevVoiceBtn" class="acc-voice-mic-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                        <span id="accRevVoiceTxt">Tap &amp; Speak</span>
+                      </button>
+                    </div>
+                  </div>
+                  <textarea id="accRevTextInput" class="acc-rev-textarea is-kalam-single" rows="4" maxlength="500" placeholder="Tap the Mic and speak freely in Hindi or English, or write with Mor-Pankh..."></textarea>
+                </div>
+
+                <div class="acc-rev-sec">
+                  <div class="acc-rev-photo-bar">
+                    <label class="acc-photo-add-btn" for="accRevPhotoFile">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg>
+                      <span>Add Photo (max 2)</span>
+                    </label>
+                    <input type="file" id="accRevPhotoFile" accept="image/*" multiple hidden />
+                    <div id="accRevPhotoPreview" class="acc-rev-photo-previews"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="acc-rev-foot">
+                <button type="button" id="accRevSubmitBtn" class="auth-elevated-pill is-wa-style acc-full-pill">✓ Post Verified Review</button>
+              </div>
+            
+              <div id="accRevSuccessStamp" class="acc-rev-success-stamp" hidden aria-live="polite">
+                <div class="acc-mudra-badge" aria-hidden="true">✓</div>
+                <strong>Dhanyavaad!</strong>
+                <span>Your verified Ayurvedic review is now sealed &amp; live.</span>
+              </div>
+            </div>
+
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=110"></script>
-  <script defer src="js/step1.js?v=110"></script>
-  <script defer src="js/customer-auth.js?v=110"></script>
+  <script defer src="js/sfx.js?v=111"></script>
+  <script defer src="js/step1.js?v=111"></script>
+  <script defer src="js/customer-auth.js?v=111"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=110"></script>
+  <script defer src="js/quill.js?v=111"></script>
 </body>
 </html>

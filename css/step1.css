@@ -24573,5 +24573,487 @@ body.is-rev-modal-open .site-header {
   color: #49524A;
 }
 
+
+/* ==========================================================================
+   V111 ZERO-REFLOW FIXED-HERO PDP · REFERENCE VERTICAL VARIANT SHOWCASE · AIRY IVORY USPS · FULLSCREEN REVIEW PORTAL
+   ========================================================================== */
+
+/* ---- 1. ZERO-REFLOW FIXED #pdpMediaFrame (ELIMINATES TAB SWITCH SHIFTED BOX GLITCH!) ---- */
+.pdp-stage-shell {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Lock Hero Media Frame to fixed top viewport slice so expanding/collapsing sheet NEVER reflows its height! */
+.pdp-stage-shell > .pdp-media-frame {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(174px + env(safe-area-inset-bottom, 0px)) !important;
+  height: auto !important;
+  z-index: 10 !important;
+}
+
+/* Persistent Bottom Tab Capsule pinned cleanly at very bottom */
+.pdp-stage-shell > .pdp-bottom-tab-dock {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(var(--edge-gap, 8px) + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 86 !important;
+}
+
+/* ---- 2. AIRY TRANSLUCENT IVORY CIRCULAR RING LEFT USPs (REFERENCE INSPIRED · ZERO HEAVY DARK BOXES!) ---- */
+.pdp-hero-usps {
+  left: 11px !important;
+  gap: 11px !important;
+}
+.pdp-usp-pill {
+  width: 66px !important;
+  padding: 3px 2px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  gap: 4px !important;
+}
+.pdp-usp-ico {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 252, 245, 0.84) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1.15px solid rgba(34, 58, 42, 0.24) !important;
+  color: #1B3B28 !important;
+  box-shadow: 0 6px 16px -8px rgba(18, 28, 20, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+.pdp-usp-ico svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+.pdp-usp-txt {
+  font-family: var(--font-mono) !important;
+  font-size: 7.8px !important;
+  font-weight: 700 !important;
+  line-height: 1.18 !important;
+  letter-spacing: 0.05em !important;
+  color: #18261B !important;
+  background: rgba(252, 248, 239, 0.78);
+  padding: 2px 5px;
+  border-radius: 6px;
+  text-shadow: none !important;
+  max-width: 68px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: normal !important;
+}
+
+/* ---- 3. SCROLL-OVER FROSTED SHEET (ZERO HALF-CUT CARDS IN COLLAPSED STATE!) ---- */
+.pdp-info-dock.is-v111-sheet {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
+  margin-top: 0 !important;
+  z-index: 28 !important;
+  padding: 5px 14px 8px 14px !important;
+  border-radius: 26px 26px 0 0 !important;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 243, 233, 0.88) 0%,
+    rgba(244, 237, 224, 0.96) 24%,
+    rgba(240, 232, 216, 0.99) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.14) !important;
+  backdrop-filter: blur(18px) saturate(1.14) !important;
+  border-top: 1px solid rgba(255, 252, 244, 0.88) !important;
+  box-shadow: 0 -14px 32px -18px rgba(24, 18, 10, 0.26) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  max-height: calc(100dvh - 110px - env(safe-area-inset-bottom, 0px)) !important;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
+}
+.pdp-page.is-tab-open .pdp-info-dock.is-v111-sheet {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 22px, 0) !important;
+}
+
+.pdp-sheet-handle-btn {
+  width: auto !important;
+  height: auto !important;
+  padding: 2px 12px 1px 12px !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+.pdp-sheet-cue-txt {
+  font-family: var(--font-mono);
+  font-size: 8.6px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #1D683C;
+}
+
+/* Collapsed 2-Line Story Preview + Inline "read more" */
+.pdp-collapsed-story-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pdp-page.is-sheet-scrolled .pdp-collapsed-story-row {
+  display: none !important;
+}
+.pdp-collapsed-story {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 11.6px;
+  line-height: 1.38;
+  color: rgba(36, 46, 38, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pdp-read-more-link {
+  flex-shrink: 0;
+  padding: 0 0 1px 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #1A6237;
+  text-decoration: underline;
+  text-underline-offset: 2.5px;
+  cursor: pointer;
+}
+
+/* Hidden cleanly in collapsed state (ZERO half-cut cards!), glides smoothly open when expanded! */
+.pdp-info-dock.is-v111-sheet .pdp-sheet-scroll {
+  max-height: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  gap: 9px !important;
+  transition:
+    max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease !important;
+}
+.pdp-page.is-sheet-scrolled .pdp-info-dock.is-v111-sheet .pdp-sheet-scroll {
+  max-height: min(440px, 56dvh) !important;
+  opacity: 1 !important;
+  overflow-y: auto !important;
+  pointer-events: auto !important;
+  padding: 2px 0 4px 0 !important;
+}
+
+/* ---- 4. REFERENCE-STYLE TALL VERTICAL VARIANT SHOWCASE CARDS ---- */
+.pdp-variants-row.pdp-var-cards-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  overflow-x: visible !important;
+  padding: 9px 1px 2px 1px !important;
+}
+.pdp-variants-row.pdp-var-cards-grid.is-two-var {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.pdp-variants-row.pdp-var-cards-grid.is-single-var {
+  grid-template-columns: 1fr !important;
+}
+
+.pdp-var-btn.pdp-var-card {
+  position: relative !important;
+  flex: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 12px 7px 0 7px !important;
+  border-radius: 16px !important;
+  background: rgba(255, 253, 248, 0.86) !important;
+  border: 1.25px solid rgba(56, 42, 26, 0.16) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 3px !important;
+  overflow: visible !important;
+}
+.pdp-var-btn.pdp-var-card.is-active {
+  background: #FFFDF8 !important;
+  border: 1.8px solid #1B5E37 !important;
+  box-shadow: 0 12px 24px -14px rgba(18, 66, 38, 0.42) !important;
+}
+.pdp-vc-badge {
+  position: absolute !important;
+  top: -8px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  white-space: nowrap !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #1E7845 0%, #14542F 100%) !important;
+  color: #FFFDF7 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 7.2px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  box-shadow: 0 4px 10px -4px rgba(16, 62, 34, 0.45);
+}
+.pdp-vc-size {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #162419 !important;
+  text-transform: uppercase;
+}
+.pdp-vc-sub {
+  font-size: 9.2px !important;
+  color: #6B6D65 !important;
+  font-family: var(--font-sans, sans-serif) !important;
+}
+.pdp-vc-thumb {
+  width: 46px;
+  height: 54px;
+  margin: 4px 0 3px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #EFE7D8;
+  border: 1px solid rgba(56, 42, 26, 0.10);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pdp-vc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pdp-vc-prices {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  margin-bottom: 4px;
+}
+.pdp-vc-prices strong {
+  font-family: var(--font-mono) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #142217 !important;
+}
+.pdp-vc-prices del {
+  font-family: var(--font-mono) !important;
+  font-size: 9.5px !important;
+  color: #848177 !important;
+}
+.pdp-vc-save-bar {
+  width: calc(100% + 14px);
+  margin: 2px -7px 0 -7px;
+  padding: 4px 4px;
+  border-radius: 0 0 14px 14px;
+  background: rgba(25, 114, 64, 0.12);
+  color: #145D33;
+  font-family: var(--font-mono);
+  font-size: 8.2px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.pdp-var-btn.pdp-var-card.is-active .pdp-vc-save-bar {
+  background: #1B5E37;
+  color: #FFFDF7;
+}
+.pdp-vc-save-bar.is-neutral {
+  background: rgba(56, 42, 26, 0.07);
+  color: #5E5B52;
+}
+
+/* Single-Variant Full-Width Horizontal Showcase Card (Never looks lonely or empty!) */
+.pdp-var-btn.pdp-var-card.is-single-card {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  text-align: left !important;
+  padding: 9px 12px !important;
+  gap: 11px !important;
+}
+.pdp-var-btn.pdp-var-card.is-single-card .pdp-vc-thumb {
+  width: 44px;
+  height: 50px;
+  margin: 0;
+}
+.pdp-vc-single-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pdp-vc-single-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.pdp-var-btn.pdp-var-card.is-single-card .pdp-vc-save-bar {
+  width: auto;
+  margin: 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+/* Emoji-Free Minimalist 3-Pillar Trust Strip + Authentic Vedic Guarantee */
+.pdp-trust-pillars.is-v111-clean {
+  padding-top: 8px !important;
+  gap: 0 !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.14) !important;
+  border-bottom: 1px solid rgba(56, 42, 26, 0.14) !important;
+  padding-bottom: 8px !important;
+}
+.pdp-trust-pillars.is-v111-clean .pdp-trust-item {
+  background: transparent !important;
+  border: none !important;
+  border-right: 1px solid rgba(56, 42, 26, 0.12) !important;
+  border-radius: 0 !important;
+  padding: 2px 4px !important;
+  gap: 2px !important;
+}
+.pdp-trust-pillars.is-v111-clean .pdp-trust-item:last-child {
+  border-right: none !important;
+}
+.pdp-vedic-guarantee {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #6B532E;
+  padding: 2px 0 3px 0;
+}
+
+/* ---- 5. TRUE FULL-SCREEN #accReviewModal PORTAL + ULTRA-SLIM SINGLE-CARD PARAMETER SLIDERS ---- */
+#accReviewModal.acc-review-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-width: var(--shell-max, 100%) !important;
+  margin: 0 auto !important;
+  z-index: 1250 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  background-color: var(--day-paper, #EFE6D4) !important;
+  background-image: var(--paper-fibres), var(--paper-grain-soft), var(--paper-mottle) !important;
+  background-size: 220px 220px, 160px 160px, 340px 340px !important;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px)) 16px !important;
+  box-shadow: none !important;
+}
+#accReviewModal .acc-rev-body {
+  gap: 10px !important;
+}
+#accReviewModal .acc-rev-stars-box {
+  padding: 2px 0 4px 0 !important;
+}
+#accReviewModal .acc-star-btn {
+  font-size: 33px !important;
+}
+
+/* Single Unified Frosted Card for All 5 Ultra-Slim Parameter Sliders (Fits 1 Screen!) */
+.acc-rslider-card {
+  padding: 6px 11px;
+  border-radius: 15px;
+  background: rgba(255, 253, 248, 0.78);
+  border: 1px solid rgba(56, 42, 26, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+.acc-rslider-row.is-slim {
+  padding: 6px 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px dashed rgba(56, 42, 26, 0.12) !important;
+  box-shadow: none !important;
+  display: grid !important;
+  grid-template-columns: 64px minmax(0, 1fr) 92px !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.acc-rslider-row.is-slim:last-child {
+  border-bottom: none !important;
+}
+.acc-rslider-row.is-slim .acc-rslider-name {
+  font-size: 9.5px !important;
+  white-space: nowrap;
+}
+.acc-rslider-row.is-slim .acc-rslider-track {
+  height: 20px !important;
+}
+.acc-rslider-row.is-slim .acc-rslider-track::before,
+.acc-rslider-row.is-slim .acc-rslider-fill {
+  height: 5px !important;
+}
+.acc-rslider-row.is-slim .acc-rslider-thumb {
+  width: 15px !important;
+  height: 15px !important;
+}
+.acc-rslider-row.is-slim .acc-rslider-meta {
+  justify-content: flex-end !important;
+  gap: 5px !important;
+}
+.acc-rslider-row.is-slim .acc-rslider-word {
+  font-size: 11.5px !important;
+  white-space: nowrap;
+}
+.acc-rslider-row.is-slim .acc-rslider-val {
+  font-size: 9.5px !important;
+  padding: 1px 5px !important;
+}
+
+/* ---- 6. CART FOOTER TERMS BREATHING & REVIEWS PHOTO STACK SINGLE-LINE ALIGNMENT ---- */
+.chk-legal-note {
+  margin: 6px 0 8px 0 !important;
+  padding: 4px 4px !important;
+  line-height: 1.45 !important;
+}
+.dt-rev-mid-grid {
+  align-items: center !important;
+}
+.dt-rev-photo-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding: 2px 0 !important;
+}
+.dt-rev-photo-stack {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

@@ -288,14 +288,7 @@
       syncProfileToStorefront();
       auth.chkForceManual = false;
       auth.chkUnlockDismissed = false;
-      try {
-        localStorage.setItem("dt_auth_cache", JSON.stringify({
-          account: auth.account,
-          addresses: auth.addresses,
-          ts: Date.now()
-        }));
-        localStorage.setItem("dt_auth_sync", String(Date.now()));
-      } catch (e) {}
+      persistAuthCache();
       autoImportDeviceProfileIfAccountMissing();
     } else {
       auth.didDeviceSync = false;
@@ -306,6 +299,20 @@
   }
 
   /* ==================== 1. SESSION CHECK, MAGIC WA RETURN & PINCODE LOOKUP ==================== */
+  function persistAuthCache() {
+    if (!auth.loggedIn || !auth.account || !auth.account.id) return;
+    try {
+      localStorage.setItem("dt_auth_cache", JSON.stringify({
+        account: auth.account,
+        addresses: auth.addresses || [],
+        orders: Array.isArray(auth.orders) ? auth.orders.slice(0, 25) : [],
+        loyalty: auth.loyalty || null,
+        ts: Date.now()
+      }));
+      localStorage.setItem("dt_auth_sync", String(Date.now()));
+    } catch (e) {}
+  }
+
   function hydrateCachedAuthForZeroFlicker() {
     auth.dismissedRefills = loadLocalDismissedRefills();
     try {
@@ -316,6 +323,8 @@
         auth.loggedIn = true;
         auth.account = c.account;
         auth.addresses = Array.isArray(c.addresses) ? c.addresses : loadLocalAddresses();
+        if (Array.isArray(c.orders) && c.orders.length) auth.orders = c.orders;
+        if (c.loyalty && typeof c.loyalty === "object") auth.loyalty = c.loyalty;
         var userBtn = $("userToggleBtn");
         if (userBtn) userBtn.classList.add("is-logged-in");
       }
@@ -936,6 +945,7 @@
         if (d && d.ok) {
           if (Array.isArray(d.orders)) auth.orders = d.orders;
           if (d.loyalty) auth.loyalty = d.loyalty;
+          persistAuthCache();
           if (Array.isArray(d.dismissed_refills)) {
             var merged = loadLocalDismissedRefills().concat(d.dismissed_refills);
             auth.dismissedRefills = merged.filter(function (v, i, a) { return a.indexOf(v) === i; });
@@ -1163,14 +1173,26 @@
   function fmtTinyStageDate(raw) {
     if (!raw) return "";
     var str = String(raw).trim();
+    var mos = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    // Handle DD/MM/YYYY or D/M/YYYY (from en-IN toLocaleDateString local orders!)
+    var dmy = str.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);
+    if (dmy) {
+      var dd = Number(dmy[1]);
+      var mm = Number(dmy[2]);
+      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) return dd + " " + mos[mm - 1];
+    }
     var iso = str.indexOf("T") !== -1 ? str : str.replace(" ", "T");
     if (!/[zZ]|[+-]\d\d:?\d\d$/.test(iso)) iso += "Z";
     var dt = new Date(iso);
-    if (isNaN(dt.getTime())) return str.slice(5, 10);
+    if (isNaN(dt.getTime())) {
+      var ymd = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (ymd) return Number(ymd[3]) + " " + (mos[Number(ymd[2]) - 1] || "");
+      return "";
+    }
     try {
       return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
     } catch (e) {
-      return str.slice(5, 10);
+      return dt.getDate() + " " + (mos[dt.getMonth()] || "");
     }
   }
 
@@ -1838,23 +1860,25 @@
     var grid = $("accRevParamsGrid");
     if (!grid) return;
     grid.innerHTML = "";
+    var card = document.createElement("div");
+    card.className = "acc-rslider-card";
+    grid.appendChild(card);
+
     keys.forEach(function (k) {
       var val = Number(auth.revParams[k]) || 5;
       var row = document.createElement("div");
-      row.className = "acc-rslider-row";
+      row.className = "acc-rslider-row is-slim";
       row.innerHTML =
-        '<div class="acc-rslider-top">' +
-          '<span class="acc-rslider-name">' + esc(k) + '</span>' +
-          '<span class="acc-rslider-meta">' +
-            '<em class="acc-rslider-word">' + esc(PARAM_RATING_WORDS[val] || "Pure Gold") + '</em>' +
-            '<strong class="acc-rslider-val">' + esc(val) + ' ★</strong>' +
-          '</span>' +
-        '</div>' +
+        '<span class="acc-rslider-name">' + esc(k) + '</span>' +
         '<div class="acc-rslider-track" role="slider" tabindex="0" aria-label="' + esc(k) + ' rating" aria-valuemin="1" aria-valuemax="5" aria-valuenow="' + esc(val) + '">' +
           '<div class="acc-rslider-fill" style="width:' + (((val - 1) / 4) * 100) + '%;"></div>' +
           '<div class="acc-rslider-notches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
           '<span class="acc-rslider-thumb" style="left:' + (((val - 1) / 4) * 100) + '%;"></span>' +
-        '</div>';
+        '</div>' +
+        '<span class="acc-rslider-meta">' +
+          '<em class="acc-rslider-word">' + esc(PARAM_RATING_WORDS[val] || "Pure Gold") + '</em>' +
+          '<strong class="acc-rslider-val">' + esc(val) + '★</strong>' +
+        '</span>';
 
       var track = row.querySelector(".acc-rslider-track");
       var fill = row.querySelector(".acc-rslider-fill");
@@ -1907,7 +1931,7 @@
       track.addEventListener("pointerup", endSlide);
       track.addEventListener("pointercancel", endSlide);
 
-      grid.appendChild(row);
+      card.appendChild(row);
     });
   }
 
@@ -2020,6 +2044,7 @@
     if ($("accRevVoiceTxt")) $("accRevVoiceTxt").textContent = "Tap & Speak";
     if ($("accRevLiveChip")) $("accRevLiveChip").hidden = true;
     if ($("accRevTextInput")) $("accRevTextInput").classList.remove("is-voice-live");
+    if (window.DT_QUILL && typeof window.DT_QUILL.rest === "function") window.DT_QUILL.rest();
   }
 
   function toggleVoiceReview() {
