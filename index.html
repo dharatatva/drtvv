@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=111" />
+  <link rel="stylesheet" href="css/step1.css?v=112" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -589,7 +589,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v111 · REFERENCE VERTICAL VARIANT SHOWCASE · ZERO-REFLOW PDP · FULLSCREEN REVIEW PORTAL · EXACT MOR-PANKH · ZERO-FLASH SANCTUARY) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v112 · SOLID TAB BAR · INSTANT TAB HEADERS · 2x2 BENEFITS · SUPPLY & UNIT RATE VARIANTS · SACRED HERBARIUM · SHASTRIC STANDARDS) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -1145,6 +1145,9 @@
           <span id="pdpSheetCueTxt" class="pdp-sheet-cue-txt">View Packs &amp; Offers ↑</span>
         </button>
 
+        <!-- Micro-Highlight Kicker Pill -->
+        <div id="pdpTitleKicker" class="pdp-title-kicker">PURE AYURVEDIC CARE · SMALL-BATCH</div>
+
         <!-- Row 1: Product Name (left) + Clickable Rating & Review Count (right) -->
         <div class="pdp-dock-row1">
           <h2 id="pdpInfoName" class="pdp-info-name">Neem &amp; Vetiver Face Wash</h2>
@@ -1164,6 +1167,9 @@
         <!-- Row 2: Scroll-Over Frosted Panel (Reveals Reference Vertical Variant Cards + Trust Pillars cleanly!) -->
         <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2">
           <p id="pdpSheetLead" class="pdp-sheet-lead"></p>
+
+          <!-- 2x2 Quick Benefits Checklist (Auto-pulled from product benefits/herbs) -->
+          <div id="pdpSheetBenefits" class="pdp-sheet-benefits" aria-label="Quick product benefits"></div>
 
           <div class="pdp-var-cards-head">
             <span class="pdp-var-kicker">SELECT SACRED VOLUME</span>
@@ -1235,6 +1241,10 @@
         <!-- Rounded Frosted Glass Content Drawer Frame (Pure content inside!) -->
         <div id="pdpOverlayFrame" class="pdp-overlay-frame">
           <div class="pdp-frame-handle-bar" aria-hidden="true"><span class="pdp-overlay-handle"></span><div id="pdpPullCueTop" class="pdp-pull-cue is-top" aria-hidden="true"><span id="pdpPullCueTopTxt">↓ Pull down for Photo</span></div></div>
+          <div id="pdpDrawerTopBar" class="pdp-drawer-topbar">
+            <strong id="pdpDrawerProdName" class="pdp-dtb-name">Dharatatva Ritual</strong>
+            <span id="pdpDrawerTabTag" class="pdp-dtb-tag">DETAILS</span>
+          </div>
           <div id="pdpOverlayScroll" class="pdp-overlay-scroll">
           <!-- TAB 1: EDITORIAL DETAILS ({SOLUTION} Masthead · 3-Over-2 Hairline Grid · Curved Arch Ritual · Milestone Arc) -->
           <div id="pdpPanelDetails" class="pdp-tab-panel pdp-det-stage" data-panel="details" hidden>
@@ -1297,6 +1307,22 @@
               <div id="pdpDetNotesBlock" class="dt-det-notes-block"></div>
             </div>
 
+            <!-- 5B. Uncompromising Shastric Standards (2-Column Purity Seal Grid) -->
+            <div class="dt-det-section dt-shastric-card">
+              <div class="dt-det-center-head">
+                <span class="dt-det-brand-micro">DHARATATVA PROMISE</span>
+                <h4 class="dt-det-sec-title">UNCOMPROMISING SHASTRIC STANDARDS</h4>
+              </div>
+              <div class="dt-shastric-grid">
+                <div class="dt-shastric-item"><i>✓</i><span>100% Pure Herbal</span></div>
+                <div class="dt-shastric-item"><i>✓</i><span>Non-Habit Forming</span></div>
+                <div class="dt-shastric-item"><i>✓</i><span>No Preservatives</span></div>
+                <div class="dt-shastric-item"><i>✓</i><span>No Harsh Chemicals</span></div>
+                <div class="dt-shastric-item"><i>✓</i><span>Small-Batch Fresh</span></div>
+                <div class="dt-shastric-item"><i>✓</i><span>Tridosha Friendly</span></div>
+              </div>
+            </div>
+
             <!-- 6. Complete Your Ritual (Related Combos) -->
             <div id="pdpRelatedBlock" class="pdp-sub-block">
               <div class="pdp-sec-head-row">
@@ -1309,6 +1335,16 @@
 
           <!-- TAB 2: EDITORIAL INGREDIENTS MONOGRAPH (Interactive Herb Switcher · Coreelle-Style Spec Sheet · Pointers) -->
           <div id="pdpPanelIngredients" class="pdp-tab-panel pdp-ing-stage" data-panel="ingredients" hidden>
+            <!-- V112 Dark-Canvas Sacred Herbarium Hero Card -->
+            <div id="pdpHerbariumBanner" class="dt-herbarium-banner">
+              <div class="dt-herb-thumb"><img id="pdpHerbBannerImg" src="" alt="" /></div>
+              <div class="dt-herb-copy">
+                <span class="dt-herb-kicker">SACRED HERBARIUM</span>
+                <strong id="pdpHerbBannerTitle" class="dt-herb-title">Pure Botanical Formulation</strong>
+                <p id="pdpHerbBannerSub" class="dt-herb-sub">Slow-infused whole roots, leaves &amp; cold-pressed botanicals — 0% synthetics.</p>
+              </div>
+            </div>
+
             <div class="dt-ing-top-bar">
               <span class="pdp-sec-label" data-i18n="secKeyHerbs">KEY HERBS &amp; BOTANICALS</span>
               <span id="pdpIngTapHint" class="dt-ing-tap-hint" data-i18n="ingTapHint">Tap herb to inspect</span>
@@ -2092,10 +2128,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=111"></script>
-  <script defer src="js/step1.js?v=111"></script>
-  <script defer src="js/customer-auth.js?v=111"></script>
+  <script defer src="js/sfx.js?v=112"></script>
+  <script defer src="js/step1.js?v=112"></script>
+  <script defer src="js/customer-auth.js?v=112"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=111"></script>
+  <script defer src="js/quill.js?v=112"></script>
 </body>
 </html>

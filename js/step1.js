@@ -3034,6 +3034,15 @@
     }, 85));
   }
 
+  function isTopPriorityRevealUnit(el, idx) {
+    if (!el) return false;
+    if (idx < 3) return true;
+    return Boolean(
+      el.matches &&
+      el.matches(".dt-rev-hero-row, .dt-rev-mid-grid, .dt-rev-deck-wrap, .dt-ing-top-bar, .dt-ing-pill-strip, .dt-herbarium-banner, .dt-det-masthead, .dt-faq-head-row, .pdp-kicker-row, .dt-det-solution-lockup, .dt-det-formula-bar")
+    );
+  }
+
   function runProgressiveUnfold(panelEl, scrollRoot, opts) {
     clearPdpUnfold();
     if (!panelEl || !scrollRoot) return;
@@ -3042,12 +3051,23 @@
     var units = customUnits || collectPdpRevealUnits(panelEl, true);
     if (!units.length) return;
 
-    // Reset ALL units & container borders/watermarks cleanly to masked-out state!
     resetCurtainUnits(units, customUnits ? null : panelEl);
     void panelEl.offsetWidth;
 
-    var startDelay = (opts && typeof opts.startDelay === "number") ? opts.startDelay : 190;
-    var stepMs = (opts && typeof opts.stepMs === "number") ? opts.stepMs : 185;
+    // V112: Reveal top hero blocks (Reviews 4.8 + Photos, Ingredients Herbarium + Pills, Details Masthead, FAQ Header) IMMEDIATELY!
+    var remaining = [];
+    units.forEach(function (el, idx) {
+      if (isTopPriorityRevealUnit(el, idx)) {
+        lightAncestorShells(el, panelEl);
+        el.classList.add("is-curtain-open", "is-curtain-done");
+      } else {
+        remaining.push(el);
+      }
+    });
+    if (!remaining.length) return;
+
+    var startDelay = (opts && typeof opts.startDelay === "number") ? Math.min(70, opts.startDelay) : 45;
+    var stepMs = (opts && typeof opts.stepMs === "number") ? Math.min(60, opts.stepMs) : 55;
     var revealQueue = [];
     var draining = false;
     var queuedSet = [];
@@ -3079,9 +3099,9 @@
     function enqueueVisibleInViewport() {
       var rRect = scrollRoot.getBoundingClientRect();
       if (rRect.height < 40) return;
-      var visTop = rRect.top + 4;
-      var visBot = rRect.bottom - 10;
-      units.forEach(function (el) {
+      var visTop = rRect.top - 40;
+      var visBot = rRect.bottom + 80;
+      remaining.forEach(function (el) {
         if (queuedSet.indexOf(el) !== -1) return;
         var er = el.getBoundingClientRect();
         if (er.height <= 0 && er.width <= 0) return;
@@ -3091,11 +3111,9 @@
       });
     }
 
-    // Wait for drawer settle, then unveil ONLY what is currently visible on screen!
     pdpUnfoldTimers.push(setTimeout(function () {
       enqueueVisibleInViewport();
 
-      // Strict scroll-triggered lazy observer (zero positive margin -> nothing loads off-screen!)
       if (typeof IntersectionObserver === "function") {
         pdpUnfoldObs = new IntersectionObserver(function (obsEntries) {
           var entering = [];
@@ -3105,73 +3123,26 @@
               entering.push(entry.target);
             }
           });
-          // Sort top-to-bottom so scrolled-in rows always reveal in clean reading order
-          if (entering.length > 1) {
-            entering.sort(function (a, b) {
-              return a.getBoundingClientRect().top - b.getBoundingClientRect().top;
-            });
-          }
+          entering.sort(function (a, b) {
+            return a.getBoundingClientRect().top - b.getBoundingClientRect().top;
+          });
           entering.forEach(enqueueEl);
-        }, { root: scrollRoot, threshold: 0.06, rootMargin: "0px 0px -8px 0px" });
+        }, { root: scrollRoot, rootMargin: "40px 0px 80px 0px", threshold: 0.01 });
 
-        units.forEach(function (el) {
+        remaining.forEach(function (el) {
           if (queuedSet.indexOf(el) === -1) pdpUnfoldObs.observe(el);
         });
+      } else {
+        remaining.forEach(enqueueEl);
       }
-
-      // Gentle rAF-throttled scroll fallback (feeds newly visible elements into the SAME slow queue!)
-      var scrollTicking = false;
-      var onLazyScroll = function () {
-        if (scrollTicking) return;
-        scrollTicking = true;
-        requestAnimationFrame(function () {
-          scrollTicking = false;
-          enqueueVisibleInViewport();
-        });
-      };
-      scrollRoot.addEventListener("scroll", onLazyScroll, { passive: true });
-      pdpUnfoldScrollCleanup = function () {
-        scrollRoot.removeEventListener("scroll", onLazyScroll);
-      };
     }, startDelay));
+
+    // V112 Guaranteed-Visible Safety Sweep: never let any block stay invisible after 360ms!
+    pdpUnfoldTimers.push(setTimeout(function () {
+      remaining.forEach(openSingleUnit);
+    }, 360));
   }
 
-  function positionOverlayCurvedNotch(tabName) {
-    if (!dom.pdpOverlayTabsPill || !dom.pdpOvCurvedNotch || !tabName) return;
-    var activeBtn = dom.pdpOverlayTabsPill.querySelector('.pdp-ov-tab[data-pdp-tab="' + tabName + '"]');
-    if (!activeBtn) return;
-    var pillRect = dom.pdpOverlayTabsPill.getBoundingClientRect();
-    var btnRect = activeBtn.getBoundingClientRect();
-    if (pillRect.width < 10 || btnRect.width < 10) return;
-    var cx = (btnRect.left - pillRect.left) + (btnRect.width * 0.5);
-    dom.pdpOvCurvedNotch.style.transform = "translate3d(" + cx.toFixed(1) + "px, 0, 0)";
-  }
-
-  function clearPdpLiveDragStyles() {
-    if (dom.pdpTabOverlay) {
-      dom.pdpTabOverlay.classList.remove("is-dragging-live");
-      dom.pdpTabOverlay.style.transform = "";
-      dom.pdpTabOverlay.style.opacity = "";
-      dom.pdpTabOverlay.style.visibility = "";
-    }
-    if (dom.pdpOverlayFrame) {
-      dom.pdpOverlayFrame.style.transform = "";
-    }
-    if (dom.pdpMediaFrame) {
-      dom.pdpMediaFrame.style.filter = "";
-      dom.pdpMediaFrame.style.transition = "";
-    }
-    var topChr = dom.pdpPage ? dom.pdpPage.querySelector(".pdp-top-chrome") : null;
-    if (topChr) {
-      topChr.style.opacity = "";
-      topChr.style.filter = "";
-    }
-    if (dom.pdpPullCueTop) dom.pdpPullCueTop.classList.remove("is-show", "is-armed");
-    if (dom.pdpPullCueBot) dom.pdpPullCueBot.classList.remove("is-show", "is-armed");
-    if (dom.pdpPullProgBar) dom.pdpPullProgBar.style.transform = "scaleX(0)";
-  }
-
-  /* 4-Tab Frosted Elastic-Bounce Drawer + Reference-Style Slow Lazy Curtain + Clean Close/Back Reset */
   function setPdpTab(tabName, opts) {
     var prev = state.pdpActiveTab;
     var fromStepDir = (opts && opts.dir) ? opts.dir : 0; // +1 forward, -1 reverse
@@ -3227,6 +3198,13 @@
       });
 
       positionOverlayCurvedNotch(tabName);
+      if (dom.pdpDrawerProdName && state.pdpProduct) {
+        dom.pdpDrawerProdName.textContent = state.pdpProduct.name || "Dharatatva";
+      }
+      if (dom.pdpDrawerTabTag) {
+        var tabTagMap = { details: "DETAILS", ingredients: "INGREDIENTS", reviews: "REVIEWS", faq: "FAQ" };
+        dom.pdpDrawerTabTag.textContent = tabTagMap[tabName] || String(tabName || "").toUpperCase();
+      }
 
       var delayMs = wasOpen ? 90 : 220;
 
@@ -4638,6 +4616,18 @@
       });
       dom.pdpHerbsRow.appendChild(btn);
     });
+    if (dom.pdpHerbBannerImg) dom.pdpHerbBannerImg.src = prod.image || "";
+    if (dom.pdpHerbBannerTitle) {
+      dom.pdpHerbBannerTitle.textContent = herbs.length >= 3
+        ? (herbs.length + " Sacred Botanicals")
+        : (prod.name || "Pure Ayurvedic Formulation");
+    }
+    if (dom.pdpHerbBannerSub) {
+      var previewHerbs = herbs.slice(0, 4).join(" · ");
+      dom.pdpHerbBannerSub.textContent = previewHerbs
+        ? ("Infused with " + previewHerbs + " — 0% preservatives & zero synthetic fillers.")
+        : "Slow-infused whole roots, leaves & cold-pressed botanicals — 0% synthetics.";
+    }
     renderSelectedHerbMonograph(prod, 0, false);
   }
 
@@ -4661,10 +4651,23 @@
   function compactUspPhrase(raw) {
     var s = String(raw || "").replace(/[•·|]+/g, " ").replace(/\s+/g, " ").trim();
     if (!s) return "";
-    var words = s.split(" ").slice(0, 3);
-    var out = words.join(" ");
-    if (out.length > 22) out = words.slice(0, 2).join(" ");
-    return out.slice(0, 22).toUpperCase();
+    var low = s.toLowerCase();
+    if (/preserv/.test(low)) return "0% CHEMICALS";
+    if (/paraben|sulph|sulf|toxin|synthetic/.test(low)) return "PURE & SAFE";
+    if (/small.?batch/.test(low)) return "SMALL BATCH";
+    if (/100%\s*natur/.test(low)) return "100% NATURAL";
+    if (/ayurved/.test(low)) return "VEDIC CRAFT";
+    if (/cold.?press/.test(low)) return "COLD PRESSED";
+    if (/hand.?craft/.test(low)) return "HAND CRAFTED";
+    if (/non.?habit/.test(low)) return "NON-HABIT";
+    var words = s.split(" ").filter(Boolean).map(function (w) {
+      return w.length > 10 ? w.slice(0, 9) : w;
+    });
+    var chosen = [];
+    for (var i = 0; i < words.length && chosen.length < 2; i++) {
+      chosen.push(words[i]);
+    }
+    return chosen.join(" ").toUpperCase();
   }
 
   function renderPdpHeroUsps(prod) {
@@ -4684,7 +4687,7 @@
       if (pool.length < 4 && Array.isArray(prod.keyHerbs) && prod.keyHerbs.length) {
         prod.keyHerbs.forEach(function (h) { if (h) pool.push(h); });
       }
-      var defaults = ["100% Natural", "0% Preservatives", "Small-Batch Fresh", "Ayurvedic Craft"];
+      var defaults = ["100% Natural", "0% Chemicals", "Small Batch", "Vedic Craft"];
       defaults.forEach(function (d) { if (pool.length < 4) pool.push(d); });
     }
 
@@ -4785,6 +4788,32 @@
     dom.pdpReviewCountTxt.textContent = "(" + (prod.reviewCount || 18) + ")";
 
     renderPdpHeroUsps(prod);
+    if (dom.pdpTitleKicker) {
+      var detObj = (prod.details && typeof prod.details === "object") ? prod.details : {};
+      var kickerLead = (catObj && catObj.subtitle) ? catObj.subtitle : "Pure Ayurvedic Care";
+      var kickerTail = detObj.solutionWord ? (detObj.solutionWord + " Ritual") : "Small-Batch Fresh";
+      dom.pdpTitleKicker.textContent = (kickerLead + " · " + kickerTail).toUpperCase();
+    }
+    if (dom.pdpSheetBenefits) {
+      var detB = (prod.details && typeof prod.details === "object" && Array.isArray(prod.details.benefits)) ? prod.details.benefits : [];
+      var bItems = [];
+      detB.forEach(function (b) {
+        var txt = typeof b === "string" ? b : (b && (b.title || b.text));
+        if (txt && bItems.length < 4) bItems.push(String(txt).trim());
+      });
+      if (bItems.length < 4 && Array.isArray(prod.herbs)) {
+        prod.herbs.forEach(function (h) {
+          if (h && bItems.length < 4) bItems.push("Pure " + h);
+        });
+      }
+      ["100% Pure Herbal", "0% Preservatives", "Small-Batch Fresh", "Gentle Daily Ritual"].forEach(function (fb) {
+        if (bItems.length < 4) bItems.push(fb);
+      });
+      dom.pdpSheetBenefits.innerHTML = bItems.slice(0, 4).map(function (bTxt) {
+        var cleanTxt = bTxt.length > 34 ? (bTxt.slice(0, 32).trim() + "…") : bTxt;
+        return '<div class="pdp-sb-item"><i>✓</i><span>' + esc(cleanTxt) + '</span></div>';
+      }).join("");
+    }
     if (dom.pdpCollapsedStory) {
       dom.pdpCollapsedStory.textContent = prod.story || "Pure small-batch Ayurvedic care crafted with natural botanicals.";
     }
@@ -4816,6 +4845,18 @@
 
     var packSubtitles = ["Trial Pack", "Complete Care", "Family Ritual", "Bulk Value"];
     var prodThumbSrc = prod.image || "";
+    var baseUsageDays = (prod.details && Number(prod.details.usageDays)) || 30;
+    function parseQtyMeasure(lbl) {
+      var m = String(lbl || "").match(/(\d+(?:\.\d+)?)\s*(ml|gm|g|kg|l|pack|jar|bottle|caps|tabs)/i);
+      if (!m) return null;
+      var val = parseFloat(m[1]);
+      var unit = m[2].toLowerCase();
+      if (unit === "kg") { val *= 1000; unit = "g"; }
+      else if (unit === "l") { val *= 1000; unit = "ml"; }
+      else if (unit === "gm") { unit = "g"; }
+      return { val: val, unit: unit };
+    }
+    var baseMeasure = parseQtyMeasure(varList[0] && varList[0].label);
 
     varList.forEach(function (v, idx) {
       var vPrice = Number(v.price) || Number(prod.price) || 0;
@@ -4823,7 +4864,20 @@
       var vSave = vMrp > vPrice ? Math.round(vMrp - vPrice) : 0;
       var isBest = idx === bestValIdx;
       var badgeTxt = (varList.length >= 3 && idx === 1) ? "MOST POPULAR" : (isBest ? "BEST VALUE" : "");
-      var subLbl = isSingleVar ? "Signature Small-Batch" : (packSubtitles[idx] || "Fresh Batch");
+      var curMeasure = parseQtyMeasure(v.label);
+      var ratio = (curMeasure && baseMeasure && curMeasure.unit === baseMeasure.unit && baseMeasure.val > 0)
+        ? Math.max(1, curMeasure.val / baseMeasure.val)
+        : (idx + 1);
+      var supplyDays = Math.min(365, Math.round(baseUsageDays * ratio));
+      var supplyTag = "~" + supplyDays + " Day Supply";
+      var unitRateTxt = "";
+      if (curMeasure && (curMeasure.unit === "g" || curMeasure.unit === "ml") && curMeasure.val > 0) {
+        var per100 = Math.round((vPrice / curMeasure.val) * 100);
+        unitRateTxt = "₹" + per100 + " / 100" + curMeasure.unit;
+      } else if (ratio > 1) {
+        unitRateTxt = "₹" + Math.round(vPrice / ratio) + " / pack";
+      }
+      var subLbl = isSingleVar ? supplyTag : (supplyTag || packSubtitles[idx] || "Fresh Batch");
       var isOos = (typeof v.stockQty === "number" && v.stockQty <= 0) || (typeof v.stock_qty === "number" && v.stock_qty <= 0);
 
       var vb = document.createElement("button");
@@ -4857,6 +4911,7 @@
             '<strong>' + esc(fmtPrice(vPrice)) + '</strong>' +
             (vMrp > vPrice ? '<del>' + esc(fmtPrice(vMrp)) + '</del>' : '') +
           '</span>' +
+          (unitRateTxt ? '<span class="pdp-vc-rate">' + esc(unitRateTxt) + '</span>' : '') +
           (vSave > 0
             ? '<span class="pdp-vc-save-bar">SAVE ₹' + esc(vSave) + '</span>'
             : '<span class="pdp-vc-save-bar is-neutral">' + (isOos ? 'OUT OF STOCK' : 'FRESH BATCH') + '</span>');
@@ -5279,14 +5334,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=111";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=112";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=111";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=112";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=111")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=112")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -7141,14 +7196,26 @@
         if (dx < -38 && state.pdpSlideIdx < state.pdpSlides.length - 1) setPdpSlide(state.pdpSlideIdx + 1, false);
         else if (dx > 38 && state.pdpSlideIdx > 0) setPdpSlide(state.pdpSlideIdx - 1, false);
         else setPdpSlide(state.pdpSlideIdx, false);
-      } else if (pmAxis === "y" && dy < -46) {
-        // Snap smoothly upward with spring-bounce!
-        stepPdpTab(1);
+      } else if (pmAxis === "y" && dy < -38) {
+        clearPdpLiveDragStyles();
+        if (!state.pdpSheetExpanded) {
+          setPdpSheetExpanded(true, false);
+        } else {
+          stepPdpTab(1);
+        }
+      } else if (pmAxis === "y" && dy > 36 && state.pdpSheetExpanded) {
+        clearPdpLiveDragStyles();
+        setPdpSheetExpanded(false, false);
       } else {
         clearPdpLiveDragStyles();
       }
     }
 
+    dom.pdpMediaFrame.addEventListener("click", function (ev) {
+      if (!state.pdpOpen || state.pdpActiveTab || !state.pdpSheetExpanded) return;
+      if (ev.target && ev.target.closest && (ev.target.closest("#pdpPlayToggleBtn") || ev.target.closest("#pdpSlideDots"))) return;
+      setPdpSheetExpanded(false, false);
+    });
     dom.pdpMediaFrame.addEventListener("touchstart", function (e) { beginClosedPdpTouch(e, false); }, { passive: false });
     dom.pdpMediaFrame.addEventListener("touchmove", moveClosedPdpTouch, { passive: false });
     dom.pdpMediaFrame.addEventListener("touchend", endClosedPdpTouch, { passive: true });
@@ -7750,7 +7817,7 @@
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpBackLabel", "pdpLogoBtn", "pdpLogoImg", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
       "pdpStageShell", "pdpMediaFrame", "pdpSliderTrack", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB",
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
-      "pdpHeroUsps", "pdpInfoDock", "pdpSheetHandleBtn", "pdpSheetCueTxt", "pdpCollapsedStoryRow", "pdpCollapsedStory", "pdpReadMoreBtn", "pdpSheetScroll", "pdpSheetLead", "pdpVarActiveHint", "pdpFrozenBar", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
+      "pdpHeroUsps", "pdpTitleKicker", "pdpInfoDock", "pdpSheetHandleBtn", "pdpSheetCueTxt", "pdpCollapsedStoryRow", "pdpCollapsedStory", "pdpReadMoreBtn", "pdpSheetScroll", "pdpSheetLead", "pdpSheetBenefits", "pdpVarActiveHint", "pdpFrozenBar", "pdpDrawerTopBar", "pdpDrawerProdName", "pdpDrawerTabTag", "pdpHerbariumBanner", "pdpHerbBannerImg", "pdpHerbBannerTitle", "pdpHerbBannerSub", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
       "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
       "pdpTabOverlay", "pdpOverlayHeader", "pdpPullCueTop", "pdpPullCueTopTxt", "pdpPullCueBot", "pdpPullCueBotTxt", "pdpPullProgBar", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",
