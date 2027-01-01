@@ -86,6 +86,7 @@ export async function onRequestGet({ env }) {
         text: rv.review_text || "",
         tags: parseJsonSafe(rv.tags_json, ["Verified Purchase"]),
         images: parseJsonSafe(rv.images_json, []),
+        isCustomerReview: true,
       });
     }
   } catch {}

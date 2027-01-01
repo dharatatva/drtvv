@@ -3055,12 +3055,7 @@
     function openSingleUnit(el) {
       if (!el || el.classList.contains("is-curtain-open")) return;
       lightAncestorShells(el, panelEl);
-      el.classList.add("is-curtain-open");
-      pdpUnfoldTimers.push(setTimeout(function () {
-        if (el.classList.contains("is-curtain-open")) {
-          el.classList.add("is-curtain-done");
-        }
-      }, 1400));
+      el.classList.add("is-curtain-open", "is-curtain-done");
     }
 
     function drainQueue() {
@@ -3683,12 +3678,13 @@
 
     return raw.map(function (r, idx) {
       var imgs = [];
+      // V109: Customer-submitted reviews (explicit images array or isCustomerReview) ONLY show photos the customer actually uploaded!
+      var isCustRev = Boolean(r.isCustomerReview || Array.isArray(r.images));
       if (Array.isArray(r.images) && r.images.length) imgs = r.images.slice();
       else if (r.image) imgs = [r.image];
-      // Natural mix: Cards 0, 2, 4 carry photos; Cards 1, 3, 5 are pure text-only editorial cards!
-      else if (idx === 0 && gal.length) imgs = gal.slice(0, 3);
-      else if (idx === 2 && gal.length > 1) imgs = gal.slice(1, 3);
-      else if (idx === 4 && gal.length) imgs = [gal[0], gal[gal.length - 1]].filter(function (v, i, a) { return a.indexOf(v) === i; });
+      else if (!isCustRev && idx === 0 && gal.length) imgs = gal.slice(0, 3);
+      else if (!isCustRev && idx === 2 && gal.length > 1) imgs = gal.slice(1, 3);
+      else if (!isCustRev && idx === 4 && gal.length) imgs = [gal[0], gal[gal.length - 1]].filter(function (v, i, a) { return a.indexOf(v) === i; });
 
       return {
         author: r.author || "Verified Buyer",
@@ -5124,14 +5120,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=108";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=109";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=108";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=109";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=108")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=109")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }

@@ -1301,7 +1301,7 @@
       var revChip = isDelivered
         ? (it.reviewed
             ? '<span class="acc-item-rev-done">✓ Reviewed</span>'
-            : '<button type="button" class="ord-rate-mini" data-rev-item-idx="' + idx + '">★ Rate</button>')
+            : '<button type="button" class="ord-rate-mini" data-rev-item-idx="' + idx + '">★ Write Review</button>')
         : '';
       return (
         '<div class="ord-chart-line">' +
@@ -1766,10 +1766,59 @@
     auth.revCtx = null;
   }
 
-  function renderReviewStars() {
-    document.querySelectorAll("#accRevStarRow [data-star]").forEach(function (b) {
-      b.classList.toggle("is-lit", Number(b.getAttribute("data-star")) <= auth.revRating);
+  var REV_STAR_MOODS = {
+    1: "Needs Care · Tell us what went wrong",
+    2: "Fair · We will make it better",
+    3: "Good · Honest Ayurvedic feel",
+    4: "Loved it! · Great ritual",
+    5: "Pure Bliss ✨ · Truly Loved"
+  };
+
+  function burstStarSparks(btnEl, ratingVal) {
+    if (!btnEl) return;
+    try {
+      var r = btnEl.getBoundingClientRect();
+      var cx = r.left + r.width * 0.5;
+      var cy = r.top + r.height * 0.5;
+      var count = Math.min(10, 4 + ratingVal);
+      for (var i = 0; i < count; i++) {
+        var sp = document.createElement("span");
+        sp.className = "acc-star-spark";
+        var ang = (Math.PI * 2 * i) / count + (Math.random() * 0.45 - 0.22);
+        var dist = 20 + Math.random() * 24;
+        sp.style.left = cx.toFixed(1) + "px";
+        sp.style.top = cy.toFixed(1) + "px";
+        sp.style.setProperty("--sx", (Math.cos(ang) * dist).toFixed(1) + "px");
+        sp.style.setProperty("--sy", (Math.sin(ang) * dist).toFixed(1) + "px");
+        document.body.appendChild(sp);
+        (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 560); })(sp);
+      }
+    } catch (e) {}
+  }
+
+  function renderReviewStars(celebrateIdx) {
+    var btns = document.querySelectorAll("#accRevStarRow [data-star]");
+    btns.forEach(function (b) {
+      var n = Number(b.getAttribute("data-star"));
+      var lit = n <= auth.revRating;
+      b.classList.toggle("is-lit", lit);
+      if (celebrateIdx && lit) {
+        b.classList.remove("is-star-pop");
+        void b.offsetWidth;
+        b.style.animationDelay = ((n - 1) * 35) + "ms";
+        b.classList.add("is-star-pop");
+        if (n === celebrateIdx) burstStarSparks(b, auth.revRating);
+      }
     });
+    var mood = $("accRevStarMood");
+    if (mood) {
+      mood.textContent = REV_STAR_MOODS[auth.revRating] || REV_STAR_MOODS[5];
+      if (celebrateIdx) {
+        mood.classList.remove("is-pop");
+        void mood.offsetWidth;
+        mood.classList.add("is-pop");
+      }
+    }
   }
 
   function renderReviewParams(keys) {
@@ -1785,7 +1834,10 @@
         var cur = Number(auth.revParams[k]) || 5;
         auth.revParams[k] = cur <= 1 ? 5 : (cur - 1);
         pill.querySelector("strong").textContent = auth.revParams[k] + " ★";
-        try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+        pill.classList.remove("is-param-pop");
+        void pill.offsetWidth;
+        pill.classList.add("is-param-pop");
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
       });
       grid.appendChild(pill);
     });
@@ -1856,40 +1908,141 @@
     });
   }
 
+  var voiceSilenceTimer = null;
+  var voiceRestartTimer = null;
+  var voiceBaseText = "";
+  var voiceFinalAccum = "";
+  var voiceLastSpeechTs = 0;
+
+  function syncKalamVoicePreview(committedTxt, interimTxt) {
+    var stage = $("accRevInkStage");
+    var liveEl = $("accRevInkLive");
+    var ta = $("accRevTextInput");
+    var fullVal = (committedTxt + (interimTxt ? (committedTxt ? " " : "") + interimTxt : "")).trim();
+    if (ta) {
+      ta.value = fullVal.slice(0, 500);
+      ta.scrollTop = ta.scrollHeight;
+    }
+    if (stage) stage.hidden = !auth.isListening;
+    if (liveEl) {
+      if (fullVal) {
+        var tail = fullVal.length > 130 ? ("…" + fullVal.slice(-130)) : fullVal;
+        liveEl.textContent = tail;
+      } else {
+        liveEl.textContent = "Aap jo bolenge, yahan kalam se live likha jayega…";
+      }
+    }
+  }
+
   function stopVoiceRecognition() {
     auth.isListening = false;
-    if (auth.speechRec) { try { auth.speechRec.stop(); } catch (e) {} auth.speechRec = null; }
+    clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null;
+    clearTimeout(voiceRestartTimer); voiceRestartTimer = null;
+    if (auth.speechRec) {
+      var oldRec = auth.speechRec;
+      auth.speechRec = null;
+      oldRec.onend = null;
+      oldRec.onerror = null;
+      oldRec.onresult = null;
+      try { oldRec.stop(); } catch (e) {}
+    }
     if ($("accRevVoiceBtn")) $("accRevVoiceBtn").classList.remove("is-listening");
     if ($("accRevVoiceTxt")) $("accRevVoiceTxt").textContent = "Tap & Speak";
+    if ($("accRevInkStage")) $("accRevInkStage").hidden = true;
   }
 
   function toggleVoiceReview() {
-    if (auth.isListening) { stopVoiceRecognition(); return; }
+    if (auth.isListening) {
+      stopVoiceRecognition();
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+      return;
+    }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast("Voice typing not supported in this browser — you can type or tap highlights!"); return; }
-    var rec = new SR();
-    rec.lang = "en-IN";
-    rec.interimResults = false;
-    rec.continuous = false;
-    auth.speechRec = rec;
-    auth.isListening = true;
-    if ($("accRevVoiceBtn")) $("accRevVoiceBtn").classList.add("is-listening");
-    if ($("accRevVoiceTxt")) $("accRevVoiceTxt").textContent = "Listening...";
 
-    rec.onresult = function (ev) {
-      var said = "";
-      for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        if (ev.results[i][0] && ev.results[i][0].transcript) said += ev.results[i][0].transcript + " ";
-      }
-      said = said.trim();
-      if (said && $("accRevTextInput")) {
-        var cur = $("accRevTextInput").value.trim();
-        $("accRevTextInput").value = cur ? (cur + " " + said) : said;
-      }
-    };
-    rec.onerror = stopVoiceRecognition;
-    rec.onend = stopVoiceRecognition;
-    try { rec.start(); } catch (e) { stopVoiceRecognition(); }
+    var ta = $("accRevTextInput");
+    voiceBaseText = ta ? ta.value.trim() : "";
+    voiceFinalAccum = "";
+    voiceLastSpeechTs = Date.now();
+    auth.isListening = true;
+
+    if ($("accRevVoiceBtn")) $("accRevVoiceBtn").classList.add("is-listening");
+    if ($("accRevVoiceTxt")) $("accRevVoiceTxt").textContent = "Stop Mic";
+    syncKalamVoicePreview(voiceBaseText, "");
+    try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
+
+    function resetSilenceGuard() {
+      clearTimeout(voiceSilenceTimer);
+      voiceSilenceTimer = setTimeout(function () {
+        if (auth.isListening && (Date.now() - voiceLastSpeechTs) >= 17500) {
+          stopVoiceRecognition();
+          toast("Mic paused after silence — tap again to continue speaking.");
+        }
+      }, 18000);
+    }
+    resetSilenceGuard();
+
+    function startSession() {
+      if (!auth.isListening) return;
+      var rec = new SR();
+      rec.lang = "en-IN";
+      rec.interimResults = true;
+      rec.continuous = true;
+      rec.maxAlternatives = 1;
+      auth.speechRec = rec;
+
+      var sessionFinal = "";
+
+      rec.onresult = function (ev) {
+        voiceLastSpeechTs = Date.now();
+        resetSilenceGuard();
+        var interim = "";
+        var finalsNow = "";
+        for (var i = 0; i < ev.results.length; i++) {
+          var tr = ev.results[i][0] && ev.results[i][0].transcript ? ev.results[i][0].transcript.trim() : "";
+          if (!tr) continue;
+          if (ev.results[i].isFinal) {
+            finalsNow = finalsNow ? (finalsNow + " " + tr) : tr;
+          } else {
+            interim = interim ? (interim + " " + tr) : tr;
+          }
+        }
+        sessionFinal = finalsNow;
+        var committed = [voiceBaseText, voiceFinalAccum, sessionFinal].filter(Boolean).join(" ").trim();
+        syncKalamVoicePreview(committed, interim);
+      };
+
+      rec.onerror = function (ev) {
+        var code = ev && ev.error ? String(ev.error) : "";
+        if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
+          toast("Microphone permission needed to speak your review.");
+          stopVoiceRecognition();
+        }
+        // Ignore transient "no-speech" / "aborted" so Android Chrome auto-resumes smoothly!
+      };
+
+      rec.onend = function () {
+        if (sessionFinal) {
+          voiceFinalAccum = voiceFinalAccum ? (voiceFinalAccum + " " + sessionFinal) : sessionFinal;
+          sessionFinal = "";
+          var committed = [voiceBaseText, voiceFinalAccum].filter(Boolean).join(" ").trim();
+          syncKalamVoicePreview(committed, "");
+        }
+        // Auto-resume seamlessly if user hasn't tapped Stop and silence < 18s!
+        if (auth.isListening && (Date.now() - voiceLastSpeechTs) < 17500) {
+          clearTimeout(voiceRestartTimer);
+          voiceRestartTimer = setTimeout(function () {
+            if (auth.isListening) startSession();
+          }, 160);
+        } else {
+          stopVoiceRecognition();
+        }
+      };
+
+      try { rec.start(); } catch (e) { stopVoiceRecognition(); }
+    }
+
+    startSession();
   }
 
   function submitProductReview() {
@@ -2568,8 +2721,8 @@
     document.querySelectorAll("#accRevStarRow [data-star]").forEach(function (b) {
       b.addEventListener("click", function () {
         auth.revRating = Number(b.getAttribute("data-star")) || 5;
-        renderReviewStars();
-        try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+        renderReviewStars(auth.revRating);
+        try { if (navigator.vibrate) navigator.vibrate(auth.revRating >= 4 ? [12, 26, 16] : 12); } catch (e) {}
       });
     });
     if ($("accRevVoiceBtn")) $("accRevVoiceBtn").addEventListener("click", toggleVoiceReview);

@@ -23541,5 +23541,374 @@ body.is-pdp-open.is-cart-open .pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pd
   color: #F4DFB4 !important;
 }
 
+
+/* ==========================================================================
+   V109 ZERO-BLINK PDP DRAWER · BLACK-GLASS CLOSE · CURVE BORDERS · PAPER RELIEF · KALAM REVIEW · CLEAN CART
+   ========================================================================== */
+
+/* ---- 1. ZERO-BLINK PDP DETAILS & INGREDIENTS REVEAL (NO GPU MASK-IMAGE EVICTION!) ---- */
+.dt-curtain-item {
+  opacity: 0.001;
+  transform: translate3d(0, 12px, 0);
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  will-change: auto !important;
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.dt-curtain-item.is-curtain-open,
+.dt-curtain-item.is-curtain-done {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  will-change: auto !important;
+}
+
+/* ---- 2. PDP BOTTOM CROSS (×) BUTTON -> SMOKED BLACK GLASS + CRISP WHITE ICON ---- */
+.pdp-ov-close,
+#pdpOverlayCloseBtn.pdp-ov-close {
+  background-color: rgba(16, 24, 18, 0.86) !important;
+  background-image: linear-gradient(180deg, rgba(28, 38, 30, 0.90) 0%, rgba(12, 19, 14, 0.92) 100%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.10) !important;
+  backdrop-filter: blur(12px) saturate(1.10) !important;
+  border: 1px solid rgba(255, 252, 244, 0.24) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px -8px rgba(8, 14, 10, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+.pdp-ov-close svg,
+#pdpOverlayCloseBtn.pdp-ov-close svg {
+  stroke: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+.pdp-ov-close:active,
+#pdpOverlayCloseBtn.pdp-ov-close:active {
+  transform: scale(0.92);
+  background-color: rgba(10, 16, 12, 0.95) !important;
+}
+
+/* ---- 3. MENU & USER SANCTUARY TOP CURVE BORDER (MATCHING CART SMOKY-OLIVE · ZERO SHADOW!) ---- */
+.corner-menu-panel,
+.corner-menu-panel.is-open {
+  border-top: 1.25px solid rgba(30, 42, 33, 0.34) !important;
+  border-left: 1px solid rgba(30, 42, 33, 0.22) !important;
+  border-right: 1px solid rgba(30, 42, 33, 0.22) !important;
+  border-bottom: 1px solid rgba(30, 42, 33, 0.22) !important;
+  box-shadow: none !important;
+}
+.user-menu-panel.is-farmaan-scroll.is-member-app .farmaan-body {
+  border-radius: 32px 32px 0 0 !important;
+  border-top: 1.25px solid rgba(30, 42, 33, 0.34) !important;
+  border-left: 1px solid rgba(30, 42, 33, 0.18) !important;
+  border-right: 1px solid rgba(30, 42, 33, 0.18) !important;
+  box-shadow: none !important;
+}
+
+/* ---- 4. SUBTLE +22% HANDMADE COTTON PAPER TEXTURE RELIEF BOOST ---- */
+:root {
+  --paper-relief: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='rf' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.095' numOctaves='4' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='1.85' result='l'%3E%3CfeDistantLight azimuth='45' elevation='56'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='matrix' values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 -0.27 0 0 0 0.26'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rf)'/%3E%3C/svg%3E");
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='gf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.132 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gf)'/%3E%3C/svg%3E");
+  --paper-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='gs'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.080 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gs)'/%3E%3C/svg%3E");
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='mf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.14 0 0 0 0.072 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23mf)'/%3E%3C/svg%3E");
+  --paper-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2333302B' stroke-linecap='round'%3E%3Cpath d='M16 30q9-4 17 2' stroke-width='0.6' opacity='0.18'/%3E%3Cpath d='M132 20q6 7 15 5' stroke-width='0.55' opacity='0.16'/%3E%3Cpath d='M188 74q-8 5-12 13' stroke-width='0.6' opacity='0.17'/%3E%3Cpath d='M60 104q11 3 19-4' stroke-width='0.55' opacity='0.16'/%3E%3Cpath d='M154 134q-9-5-17 1' stroke-width='0.6' opacity='0.18'/%3E%3Cpath d='M30 174q10-6 18 0' stroke-width='0.55' opacity='0.17'/%3E%3Cpath d='M108 196q7-8 16-4' stroke-width='0.6' opacity='0.16'/%3E%3Cpath d='M196 184q-7-6-15-2' stroke-width='0.55' opacity='0.16'/%3E%3C/g%3E%3Cg fill='%233D362E' opacity='0.13'%3E%3Ccircle cx='44' cy='52' r='0.75'/%3E%3Ccircle cx='172' cy='46' r='0.65'/%3E%3Ccircle cx='96' cy='142' r='0.8'/%3E%3Ccircle cx='188' cy='158' r='0.7'/%3E%3Ccircle cx='28' cy='198' r='0.75'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---- 5. REVIEW COMPOSER: EDGE-TO-EDGE FULL WIDTH (ZERO LEFT/RIGHT CUT!), STAR SPARKLES & KALAM-DAWAT LIVE INK ---- */
+.user-menu-panel .acc-review-modal,
+.user-menu-panel.is-farmaan-scroll .acc-review-modal,
+#accReviewModal.acc-review-modal {
+  position: fixed !important;
+  top: var(--v82-drawer-top, 56px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: var(--shell-max, 100%) !important;
+  margin: 0 auto !important;
+  z-index: 960 !important;
+  border-radius: 30px 30px 0 0 !important;
+  border: none !important;
+  border-top: 1.25px solid rgba(30, 42, 33, 0.34) !important;
+  background-color: var(--day-paper, #EFE6D4) !important;
+  background-image: var(--paper-fibres), var(--paper-grain-soft), var(--paper-mottle) !important;
+  background-size: 220px 220px, 160px 160px, 340px 340px !important;
+  padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)) 16px !important;
+  box-shadow: none !important;
+}
+.acc-rev-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #8A5D1E;
+  text-transform: uppercase;
+  margin-bottom: 1px;
+}
+
+/* Celebratory Star Tap Glow & Burst Sparkles */
+.acc-star-btn {
+  font-size: 36px !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), color 0.16s ease, text-shadow 0.20s ease !important;
+}
+.acc-star-btn.is-lit {
+  color: #D49124 !important;
+  text-shadow: 0 2px 12px rgba(212, 145, 36, 0.42);
+}
+.acc-star-btn.is-star-pop {
+  animation: dtStarCelebrate 0.42s cubic-bezier(0.22, 1.45, 0.36, 1) both;
+}
+@keyframes dtStarCelebrate {
+  0%   { transform: scale(0.84) rotate(-8deg); }
+  45%  { transform: scale(1.34) rotate(8deg); text-shadow: 0 0 18px rgba(236, 174, 48, 0.85); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.acc-star-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF5C8 0%, #E09B24 70%, transparent 100%);
+  box-shadow: 0 0 8px rgba(232, 168, 42, 0.85);
+  pointer-events: none;
+  z-index: 9999;
+  animation: dtStarSparkFly 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes dtStarSparkFly {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(0.15); }
+}
+.acc-rev-star-mood {
+  margin-top: 5px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #5C3D12;
+  min-height: 18px;
+}
+.acc-rev-star-mood.is-pop {
+  animation: dtMoodPop 0.28s ease;
+}
+@keyframes dtMoodPop {
+  0%   { opacity: 0.4; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.acc-rparam-pill.is-param-pop {
+  animation: dtParamTick 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+@keyframes dtParamTick {
+  0%   { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(212, 145, 36, 0.45); }
+  50%  { transform: scale(1.06); box-shadow: 0 0 0 5px rgba(212, 145, 36, 0.14); }
+  100% { transform: scale(1); box-shadow: none; }
+}
+
+/* Live Kalam-Dawat Voice Ink Preview Box */
+.acc-rev-ink-stage {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 252, 244, 0.82);
+  border: 1px dashed rgba(138, 93, 30, 0.42);
+  box-shadow: inset 0 1px 6px rgba(138, 93, 30, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.acc-ink-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.acc-ink-status {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #A6261B;
+  text-transform: uppercase;
+}
+.acc-ink-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.acc-ink-eq i {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background: #B8291E;
+  animation: dtInkWave 0.72s ease-in-out infinite alternate;
+}
+.acc-ink-eq i:nth-child(1) { height: 5px; animation-delay: 0s; }
+.acc-ink-eq i:nth-child(2) { height: 11px; animation-delay: 0.14s; }
+.acc-ink-eq i:nth-child(3) { height: 7px; animation-delay: 0.28s; }
+.acc-ink-eq i:nth-child(4) { height: 10px; animation-delay: 0.42s; }
+@keyframes dtInkWave {
+  0%   { transform: scaleY(0.35); opacity: 0.55; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+.acc-ink-line {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15.5px;
+  line-height: 1.48;
+  color: #2A1D0E;
+  min-height: 24px;
+}
+.acc-ink-nib {
+  display: inline-block;
+  margin-left: 4px;
+  font-style: normal;
+  font-size: 15px;
+  color: #8A5316;
+  transform-origin: bottom left;
+  animation: dtKalamWrite 0.65s ease-in-out infinite alternate;
+}
+@keyframes dtKalamWrite {
+  0%   { transform: translate(0, 0) rotate(-14deg); }
+  100% { transform: translate(2px, -3px) rotate(6deg); }
+}
+
+/* ---- 6. CART DRAWER RELATED PRODUCTS: PILL-FREE DIRECT PRODUCT + FINE HAIRLINE DIVIDERS ---- */
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .cart-upsell-block {
+  border-top: 1px solid rgba(255, 252, 244, 0.18) !important;
+  border-bottom: 1px solid rgba(255, 252, 244, 0.18) !important;
+  padding: 5px 0 !important;
+  gap: 4px !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .cart-upsell-strip {
+  gap: 0 !important;
+  padding: 0 !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-card,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag .cart-thumbs-upsell-bar .upsell-mini-card {
+  flex: 0 0 178px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 252, 244, 0.22) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 10px 4px 8px !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-card:first-child {
+  padding-left: 2px !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-card:last-child {
+  border-right: none !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-info strong {
+  color: #FFFDF7 !important;
+  text-shadow: 0 1px 4px rgba(8, 14, 10, 0.36);
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-info small {
+  color: #F4DFB4 !important;
+  font-family: var(--font-mono) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .upsell-mini-card .related-add-mini {
+  background: transparent !important;
+  border: 1.15px solid rgba(255, 252, 244, 0.52) !important;
+  color: #FFFDF7 !important;
+  box-shadow: none !important;
+}
+#cartDrawerPanel.cart-drawer-panel .cart-thumbs-upsell-bar .cart-upsell-x {
+  background: rgba(16, 24, 18, 0.55) !important;
+  border: 1px solid rgba(255, 252, 244, 0.36) !important;
+  color: #FFFDF7 !important;
+}
+
+/* ---- 7. CART DRAWER SAVED ADDRESS CARDS, EDIT & + ADD NEW ADDRESS CRISP HIGH CONTRAST ---- */
+#cartDrawerPanel.cart-drawer-panel #chkAddrModeBtn {
+  color: #F4DFB4 !important;
+  font-family: var(--font-mono) !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 4px rgba(8, 14, 10, 0.34);
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-card {
+  background: rgba(16, 25, 19, 0.42) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px dashed rgba(255, 252, 244, 0.36) !important;
+  box-shadow: none !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-card.is-selected {
+  background: rgba(24, 72, 46, 0.46) !important;
+  border: 1.35px solid rgba(154, 232, 184, 0.72) !important;
+  box-shadow:
+    inset 0 2px 0 rgba(244, 223, 180, 0.65),
+    0 12px 24px -14px rgba(8, 18, 12, 0.48) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-head {
+  border-bottom: 1px dashed rgba(255, 252, 244, 0.22) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-card .acc-tag-pill {
+  background: rgba(255, 252, 244, 0.16) !important;
+  color: #FFFDF7 !important;
+  border: 1px solid rgba(255, 252, 244, 0.24) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-card .acc-def-pill {
+  background: rgba(244, 223, 180, 0.20) !important;
+  color: #F4DFB4 !important;
+  border: 1px solid rgba(244, 223, 180, 0.34) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-tick {
+  border-color: rgba(255, 252, 244, 0.45) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-card.is-selected .chk-bill-tick {
+  background: #23864E !important;
+  border-color: #9EEBB8 !important;
+  color: #FFFFFF !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-name {
+  color: #FFFDF7 !important;
+  text-shadow: 0 1px 4px rgba(8, 14, 10, 0.32);
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-addr {
+  color: rgba(255, 252, 244, 0.86) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-foot {
+  color: rgba(255, 252, 244, 0.82) !important;
+  font-family: var(--font-mono) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-foot span {
+  color: rgba(255, 252, 244, 0.88) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-edit {
+  color: #F4DFB4 !important;
+  font-family: var(--font-mono) !important;
+  font-weight: 700 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add,
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add-card {
+  background: rgba(16, 25, 19, 0.34) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1.25px dashed rgba(255, 252, 244, 0.52) !important;
+  color: #FFFDF7 !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add-plus {
+  color: #F4DFB4 !important;
+  border-color: rgba(244, 223, 180, 0.55) !important;
+  background: rgba(244, 223, 180, 0.14) !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add span,
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add-card span,
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add strong,
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add-card strong {
+  color: #FFFDF7 !important;
+}
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add:active,
+#cartDrawerPanel.cart-drawer-panel .chk-bill-add-card:active {
+  background: rgba(255, 252, 244, 0.16) !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
