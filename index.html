@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=115" />
+  <link rel="stylesheet" href="css/step1.css?v=116" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -589,7 +589,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v115 · 70/30 FIXED-HERO SCROLL-OVER PDP · COMPACT FIXED BOTTOM TABS & SOUND · IN-FLOW PRICE/QTY/BAG · RAW BENEFITS · 50/50 VARIANTS) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v116 · TRUE 70/30 HERO · STACKED 2-LINE RATING · NARROW CENTERED IN-FLOW CTA · LEFT-ALIGNED NOMINAL VARIANTS · CLEAN TRANSPARENT TABS) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -1138,63 +1138,66 @@
         </button>
       </div>
 
-      <!-- 2. V115 70/30 NATIVE SCROLL-OVER SHEET (Fixed 70% Hero Photo · 30% Fold with Title + Non-Fixed Price/Cut-Price/Qty/Bag · Compact Fixed Bottom Tabs+Sound!) -->
-      <div id="pdpScrollContainer" class="pdp-scroll-container is-v115-7030">
-        <div class="pdp-hero-spacer is-v115-70" aria-hidden="true"></div>
+      <!-- 2. V116 TRUE 70/30 FIXED-HERO SCROLL-OVER PDP (Scrollable Narrow CTA Capsule · Stacked 2-Line Rating · Left-Aligned Nominal Variants · Background-Free Fixed Bottom Tabs) -->
+      <div id="pdpScrollContainer" class="pdp-scroll-container is-v115-7030 is-v116-scroll">
+        <div id="pdpHeroSpacer" class="pdp-hero-spacer is-v115-70 is-v116-spacer" aria-hidden="true"></div>
 
-        <div id="pdpInfoDock" class="pdp-info-dock is-v114-scroll-sheet is-v115-scroll-sheet">
+        <div id="pdpInfoDock" class="pdp-info-dock is-v114-scroll-sheet is-v115-scroll-sheet is-v116-sheet">
           <!-- Soft Feathered Top Gradient (glides seamlessly over fixed 70% hero photo as you scroll) -->
           <div class="pdp-sheet-fade-cap" aria-hidden="true"></div>
 
-          <!-- Micro-Highlight Kicker Pill -->
-          <div id="pdpTitleKicker" class="pdp-title-kicker">PURE AYURVEDIC CARE · SMALL-BATCH</div>
+          <!-- Initial 30% Fold Block: Title + 2-Line Stacked Rating Pill + Narrow Centered Price/Qty/Add Capsule -->
+          <div class="pdp-fold30-head">
+            <div class="pdp-fold30-top">
+              <!-- Micro-Highlight Kicker Pill -->
+              <div id="pdpTitleKicker" class="pdp-title-kicker">PURE AYURVEDIC CARE · SMALL-BATCH</div>
 
-          <!-- Row 1: Product Name (left) + Bordered Rating Pill (right) -->
-          <div class="pdp-dock-row1">
-            <h2 id="pdpInfoName" class="pdp-info-name">Neem &amp; Vetiver Face Wash</h2>
-            <button type="button" id="pdpReviewTriggerBtn" class="pdp-review-chip is-v114-pill" aria-label="View customer reviews">
-              <span class="pdp-star-icon" aria-hidden="true">★</span>
-              <span id="pdpRatingNum">4.9</span>
-              <span id="pdpReviewCountTxt" class="pdp-rev-cnt">· 18 reviews</span>
-            </button>
-          </div>
-
-          <!-- Row 2 (30% Fold · NON-FIXED): Single-Row Sale Price + Cut MRP below + Qty (- 1 +) + ADD TO BAG -->
-          <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar is-v115-inflow">
-            <div class="pdp-price-cluster pdp-frozen-price is-v115-stacked">
-              <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
-              <div class="pdp-frozen-price-sub">
-                <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
-                <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
+              <!-- Row 1: Product Name (left) + Premium 2-Line Stacked Rating Pill (right) -->
+              <div class="pdp-dock-row1">
+                <h2 id="pdpInfoName" class="pdp-info-name">Neem &amp; Vetiver Face Wash</h2>
+                <button type="button" id="pdpReviewTriggerBtn" class="pdp-review-chip is-v116-stacked-pill" aria-label="View customer reviews">
+                  <span class="pdp-rev-top-line"><span id="pdpRatingNum">4.9</span><span class="pdp-star-icon" aria-hidden="true">★</span></span>
+                  <span id="pdpReviewCountTxt" class="pdp-rev-cnt">18 REVIEWS</span>
+                </button>
               </div>
             </div>
 
-            <div class="pdp-frozen-controls">
-              <div class="pdp-qty-stepper is-compact" aria-label="Quantity">
-                <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
-                <span id="pdpQtyVal">1</span>
-                <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+            <!-- Row 2 (30% Fold · Just above Fixed Bottom Tab Bar · NON-FIXED, scrolls up with content!) -->
+            <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar is-v116-narrow-cta">
+              <div class="pdp-price-cluster pdp-frozen-price is-v115-stacked">
+                <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
+                <div class="pdp-frozen-price-sub">
+                  <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
+                  <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
+                </div>
               </div>
 
-              <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn is-compact" aria-label="Add to Bag">
-                <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
-                <span class="solid-pill-circle" aria-hidden="true">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
-                    <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-                  </svg>
-                </span>
-              </button>
+              <div class="pdp-frozen-controls">
+                <div class="pdp-qty-stepper is-compact" aria-label="Quantity">
+                  <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
+                  <span id="pdpQtyVal">1</span>
+                  <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+                </div>
+
+                <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn is-compact" aria-label="Add to Bag">
+                  <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
+                  <span class="solid-pill-circle" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+                      <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                    </svg>
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Clean 2-Line Story Preview + Inline "read more" -->
+          <!-- Scroll-Revealed Content Over Fixed 70% Photo: Story + Raw 2x2 Benefits + Nominal Left-Aligned Variants + Trust -->
           <div id="pdpCollapsedStoryRow" class="pdp-collapsed-story-row">
             <p id="pdpCollapsedStory" class="pdp-collapsed-story"></p>
             <button type="button" id="pdpReadMoreBtn" class="pdp-read-more-link">read more</button>
           </div>
 
-          <!-- Scrollable Content Below: Raw Borderless 2x2 Benefits + Full-Width 50/50 Variant Showcase + Quick-Add + Trust -->
           <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2">
             <!-- Raw Borderless 2x2 Quick Benefits Checklist (Zero border, zero background box!) -->
             <div id="pdpSheetBenefits" class="pdp-sheet-benefits is-raw-v115" aria-label="Quick product benefits"></div>
@@ -1203,13 +1206,7 @@
               <span class="pdp-var-kicker">SELECT SACRED VOLUME</span>
               <span id="pdpVarActiveHint" class="pdp-var-active-hint">Fresh Small-Batch</span>
             </div>
-            <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid" role="radiogroup" aria-label="Select pack size"></div>
-
-            <!-- 1-Tap Quick Add Selected Pack Mirror Button (Right below variant cards for zero scroll-back friction!) -->
-            <button type="button" id="pdpVarQuickAddBtn" class="pdp-var-quick-add" aria-label="Add selected pack to bag">
-              <span id="pdpVarQuickAddTxt">ADD SELECTED PACK · ₹349</span>
-              <span class="pdp-vqa-arr" aria-hidden="true">+</span>
-            </button>
+            <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid is-v116-left-nominal" role="radiogroup" aria-label="Select pack size"></div>
 
             <!-- Minimalist Emoji-Free 3-Pillar Trust Strip + Vedic Guarantee -->
             <div class="pdp-trust-pillars is-v111-clean" aria-label="Purity guarantees">
@@ -2134,10 +2131,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=115"></script>
-  <script defer src="js/step1.js?v=115"></script>
-  <script defer src="js/customer-auth.js?v=115"></script>
+  <script defer src="js/sfx.js?v=116"></script>
+  <script defer src="js/step1.js?v=116"></script>
+  <script defer src="js/customer-auth.js?v=116"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=115"></script>
+  <script defer src="js/quill.js?v=116"></script>
 </body>
 </html>

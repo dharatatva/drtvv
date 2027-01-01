@@ -25829,5 +25829,297 @@ body.is-rev-modal-open .site-header {
   justify-content: center;
 }
 
+
+/* ==========================================================================
+   V116 TRUE 70/30 HERO · STACKED 2-LINE RATING · NARROW CENTERED IN-FLOW CTA · LEFT NOMINAL VARIANTS · CLEAN TRANSPARENT TABS
+   ========================================================================== */
+
+/* ---- 1. TRUE 70:30 RATIO (NO 610px CAP!) + PROGRESSIVE SCROLL FADE + HERO LOCK WHEN SCROLLED ---- */
+.pdp-stage-shell > .pdp-media-frame {
+  height: 69dvh !important;
+  max-height: none !important;
+  min-height: 360px !important;
+  border-radius: 0 0 34px 34px !important;
+  will-change: filter, transform;
+}
+.pdp-scroll-container.is-v116-scroll {
+  bottom: calc(44px + env(safe-area-inset-bottom, 0px)) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: opacity 0.18s ease !important;
+}
+.pdp-hero-spacer.is-v116-spacer {
+  height: 69dvh !important;
+  min-height: 360px !important;
+  pointer-events: none !important;
+}
+/* Once scrolled over photo: faded hero moves strictly to background (NO background swipes/slides!) */
+.pdp-page.is-pdp-scrolled:not(.is-tab-open) .pdp-hero-spacer.is-v116-spacer {
+  pointer-events: auto !important;
+}
+.pdp-page.is-pdp-scrolled:not(.is-tab-open) .pdp-media-frame {
+  pointer-events: none !important;
+  filter: blur(calc(var(--pdp-scroll-p, 0) * 4.5px)) brightness(calc(1 - var(--pdp-scroll-p, 0) * 0.16)) !important;
+  transform: scale(calc(1 - var(--pdp-scroll-p, 0) * 0.018)) !important;
+  transition: filter 0.08s linear, transform 0.08s linear !important;
+}
+
+/* ---- 2. LEFT USPs VISIBLE ON ALL GALLERY PHOTOS/SLIDES + ZERO SLIVER PEEK ON HIDE ---- */
+.pdp-media-frame.is-editorial-active .pdp-usp-pill {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+.pdp-media-frame.is-playing-media .pdp-usp-pill,
+.pdp-page.is-pdp-scrolled .pdp-usp-pill,
+.pdp-page.is-sheet-scrolled .pdp-usp-pill,
+.pdp-page.is-tab-open .pdp-usp-pill,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-usp-pill,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-usp-pill {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translate3d(-175%, 0, 0) !important;
+  transition:
+    transform 0.34s cubic-bezier(0.32, 0, 0.20, 1) calc(var(--usp-i, 0) * 30ms),
+    opacity 0.22s ease calc(var(--usp-i, 0) * 25ms),
+    visibility 0s linear 0.36s !important;
+}
+
+/* ---- 3. CLEAN 30% FOLD STRUCTURE + PREMIUM 2-LINE STACKED RATING PILL + NARROW CENTERED CTA CAPSULE ---- */
+.pdp-info-dock.is-v116-sheet {
+  padding: 8px 14px 32px 14px !important;
+  gap: 10px !important;
+}
+/* First 30% fold occupies remaining ~25-26dvh cleanly so story & variants start JUST below the initial fold! */
+.pdp-fold30-head {
+  min-height: calc(31dvh - 58px - env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+.pdp-fold30-top {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pdp-fold30-top .pdp-dock-row1 {
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+/* Premium 2-Line Stacked Rating Pill (Top: 4.9 ★ · Bottom: 25 REVIEWS) */
+.pdp-review-chip.is-v116-stacked-pill {
+  flex-shrink: 0 !important;
+  padding: 5px 10px 4.5px 10px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.94) 0%, rgba(246, 238, 222, 0.90) 100%) !important;
+  border: 1px solid rgba(138, 98, 34, 0.28) !important;
+  box-shadow: 0 6px 14px -9px rgba(48, 32, 12, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-width: 66px !important;
+  line-height: 1 !important;
+}
+.pdp-rev-top-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: #162419;
+  letter-spacing: 0.02em;
+}
+.pdp-review-chip.is-v116-stacked-pill .pdp-star-icon {
+  color: #D18E1E !important;
+  font-size: 12.5px !important;
+  text-shadow: 0 0 8px rgba(212, 145, 36, 0.36);
+}
+.pdp-review-chip.is-v116-stacked-pill .pdp-rev-cnt {
+  display: block !important;
+  padding-top: 2px;
+  border-top: 1px solid rgba(138, 98, 34, 0.16);
+  font-family: var(--font-mono) !important;
+  font-size: 7.4px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.09em !important;
+  color: #6B532E !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+}
+
+/* Narrow Centered Non-Fixed Price / Cut-Price / Qty / ADD-TO-BAG Capsule (Scrolls up with content!) */
+.pdp-frozen-bar.is-v116-narrow-cta {
+  position: relative !important;
+  inset: auto !important;
+  bottom: auto !important;
+  z-index: 2 !important;
+  width: min(92%, 346px) !important;
+  margin: 2px auto 2px auto !important;
+  padding: 7px 9px 7px 14px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.84) 0%, rgba(244, 236, 220, 0.90) 100%) !important;
+  border: 1px solid rgba(56, 42, 26, 0.18) !important;
+  box-shadow: 0 10px 24px -14px rgba(24, 18, 10, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.pdp-frozen-bar.is-v116-narrow-cta .pdp-frozen-price.is-v115-stacked .pdp-price-sale {
+  font-size: 17.5px !important;
+  line-height: 1.04 !important;
+}
+.pdp-frozen-bar.is-v116-narrow-cta .pdp-frozen-price-sub .pdp-price-mrp {
+  font-size: 10px !important;
+}
+.pdp-frozen-bar.is-v116-narrow-cta .pdp-frozen-price-sub .pdp-discount-badge {
+  font-size: 7.8px !important;
+  padding: 1px 4.5px !important;
+}
+.pdp-frozen-bar.is-v116-narrow-cta .pdp-qty-stepper.is-compact {
+  height: 32px !important;
+  padding: 0 3px !important;
+  gap: 3px !important;
+}
+.pdp-frozen-bar.is-v116-narrow-cta .pdp-qty-stepper.is-compact button {
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 13px !important;
+}
+.pdp-frozen-bar.is-v116-narrow-cta .pdp-basket-btn.is-compact {
+  height: 34px !important;
+  padding: 0 5px 0 11px !important;
+  gap: 6px !important;
+  font-size: 10px !important;
+}
+.pdp-frozen-bar.is-v116-narrow-cta .pdp-basket-btn.is-compact .solid-pill-circle {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* ---- 4. NOMINAL-SIZE LEFT-ALIGNED VARIANT SHOWCASE CARDS (ZERO FULL-WIDTH STRETCH!) ---- */
+.pdp-info-dock.is-v116-sheet .pdp-variants-row.pdp-var-cards-grid.is-v116-left-nominal,
+.pdp-info-dock.is-v116-sheet .pdp-variants-row.pdp-var-cards-grid.is-two-var,
+.pdp-info-dock.is-v116-sheet .pdp-variants-row.pdp-var-cards-grid.is-multi-var,
+.pdp-info-dock.is-v116-sheet .pdp-variants-row.pdp-var-cards-grid.is-single-var {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  overflow-x: auto !important;
+  max-width: none !important;
+  width: 100% !important;
+  padding: 10px 2px 4px 2px !important;
+  scrollbar-width: none;
+}
+.pdp-info-dock.is-v116-sheet .pdp-variants-row.pdp-var-cards-grid::-webkit-scrollbar {
+  display: none;
+}
+.pdp-info-dock.is-v116-sheet .pdp-var-btn.pdp-var-card {
+  flex: 0 0 118px !important;
+  width: 118px !important;
+  max-width: 122px !important;
+}
+.pdp-info-dock.is-v116-sheet .pdp-var-btn.pdp-var-card.is-single-card {
+  flex: 0 0 auto !important;
+  width: min(100%, 272px) !important;
+  max-width: 272px !important;
+}
+
+/* ---- 5. BACKGROUND-FREE, TIGHTER, NARROWER FIXED BOTTOM TAB BAR (ZERO UGLY BEIGE BOX!) ---- */
+.pdp-page:not(.is-tab-open):not(.is-hero-zoom-closing) .pdp-stage-shell > .pdp-bottom-tab-dock,
+.pdp-page.is-tab-open .pdp-stage-shell > .pdp-bottom-tab-dock {
+  bottom: 0 !important;
+  padding: 5px 12px calc(7px + env(safe-area-inset-bottom, 0px)) 12px !important;
+  background: linear-gradient(180deg, rgba(var(--day-rgb, 239, 230, 212), 0.72) 0%, var(--day-paper, #EFE6D4) 38%) !important;
+}
+.pdp-bottom-tab-dock .pdp-overlay-tabs-row {
+  justify-content: center !important;
+  gap: 8px !important;
+}
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 40px) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: 3px !important;
+  justify-content: center !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  flex: 0 0 auto !important;
+  height: 28px !important;
+  padding: 0 7.5px !important;
+  font-size: 9.2px !important;
+  letter-spacing: 0.25px !important;
+  gap: 3.5px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: none !important;
+  color: rgba(28, 38, 31, 0.78) !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab.is-active {
+  background: #1A2B1F !important;
+  color: #FAF5E8 !important;
+  box-shadow: 0 4px 12px -6px rgba(16, 30, 20, 0.45) !important;
+}
+.pdp-bottom-tab-dock .dt-ov-curved-notch {
+  display: none !important;
+}
+
+/* ---- 6. FIX TAB-CLOSE BLANK SCREEN (00:48), ZERO GHOST BLEED (00:26) & CRISP TOP-CURVED DRAWERS ---- */
+/* Guarantee instant clean restoration of PDP scroll content when closing any tab drawer! */
+.pdp-page.is-open:not(.is-tab-open) .pdp-scroll-container,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-scroll-container {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.pdp-page.is-open:not(.is-tab-open) .pdp-info-dock.is-v116-sheet,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-info-dock.is-v116-sheet {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.pdp-page.is-hero-zoom-settled:not(.is-tab-open):not(.is-hero-zoom-closing) .pdp-dock-row1,
+.pdp-page.is-hero-zoom-settled:not(.is-tab-open):not(.is-hero-zoom-closing) .pdp-dock-row2,
+.pdp-page.is-hero-zoom-settled:not(.is-tab-open):not(.is-hero-zoom-closing) .pdp-dock-row3 {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: opacity 0.16s ease 0s, transform 0.16s ease 0s !important;
+}
+
+/* Strictly hide closed tab overlay so Reviews/Details NEVER ghost-bleed behind variants! */
+.pdp-page:not(.is-tab-open) .pdp-tab-overlay {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Crisp visible top-left & top-right 28px curves on open Tab Drawers */
+.pdp-page .pdp-tab-overlay {
+  top: calc(env(safe-area-inset-top, 0px) + 18px) !important;
+  bottom: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 28px 28px 22px 22px !important;
+}
+.pdp-page .pdp-overlay-frame {
+  border-radius: 28px 28px 22px 22px !important;
+  border-top: 1.25px solid rgba(30, 42, 33, 0.28) !important;
+  padding-top: 6px !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
