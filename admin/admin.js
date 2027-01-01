@@ -1067,6 +1067,9 @@
     $("pfRitualSteps").value = Array.isArray(det.steps) ? det.steps.map((s) => (typeof s === "string" ? s : s.label)).join(", ") : "";
     $("pfBenefits").value = Array.isArray(det.benefits) ? det.benefits.map((b) => (typeof b === "string" ? b : b.text)).join("\n") : "";
     $("pfRitualTip").value = det.ritualTip || "";
+    if ($("pfHeroUsps")) {
+      $("pfHeroUsps").value = Array.isArray(det.heroUsps) ? det.heroUsps.join(", ") : "";
+    }
 
     $("variantsEditorList").innerHTML = "";
     (prod && Array.isArray(prod.variants) ? prod.variants : []).forEach(addVariantRow);
@@ -1121,6 +1124,10 @@
     const stepItems = $("pfRitualSteps").value.split(",").map((s) => s.trim()).filter(Boolean);
     if (stepItems.length) details.steps = stepItems;
     if ($("pfRitualTip").value.trim()) details.ritualTip = $("pfRitualTip").value.trim();
+    if ($("pfHeroUsps")) {
+      const uspItems = $("pfHeroUsps").value.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
+      if (uspItems.length) details.heroUsps = uspItems;
+    }
     const uDays = $("pfUsageDays") ? Number.parseInt($("pfUsageDays").value, 10) : 30;
     if (uDays && uDays >= 5 && uDays <= 365) details.usageDays = uDays;
     const aDays = $("pfRefillAlertDays") ? Number.parseInt($("pfRefillAlertDays").value, 10) : 5;

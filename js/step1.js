@@ -3195,6 +3195,7 @@
       pausePdpMediaToFrontImage(true);
     }
 
+    if (isOpen) setPdpSheetExpanded(false, true);
     dom.pdpPage.classList.toggle("is-tab-open", isOpen);
     dom.pdpTabOverlay.setAttribute("aria-hidden", String(!isOpen));
     dom.pdpWhitePill.setAttribute("aria-hidden", String(!isOpen));
@@ -3263,7 +3264,8 @@
       sfx("paperOpen");
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     } else {
-      resetAllPdpCurtains();
+      setPdpSheetExpanded(false, true);
+    resetAllPdpCurtains();
       panels.forEach(function (pair) {
         pair[1].hidden = true;
         pair[1].classList.remove("is-enter-fwd", "is-enter-rev");
@@ -4639,6 +4641,85 @@
     renderSelectedHerbMonograph(prod, 0, false);
   }
 
+  function pickUspIconSvg(text) {
+    var s = String(text || "").toLowerCase();
+    if (/preserv|chem|safe|pure|test|cert|shield|gentle/.test(s)) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path><path d="m9 12 2 2 4-4"></path></svg>';
+    }
+    if (/hour|hr|day|night|fast|quick|time|fresh|batch/.test(s)) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>';
+    }
+    if (/oil|hydrat|moist|glow|serum|drop|cold|press|elixir/.test(s)) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>';
+    }
+    if (/root|herb|ayur|natur|plant|neem|bhring|tulsi|ashwa|organic/.test(s)) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+  }
+
+  function compactUspPhrase(raw) {
+    var s = String(raw || "").replace(/[•·|]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    var words = s.split(" ").slice(0, 3);
+    var out = words.join(" ");
+    if (out.length > 22) out = words.slice(0, 2).join(" ");
+    return out.slice(0, 22).toUpperCase();
+  }
+
+  function renderPdpHeroUsps(prod) {
+    if (!dom.pdpHeroUsps || !prod) return;
+    var det = (prod.details && typeof prod.details === "object") ? prod.details : {};
+    var pool = [];
+
+    if (Array.isArray(det.heroUsps) && det.heroUsps.length) {
+      pool = det.heroUsps.slice(0, 4);
+    } else {
+      if (Array.isArray(det.benefits) && det.benefits.length) {
+        det.benefits.forEach(function (b) {
+          var t = typeof b === "string" ? b : (b && (b.title || b.text));
+          if (t) pool.push(t);
+        });
+      }
+      if (pool.length < 4 && Array.isArray(prod.keyHerbs) && prod.keyHerbs.length) {
+        prod.keyHerbs.forEach(function (h) { if (h) pool.push(h); });
+      }
+      var defaults = ["100% Natural", "0% Preservatives", "Small-Batch Fresh", "Ayurvedic Craft"];
+      defaults.forEach(function (d) { if (pool.length < 4) pool.push(d); });
+    }
+
+    var seen = {};
+    var finalUsps = [];
+    pool.forEach(function (raw) {
+      var lbl = compactUspPhrase(raw);
+      if (lbl && !seen[lbl] && finalUsps.length < 4) {
+        seen[lbl] = true;
+        finalUsps.push(lbl);
+      }
+    });
+
+    dom.pdpHeroUsps.innerHTML = finalUsps.map(function (lbl, idx) {
+      return (
+        '<div class="pdp-usp-pill" style="--usp-i:' + idx + ';">' +
+          '<span class="pdp-usp-ico" aria-hidden="true">' + pickUspIconSvg(lbl) + '</span>' +
+          '<span class="pdp-usp-txt">' + esc(lbl) + '</span>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function setPdpSheetExpanded(expanded, silent) {
+    state.pdpSheetExpanded = Boolean(expanded);
+    if (dom.pdpPage) dom.pdpPage.classList.toggle("is-sheet-scrolled", state.pdpSheetExpanded);
+    if (dom.pdpSheetHandleBtn) dom.pdpSheetHandleBtn.setAttribute("aria-expanded", String(state.pdpSheetExpanded));
+    if (!state.pdpSheetExpanded && dom.pdpSheetScroll) {
+      dom.pdpSheetScroll.scrollTop = 0;
+    }
+    if (!silent) {
+      try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+    }
+  }
+
   function populatePdpContent(prod) {
     state.pdpProduct = prod;
     state.pdpVariantIdx = 0;
@@ -4700,30 +4781,65 @@
     dom.pdpRatingNum.textContent = String(prod.rating || 4.9);
     dom.pdpReviewCountTxt.textContent = "(" + (prod.reviewCount || 18) + ")";
 
-    dom.pdpVariantsRow.innerHTML = "";
-    if (prod.variants && prod.variants.length) {
-      prod.variants.forEach(function (v, idx) {
-        var vb = document.createElement("button");
-        vb.type = "button";
-        vb.className = "pdp-var-btn" + (idx === 0 ? " is-active" : "");
-        vb.textContent = v.label;
-        vb.addEventListener("click", function () {
-          sfx("cartStep");
-          try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
-          state.pdpVariantIdx = idx;
-          dom.pdpVariantsRow.querySelectorAll(".pdp-var-btn").forEach(function (el, k) {
-            el.classList.toggle("is-active", k === idx);
-          });
-          syncPdpCardValues();
-        });
-        dom.pdpVariantsRow.appendChild(vb);
-      });
-    } else if (prod.sizeLabel) {
-      var st = document.createElement("span");
-      st.className = "pdp-size-static";
-      st.textContent = prod.sizeLabel;
-      dom.pdpVariantsRow.appendChild(st);
+    renderPdpHeroUsps(prod);
+    if (dom.pdpSheetLead) {
+      dom.pdpSheetLead.textContent = prod.story || "";
+      dom.pdpSheetLead.hidden = !prod.story;
     }
+    setPdpSheetExpanded(false, true);
+
+    dom.pdpVariantsRow.innerHTML = "";
+    var varList = (prod.variants && prod.variants.length)
+      ? prod.variants
+      : [{ label: prod.sizeLabel || "Standard Pack", price: prod.price, mrp: prod.mrp, stockQty: prod.stockQty }];
+
+    // Pick BEST VALUE badge index (highest rupee saving, or 2nd variant when 2+ packs exist)
+    var bestValIdx = -1;
+    if (varList.length >= 2) {
+      var maxSave = 0;
+      varList.forEach(function (v, i) {
+        var sv = Math.max(0, (Number(v.mrp) || 0) - (Number(v.price) || 0));
+        if (sv > maxSave) { maxSave = sv; bestValIdx = i; }
+      });
+      if (bestValIdx < 0) bestValIdx = 1;
+    }
+
+    varList.forEach(function (v, idx) {
+      var vPrice = Number(v.price) || Number(prod.price) || 0;
+      var vMrp = Number(v.mrp) || 0;
+      var vSave = vMrp > vPrice ? Math.round(vMrp - vPrice) : 0;
+      var isBest = idx === bestValIdx;
+      var isOos = (typeof v.stockQty === "number" && v.stockQty <= 0) || (typeof v.stock_qty === "number" && v.stock_qty <= 0);
+
+      var vb = document.createElement("button");
+      vb.type = "button";
+      vb.className = "pdp-var-btn pdp-var-card" + (idx === 0 ? " is-active" : "") + (isBest ? " is-best-val" : "") + (isOos ? " is-oos" : "");
+      vb.setAttribute("role", "radio");
+      vb.setAttribute("aria-checked", String(idx === 0));
+      vb.innerHTML =
+        (isBest ? '<span class="pdp-vc-badge">BEST VALUE</span>' : '') +
+        '<span class="pdp-vc-size">' + esc(v.label || "Standard") + '</span>' +
+        '<span class="pdp-vc-prices">' +
+          '<strong>' + esc(fmtPrice(vPrice)) + '</strong>' +
+          (vMrp > vPrice ? '<del>' + esc(fmtPrice(vMrp)) + '</del>' : '') +
+        '</span>' +
+        (vSave > 0
+          ? '<span class="pdp-vc-save">SAVE ₹' + esc(vSave) + '</span>'
+          : '<span class="pdp-vc-sub">' + (isOos ? 'Out of Stock' : 'Fresh Batch') + '</span>');
+
+      vb.addEventListener("click", function () {
+        sfx("cartStep");
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+        state.pdpVariantIdx = idx;
+        dom.pdpVariantsRow.querySelectorAll(".pdp-var-btn").forEach(function (el, k) {
+          var on = k === idx;
+          el.classList.toggle("is-active", on);
+          el.setAttribute("aria-checked", String(on));
+        });
+        syncPdpCardValues(true);
+      });
+      dom.pdpVariantsRow.appendChild(vb);
+    });
 
     // 3. Populate All 4 Overlay Tab Panels
     dom.pdpCatKicker.textContent = (catObj ? (catObj.label + " · " + catObj.subtitle) : prod.category).toUpperCase();
@@ -4759,7 +4875,7 @@
     return { price: p.price, mrp: p.mrp, size: p.sizeLabel || "", stockQty: p.stockQty !== undefined ? Number(p.stockQty) : 50 };
   }
 
-  function syncPdpCardValues() {
+  function syncPdpCardValues(popPrice) {
     var p = state.pdpProduct;
     if (!p) return;
     var info = getActivePdpPrice();
@@ -4771,6 +4887,14 @@
 
     dom.pdpPriceVal.textContent = fmtPrice(totalSale);
     dom.pdpMrpVal.textContent = fmtPrice(totalMrp);
+    if (dom.pdpVarActiveHint) {
+      dom.pdpVarActiveHint.textContent = (info.size ? (info.size + " · ") : "") + (discPct > 0 ? ("Save " + discPct + "%") : "Pure Small-Batch");
+    }
+    if (popPrice && dom.pdpPriceVal) {
+      dom.pdpPriceVal.classList.remove("is-price-pop");
+      void dom.pdpPriceVal.offsetWidth;
+      dom.pdpPriceVal.classList.add("is-price-pop");
+    }
     dom.pdpMrpVal.hidden = unitMrp <= unitPrice;
     dom.pdpDiscountBadge.textContent = discPct + "% OFF";
     dom.pdpDiscountBadge.hidden = discPct <= 0;
@@ -5120,14 +5244,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=109";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=110";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=109";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=110";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=109")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=110")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -6995,10 +7119,41 @@
     dom.pdpMediaFrame.addEventListener("touchend", endClosedPdpTouch, { passive: true });
     dom.pdpMediaFrame.addEventListener("touchcancel", endClosedPdpTouch, { passive: true });
 
-    dom.pdpInfoDock.addEventListener("touchstart", function (e) { beginClosedPdpTouch(e, true); }, { passive: false });
-    dom.pdpInfoDock.addEventListener("touchmove", moveClosedPdpTouch, { passive: false });
-    dom.pdpInfoDock.addEventListener("touchend", endClosedPdpTouch, { passive: true });
-    dom.pdpInfoDock.addEventListener("touchcancel", endClosedPdpTouch, { passive: true });
+    if (dom.pdpSheetHandleBtn) {
+      dom.pdpSheetHandleBtn.addEventListener("click", function () {
+        setPdpSheetExpanded(!state.pdpSheetExpanded, false);
+      });
+    }
+    var dockTouchY = 0, dockTouchX = 0, dockSwiping = false;
+    dom.pdpInfoDock.addEventListener("touchstart", function (e) {
+      if (!state.pdpOpen || state.pdpActiveTab || e.touches.length !== 1) return;
+      if (e.target && e.target.closest && e.target.closest("#pdpFrozenBar button")) return;
+      dockTouchY = e.touches[0].clientY;
+      dockTouchX = e.touches[0].clientX;
+      dockSwiping = true;
+    }, { passive: true });
+    dom.pdpInfoDock.addEventListener("touchend", function (e) {
+      if (!dockSwiping || !state.pdpOpen || state.pdpActiveTab) return;
+      dockSwiping = false;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var dy = t.clientY - dockTouchY;
+      var dx = t.clientX - dockTouchX;
+      if (Math.abs(dy) < 28 || Math.abs(dy) <= Math.abs(dx)) return;
+      if (dy < -28 && !state.pdpSheetExpanded) {
+        setPdpSheetExpanded(true, false);
+      } else if (dy > 28 && state.pdpSheetExpanded) {
+        var scTop = dom.pdpSheetScroll ? dom.pdpSheetScroll.scrollTop : 0;
+        if (scTop <= 4) setPdpSheetExpanded(false, false);
+      }
+    }, { passive: true });
+    if (dom.pdpSheetScroll) {
+      dom.pdpSheetScroll.addEventListener("scroll", function () {
+        if (!state.pdpSheetExpanded && dom.pdpSheetScroll.scrollTop > 10) {
+          setPdpSheetExpanded(true, true);
+        }
+      }, { passive: true });
+    }
 
     // 2. Inside Opened Drawer: Elastic Pull-to-Next / Pull-to-Prev Resistance + Live Drag-Down Close on Details!
     var ovX0 = 0, ovY0 = 0, ovTopAtStart = true, ovBotAtStart = true, ovPullDir = 0, ovPullDist = 0, ovOnHandle = false;
@@ -7553,7 +7708,7 @@
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpBackLabel", "pdpLogoBtn", "pdpLogoImg", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
       "pdpStageShell", "pdpMediaFrame", "pdpSliderTrack", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB",
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
-      "pdpInfoDock", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
+      "pdpHeroUsps", "pdpInfoDock", "pdpSheetHandleBtn", "pdpSheetScroll", "pdpSheetLead", "pdpVarActiveHint", "pdpFrozenBar", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
       "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
       "pdpTabOverlay", "pdpOverlayHeader", "pdpPullCueTop", "pdpPullCueTopTxt", "pdpPullCueBot", "pdpPullCueBotTxt", "pdpPullProgBar", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",

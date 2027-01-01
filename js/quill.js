@@ -344,7 +344,18 @@
 
   window.DT_QUILL = {
     hide: hideQuill,
-    refresh: function () { if (activeEl) schedulePosition(false); }
+    refresh: function () { if (activeEl) schedulePosition(false); },
+    track: function (el, triggerStroke) {
+      if (!el || !isEligibleInput(el)) return;
+      ensureElements();
+      activeEl = el;
+      if (triggerStroke) {
+        resetIdleTimers();
+      } else {
+        resting = false;
+      }
+      schedulePosition(Boolean(triggerStroke));
+    }
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

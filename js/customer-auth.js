@@ -1757,12 +1757,17 @@
     renderReviewParams(paramKeys);
     renderReviewQuickTags(isHealth);
     renderReviewPhotos();
+    if ($("accRevSuccessStamp")) $("accRevSuccessStamp").hidden = true;
+    document.body.classList.add("is-rev-modal-open");
     $("accReviewModal").hidden = false;
   }
 
   function closeReviewModal() {
     stopVoiceRecognition();
+    if (window.DT_QUILL && typeof window.DT_QUILL.hide === "function") window.DT_QUILL.hide();
+    if ($("accRevSuccessStamp")) $("accRevSuccessStamp").hidden = true;
     if ($("accReviewModal")) $("accReviewModal").hidden = true;
+    document.body.classList.remove("is-rev-modal-open");
     auth.revCtx = null;
   }
 
@@ -1821,25 +1826,88 @@
     }
   }
 
+  var PARAM_RATING_WORDS = {
+    1: "Needs Care",
+    2: "Okay",
+    3: "Good",
+    4: "Loved It",
+    5: "Pure Gold"
+  };
+
   function renderReviewParams(keys) {
     var grid = $("accRevParamsGrid");
     if (!grid) return;
     grid.innerHTML = "";
     keys.forEach(function (k) {
-      var pill = document.createElement("button");
-      pill.type = "button";
-      pill.className = "acc-rparam-pill";
-      pill.innerHTML = '<span>' + esc(k) + '</span><strong>' + esc(auth.revParams[k] || 5) + ' ★</strong>';
-      pill.addEventListener("click", function () {
-        var cur = Number(auth.revParams[k]) || 5;
-        auth.revParams[k] = cur <= 1 ? 5 : (cur - 1);
-        pill.querySelector("strong").textContent = auth.revParams[k] + " ★";
-        pill.classList.remove("is-param-pop");
-        void pill.offsetWidth;
-        pill.classList.add("is-param-pop");
-        try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+      var val = Number(auth.revParams[k]) || 5;
+      var row = document.createElement("div");
+      row.className = "acc-rslider-row";
+      row.innerHTML =
+        '<div class="acc-rslider-top">' +
+          '<span class="acc-rslider-name">' + esc(k) + '</span>' +
+          '<span class="acc-rslider-meta">' +
+            '<em class="acc-rslider-word">' + esc(PARAM_RATING_WORDS[val] || "Pure Gold") + '</em>' +
+            '<strong class="acc-rslider-val">' + esc(val) + ' ★</strong>' +
+          '</span>' +
+        '</div>' +
+        '<div class="acc-rslider-track" role="slider" tabindex="0" aria-label="' + esc(k) + ' rating" aria-valuemin="1" aria-valuemax="5" aria-valuenow="' + esc(val) + '">' +
+          '<div class="acc-rslider-fill" style="width:' + (((val - 1) / 4) * 100) + '%;"></div>' +
+          '<div class="acc-rslider-notches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
+          '<span class="acc-rslider-thumb" style="left:' + (((val - 1) / 4) * 100) + '%;"></span>' +
+        '</div>';
+
+      var track = row.querySelector(".acc-rslider-track");
+      var fill = row.querySelector(".acc-rslider-fill");
+      var thumb = row.querySelector(".acc-rslider-thumb");
+      var wordEl = row.querySelector(".acc-rslider-word");
+      var valEl = row.querySelector(".acc-rslider-val");
+
+      function setParamRating(nextVal, celebrate) {
+        var clamped = Math.max(1, Math.min(5, Math.round(nextVal)));
+        var changed = clamped !== (Number(auth.revParams[k]) || 5);
+        auth.revParams[k] = clamped;
+        var pct = ((clamped - 1) / 4) * 100;
+        fill.style.width = pct + "%";
+        thumb.style.left = pct + "%";
+        track.setAttribute("aria-valuenow", String(clamped));
+        wordEl.textContent = PARAM_RATING_WORDS[clamped] || "Pure Gold";
+        valEl.textContent = clamped + " ★";
+        if (celebrate && changed) {
+          row.classList.remove("is-param-pop");
+          void row.offsetWidth;
+          row.classList.add("is-param-pop");
+          burstStarSparks(thumb, Math.min(4, clamped));
+          try { if (navigator.vibrate) navigator.vibrate(clamped === 5 ? [8, 18, 10] : 7); } catch (e) {}
+        }
+      }
+
+      function ratingFromClientX(clientX) {
+        var r = track.getBoundingClientRect();
+        if (!r || r.width < 10) return 5;
+        var ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+        return Math.round(1 + ratio * 4);
+      }
+
+      var dragging = false;
+      track.addEventListener("pointerdown", function (ev) {
+        dragging = true;
+        try { track.setPointerCapture(ev.pointerId); } catch (e) {}
+        row.classList.add("is-sliding");
+        setParamRating(ratingFromClientX(ev.clientX), true);
       });
-      grid.appendChild(pill);
+      track.addEventListener("pointermove", function (ev) {
+        if (!dragging) return;
+        setParamRating(ratingFromClientX(ev.clientX), true);
+      });
+      function endSlide() {
+        if (!dragging) return;
+        dragging = false;
+        row.classList.remove("is-sliding");
+      }
+      track.addEventListener("pointerup", endSlide);
+      track.addEventListener("pointercancel", endSlide);
+
+      grid.appendChild(row);
     });
   }
 
@@ -1915,21 +1983,23 @@
   var voiceLastSpeechTs = 0;
 
   function syncKalamVoicePreview(committedTxt, interimTxt) {
-    var stage = $("accRevInkStage");
-    var liveEl = $("accRevInkLive");
+    var chip = $("accRevLiveChip");
     var ta = $("accRevTextInput");
     var fullVal = (committedTxt + (interimTxt ? (committedTxt ? " " : "") + interimTxt : "")).trim();
+    if (chip) chip.hidden = !auth.isListening;
     if (ta) {
-      ta.value = fullVal.slice(0, 500);
-      ta.scrollTop = ta.scrollHeight;
-    }
-    if (stage) stage.hidden = !auth.isListening;
-    if (liveEl) {
-      if (fullVal) {
-        var tail = fullVal.length > 130 ? ("…" + fullVal.slice(-130)) : fullVal;
-        liveEl.textContent = tail;
-      } else {
-        liveEl.textContent = "Aap jo bolenge, yahan kalam se live likha jayega…";
+      ta.classList.toggle("is-voice-live", Boolean(auth.isListening));
+      var prevVal = ta.value;
+      var nextVal = fullVal.slice(0, 500);
+      if (nextVal !== prevVal) {
+        ta.value = nextVal;
+        try { ta.setSelectionRange(nextVal.length, nextVal.length); } catch (e) {}
+        ta.scrollTop = ta.scrollHeight;
+        if (window.DT_QUILL && typeof window.DT_QUILL.track === "function") {
+          window.DT_QUILL.track(ta, true);
+        }
+      } else if (auth.isListening && window.DT_QUILL && typeof window.DT_QUILL.track === "function") {
+        window.DT_QUILL.track(ta, false);
       }
     }
   }
@@ -1948,7 +2018,8 @@
     }
     if ($("accRevVoiceBtn")) $("accRevVoiceBtn").classList.remove("is-listening");
     if ($("accRevVoiceTxt")) $("accRevVoiceTxt").textContent = "Tap & Speak";
-    if ($("accRevInkStage")) $("accRevInkStage").hidden = true;
+    if ($("accRevLiveChip")) $("accRevLiveChip").hidden = true;
+    if ($("accRevTextInput")) $("accRevTextInput").classList.remove("is-voice-live");
   }
 
   function toggleVoiceReview() {
@@ -2073,13 +2144,26 @@
         if (!res.ok || !res.d || !res.d.ok) throw new Error((res.d && res.d.error) || "Could not post review.");
         auth.revCtx.item.reviewed = true;
         if (res.d.loyalty) auth.loyalty = res.d.loyalty;
-        closeReviewModal();
-        renderAccountDashboard();
-        renderAccountOrders();
-        if (bridge().refreshCatalog) bridge().refreshCatalog();
         sfx("rewardChime");
-        if (bridge().burstSparks) bridge().burstSparks($("accLoyaltyPts"), 10);
-        toast(res.d.message || "Thank you! Review published.");
+        try { if (navigator.vibrate) navigator.vibrate([16, 40, 22]); } catch (e) {}
+        var stamp = $("accRevSuccessStamp");
+        if (stamp) {
+          stamp.hidden = false;
+          if (bridge().burstSparks) bridge().burstSparks(stamp, 12);
+          setTimeout(function () {
+            closeReviewModal();
+            renderAccountDashboard();
+            renderAccountOrders();
+            if (bridge().refreshCatalog) bridge().refreshCatalog();
+            toast(res.d.message || "Thank you! Review published.");
+          }, 1150);
+        } else {
+          closeReviewModal();
+          renderAccountDashboard();
+          renderAccountOrders();
+          if (bridge().refreshCatalog) bridge().refreshCatalog();
+          toast(res.d.message || "Thank you! Review published.");
+        }
       })
       .catch(function (err) { toast(err.message || "Review submit failed."); })
       .finally(function () { if (btn) { btn.disabled = false; btn.textContent = "✓ Post Verified Review"; } });
@@ -2718,13 +2802,39 @@
       });
     }
     if ($("accClaimSubmitBtn")) $("accClaimSubmitBtn").addEventListener("click", submitOrderClaim);
+    var starRowEl = $("accRevStarRow");
+    function setOverallStar(val, force) {
+      var next = Math.max(1, Math.min(5, Number(val) || 5));
+      if (!force && next === auth.revRating) return;
+      auth.revRating = next;
+      renderReviewStars(next);
+      try { if (navigator.vibrate) navigator.vibrate(next >= 4 ? [12, 26, 16] : 10); } catch (e) {}
+    }
     document.querySelectorAll("#accRevStarRow [data-star]").forEach(function (b) {
       b.addEventListener("click", function () {
-        auth.revRating = Number(b.getAttribute("data-star")) || 5;
-        renderReviewStars(auth.revRating);
-        try { if (navigator.vibrate) navigator.vibrate(auth.revRating >= 4 ? [12, 26, 16] : 12); } catch (e) {}
+        setOverallStar(b.getAttribute("data-star"), true);
       });
     });
+    if (starRowEl) {
+      var starSwiping = false;
+      function starFromX(cx) {
+        var r = starRowEl.getBoundingClientRect();
+        if (!r || r.width < 20) return 5;
+        var ratio = Math.max(0, Math.min(0.999, (cx - r.left) / r.width));
+        return Math.floor(ratio * 5) + 1;
+      }
+      starRowEl.addEventListener("pointerdown", function (ev) {
+        starSwiping = true;
+        try { starRowEl.setPointerCapture(ev.pointerId); } catch (e) {}
+        setOverallStar(starFromX(ev.clientX), true);
+      });
+      starRowEl.addEventListener("pointermove", function (ev) {
+        if (!starSwiping) return;
+        setOverallStar(starFromX(ev.clientX), false);
+      });
+      starRowEl.addEventListener("pointerup", function () { starSwiping = false; });
+      starRowEl.addEventListener("pointercancel", function () { starSwiping = false; });
+    }
     if ($("accRevVoiceBtn")) $("accRevVoiceBtn").addEventListener("click", toggleVoiceReview);
     if ($("accRevPhotoFile")) {
       $("accRevPhotoFile").addEventListener("change", function () {

@@ -23910,5 +23910,668 @@ body.is-pdp-open.is-cart-open .pdp-page.is-hero-zoom-stage.is-hero-zoom-open .pd
   background: rgba(255, 252, 244, 0.16) !important;
 }
 
+
+/* ==========================================================================
+   V110 ROYAL MOR-PANKH SERIF INPUTS · PDP LEFT AUTO-HIDE USPS · SLIDE REVIEW · SCROLL-OVER VARIANTS · EDGE-TO-EDGE DRAWERS
+   ========================================================================== */
+
+/* ---- 1. ROYAL EDITORIAL ITALIC-SERIF WRITING FONT ON EVERY MOR-PANKH + DAWAT INPUT ---- */
+.acc-rev-textarea,
+.chk-input,
+.chk-textarea,
+.acc-input,
+.acc-textarea,
+input[type="text"]:not([data-no-quill="true"]):not(.dt-otp-digit),
+input[type="email"]:not([data-no-quill="true"]),
+textarea:not([data-no-quill="true"]) {
+  font-family: "Cormorant Garamond", var(--font-serif), Georgia, serif !important;
+  font-style: italic !important;
+  font-weight: 600 !important;
+  font-size: 16.5px !important;
+  letter-spacing: 0.015em;
+}
+input[type="tel"]:not([data-no-quill="true"]),
+#chkPincode,
+#accAddrPin {
+  font-family: "Cormorant Garamond", var(--font-serif), Georgia, serif !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  font-size: 16.5px !important;
+  letter-spacing: 0.06em !important;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* Ensure Mor-Pankh & Brass Dawat float above the full-screen Review modal too! */
+.dt-quill-float { z-index: 1400 !important; }
+.dt-dawat-float { z-index: 1398 !important; }
+.dt-ink-drop { z-index: 1399 !important; }
+
+/* ---- 2. PDP LEFT-EDGE AUTO-PULL USPs (SYNCED WITH VIDEO PLAY & SCROLL-OVER SHEET!) ---- */
+.pdp-hero-usps {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translate3d(0, -52%, 0);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  pointer-events: none;
+}
+.pdp-usp-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 58px;
+  padding: 6px 4px 5px 4px;
+  border-radius: 16px;
+  background: rgba(18, 28, 21, 0.34);
+  -webkit-backdrop-filter: blur(10px) saturate(1.12);
+  backdrop-filter: blur(10px) saturate(1.12);
+  border: 1px solid rgba(255, 252, 244, 0.28);
+  box-shadow: 0 8px 18px -10px rgba(10, 16, 12, 0.45);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--usp-i, 0) * 45ms),
+    opacity 0.34s ease calc(var(--usp-i, 0) * 40ms);
+}
+.pdp-usp-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 252, 244, 0.16);
+  border: 1px solid rgba(244, 223, 180, 0.42);
+  color: #F6E3B7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdp-usp-ico svg {
+  width: 13px;
+  height: 13px;
+}
+.pdp-usp-txt {
+  font-family: var(--font-mono);
+  font-size: 7.4px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.04em;
+  color: #FFFDF7;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(10, 16, 12, 0.55);
+  word-break: break-word;
+}
+
+/* Smoothly tuck USPs into left screen edge when Video plays, Sheet scrolls over photo, Tab opens, or Hero zooms! */
+.pdp-media-frame.is-playing-media .pdp-usp-pill,
+.pdp-page.is-sheet-scrolled .pdp-usp-pill,
+.pdp-page.is-tab-open .pdp-usp-pill,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-usp-pill,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-usp-pill {
+  opacity: 0 !important;
+  transform: translate3d(-128%, 0, 0) !important;
+  transition:
+    transform 0.36s cubic-bezier(0.32, 0, 0.20, 1) calc(var(--usp-i, 0) * 35ms),
+    opacity 0.26s ease calc(var(--usp-i, 0) * 30ms) !important;
+}
+
+/* ---- 3. PDP FIXED HERO PHOTO + SCROLL-OVER FROSTED VARIANT SHEET + COMPACT FROZEN BAR ---- */
+.pdp-stage-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Keep Hero Photo fixed at top ~68% and apply subtle depth blur when sheet scrolls over it! */
+.pdp-page.is-sheet-scrolled:not(.is-tab-open) .pdp-media-frame {
+  filter: blur(4.5px) brightness(0.84) !important;
+  transform: scale(0.985) !important;
+  transition: filter 0.38s ease, transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Frosted Scroll-Over Sheet Container */
+.pdp-info-dock.is-v110-sheet {
+  position: relative;
+  z-index: 26;
+  margin-top: -26px !important;
+  padding: 6px 14px 6px 14px !important;
+  border-radius: 26px 26px 0 0 !important;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 240, 228, 0.84) 0%,
+    rgba(243, 236, 222, 0.94) 26%,
+    rgba(241, 233, 217, 0.98) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.16) !important;
+  backdrop-filter: blur(18px) saturate(1.16) !important;
+  border-top: 1px solid rgba(255, 252, 244, 0.78) !important;
+  box-shadow: 0 -14px 32px -18px rgba(24, 18, 10, 0.28) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  flex: 0 0 auto !important;
+  transition:
+    margin-top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.32s ease !important;
+}
+.pdp-page.is-sheet-scrolled .pdp-info-dock.is-v110-sheet {
+  margin-top: -225px !important;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 240, 228, 0.88) 0%,
+    rgba(243, 236, 222, 0.96) 22%,
+    rgba(241, 233, 217, 0.99) 100%
+  ) !important;
+}
+
+.pdp-sheet-handle-btn {
+  align-self: center;
+  width: 64px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.pdp-sheet-handle-bar {
+  width: 36px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(54, 42, 28, 0.26);
+  transition: width 0.24s ease, background-color 0.24s ease;
+}
+.pdp-page.is-sheet-scrolled .pdp-sheet-handle-bar {
+  width: 46px;
+  background: rgba(30, 84, 52, 0.46);
+}
+
+/* Scrollable Variant & Trust Area inside the Sheet */
+.pdp-sheet-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 92px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  transition: max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pdp-sheet-scroll::-webkit-scrollbar { display: none; }
+.pdp-page.is-sheet-scrolled .pdp-sheet-scroll {
+  max-height: 292px;
+}
+
+.pdp-sheet-lead {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.44;
+  color: rgba(38, 46, 39, 0.84);
+  display: none;
+}
+.pdp-page.is-sheet-scrolled .pdp-sheet-lead {
+  display: block;
+  animation: dtMoodPop 0.34s ease;
+}
+
+.pdp-var-cards-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pdp-var-kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #6B532E;
+  text-transform: uppercase;
+}
+.pdp-var-active-hint {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #1A683B;
+}
+
+/* Visual Pack / Variant Cards */
+.pdp-variants-row.pdp-var-cards-grid {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  padding: 6px 1px 2px 1px !important;
+  scrollbar-width: none;
+}
+.pdp-variants-row.pdp-var-cards-grid::-webkit-scrollbar { display: none; }
+
+.pdp-var-btn.pdp-var-card {
+  position: relative;
+  flex: 1 0 108px;
+  max-width: 148px;
+  padding: 8px 9px 7px 9px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 253, 248, 0.72) !important;
+  border: 1.2px solid rgba(56, 42, 26, 0.18) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  text-align: left !important;
+  height: auto !important;
+  transition: transform 0.14s ease, border-color 0.20s ease, background-color 0.20s ease, box-shadow 0.20s ease;
+}
+.pdp-var-btn.pdp-var-card:active { transform: scale(0.97); }
+.pdp-var-btn.pdp-var-card.is-active {
+  background: rgba(26, 86, 52, 0.11) !important;
+  border: 1.5px solid #1C5E38 !important;
+  box-shadow: 0 8px 18px -12px rgba(20, 68, 40, 0.42) !important;
+}
+.pdp-vc-badge {
+  position: absolute;
+  top: -7px;
+  right: 7px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1E7845 0%, #14542F 100%);
+  color: #FFFDF7;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.pdp-vc-size {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A281E;
+}
+.pdp-vc-prices {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.pdp-vc-prices strong {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #142217;
+}
+.pdp-vc-prices del {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #7D7A70;
+}
+.pdp-vc-save {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #17693A;
+  background: rgba(23, 105, 58, 0.11);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+.pdp-vc-sub {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: #6E6A60;
+}
+
+/* 3-Pillar Mini Trust Strip */
+.pdp-trust-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(56, 42, 26, 0.18);
+}
+.pdp-trust-item {
+  padding: 7px 5px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.64);
+  border: 1px solid rgba(56, 42, 26, 0.10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+}
+.pdp-trust-ico { font-size: 13px; line-height: 1.2; }
+.pdp-trust-item strong {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #1A2B1F;
+  letter-spacing: 0.03em;
+}
+.pdp-trust-item small {
+  font-size: 8.5px;
+  color: #646B62;
+}
+
+/* Compact Frozen Bottom Action Bar (Single sleek line: Price + Qty + Add to Bag!) */
+.pdp-frozen-bar.pdp-dock-row3 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding-top: 6px !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.14);
+}
+.pdp-frozen-price {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1px !important;
+  min-width: 0;
+}
+.pdp-frozen-price-top {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.pdp-frozen-price .pdp-price-sale {
+  font-size: 17px !important;
+  line-height: 1.05 !important;
+}
+.pdp-price-sale.is-price-pop {
+  animation: dtPricePop 0.30s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes dtPricePop {
+  0%   { transform: scale(0.90); color: #1A7A42; }
+  55%  { transform: scale(1.12); color: #1A7A42; }
+  100% { transform: scale(1); }
+}
+.pdp-frozen-price .pdp-price-mrp {
+  font-size: 11px !important;
+}
+.pdp-frozen-price .pdp-discount-badge {
+  font-size: 8.5px !important;
+  padding: 1px 5px !important;
+}
+.pdp-frozen-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.pdp-qty-stepper.is-compact {
+  height: 35px !important;
+  padding: 0 4px !important;
+  gap: 4px !important;
+}
+.pdp-qty-stepper.is-compact button {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 14px !important;
+}
+.pdp-qty-stepper.is-compact span {
+  min-width: 18px !important;
+  font-size: 12px !important;
+}
+.pdp-basket-btn.is-compact {
+  height: 36px !important;
+  padding: 0 6px 0 13px !important;
+  gap: 7px !important;
+  font-size: 10.5px !important;
+}
+.pdp-basket-btn.is-compact .solid-pill-circle {
+  width: 25px !important;
+  height: 25px !important;
+}
+
+/* ---- 4. EDGE-TO-EDGE FULL-HEIGHT PDP TAB DRAWERS (TOP, LEFT & RIGHT FLUSH · BOTTOM CAPSULE + BLACK-GLASS X INTACT!) ---- */
+.pdp-page .pdp-tab-overlay {
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 0 0 24px 24px !important;
+  padding: 0 !important;
+}
+.pdp-page .pdp-overlay-frame {
+  border-radius: 0 0 24px 24px !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+}
+.pdp-page.is-tab-open .pdp-top-chrome {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  filter: none !important;
+}
+
+/* ---- 5. FULL-SCREEN CLEAN REVIEW MODAL + DRAGGABLE PARAMETER SLIDERS + SINGLE MOR-PANKH BOX ---- */
+body.is-rev-modal-open .acc-bottom-nav,
+body.is-rev-modal-open #accBottomNav,
+body.is-rev-modal-open .site-header {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.user-menu-panel .acc-review-modal,
+.user-menu-panel.is-farmaan-scroll .acc-review-modal,
+#accReviewModal.acc-review-modal {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-width: var(--shell-max, 100%) !important;
+  margin: 0 auto !important;
+  z-index: 1200 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+}
+
+/* Swipeable Star Row */
+.acc-rev-star-row {
+  touch-action: none;
+  user-select: none;
+}
+
+/* Draggable Botanical Slide-to-Rate Parameter Sliders */
+.acc-rev-params-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 9px !important;
+}
+.acc-rslider-row {
+  padding: 8px 11px 9px 11px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.72);
+  border: 1px solid rgba(56, 42, 26, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.20s ease, box-shadow 0.20s ease;
+}
+.acc-rslider-row.is-sliding {
+  border-color: rgba(30, 120, 68, 0.45);
+  box-shadow: 0 8px 18px -12px rgba(24, 96, 54, 0.34);
+}
+.acc-rslider-row.is-param-pop {
+  animation: dtParamTick 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.acc-rslider-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.acc-rslider-name {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #213025;
+}
+.acc-rslider-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.acc-rslider-word {
+  font-family: "Cormorant Garamond", var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #6B4716;
+}
+.acc-rslider-val {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #C6831B;
+  background: rgba(212, 145, 36, 0.12);
+  padding: 1.5px 6px;
+  border-radius: 999px;
+}
+.acc-rslider-track {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  cursor: pointer;
+}
+.acc-rslider-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(56, 42, 26, 0.13);
+}
+.acc-rslider-fill {
+  position: absolute;
+  left: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #C98B2A 0%, #D9A441 48%, #1E7E46 100%);
+  transition: width 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.acc-rslider-notches {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.acc-rslider-notches i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 252, 244, 0.72);
+}
+.acc-rslider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 32%, #FFF9E6 0%, #D99B30 62%, #8F5C14 100%);
+  border: 2px solid #FFFDF7;
+  box-shadow: 0 3px 10px rgba(138, 93, 24, 0.45);
+  transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1), transform 0.14s ease;
+}
+.acc-rslider-row.is-sliding .acc-rslider-thumb {
+  transform: translate(-50%, -50%) scale(1.22);
+}
+
+/* Single Unified Mor-Pankh Voice Textarea + Inline Live Indicator */
+.acc-rev-voice-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.acc-rev-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #B42318;
+  text-transform: uppercase;
+}
+.acc-rev-live-chip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #D92D20;
+  animation: dtWaPulse 1s ease infinite;
+}
+.acc-rev-textarea.is-kalam-single {
+  background: rgba(255, 252, 244, 0.88) !important;
+  border: 1.25px solid rgba(110, 74, 28, 0.28) !important;
+  border-radius: 15px !important;
+  padding: 11px 32px 11px 13px !important;
+  line-height: 1.5 !important;
+  color: #261B0D !important;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.acc-rev-textarea.is-kalam-single.is-voice-live {
+  border-color: rgba(186, 52, 34, 0.56) !important;
+  box-shadow: 0 0 0 3px rgba(217, 56, 41, 0.12), inset 0 1px 8px rgba(138, 93, 30, 0.10) !important;
+}
+
+/* Celebratory Wax Mudra Review Submit Stamp */
+.acc-rev-success-stamp {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(242, 234, 218, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px;
+  animation: dtMoodPop 0.26s ease;
+}
+.acc-mudra-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #B8563A 0%, #8C2F1E 58%, #5A1A10 100%);
+  border: 2.5px dashed #E8C77B;
+  color: #FAF0CF;
+  font-size: 30px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 16px 32px -10px rgba(90, 26, 16, 0.55);
+  animation: dtStarCelebrate 0.50s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+.acc-rev-success-stamp strong {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  color: #241A0E;
+}
+.acc-rev-success-stamp span {
+  font-size: 13px;
+  color: #49524A;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

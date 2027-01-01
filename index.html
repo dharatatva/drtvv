@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=109" />
+  <link rel="stylesheet" href="css/step1.css?v=110" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -589,7 +589,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v109 · ZERO-BLINK PDP DRAWER · BLACK-GLASS CLOSE · CURVE BORDERS · PAPER RELIEF · KALAM-DAWAT REVIEW · CLEAN CART) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v110 · SINGLE MOR-PANKH SERIF INPUTS · PDP LEFT AUTO-HIDE USPS · SLIDE REVIEW BARS · SCROLL-OVER VARIANTS · EDGE-TO-EDGE DRAWERS) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -974,7 +974,7 @@
                 </div>
 
                 <div class="acc-rev-sec">
-                  <span class="acc-rev-lbl">TAP PARAMETERS (5★ TO 1★)</span>
+                  <span class="acc-rev-lbl">SLIDE OR TAP PARAMETERS (1★ TO 5★)</span>
                   <div id="accRevParamsGrid" class="acc-rev-params-grid"></div>
                 </div>
 
@@ -986,21 +986,15 @@
                 <div class="acc-rev-sec">
                   <div class="acc-rev-voice-head">
                     <span class="acc-rev-lbl">SPEAK OR WRITE YOUR EXPERIENCE</span>
-                    <button type="button" id="accRevVoiceBtn" class="acc-voice-mic-btn">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
-                      <span id="accRevVoiceTxt">Tap &amp; Speak</span>
-                    </button>
-                  </div>
-                  <div id="accRevInkStage" class="acc-rev-ink-stage" hidden aria-live="polite">
-                    <div class="acc-ink-head">
-                      <span class="acc-ink-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                      <span class="acc-ink-status">Kalam listening… speak freely in Hindi or English</span>
-                    </div>
-                    <div class="acc-ink-line">
-                      <span id="accRevInkLive" class="acc-ink-live-txt"></span><span class="acc-ink-nib" aria-hidden="true">✒</span>
+                    <div class="acc-rev-voice-right">
+                      <span id="accRevLiveChip" class="acc-rev-live-chip" hidden aria-live="polite"><i></i>Listening</span>
+                      <button type="button" id="accRevVoiceBtn" class="acc-voice-mic-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                        <span id="accRevVoiceTxt">Tap &amp; Speak</span>
+                      </button>
                     </div>
                   </div>
-                  <textarea id="accRevTextInput" class="acc-rev-textarea" rows="3" maxlength="500" placeholder="Write your thoughts about this product, or tap the Mic and speak freely..."></textarea>
+                  <textarea id="accRevTextInput" class="acc-rev-textarea is-kalam-single" rows="4" maxlength="500" placeholder="Tap the Mic and speak freely in Hindi or English, or write with Mor-Pankh..."></textarea>
                 </div>
 
                 <div class="acc-rev-sec">
@@ -1017,6 +1011,12 @@
 
               <div class="acc-rev-foot">
                 <button type="button" id="accRevSubmitBtn" class="auth-elevated-pill is-wa-style acc-full-pill">✓ Post Verified Review</button>
+              </div>
+            
+              <div id="accRevSuccessStamp" class="acc-rev-success-stamp" hidden aria-live="polite">
+                <div class="acc-mudra-badge" aria-hidden="true">✓</div>
+                <strong>Dhanyavaad!</strong>
+                <span>Your verified Ayurvedic review is now sealed &amp; live.</span>
               </div>
             </div>
 
@@ -1191,6 +1191,9 @@
         <div class="pdp-media-top-veil" aria-hidden="true"></div>
         <div class="pdp-media-bottom-veil" aria-hidden="true"></div>
 
+        <!-- V110 Auto-Pull Left-Edge Product USPs (Slides smoothly into left edge during video/scroll!) -->
+        <div id="pdpHeroUsps" class="pdp-hero-usps" aria-label="Key product highlights"></div>
+
         <!-- Slide Line/Dot Indicators -->
         <div id="pdpSlideDots" class="pdp-slide-dots" role="tablist" aria-label="Product images"></div>
 
@@ -1210,8 +1213,12 @@
         </button>
       </div>
 
-      <!-- 2. BOTTOM ~26% FROSTED INFO & ACTION CARD (Visible in Clean Photo State) -->
-      <div id="pdpInfoDock" class="pdp-info-dock">
+      <!-- 2. V110 SCROLL-OVER FROSTED CONTENT SHEET (Slides over fixed hero photo) + COMPACT FROZEN ACTION BAR -->
+      <div id="pdpInfoDock" class="pdp-info-dock is-v110-sheet">
+        <button type="button" id="pdpSheetHandleBtn" class="pdp-sheet-handle-btn" aria-label="Expand pack options and highlights" aria-expanded="false">
+          <span class="pdp-sheet-handle-bar" aria-hidden="true"></span>
+        </button>
+
         <!-- Row 1: Product Name (left) + Clickable Rating & Review Count (right) -->
         <div class="pdp-dock-row1">
           <h2 id="pdpInfoName" class="pdp-info-name">Neem &amp; Vetiver Face Wash</h2>
@@ -1222,37 +1229,67 @@
           </button>
         </div>
 
-        <!-- Row 2: Price + Cut MRP + % OFF Discount (left) + Compact Size/Variant Pills (right) -->
-        <div class="pdp-dock-row2">
-          <div class="pdp-price-cluster">
-            <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
-            <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
+        <!-- Row 2: Scroll-Over Frosted Variant Cards + 3-Pillar Ayurvedic Trust Strip -->
+        <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2">
+          <p id="pdpSheetLead" class="pdp-sheet-lead"></p>
+
+          <div class="pdp-var-cards-head">
+            <span class="pdp-var-kicker">SELECT PACK / SIZE</span>
+            <span id="pdpVarActiveHint" class="pdp-var-active-hint">Fresh Small-Batch</span>
+          </div>
+          <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid" role="radiogroup" aria-label="Select pack size"></div>
+
+          <!-- 3-Pillar Ayurvedic Trust Strip (Revealed cleanly as user scrolls sheet over photo) -->
+          <div class="pdp-trust-pillars" aria-label="Purity guarantees">
+            <div class="pdp-trust-item">
+              <span class="pdp-trust-ico" aria-hidden="true">🌿</span>
+              <strong>100% Natural</strong>
+              <small>0% Preservatives</small>
+            </div>
+            <div class="pdp-trust-item">
+              <span class="pdp-trust-ico" aria-hidden="true">⚗️</span>
+              <strong>Small-Batch</strong>
+              <small>Freshly Crafted</small>
+            </div>
+            <div class="pdp-trust-item">
+              <span class="pdp-trust-ico" aria-hidden="true">📦</span>
+              <strong>Fast Dispatch</strong>
+              <small>Pan-India Tracked</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: COMPACT FROZEN ACTION STRIP (Price + Qty + Add to Bag stay sleek & always accessible!) -->
+        <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar">
+          <div class="pdp-price-cluster pdp-frozen-price">
+            <div class="pdp-frozen-price-top">
+              <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
+              <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
+            </div>
             <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
           </div>
-          <div id="pdpVariantsRow" class="pdp-variants-row"></div>
-        </div>
 
-        <!-- Row 3: Quantity (left) + Add to Basket Button (right) -->
-        <div class="pdp-dock-row3">
-          <div class="pdp-qty-stepper" aria-label="Quantity">
-            <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
-            <span id="pdpQtyVal">1</span>
-            <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+          <div class="pdp-frozen-controls">
+            <div class="pdp-qty-stepper is-compact" aria-label="Quantity">
+              <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
+              <span id="pdpQtyVal">1</span>
+              <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+            </div>
+
+            <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn is-compact" aria-label="Add to Bag">
+              <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
+              <span class="solid-pill-circle" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+                  <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                </svg>
+              </span>
+            </button>
           </div>
-
-          <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn" aria-label="Add to Bag">
-            <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
-            <span class="solid-pill-circle" aria-hidden="true">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
-                <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-              </svg>
-            </span>
-          </button>
         </div>
 
-        <!-- Subtle Explore Cue right above the persistent bottom Tab Capsule -->
-        <div class="pdp-explore-cue" aria-hidden="true">
+        <!-- Subtle Explore Cue (kept compact for JS parity) -->
+        <div class="pdp-explore-cue" aria-hidden="true" hidden>
           <span class="pdp-explore-dot"></span>
           <span class="pdp-explore-txt" data-i18n="pdpExploreCue">Explore more about this product</span>
           <svg class="pdp-explore-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -2051,10 +2088,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=109"></script>
-  <script defer src="js/step1.js?v=109"></script>
-  <script defer src="js/customer-auth.js?v=109"></script>
+  <script defer src="js/sfx.js?v=110"></script>
+  <script defer src="js/step1.js?v=110"></script>
+  <script defer src="js/customer-auth.js?v=110"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=109"></script>
+  <script defer src="js/quill.js?v=110"></script>
 </body>
 </html>
