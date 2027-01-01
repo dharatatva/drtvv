@@ -5061,6 +5061,16 @@
     dom.pdpAddCartBtn.disabled = oos;
     dom.pdpAddCartBtn.classList.toggle("is-oos", oos);
     dom.pdpAddCartLabel.textContent = oos ? t("outOfStock") : t("addBagBtn");
+    if (dom.pdpVarQuickAddBtn) {
+      dom.pdpVarQuickAddBtn.disabled = oos;
+      dom.pdpVarQuickAddBtn.classList.toggle("is-oos", oos);
+    }
+    if (dom.pdpVarQuickAddTxt) {
+      var packTag = info.size ? (info.size.toUpperCase() + " · ") : "";
+      dom.pdpVarQuickAddTxt.textContent = oos
+        ? t("outOfStock")
+        : ("ADD " + packTag + fmtPrice(totalSale));
+    }
 
     dom.pdpPillAddBtn.disabled = oos;
     dom.pdpPillAddBtn.classList.toggle("is-oos", oos);
@@ -5392,14 +5402,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=114";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=115";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=114";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=115";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=114")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=115")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -7847,7 +7857,7 @@
       "pdpStageShell", "pdpMediaFrame", "pdpSliderTrack", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB",
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
       "pdpHeroUsps", "pdpTitleKicker", "pdpScrollContainer", "pdpInlineTabBar", "pdpInlineSoundBtn", "pdpInfoDock", "pdpSheetHandleBtn", "pdpSheetCueTxt", "pdpCollapsedStoryRow", "pdpCollapsedStory", "pdpReadMoreBtn", "pdpSheetScroll", "pdpSheetLead", "pdpSheetBenefits", "pdpVarActiveHint", "pdpFrozenBar", "pdpDrawerTopBar", "pdpDrawerProdName", "pdpDrawerTabTag", "pdpHerbariumBanner", "pdpHerbBannerImg", "pdpHerbBannerTitle", "pdpHerbBannerSub", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
-      "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
+      "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpVarQuickAddBtn", "pdpVarQuickAddTxt", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
       "pdpTabOverlay", "pdpOverlayHeader", "pdpPullCueTop", "pdpPullCueTopTxt", "pdpPullCueBot", "pdpPullCueBotTxt", "pdpPullProgBar", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",
       "pdpCatKicker", "pdpStockTag", "pdpDetSolutionWord", "pdpDetFormulaBar", "pdpStoryText", "pdpDetBenefitsGrid", "pdpDetArchSub", "pdpDetRitualArch", "pdpDetRitualTip", "pdpDetJourneyTitle", "pdpDetMilestoneArc", "pdpMetaGrid", "pdpBatchPassportBtn", "pdpPassportTitle", "pdpPassportSub", "pdpDetNotesBlock", "pdpRelatedBlock", "pdpRelatedStrip",
@@ -8153,6 +8163,14 @@
     }
     dom.pdpAddCartBtn.addEventListener("click", handlePdpAddCurrent);
     dom.pdpPillAddBtn.addEventListener("click", handlePdpAddCurrent);
+    if (dom.pdpVarQuickAddBtn) {
+      dom.pdpVarQuickAddBtn.addEventListener("click", function () {
+        if (!state.pdpProduct) return;
+        var info = getActivePdpPrice();
+        if (info.stockQty <= 0) { showToast(t("outOfStock")); return; }
+        addToCart(state.pdpProduct, state.pdpQty, { size: info.size, price: info.price, sourceEl: dom.pdpVarQuickAddBtn });
+      });
+    }
     // Bottom Dock
     dom.btnViewGrid.addEventListener("click", function () { switchView("grid"); });
     dom.btnViewList.addEventListener("click", function () { switchView("list"); });

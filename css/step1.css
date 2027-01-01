@@ -25608,5 +25608,226 @@ body.is-rev-modal-open .site-header {
   transition: opacity 0.26s ease 0.06s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0s !important;
 }
 
+
+/* ==========================================================================
+   V115 70/30 FIXED-HERO SCROLL-OVER PDP · COMPACT FIXED BOTTOM TABS & SOUND · IN-FLOW PRICE/QTY/BAG · RAW BENEFITS · 50/50 VARIANTS
+   ========================================================================== */
+
+/* ---- 1. 70 / 30 SPLIT: FIXED 70% HERO PHOTO/VIDEO + MATCHING PASS-THROUGH SCROLL SPACER ---- */
+.pdp-stage-shell > .pdp-media-frame {
+  height: clamp(395px, 66.5dvh, 610px) !important;
+  border-radius: 0 0 34px 34px !important;
+}
+.pdp-scroll-container.is-v115-7030 {
+  bottom: calc(48px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.pdp-hero-spacer.is-v115-70 {
+  height: clamp(395px, 66.5dvh, 610px) !important;
+}
+
+/* ---- 2. COMPACT FIXED BOTTOM TAB PILL + SOUND BAR (ALWAYS VISIBLE AT BOTTOM · SLIMMER PROFILE!) ---- */
+.pdp-page:not(.is-tab-open):not(.is-hero-zoom-closing) .pdp-stage-shell > .pdp-bottom-tab-dock,
+.pdp-page.is-tab-open .pdp-stage-shell > .pdp-bottom-tab-dock {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 95 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0) !important;
+  padding: 0 12px !important;
+  background: transparent !important;
+}
+/* Keep hero-zoom entrance & closing choreography clean for the fixed bottom tab bar */
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-stage-shell > .pdp-bottom-tab-dock,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-stage-shell > .pdp-bottom-tab-dock {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 22px, 0) !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-hero-zoom-closing) .pdp-stage-shell > .pdp-bottom-tab-dock {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.72s, opacity 0.52s ease 0.72s !important;
+}
+.pdp-page.is-tab-open .pdp-stage-shell > .pdp-bottom-tab-dock {
+  transition: none !important;
+}
+
+/* Slimmer, more compact bottom Tab Pill + Sound/Close slot */
+.pdp-bottom-tab-dock .pdp-overlay-tabs-row {
+  gap: 7px !important;
+  align-items: center !important;
+}
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  padding: 2.5px !important;
+  gap: 1.5px !important;
+  max-width: calc(100% - 38px) !important;
+  box-shadow: 0 8px 20px -10px rgba(24, 18, 10, 0.30) !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  height: 26px !important;
+  padding: 0 6px !important;
+  font-size: 9.1px !important;
+  letter-spacing: 0.22px !important;
+  gap: 3.5px !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico {
+  width: 11px !important;
+  height: 11px !important;
+}
+.pdp-bottom-tab-dock .pdp-dock-end-slot {
+  width: 31px !important;
+  height: 31px !important;
+  flex: 0 0 31px !important;
+}
+.pdp-bottom-tab-dock .pdp-dock-sound,
+.pdp-bottom-tab-dock .pdp-dock-close {
+  width: 31px !important;
+  height: 31px !important;
+}
+/* Align Top-Curved Tab Drawer cleanly right above the compact fixed bottom Tab Pill */
+.pdp-page .pdp-tab-overlay {
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  bottom: calc(48px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 28px 28px 24px 24px !important;
+}
+
+/* ---- 3. 30% FOLD CONTENT SHEET + NON-FIXED SINGLE-ROW PRICE / CUT-PRICE / QTY / ADD-TO-BAG ---- */
+.pdp-info-dock.is-v115-scroll-sheet {
+  padding: 8px 14px 28px 14px !important;
+  gap: 7px !important;
+}
+.pdp-info-dock.is-v115-scroll-sheet .pdp-title-kicker {
+  font-size: 7.8px !important;
+  padding: 1.5px 7px !important;
+}
+.pdp-info-dock.is-v115-scroll-sheet .pdp-info-name {
+  font-size: clamp(19px, 5.2vw, 22px) !important;
+  line-height: 1.15 !important;
+}
+
+/* Non-Fixed Single-Row Action Bar (Lives inside 30% fold; scrolls naturally up over 70% fixed photo!) */
+.pdp-frozen-bar.is-v115-inflow {
+  position: relative !important;
+  inset: auto !important;
+  bottom: auto !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  padding: 6px 2px 7px 2px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.10) !important;
+  border-bottom: 1px solid rgba(56, 42, 26, 0.10) !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+.pdp-frozen-price.is-v115-stacked {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1.5px !important;
+  min-width: 0 !important;
+}
+.pdp-frozen-price.is-v115-stacked .pdp-price-sale {
+  font-size: 19px !important;
+  line-height: 1.05 !important;
+  font-weight: 800 !important;
+  color: #162419 !important;
+}
+.pdp-frozen-price-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pdp-frozen-price-sub .pdp-price-mrp {
+  font-size: 11px !important;
+  color: #7D786C !important;
+}
+.pdp-frozen-price-sub .pdp-discount-badge {
+  font-size: 8.2px !important;
+  padding: 1px 5px !important;
+}
+
+/* ---- 4. RAW BORDERLESS 2x2 BENEFITS (ZERO BORDER, ZERO BACKGROUND BOX!) ---- */
+.pdp-sheet-benefits.is-raw-v115 {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 0 4px 0 !important;
+  gap: 6px 12px !important;
+}
+
+/* ---- 5. FIX 2-VARIANT 50/50 FULL-WIDTH GRID (KILL LEGACY max-width: 52%!) ---- */
+.pdp-info-dock.is-v115-scroll-sheet .pdp-variants-row.pdp-var-cards-grid {
+  max-width: none !important;
+  width: 100% !important;
+  align-self: stretch !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+}
+.pdp-info-dock.is-v115-scroll-sheet .pdp-variants-row.pdp-var-cards-grid.is-two-var {
+  max-width: none !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.pdp-info-dock.is-v115-scroll-sheet .pdp-variants-row.pdp-var-cards-grid.is-single-var {
+  max-width: none !important;
+  grid-template-columns: 1fr !important;
+}
+
+/* ---- 6. SLEEK 1-TAP QUICK ADD SELECTED PACK BUTTON (BELOW VARIANT CARDS) ---- */
+.pdp-var-quick-add {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1E5D38 0%, #154227 100%);
+  border: 1px solid rgba(176, 232, 194, 0.36);
+  color: #FFFDF7;
+  font-family: var(--font-mono);
+  font-size: 10.6px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 22px -12px rgba(16, 54, 30, 0.56);
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.18s ease;
+}
+.pdp-var-quick-add:active { transform: scale(0.98); }
+.pdp-var-quick-add.is-oos,
+.pdp-var-quick-add:disabled {
+  opacity: 0.50;
+  cursor: not-allowed;
+}
+.pdp-vqa-arr {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 252, 244, 0.18);
+  color: #FFFDF7;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

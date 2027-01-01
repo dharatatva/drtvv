@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=114" />
+  <link rel="stylesheet" href="css/step1.css?v=115" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -589,7 +589,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v114 · NATIVE FIXED-HERO SCROLL-OVER PDP · PHOTO BOTTOM CURVES & PLAY BTN · SCROLLABLE TABS · TOP-CURVED DRAWERS) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v115 · 70/30 FIXED-HERO SCROLL-OVER PDP · COMPACT FIXED BOTTOM TABS & SOUND · IN-FLOW PRICE/QTY/BAG · RAW BENEFITS · 50/50 VARIANTS) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -1138,12 +1138,12 @@
         </button>
       </div>
 
-      <!-- 2. V114 NATIVE CONTINUOUS SCROLL-OVER CONTENT SHEET (Fixed Hero Photo stays behind; Tabs scroll with content; ONLY Price/Qty/Bag stays frozen!) -->
-      <div id="pdpScrollContainer" class="pdp-scroll-container">
-        <div class="pdp-hero-spacer" aria-hidden="true"></div>
+      <!-- 2. V115 70/30 NATIVE SCROLL-OVER SHEET (Fixed 70% Hero Photo · 30% Fold with Title + Non-Fixed Price/Cut-Price/Qty/Bag · Compact Fixed Bottom Tabs+Sound!) -->
+      <div id="pdpScrollContainer" class="pdp-scroll-container is-v115-7030">
+        <div class="pdp-hero-spacer is-v115-70" aria-hidden="true"></div>
 
-        <div id="pdpInfoDock" class="pdp-info-dock is-v114-scroll-sheet">
-          <!-- Soft Feathered Top Gradient (glides seamlessly over fixed hero photo as you scroll) -->
+        <div id="pdpInfoDock" class="pdp-info-dock is-v114-scroll-sheet is-v115-scroll-sheet">
+          <!-- Soft Feathered Top Gradient (glides seamlessly over fixed 70% hero photo as you scroll) -->
           <div class="pdp-sheet-fade-cap" aria-hidden="true"></div>
 
           <!-- Micro-Highlight Kicker Pill -->
@@ -1159,35 +1159,57 @@
             </button>
           </div>
 
+          <!-- Row 2 (30% Fold · NON-FIXED): Single-Row Sale Price + Cut MRP below + Qty (- 1 +) + ADD TO BAG -->
+          <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar is-v115-inflow">
+            <div class="pdp-price-cluster pdp-frozen-price is-v115-stacked">
+              <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
+              <div class="pdp-frozen-price-sub">
+                <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
+                <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
+              </div>
+            </div>
+
+            <div class="pdp-frozen-controls">
+              <div class="pdp-qty-stepper is-compact" aria-label="Quantity">
+                <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
+                <span id="pdpQtyVal">1</span>
+                <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+              </div>
+
+              <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn is-compact" aria-label="Add to Bag">
+                <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
+                <span class="solid-pill-circle" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+                    <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+
           <!-- Clean 2-Line Story Preview + Inline "read more" -->
           <div id="pdpCollapsedStoryRow" class="pdp-collapsed-story-row">
             <p id="pdpCollapsedStory" class="pdp-collapsed-story"></p>
             <button type="button" id="pdpReadMoreBtn" class="pdp-read-more-link">read more</button>
           </div>
 
-          <!-- V114 IN-FLOW SCROLLABLE TAB BAR (Visible on static screen, scrolls naturally up with content!) -->
-          <div id="pdpInlineTabBar" class="pdp-inline-tab-bar">
-            <div class="pdp-inline-tabs-pill" role="tablist" aria-label="Product sections">
-              <button type="button" class="pdp-ov-tab" data-pdp-tab="details" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg><span data-i18n="navDetails">Details</span></button>
-              <button type="button" class="pdp-ov-tab" data-pdp-tab="ingredients" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg><span data-i18n="navIngredients">Ingredients</span></button>
-              <button type="button" class="pdp-ov-tab" data-pdp-tab="reviews" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span data-i18n="navReviews">Reviews</span></button>
-              <button type="button" class="pdp-ov-tab" data-pdp-tab="faq" role="tab" aria-selected="false"><svg class="pdp-tab-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.5 9a2.6 2.6 0 0 1 5 .8c0 1.6-2.5 2.2-2.5 3.7"></path><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"></circle></svg><span data-i18n="navFaq">FAQ</span></button>
-            </div>
-            <button type="button" id="pdpInlineSoundBtn" class="dock-sound-btn pdp-inline-sound-btn" aria-label="Play ambient sound" aria-pressed="false">
-              <span class="sound-eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            </button>
-          </div>
-
-          <!-- Always-Visible Scrollable Benefits, Variant Showcase Cards & Trust Section (Zero Toggle!) -->
+          <!-- Scrollable Content Below: Raw Borderless 2x2 Benefits + Full-Width 50/50 Variant Showcase + Quick-Add + Trust -->
           <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2">
-            <!-- 2x2 Quick Benefits Checklist (Auto-pulled from product benefits/herbs) -->
-            <div id="pdpSheetBenefits" class="pdp-sheet-benefits" aria-label="Quick product benefits"></div>
+            <!-- Raw Borderless 2x2 Quick Benefits Checklist (Zero border, zero background box!) -->
+            <div id="pdpSheetBenefits" class="pdp-sheet-benefits is-raw-v115" aria-label="Quick product benefits"></div>
 
             <div class="pdp-var-cards-head">
               <span class="pdp-var-kicker">SELECT SACRED VOLUME</span>
               <span id="pdpVarActiveHint" class="pdp-var-active-hint">Fresh Small-Batch</span>
             </div>
             <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid" role="radiogroup" aria-label="Select pack size"></div>
+
+            <!-- 1-Tap Quick Add Selected Pack Mirror Button (Right below variant cards for zero scroll-back friction!) -->
+            <button type="button" id="pdpVarQuickAddBtn" class="pdp-var-quick-add" aria-label="Add selected pack to bag">
+              <span id="pdpVarQuickAddTxt">ADD SELECTED PACK · ₹349</span>
+              <span class="pdp-vqa-arr" aria-hidden="true">+</span>
+            </button>
 
             <!-- Minimalist Emoji-Free 3-Pillar Trust Strip + Vedic Guarantee -->
             <div class="pdp-trust-pillars is-v111-clean" aria-label="Purity guarantees">
@@ -1213,35 +1235,6 @@
             <span class="pdp-explore-txt" data-i18n="pdpExploreCue">Explore more about this product</span>
             <svg class="pdp-explore-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </div>
-        </div>
-      </div>
-
-      <!-- 2B. COMPACT FROZEN BOTTOM ACTION BAR (ONLY Price + Qty + Add to Bag stays pinned while scrolling!) -->
-      <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar is-v114-pinned">
-        <div class="pdp-price-cluster pdp-frozen-price">
-          <div class="pdp-frozen-price-top">
-            <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
-            <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
-          </div>
-          <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
-        </div>
-
-        <div class="pdp-frozen-controls">
-          <div class="pdp-qty-stepper is-compact" aria-label="Quantity">
-            <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
-            <span id="pdpQtyVal">1</span>
-            <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
-          </div>
-
-          <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn is-compact" aria-label="Add to Bag">
-            <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
-            <span class="solid-pill-circle" aria-hidden="true">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
-                <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-              </svg>
-            </span>
-          </button>
         </div>
       </div>
 
@@ -2141,10 +2134,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=114"></script>
-  <script defer src="js/step1.js?v=114"></script>
-  <script defer src="js/customer-auth.js?v=114"></script>
+  <script defer src="js/sfx.js?v=115"></script>
+  <script defer src="js/step1.js?v=115"></script>
+  <script defer src="js/customer-auth.js?v=115"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=114"></script>
+  <script defer src="js/quill.js?v=115"></script>
 </body>
 </html>
