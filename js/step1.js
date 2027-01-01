@@ -3143,6 +3143,42 @@
     }, 360));
   }
 
+  function positionOverlayCurvedNotch(tabName) {
+    if (!dom.pdpOverlayTabsPill || !dom.pdpOvCurvedNotch || !tabName) return;
+    var activeBtn = dom.pdpOverlayTabsPill.querySelector('.pdp-ov-tab[data-pdp-tab="' + tabName + '"]');
+    if (!activeBtn) return;
+    var pillRect = dom.pdpOverlayTabsPill.getBoundingClientRect();
+    var btnRect = activeBtn.getBoundingClientRect();
+    if (pillRect.width < 10 || btnRect.width < 10) return;
+    var cx = (btnRect.left - pillRect.left) + (btnRect.width * 0.5);
+    dom.pdpOvCurvedNotch.style.transform = "translate3d(" + cx.toFixed(1) + "px, 0, 0)";
+  }
+
+  function clearPdpLiveDragStyles() {
+    if (dom.pdpTabOverlay) {
+      dom.pdpTabOverlay.classList.remove("is-dragging-live");
+      dom.pdpTabOverlay.style.transform = "";
+      dom.pdpTabOverlay.style.opacity = "";
+      dom.pdpTabOverlay.style.visibility = "";
+    }
+    if (dom.pdpOverlayFrame) {
+      dom.pdpOverlayFrame.style.transform = "";
+    }
+    if (dom.pdpMediaFrame) {
+      dom.pdpMediaFrame.style.filter = "";
+      dom.pdpMediaFrame.style.transition = "";
+    }
+    var topChr = dom.pdpPage ? dom.pdpPage.querySelector(".pdp-top-chrome") : null;
+    if (topChr) {
+      topChr.style.opacity = "";
+      topChr.style.filter = "";
+    }
+    if (dom.pdpPullCueTop) dom.pdpPullCueTop.classList.remove("is-show", "is-armed");
+    if (dom.pdpPullCueBot) dom.pdpPullCueBot.classList.remove("is-show", "is-armed");
+    if (dom.pdpPullProgBar) dom.pdpPullProgBar.style.transform = "scaleX(0)";
+  }
+
+  /* 4-Tab Frosted Elastic-Bounce Drawer + Reference-Style Slow Lazy Curtain + Clean Close/Back Reset */
   function setPdpTab(tabName, opts) {
     var prev = state.pdpActiveTab;
     var fromStepDir = (opts && opts.dir) ? opts.dir : 0; // +1 forward, -1 reverse
@@ -5334,14 +5370,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=112";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=113";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=112";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=113";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=112")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=113")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
