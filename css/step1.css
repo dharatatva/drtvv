@@ -25310,5 +25310,303 @@ body.is-rev-modal-open .site-header {
   line-height: 1.25;
 }
 
+
+/* ==========================================================================
+   V114 NATIVE FIXED-HERO SCROLL-OVER PDP · PHOTO BOTTOM CURVES & PLAY BTN · SCROLLABLE TABS · TOP-CURVED DRAWERS
+   ========================================================================== */
+
+/* ---- 1. FIXED HERO PHOTO WITH RESTORED BOTTOM-LEFT & BOTTOM-RIGHT 34px CURVES + VISIBLE PLAY BTN & DOTS ---- */
+.pdp-stage-shell > .pdp-media-frame {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  height: clamp(320px, 53.5dvh, 475px) !important;
+  border-radius: 0 0 34px 34px !important;
+  overflow: hidden !important;
+  z-index: 12 !important;
+  box-shadow: 0 18px 36px -20px rgba(24, 18, 10, 0.30) !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-media-frame {
+  border-radius: 0 0 34px 34px !important;
+}
+/* Gentle depth blur only when content sheet scrolls well over the fixed photo */
+.pdp-page.is-sheet-scrolled:not(.is-tab-open) .pdp-media-frame {
+  filter: blur(3.5px) brightness(0.90) !important;
+  transform: scale(0.99) !important;
+  transition: filter 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+/* Unobstructed Play Button & Slide Dots right inside the curved bottom edge of the photo! */
+.pdp-media-frame .pdp-play-btn {
+  right: 16px !important;
+  bottom: 16px !important;
+  z-index: 18 !important;
+}
+.pdp-media-frame .pdp-slide-dots {
+  bottom: 18px !important;
+  z-index: 17 !important;
+}
+/* Smart Editorial Slide Auto-Hide for Left USPs (never overlaps Botanical Study / Origin graphic slides!) */
+.pdp-media-frame.is-editorial-active .pdp-usp-pill {
+  opacity: 0 !important;
+  transform: translate3d(-128%, 0, 0) !important;
+  transition:
+    transform 0.34s cubic-bezier(0.32, 0, 0.20, 1) calc(var(--usp-i, 0) * 30ms),
+    opacity 0.24s ease calc(var(--usp-i, 0) * 25ms) !important;
+}
+
+/* ---- 2. NATIVE 60FPS CONTINUOUS SCROLL-OVER LAYER (PASS-THROUGH HERO SPACER + FEATHERED TOP FADE!) ---- */
+.pdp-scroll-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  z-index: 26;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+.pdp-scroll-container::-webkit-scrollbar { display: none; }
+.pdp-page.is-tab-open .pdp-scroll-container {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.20s ease !important;
+}
+
+/* Transparent Pass-Through Window Over Fixed Hero Photo (Touches go straight to Photo Swipe / Play / Dots!) */
+.pdp-hero-spacer {
+  flex: 0 0 auto;
+  height: clamp(320px, 53.5dvh, 475px);
+  width: 100%;
+  pointer-events: none;
+  background: transparent;
+}
+
+/* Scroll-Over Content Sheet: starts cleanly BELOW the photo curves at scrollTop=0! */
+.pdp-info-dock.is-v114-scroll-sheet {
+  position: relative !important;
+  inset: auto !important;
+  bottom: auto !important;
+  margin-top: 0 !important;
+  flex: 1 0 auto !important;
+  width: 100% !important;
+  max-height: none !important;
+  pointer-events: auto !important;
+  border-radius: 0 !important;
+  border-top: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: var(--day-paper, #EFE6D4) !important;
+  background-image:
+    var(--paper-fibres),
+    var(--paper-grain-soft),
+    var(--paper-mottle) !important;
+  background-size: 220px 220px, 160px 160px, 340px 340px !important;
+  padding: 10px 14px 30px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  z-index: 2;
+}
+
+/* Feathered Soft Fade Cap gliding seamlessly over the fixed hero photo once user scrolls! */
+.pdp-sheet-fade-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -46px;
+  height: 48px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--day-rgb, 239, 230, 212), 0) 0%,
+    rgba(var(--day-rgb, 239, 230, 212), 0.70) 58%,
+    var(--day-paper, #EFE6D4) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.pdp-page.is-pdp-scrolled .pdp-sheet-fade-cap {
+  opacity: 1;
+}
+
+/* ---- 3. BORDERED RATING PILL & IN-FLOW SCROLLABLE TAB BAR ---- */
+.pdp-review-chip.is-v114-pill {
+  padding: 3.5px 9px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 253, 248, 0.86) !important;
+  border: 1px solid rgba(56, 42, 26, 0.20) !important;
+  box-shadow: 0 3px 10px -6px rgba(24, 18, 10, 0.24) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: #1A281E !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+}
+.pdp-review-chip.is-v114-pill .pdp-star-icon {
+  color: #C98B2A !important;
+  font-size: 11px !important;
+}
+.pdp-review-chip.is-v114-pill .pdp-rev-cnt {
+  font-weight: 600 !important;
+  font-size: 9.8px !important;
+  color: #5E645C !important;
+}
+
+/* In-Flow Tab Bar (Visible on static screen; scrolls naturally up with content!) */
+.pdp-inline-tab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0 4px 0;
+  width: 100%;
+}
+.pdp-inline-tabs-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: #EFE6D4;
+  background-image: linear-gradient(180deg, rgba(255, 252, 246, 0.90) 0%, rgba(235, 224, 202, 0.96) 100%);
+  border: 1px solid rgba(56, 42, 26, 0.20);
+  box-shadow: 0 6px 16px -10px rgba(24, 18, 10, 0.26);
+}
+.pdp-inline-tabs-pill .pdp-ov-tab {
+  flex: 1 1 auto;
+  height: 29px !important;
+  padding: 0 6px !important;
+  font-size: 9.6px !important;
+  letter-spacing: 0.25px !important;
+  justify-content: center;
+}
+.pdp-inline-sound-btn {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+}
+
+/* ---- 4. ALWAYS-VISIBLE BENEFITS & FULL-WIDTH 50/50 VARIANT SHOWCASE GRID ---- */
+.pdp-info-dock.is-v114-scroll-sheet .pdp-sheet-scroll.pdp-dock-row2 {
+  min-height: 0 !important;
+  max-height: none !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+  padding: 4px 0 0 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 11px !important;
+  width: 100% !important;
+}
+.pdp-info-dock.is-v114-scroll-sheet .pdp-collapsed-story-row {
+  display: flex !important;
+}
+/* Guarantee 100% width so 2 variants fill exact 50% / 50% with ZERO right gap! */
+.pdp-info-dock.is-v114-scroll-sheet .pdp-variants-row.pdp-var-cards-grid {
+  width: 100% !important;
+  align-self: stretch !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+}
+.pdp-info-dock.is-v114-scroll-sheet .pdp-variants-row.pdp-var-cards-grid.is-two-var {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.pdp-info-dock.is-v114-scroll-sheet .pdp-variants-row.pdp-var-cards-grid.is-single-var {
+  grid-template-columns: 1fr !important;
+}
+
+/* ---- 5. COMPACT FROZEN BOTTOM ACTION BAR (PINNED WHILE SCROLLING · HIDES WHEN TAB DRAWER OPENS) ---- */
+.pdp-frozen-bar.is-v114-pinned {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 48 !important;
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px)) 14px !important;
+  background: linear-gradient(180deg, rgba(246, 240, 228, 0.92) 0%, rgba(238, 229, 212, 0.99) 100%) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.16) !important;
+  box-shadow: 0 -10px 24px -16px rgba(24, 18, 10, 0.28) !important;
+  transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+}
+.pdp-page.is-tab-open .pdp-frozen-bar.is-v114-pinned {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 100%, 0) !important;
+}
+/* Hero Zoom Slow-Motion Stagger for V114 Pinned Frozen Bar & Inline Tab Bar */
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-inline-tab-bar,
+.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) .pdp-frozen-bar.is-v114-pinned {
+  opacity: 0 !important;
+  transform: translate3d(0, 28px, 0) !important;
+  transition: none !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-inline-tab-bar {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: transform 0.80s cubic-bezier(0.22, 1, 0.36, 1) 0.72s, opacity 0.54s ease 0.72s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) .pdp-frozen-bar.is-v114-pinned {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.82s, opacity 0.56s ease 0.82s !important;
+}
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-inline-tab-bar,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing .pdp-frozen-bar.is-v114-pinned {
+  opacity: 0 !important;
+  transform: translate3d(0, 22px, 0) !important;
+  transition: opacity 0.20s ease, transform 0.22s ease !important;
+}
+
+/* ---- 6. TOP-CURVED TAB DRAWERS (LEFT & RIGHT 28px CURVES!) + BOTTOM TAB DOCK ONLY WHEN DRAWER IS OPEN ---- */
+.pdp-page .pdp-tab-overlay {
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 28px 28px 24px 24px !important;
+  overflow: hidden !important;
+}
+.pdp-page .pdp-overlay-frame {
+  border-radius: 28px 28px 24px 24px !important;
+  border-top: 1.25px solid rgba(30, 42, 33, 0.24) !important;
+  border-left: none !important;
+  border-right: none !important;
+  padding-top: 6px !important;
+}
+
+/* Bottom #pdpOverlayHeader (with curved notch + black-glass white X) ONLY visible when a Tab Drawer is open! */
+.pdp-page:not(.is-tab-open) .pdp-stage-shell > .pdp-bottom-tab-dock {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 24px, 0) !important;
+  transition: opacity 0.18s ease, transform 0.22s ease, visibility 0s linear 0.18s !important;
+}
+.pdp-page.is-tab-open .pdp-stage-shell > .pdp-bottom-tab-dock {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: opacity 0.26s ease 0.06s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0s !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
