@@ -3058,7 +3058,7 @@
 
   function isTopPriorityRevealUnit(el, idx) {
     if (!el) return false;
-    if (idx < 6) return true;
+    if (idx < 14) return true;
     return Boolean(
       el.matches &&
       el.matches(".dt-rev-hero-row, .dt-rev-mid-grid, .dt-rev-deck-wrap, .dt-ing-top-bar, .dt-ing-pill-strip, .dt-herbarium-banner, .dt-det-masthead, .dt-faq-head-row, .pdp-kicker-row, .dt-det-solution-lockup, .dt-det-formula-bar")
@@ -4776,31 +4776,34 @@
     }).join("");
   }
 
+  var lastPdpMoved = false;
+  var lastPdpDeep = false;
   function syncPdpNativeScrollState() {
     if (!dom.pdpScrollContainer || !dom.pdpPage) return;
     var st = dom.pdpScrollContainer.scrollTop || 0;
-    var isMoved = st > 10;
-    var isDeep = st > 40;
-    var prog = Math.max(0, Math.min(1, (st - 14) / 160));
-    var veil = Math.max(0, Math.min(1, st / 38));
-    state.pdpSheetExpanded = isDeep;
-    dom.pdpPage.style.setProperty("--pdp-scroll-p", prog.toFixed(3));
-    dom.pdpPage.style.setProperty("--pdp-sheet-veil", veil.toFixed(3));
-    dom.pdpPage.classList.toggle("is-pdp-scrolled", isMoved);
-    dom.pdpPage.classList.toggle("is-sheet-scrolled", isDeep);
-    // Pause playing media cleanly if user scrolls content over the hero photo
-    if (isMoved && pdpMedia.status === "playing") {
-      pausePdpMediaToFrontImage(false);
+    var isMoved = st > 14;
+    var isDeep = st > 52;
+    if (isMoved !== lastPdpMoved) {
+      lastPdpMoved = isMoved;
+      dom.pdpPage.classList.toggle("is-pdp-scrolled", isMoved);
+      if (isMoved && pdpMedia.status === "playing") {
+        pausePdpMediaToFrontImage(false);
+      }
+    }
+    if (isDeep !== lastPdpDeep) {
+      lastPdpDeep = isDeep;
+      state.pdpSheetExpanded = isDeep;
+      dom.pdpPage.classList.toggle("is-sheet-scrolled", isDeep);
     }
   }
 
   function setPdpSheetExpanded(expanded, silent) {
     state.pdpSheetExpanded = Boolean(expanded);
     if (!state.pdpSheetExpanded) {
+      lastPdpMoved = false;
+      lastPdpDeep = false;
       if (dom.pdpScrollContainer) dom.pdpScrollContainer.scrollTop = 0;
       if (dom.pdpPage) {
-        dom.pdpPage.style.setProperty("--pdp-scroll-p", "0");
-        dom.pdpPage.style.setProperty("--pdp-sheet-veil", "0");
         dom.pdpPage.classList.remove("is-pdp-scrolled", "is-sheet-scrolled");
       }
     } else if (dom.pdpScrollContainer) {
@@ -4909,7 +4912,23 @@
       }).join("");
     }
     if (dom.pdpCollapsedStory) {
-      dom.pdpCollapsedStory.textContent = prod.story || "Pure small-batch Ayurvedic care crafted with natural botanicals.";
+      var rawStory = String(prod.story || "Pure small-batch Ayurvedic care crafted with natural botanicals.").replace(/\s+/g, " ").trim();
+      var shortStory = rawStory;
+      if (rawStory.length > 118) {
+        var cut = rawStory.slice(0, 116);
+        var lastSp = cut.lastIndexOf(" ");
+        shortStory = (lastSp > 68 ? cut.slice(0, lastSp) : cut).replace(/[.,;:\-\s]+$/, "") + "…";
+      }
+      dom.pdpCollapsedStory.innerHTML =
+        esc(shortStory) + ' <button type="button" class="pdp-read-more-inline" data-pdp-readmore="1">read more</button>';
+      var rmBtn = dom.pdpCollapsedStory.querySelector('[data-pdp-readmore="1"]');
+      if (rmBtn) {
+        rmBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          sfx("paperOpen");
+          setPdpTab("details");
+        });
+      }
     }
     if (dom.pdpSheetLead) {
       dom.pdpSheetLead.textContent = prod.story || "";
@@ -5429,14 +5448,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=119";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=120";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=119";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=120";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=119")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=120")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }

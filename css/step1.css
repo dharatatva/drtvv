@@ -26922,5 +26922,293 @@ body.is-cart-open #listProductCaption {
   z-index: 31 !important;
 }
 
+
+/* ==========================================================================
+   V120 DRAWER FOCUS Z-INDEX FIX · ORIGINAL LIGHT SMOKED CART · 60FPS EDITORIAL PDP · INLINE READ MORE · LEFT TABS
+   ========================================================================== */
+
+/* ---- 1. LIFT MENU & USER SANCTUARY DRAWERS ABOVE DARK SPOTLIGHT VEIL (100% BRIGHT & CLICKABLE!) ---- */
+#cornerMenuAnchor.corner-menu-anchor,
+#userMenuAnchor.user-menu-anchor {
+  z-index: 860 !important;
+}
+.menu-scrim,
+.farmaan-scrim {
+  z-index: 840 !important;
+}
+
+/* ---- 2. RESTORE EXACT ORIGINAL LIGHT SMOKED-GLASS CART BACKGROUND (NO HEAVY DARK GREEN!) ---- */
+.cart-scrim {
+  top: var(--v82-drawer-top) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  border-radius: 32px 32px 0 0 !important;
+  overflow: hidden !important;
+  z-index: 840 !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(32, 42, 34, 0.36) 0%,
+    rgba(24, 34, 26, 0.48) 54%,
+    rgba(18, 26, 20, 0.56) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.02) !important;
+  backdrop-filter: blur(10px) saturate(1.02) !important;
+  box-shadow: none !important;
+}
+#cartDrawerPanel.cart-drawer-panel,
+#cartDrawerPanel.cart-drawer-panel.is-open,
+#cartDrawerPanel.cart-drawer-panel.is-closing,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-mode {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* ---- 3. ZERO 1-FRAME PDP CONTENT FLASH OVER GRID VIEW + 60FPS PURE GPU HERO MIST (ZERO BLUR JANK!) ---- */
+#pdpPage.pdp-page.is-hero-zoom-stage:not(.is-hero-zoom-open) #pdpScrollContainer,
+#pdpPage.pdp-page.is-hero-zoom-stage.is-hero-zoom-closing #pdpScrollContainer {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translate3d(0, 26px, 0) !important;
+  transition: none !important;
+}
+#pdpPage.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open):not(.is-hero-zoom-closing) #pdpScrollContainer {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: opacity 0.42s ease 0.42s, transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.42s, visibility 0s linear 0.42s !important;
+}
+#pdpPage.pdp-page.is-hero-zoom-settled:not(.is-tab-open):not(.is-hero-zoom-closing) #pdpScrollContainer {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: opacity 0.16s ease 0s, transform 0.16s ease 0s !important;
+}
+
+/* Kill heavy per-pixel CSS filter: blur() during scroll -> Pure 60fps GPU opacity mist veil over fixed hero! */
+.pdp-page.is-pdp-scrolled:not(.is-tab-open) .pdp-media-frame,
+.pdp-page.is-sheet-scrolled:not(.is-tab-open) .pdp-media-frame {
+  filter: none !important;
+  transform: scale(0.988) !important;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.pdp-stage-shell > .pdp-media-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--day-rgb, 239, 230, 212), 0.38) 0%,
+    rgba(var(--day-rgb, 239, 230, 212), 0.62) 68%,
+    rgba(var(--day-rgb, 239, 230, 212), 0.84) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+.pdp-page.is-pdp-scrolled:not(.is-tab-open) .pdp-stage-shell > .pdp-media-frame::after {
+  opacity: 1;
+}
+
+/* Smooth GPU opacity transition for seamless textured paper melt (zero JS scroll var thrashing!) */
+.pdp-info-dock.is-v120-editorial::before {
+  opacity: 0 !important;
+  transition: opacity 0.28s ease !important;
+}
+.pdp-page.is-pdp-scrolled .pdp-info-dock.is-v120-editorial::before {
+  opacity: 1 !important;
+}
+
+/* ---- 4. COHESIVE EDITORIAL APOTHECARY PDP LAYOUT (MATCHING DHARATATVA DNA!) ---- */
+.pdp-scroll-container.is-v120-scroll {
+  overscroll-behavior-y: contain;
+}
+.pdp-info-dock.is-v120-editorial {
+  padding: 10px 16px calc(26px + env(safe-area-inset-bottom, 0px)) 16px !important;
+  gap: 12px !important;
+}
+
+.pdp-ed-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+/* Raw Editorial Kicker (Zero clunky beige box!) */
+.pdp-title-kicker.is-v120-raw-kicker {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 8.6px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  color: #7D571D !important;
+}
+.pdp-info-dock.is-v120-editorial .pdp-info-name {
+  font-family: var(--font-serif) !important;
+  font-size: clamp(21px, 5.8vw, 25px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #1A241C !important;
+  line-height: 1.12 !important;
+}
+
+/* Harmonized Parchment 2-Line Rating Badge (Matches Site Palette · Zero Heavy White Card!) */
+.pdp-review-chip.is-v120-rating {
+  background: rgba(var(--day-rgb, 239, 230, 212), 0.56) !important;
+  border: 1px solid rgba(56, 42, 26, 0.22) !important;
+  box-shadow: none !important;
+  border-radius: 11px !important;
+  padding: 4.5px 9px 4px 9px !important;
+  min-width: 64px !important;
+}
+
+/* Inline Story with "read more" Directly at the End of the Last Word! */
+.pdp-collapsed-story-row.is-v120-inline-story {
+  display: block !important;
+  margin: -2px 0 0 0 !important;
+}
+.pdp-collapsed-story-row.is-v120-inline-story .pdp-collapsed-story {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  font-size: 12.6px !important;
+  line-height: 1.52 !important;
+  color: rgba(34, 43, 36, 0.84) !important;
+}
+.pdp-read-more-inline {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 700;
+  color: #185A34;
+  text-decoration: underline;
+  text-underline-offset: 2.5px;
+  cursor: pointer;
+}
+.pdp-read-more-inline:active { opacity: 0.65; }
+
+/* Clean Editorial In-Flow Purchase Row (Zero Full-Width Beige Band · Zero Sticky Jumping!) */
+.pdp-frozen-bar.is-v120-ed-cta {
+  position: relative !important;
+  inset: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  margin: 2px 0 0 0 !important;
+  padding: 10px 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.14) !important;
+  border-bottom: 1px solid rgba(56, 42, 26, 0.14) !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+.pdp-frozen-bar.is-v120-ed-cta .pdp-price-sale {
+  font-family: var(--font-mono) !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  color: #162419 !important;
+}
+.pdp-frozen-bar.is-v120-ed-cta .pdp-qty-stepper.is-compact {
+  height: 35px !important;
+  background: rgba(255, 253, 248, 0.56) !important;
+  border: 1px solid rgba(56, 42, 26, 0.20) !important;
+}
+.pdp-frozen-bar.is-v120-ed-cta .pdp-basket-btn.is-compact {
+  height: 36px !important;
+  padding: 0 5px 0 13px !important;
+  font-size: 10.2px !important;
+}
+
+/* Raw 2x2 Benefits with Crisp Editorial Spacing */
+.pdp-sheet-benefits.is-v120-benefits {
+  padding: 0 !important;
+  gap: 7px 14px !important;
+}
+.pdp-sheet-benefits.is-v120-benefits .pdp-sb-item span {
+  font-size: 11.4px !important;
+  font-weight: 600 !important;
+  color: #202E24 !important;
+}
+
+/* Warm Parchment-Matched Left-Aligned Nominal Variant Cards (Harmonized with Paper!) */
+.pdp-sheet-scroll.is-v120-variants {
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.12) !important;
+  gap: 8px !important;
+}
+.pdp-info-dock.is-v120-editorial .pdp-var-btn.pdp-var-card {
+  background: rgba(255, 253, 248, 0.56) !important;
+  border: 1.15px solid rgba(56, 42, 26, 0.18) !important;
+  box-shadow: none !important;
+}
+.pdp-info-dock.is-v120-editorial .pdp-var-btn.pdp-var-card.is-active {
+  background: rgba(255, 253, 248, 0.88) !important;
+  border: 1.65px solid #1A5A35 !important;
+  box-shadow: 0 8px 18px -14px rgba(20, 62, 36, 0.36) !important;
+}
+
+/* ---- 5. LEFT-ALIGNED EDITORIAL TAB BAR (DETAILS · INGREDIENTS · REVIEWS · FAQ ON LEFT, SOUND ON RIGHT!) ---- */
+.pdp-inline-tab-bar.is-v120-left-tabs {
+  margin-top: 2px !important;
+  padding: 12px 0 6px 0 !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.14) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.pdp-inline-tabs-pill.is-v120-tabs-left {
+  flex: 1 1 auto !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+  gap: 10px !important;
+  padding: 0 !important;
+}
+.pdp-inline-tabs-pill.is-v120-tabs-left::-webkit-scrollbar { display: none; }
+.pdp-inline-tabs-pill.is-v120-tabs-left .pdp-ov-tab {
+  height: 30px !important;
+  padding: 0 4px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  gap: 4px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  border-bottom: 1.5px solid transparent !important;
+  color: #1E2C22 !important;
+}
+.pdp-inline-tabs-pill.is-v120-tabs-left .pdp-ov-tab:active {
+  background: transparent !important;
+  color: #145A32 !important;
+  border-bottom-color: #145A32 !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
