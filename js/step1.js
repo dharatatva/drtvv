@@ -3058,7 +3058,7 @@
 
   function isTopPriorityRevealUnit(el, idx) {
     if (!el) return false;
-    if (idx < 3) return true;
+    if (idx < 6) return true;
     return Boolean(
       el.matches &&
       el.matches(".dt-rev-hero-row, .dt-rev-mid-grid, .dt-rev-deck-wrap, .dt-ing-top-bar, .dt-ing-pill-strip, .dt-herbarium-banner, .dt-det-masthead, .dt-faq-head-row, .pdp-kicker-row, .dt-det-solution-lockup, .dt-det-formula-bar")
@@ -3225,7 +3225,6 @@
       pausePdpMediaToFrontImage(true);
     }
 
-    if (isOpen) setPdpSheetExpanded(false, true);
     dom.pdpPage.classList.toggle("is-tab-open", isOpen);
     if (dom.pdpTabScrim) dom.pdpTabScrim.classList.toggle("is-open", isOpen);
     dom.pdpTabOverlay.setAttribute("aria-hidden", String(!isOpen));
@@ -3308,12 +3307,8 @@
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     } else {
       if (dom.pdpPage) dom.pdpPage.classList.add("is-hero-zoom-settled");
-      setPdpSheetExpanded(false, true);
       resetAllPdpCurtains();
-      if (dom.pdpScrollContainer) {
-        dom.pdpScrollContainer.scrollTop = 0;
-        void dom.pdpScrollContainer.offsetHeight;
-      }
+      syncPdpNativeScrollState();
       panels.forEach(function (pair) {
         pair[1].hidden = true;
         pair[1].classList.remove("is-enter-fwd", "is-enter-rev");
@@ -5434,14 +5429,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=118";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=119";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=118";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=119";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=118")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=119")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }

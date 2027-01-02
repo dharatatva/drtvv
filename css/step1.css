@@ -26806,5 +26806,121 @@ body.is-rev-modal-open .site-header {
   min-height: 16px !important;
 }
 
+
+/* ==========================================================================
+   V119 FROSTED CART BLEED FIX · ZERO DUPLICATE TABS · FEATHERED STICKY-UNTIL-VARIANTS SKIRT · ULTRA-SOFT MELT
+   ========================================================================== */
+
+/* ---- 1. FIX CART DRAWER TRANSPARENCY BLEED (ZERO HOME CAPTION SHOWING THROUGH CART BILL!) ---- */
+body.is-cart-open #gridProductCaption,
+body.is-cart-open .bottom-dock,
+body.is-cart-open #listProductCaption {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.16s ease !important;
+}
+#cartDrawerPanel.cart-drawer-panel,
+#cartDrawerPanel.cart-drawer-panel.is-open,
+#cartDrawerPanel.cart-drawer-panel.is-closing,
+#cartDrawerPanel.cart-drawer-panel.is-nature-bag,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-open,
+#cartDrawerPanel.cart-drawer-panel.is-checkout-mode {
+  border-radius: 32px 32px 0 0 !important;
+  border-top: 1.25px solid rgba(255, 252, 244, 0.26) !important;
+  background-color: rgba(20, 29, 22, 0.84) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(30, 42, 33, 0.78) 0%,
+    rgba(21, 31, 24, 0.86) 52%,
+    rgba(14, 22, 16, 0.92) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.14) !important;
+  backdrop-filter: blur(24px) saturate(1.14) !important;
+  box-shadow: 0 -10px 30px -16px rgba(10, 16, 12, 0.45) !important;
+}
+
+/* ---- 2. KILL DUPLICATE BOTTOM TAB BAR ON STATIC PDP (UNBEATABLE ID SPECIFICITY!) ---- */
+#pdpPage.pdp-page:not(.is-tab-open) #pdpOverlayHeader.pdp-bottom-tab-dock,
+#pdpPage.pdp-page.is-hero-zoom-stage:not(.is-tab-open) #pdpOverlayHeader.pdp-bottom-tab-dock,
+#pdpPage.pdp-page.is-hero-zoom-stage.is-hero-zoom-open:not(.is-tab-open) #pdpOverlayHeader.pdp-bottom-tab-dock {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 32px, 0) !important;
+  transition: opacity 0.16s ease, transform 0.18s ease, visibility 0s linear 0.16s !important;
+}
+#pdpPage.pdp-page.is-tab-open #pdpOverlayHeader.pdp-bottom-tab-dock {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: opacity 0.22s ease 0.04s, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, visibility 0s linear 0s !important;
+}
+
+/* ---- 3. ULTRA-SOFT 112px PHOTO-TO-PAPER MELT + FEATHERED STICKY-UNTIL-VARIANTS CTA SKIRT ---- */
+.pdp-info-dock.is-v118-sheet::before {
+  top: -88px !important;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.14) 26px,
+    rgba(0, 0, 0, 0.56) 62px,
+    rgba(0, 0, 0, 0.90) 92px,
+    #000 116px,
+    #000 100%
+  ) !important;
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.14) 26px,
+    rgba(0, 0, 0, 0.56) 62px,
+    rgba(0, 0, 0, 0.90) 92px,
+    #000 116px,
+    #000 100%
+  ) !important;
+}
+
+.pdp-sticky-cta-zone.is-v119-zone {
+  position: relative;
+  overflow: visible !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Full-width feathered sticky skirt holding the narrow centered CTA capsule!
+   Masks anything below fold cleanly at scrollTop=0 (ZERO peeking behind CTA),
+   stays pinned while scrolling past Benefits & Variants, then unsticks right BELOW Variants! */
+.pdp-sticky-cta-wrap {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 26 !important;
+  margin: 4px -14px 0 -14px !important;
+  padding: 18px 14px calc(22px + env(safe-area-inset-bottom, 0px)) 14px !important;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--day-rgb, 239, 230, 212), 0) 0%,
+    rgba(var(--day-rgb, 239, 230, 212), 0.92) 32%,
+    var(--day-paper, #EFE6D4) 52%,
+    var(--day-paper, #EFE6D4) 100%
+  ) !important;
+  pointer-events: none;
+}
+.pdp-sticky-cta-wrap > .pdp-frozen-bar.is-v119-cta {
+  position: relative !important;
+  bottom: auto !important;
+  margin: 0 auto !important;
+  width: min(92%, 340px) !important;
+  pointer-events: auto !important;
+  box-shadow: 0 12px 26px -14px rgba(24, 18, 10, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Keep Swipe Cue cleanly inside the bottom 20px below the sticky CTA at scrollTop=0 */
+.pdp-swipe-cue {
+  bottom: calc(5px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 31 !important;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }

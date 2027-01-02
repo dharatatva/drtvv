@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=118" />
+  <link rel="stylesheet" href="css/step1.css?v=119" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -590,7 +590,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v118 · UNIFIED SPOTLIGHT VEIL & HANDLES · SEAMLESS PDP MELT · ZERO-OVERLAP STICKY CTA · POLICY-STYLE PDP DRAWER + CURVED NOTCH + 38PX CLOSE) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v119 · FROSTED CART BLEED FIX · ZERO DUPLICATE TABS · CLEAN 75/25 STICKY-UNTIL-VARIANTS SKIRT · INSTANT DRAWER OPEN · ZERO SNAP-BACK) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -1148,8 +1148,8 @@
           <!-- Soft Feathered Top Gradient (superseded by seamless textured ::before mask in v118) -->
           <div class="pdp-sheet-fade-cap" aria-hidden="true"></div>
 
-          <!-- V118 Smart Sticky Zone: Wraps Title + Story + Raw Benefits so Sticky CTA releases cleanly BEFORE Variant Cards (ZERO overlap!) -->
-          <div class="pdp-sticky-cta-zone is-v118-prevar-zone">
+          <!-- V119 Smart Sticky-Until-Variants Zone: Feathered sticky skirt masks below-fold cleanly at scrollTop=0, stays pinned while Benefits & Variants enter, then unsticks neatly right BELOW Variants! -->
+          <div class="pdp-sticky-cta-zone is-v119-zone">
             <div class="pdp-fold30-top">
               <!-- Micro-Highlight Kicker Pill -->
               <div id="pdpTitleKicker" class="pdp-title-kicker">PURE AYURVEDIC CARE · SMALL-BATCH</div>
@@ -1173,43 +1173,45 @@
             <!-- Raw Borderless 2x2 Quick Benefits Checklist (Zero border, zero background box!) -->
             <div id="pdpSheetBenefits" class="pdp-sheet-benefits is-raw-v115" aria-label="Quick product benefits"></div>
 
-            <!-- Smart Sticky-Until-Variants Narrow Centered CTA Capsule (Pins at bottom of 25% fold -> unsticks cleanly right above Variants!) -->
-            <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar is-v116-narrow-cta is-v117-sticky-cta is-v118-sticky-cta">
-              <div class="pdp-price-cluster pdp-frozen-price is-v115-stacked">
-                <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
-                <div class="pdp-frozen-price-sub">
-                  <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
-                  <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
+            <!-- Left-Aligned Nominal Variant Showcase Cards -->
+            <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2 is-v118-postvar">
+              <div class="pdp-var-cards-head">
+                <span class="pdp-var-kicker">SELECT SACRED VOLUME</span>
+                <span id="pdpVarActiveHint" class="pdp-var-active-hint">Fresh Small-Batch</span>
+              </div>
+              <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid is-v116-left-nominal" role="radiogroup" aria-label="Select pack size"></div>
+            </div>
+
+            <!-- Full-Width Soft Feathered Sticky Skirt Wrapping Narrow Centered CTA (ZERO peeking behind CTA + unsticks smoothly below Variants!) -->
+            <div class="pdp-sticky-cta-wrap">
+              <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar is-v116-narrow-cta is-v119-cta">
+                <div class="pdp-price-cluster pdp-frozen-price is-v115-stacked">
+                  <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
+                  <div class="pdp-frozen-price-sub">
+                    <span id="pdpMrpVal" class="pdp-price-mrp">₹420</span>
+                    <span id="pdpDiscountBadge" class="pdp-discount-badge">17% OFF</span>
+                  </div>
+                </div>
+
+                <div class="pdp-frozen-controls">
+                  <div class="pdp-qty-stepper is-compact" aria-label="Quantity">
+                    <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
+                    <span id="pdpQtyVal">1</span>
+                    <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+                  </div>
+
+                  <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn is-compact" aria-label="Add to Bag">
+                    <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
+                    <span class="solid-pill-circle" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
+                        <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                      </svg>
+                    </span>
+                  </button>
                 </div>
               </div>
-
-              <div class="pdp-frozen-controls">
-                <div class="pdp-qty-stepper is-compact" aria-label="Quantity">
-                  <button type="button" id="pdpQtyDec" aria-label="Decrease quantity">−</button>
-                  <span id="pdpQtyVal">1</span>
-                  <button type="button" id="pdpQtyInc" aria-label="Increase quantity">+</button>
-                </div>
-
-                <button type="button" id="pdpAddCartBtn" class="solid-add-pill pdp-basket-btn is-compact" aria-label="Add to Bag">
-                  <span id="pdpAddCartLabel" class="solid-pill-txt" data-i18n="addBagBtn">ADD TO BAG</span>
-                  <span class="solid-pill-circle" aria-hidden="true">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8Z"></path>
-                      <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-                    </svg>
-                  </span>
-                </button>
-              </div>
             </div>
-          </div>
-
-          <!-- Below Sticky Zone: Unobstructed Left-Aligned Nominal Variants + Trust + In-Flow Tabs -->
-          <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2 is-v118-postvar">
-            <div class="pdp-var-cards-head">
-              <span class="pdp-var-kicker">SELECT SACRED VOLUME</span>
-              <span id="pdpVarActiveHint" class="pdp-var-active-hint">Fresh Small-Batch</span>
-            </div>
-            <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid is-v116-left-nominal" role="radiogroup" aria-label="Select pack size"></div>
           </div>
 
           <!-- Minimalist Emoji-Free 3-Pillar Trust Strip + Vedic Guarantee -->
@@ -2161,10 +2163,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=118"></script>
-  <script defer src="js/step1.js?v=118"></script>
-  <script defer src="js/customer-auth.js?v=118"></script>
+  <script defer src="js/sfx.js?v=119"></script>
+  <script defer src="js/step1.js?v=119"></script>
+  <script defer src="js/customer-auth.js?v=119"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=118"></script>
+  <script defer src="js/quill.js?v=119"></script>
 </body>
 </html>
