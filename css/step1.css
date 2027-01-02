@@ -27210,5 +27210,93 @@ body.is-cart-open #listProductCaption {
   border-bottom-color: #145A32 !important;
 }
 
+
+/* ==========================================================================
+   V121 ZERO-GLITCH GPU DRAWER · ZERO TAB-CLOSE DELAY · SVG REVIEW STARS · FULL-WIDTH SINGLE VARIANT · CLEAN 75/25 FOLD
+   ========================================================================== */
+
+/* ---- 1. KILL 00:22 ANDROID GPU TILE EVICTION (BLANK INGREDIENTS + GRAY CORNER BOX) & 00:21 BLEED ---- */
+.pdp-page .pdp-drawer-aura,
+.pdp-page.is-tab-open .pdp-drawer-aura {
+  display: none !important;
+  animation: none !important;
+}
+.pdp-page .pdp-overlay-frame,
+.pdp-page.is-tab-open .pdp-overlay-frame {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: var(--day-paper, #EFE6D4) !important;
+  background-image:
+    var(--paper-fibres),
+    var(--paper-grain-soft),
+    var(--paper-mottle) !important;
+  background-size: 220px 220px, 160px 160px, 340px 340px !important;
+  border-radius: 30px 30px 24px 24px !important;
+  border: none !important;
+  border-top: 1.25px solid rgba(30, 42, 33, 0.30) !important;
+  box-shadow: 0 14px 32px -18px rgba(18, 26, 20, 0.28) !important;
+  -webkit-backface-visibility: hidden !important;
+  backface-visibility: hidden !important;
+}
+.pdp-page .pdp-tab-overlay {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: transparent !important;
+}
+
+/* ---- 2. KILL 00:32 420ms BLANK BOTTOM HALF ON TAB CLOSE (HIGHER 2,6,0 SPECIFICITY · 0s DELAY!) ---- */
+#pdpPage.pdp-page.is-hero-zoom-stage.is-hero-zoom-open.is-hero-zoom-settled:not(.is-tab-open):not(.is-hero-zoom-closing) #pdpScrollContainer,
+#pdpPage.pdp-page.is-open.is-hero-zoom-settled:not(.is-tab-open):not(.is-hero-zoom-closing) #pdpScrollContainer {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: opacity 0.14s ease 0s, transform 0.14s ease 0s, visibility 0s linear 0s !important;
+}
+
+/* ---- 3. KILL 00:30 HERO DARK FLASH WHEN OPENING TAB DRAWER FROM SCROLLED STATE ---- */
+.pdp-page.is-tab-open .pdp-media-frame,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-open.is-tab-open .pdp-media-frame,
+.pdp-page.is-hero-zoom-stage.is-hero-zoom-settled.is-tab-open .pdp-media-frame {
+  filter: none !important;
+  opacity: 1 !important;
+  transform: scale(0.988) !important;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.pdp-page.is-tab-open .pdp-stage-shell > .pdp-media-frame::after {
+  opacity: 0.72 !important;
+}
+
+/* ---- 4. SEAMLESS HERO CURVE DISSOLVE ON SCROLL + CLEAN 75/25 FOLD (ZERO BOTTOM HALF-CUT!) ---- */
+.pdp-page.is-pdp-scrolled:not(.is-tab-open) .pdp-stage-shell > .pdp-media-frame {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.pdp-sheet-scroll.is-v120-variants {
+  margin-top: 8px !important;
+  padding-top: 12px !important;
+}
+
+/* Single-variant card fills 100% width cleanly aligned with "200 ml · Save 17%"; 2 & 3 variants stay crisp 118px left-aligned! */
+.pdp-info-dock.is-v120-editorial .pdp-var-btn.pdp-var-card.is-single-card {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* ---- 5. CRISP INLINE SVG GOLDEN STARS ON EVERY REVIEW CARD ---- */
+.dt-rev-card .dt-rc-stars {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2.5px !important;
+  line-height: 1 !important;
+  min-height: 15px !important;
+}
+.dt-rc-star-svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: block;
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
