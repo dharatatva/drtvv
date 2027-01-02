@@ -3227,6 +3227,7 @@
 
     if (isOpen) setPdpSheetExpanded(false, true);
     dom.pdpPage.classList.toggle("is-tab-open", isOpen);
+    if (dom.pdpTabScrim) dom.pdpTabScrim.classList.toggle("is-open", isOpen);
     dom.pdpTabOverlay.setAttribute("aria-hidden", String(!isOpen));
     dom.pdpWhitePill.setAttribute("aria-hidden", String(!isOpen));
     if (dom.pdpOverlayScroll) {
@@ -3286,6 +3287,7 @@
       }
 
       requestAnimationFrame(function () { positionOverlayCurvedNotch(tabName); });
+      setTimeout(function () { if (state.pdpActiveTab === tabName) positionOverlayCurvedNotch(tabName); }, 110);
       if (tabName === "reviews") setTimeout(syncCenteredReviewCard, 60);
 
       var curIdx = PDP_TAB_ORDER.indexOf(tabName);
@@ -4782,11 +4784,13 @@
   function syncPdpNativeScrollState() {
     if (!dom.pdpScrollContainer || !dom.pdpPage) return;
     var st = dom.pdpScrollContainer.scrollTop || 0;
-    var isMoved = st > 16;
-    var isDeep = st > 44;
-    var prog = Math.max(0, Math.min(1, (st - 20) / 160));
+    var isMoved = st > 10;
+    var isDeep = st > 40;
+    var prog = Math.max(0, Math.min(1, (st - 14) / 160));
+    var veil = Math.max(0, Math.min(1, st / 38));
     state.pdpSheetExpanded = isDeep;
     dom.pdpPage.style.setProperty("--pdp-scroll-p", prog.toFixed(3));
+    dom.pdpPage.style.setProperty("--pdp-sheet-veil", veil.toFixed(3));
     dom.pdpPage.classList.toggle("is-pdp-scrolled", isMoved);
     dom.pdpPage.classList.toggle("is-sheet-scrolled", isDeep);
     // Pause playing media cleanly if user scrolls content over the hero photo
@@ -4801,6 +4805,7 @@
       if (dom.pdpScrollContainer) dom.pdpScrollContainer.scrollTop = 0;
       if (dom.pdpPage) {
         dom.pdpPage.style.setProperty("--pdp-scroll-p", "0");
+        dom.pdpPage.style.setProperty("--pdp-sheet-veil", "0");
         dom.pdpPage.classList.remove("is-pdp-scrolled", "is-sheet-scrolled");
       }
     } else if (dom.pdpScrollContainer) {
@@ -4811,6 +4816,7 @@
       }
       if (dom.pdpPage) {
         dom.pdpPage.style.setProperty("--pdp-scroll-p", "1");
+        dom.pdpPage.style.setProperty("--pdp-sheet-veil", "1");
         dom.pdpPage.classList.add("is-pdp-scrolled", "is-sheet-scrolled");
       }
     }
@@ -5347,9 +5353,9 @@
 
     var mRect = dom.cornerMenuAnchor.getBoundingClientRect();
     var fullW = Math.round(mRect.width || metrics.shellW);
-    dom.cornerMenuInner.style.width = fullW + "px";
+    dom.cornerMenuInner.style.width = "100%";
     dom.cornerMenuInner.style.height = "auto";
-    dom.cornerMenuPanel.style.width = fullW + "px";
+    dom.cornerMenuPanel.style.width = "100%";
     dom.cornerMenuPanel.style.height = measureCornerMenuHeight() + "px";
 
     dom.cornerMenuPanel.classList.remove("is-closing");
@@ -5428,14 +5434,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=117";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=118";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=117";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=118";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=117")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=118")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -6976,7 +6982,7 @@
   }
 
   function syncAudioButtons(playing) {
-    [dom.soundToggleBtn, dom.pdpSoundBtn].forEach(function (btn) {
+    [dom.soundToggleBtn, dom.pdpSoundBtn, dom.pdpInlineSoundBtn].forEach(function (btn) {
       if (!btn) return;
       btn.classList.toggle("is-playing", !!playing);
       btn.setAttribute("aria-pressed", String(!!playing));
@@ -7907,7 +7913,7 @@
       "pdpZoomBackdrop", "pdpZoomGhost", "pdpZoomGhostImg", "pdpPage", "pdpAmbientImg", "pdpBackBtn", "pdpBackLabel", "pdpLogoBtn", "pdpLogoImg", "pdpShareBtn", "pdpCartBtn", "pdpBagCount",
       "pdpStageShell", "pdpMediaFrame", "pdpSliderTrack", "pdpHeroVideo", "pdpReelLayer", "pdpReelImgA", "pdpReelImgB",
       "pdpSlideDots", "pdpPlayToggleBtn", "pdpPlayRingProg", "pdpPlayIcon", "pdpPauseIcon",
-      "pdpHeroUsps", "pdpTitleKicker", "pdpScrollContainer", "pdpHeroSpacer", "pdpInfoDock", "pdpSheetHandleBtn", "pdpSheetCueTxt", "pdpCollapsedStoryRow", "pdpCollapsedStory", "pdpReadMoreBtn", "pdpSheetScroll", "pdpSheetLead", "pdpSheetBenefits", "pdpVarActiveHint", "pdpFrozenBar", "pdpDrawerTopBar", "pdpDrawerProdName", "pdpDrawerTabTag", "pdpHerbariumBanner", "pdpHerbBannerImg", "pdpHerbBannerTitle", "pdpHerbBannerSub", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
+      "pdpHeroUsps", "pdpTitleKicker", "pdpScrollContainer", "pdpHeroSpacer", "pdpInlineTabBar", "pdpInlineSoundBtn", "pdpTabScrim", "pdpSwipeCue", "pdpInfoDock", "pdpSheetHandleBtn", "pdpSheetCueTxt", "pdpCollapsedStoryRow", "pdpCollapsedStory", "pdpReadMoreBtn", "pdpSheetScroll", "pdpSheetLead", "pdpSheetBenefits", "pdpVarActiveHint", "pdpFrozenBar", "pdpDrawerTopBar", "pdpDrawerProdName", "pdpDrawerTabTag", "pdpHerbariumBanner", "pdpHerbBannerImg", "pdpHerbBannerTitle", "pdpHerbBannerSub", "pdpInfoName", "pdpReviewTriggerBtn", "pdpRatingNum", "pdpReviewCountTxt",
       "pdpPriceVal", "pdpMrpVal", "pdpDiscountBadge", "pdpVariantsRow", "pdpQtyDec", "pdpQtyVal", "pdpQtyInc", "pdpAddCartBtn", "pdpAddCartLabel",
       "pdpTabOverlay", "pdpOverlayHeader", "pdpPullCueTop", "pdpPullCueTopTxt", "pdpPullCueBot", "pdpPullCueBotTxt", "pdpPullProgBar", "pdpOverlayTabsPill", "pdpOvCurvedNotch", "pdpOverlayCloseBtn", "pdpOverlayFrame", "pdpOverlayScroll",
       "pdpPanelDetails", "pdpPanelIngredients", "pdpPanelReviews", "pdpPanelFaq",
@@ -7955,6 +7961,8 @@
     }
     dom.soundToggleBtn.addEventListener("click", handleSoundToggle);
     dom.pdpSoundBtn.addEventListener("click", handleSoundToggle);
+    if (dom.pdpInlineSoundBtn) dom.pdpInlineSoundBtn.addEventListener("click", handleSoundToggle);
+    if (dom.pdpTabScrim) dom.pdpTabScrim.addEventListener("click", function () { hapticClose(); setPdpTab(null); });
 
     // Battery-safe Visibility Lifecycle (pause rAF & reels on tab hide / phone lock!)
     document.addEventListener("visibilitychange", function () {
