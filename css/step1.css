@@ -27298,5 +27298,216 @@ body.is-cart-open #listProductCaption {
   display: block;
 }
 
+
+/* ==========================================================================
+   V122 LOGICAL POST-VARIANT CTA · TOP-FOLD PRICE CUE · TIGHT BOTTOM SPACE · 100% CONNECTED LEFT-ALIGNED DRAWER TABS
+   ========================================================================== */
+
+/* ---- 1. KICKER ROW WITH SUBTLE LIVE TOP-FOLD PRICE CUE (INSTANT PRICE TRANSPARENCY IN 75:25 VIEW!) ---- */
+.pdp-kicker-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pdp-top-price-hint {
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #1A5A35;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---- 2. LOGICAL POST-VARIANT PURCHASE ROW + TIGHTENED BOTTOM SPACE ---- */
+.pdp-info-dock.is-v122-editorial {
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) 16px !important;
+  gap: 10px !important;
+}
+.pdp-sheet-benefits.is-v122-benefits {
+  padding: 4px 0 2px 0 !important;
+}
+.pdp-sheet-scroll.is-v122-variants {
+  margin-top: 2px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.12) !important;
+}
+.pdp-frozen-bar.is-v122-postvar-cta {
+  margin: 2px 0 0 0 !important;
+  padding: 10px 0 !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.14) !important;
+  border-bottom: 1px solid rgba(56, 42, 26, 0.14) !important;
+}
+
+/* Tighter Bottom Space Below Details · Ingredients · Reviews · FAQ on Main PDP */
+.pdp-inline-tab-bar.is-v122-connected-tabs {
+  margin-top: 0 !important;
+  padding: 8px 0 2px 0 !important;
+  border-top: 1px solid rgba(56, 42, 26, 0.14) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.pdp-inline-tabs-pill.is-v122-tabs-track {
+  flex: 0 1 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+}
+.pdp-inline-tabs-pill.is-v122-tabs-track .pdp-ov-tab {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  padding: 0 8px !important;
+  font-size: 10.2px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #1D2A21 !important;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease !important;
+}
+.pdp-inline-tabs-pill.is-v122-tabs-track .pdp-ov-tab:first-child {
+  padding-left: 2px !important;
+}
+.pdp-inline-tabs-pill.is-v122-tabs-track .pdp-ov-tab:active {
+  background: rgba(26, 43, 31, 0.10) !important;
+  color: #145A32 !important;
+  border-bottom-color: transparent !important;
+}
+.pdp-inline-tab-bar.is-v122-connected-tabs .pdp-inline-sound-btn {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+}
+
+/* ---- 3. 100% CONNECTED DRAWER BOTTOM TAB BAR (ZERO BROAD OUTER BOX · EXACT SAME LEFT-ALIGNED TABS · ACTIVE WORD BECOMES PILL + ARROW!) ---- */
+.pdp-page .pdp-tab-overlay {
+  bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#pdpPage.pdp-page.is-tab-open #pdpOverlayHeader.pdp-bottom-tab-dock {
+  padding: 6px 16px calc(8px + env(safe-area-inset-bottom, 0px)) 16px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-overlay-tabs-row {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  overflow: visible !important;
+}
+/* Remove broad outer beige capsule completely -> exact same compact left-aligned track as main PDP! */
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-overlay-tabs {
+  position: relative !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 46px) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+/* Inactive drawer tabs stay bare, compact, left-aligned Title Case in crisp warm ivory over the dark veil */
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-ov-tab {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  padding: 0 8px !important;
+  font-size: 10.2px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: rgba(255, 250, 240, 0.86) !important;
+  text-shadow: 0 1px 4px rgba(10, 14, 10, 0.42);
+}
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico {
+  width: 12px !important;
+  height: 12px !important;
+}
+/* ONLY the active tapped tab turns into a fitted handmade-paper pill melting seamlessly with the drawer above! */
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-ov-tab.is-active {
+  padding: 0 11px !important;
+  background: var(--day-paper, #EFE6D4) !important;
+  color: #162419 !important;
+  text-shadow: none !important;
+  border: 1px solid rgba(255, 252, 245, 0.72) !important;
+  box-shadow: 0 6px 16px -8px rgba(10, 14, 10, 0.55) !important;
+}
+
+/* Smooth Upward Curved Pointer Arrow Sitting Right On Top Of The Active Pill, Pointing Into The Drawer! */
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .dt-ov-curved-notch.is-upward {
+  display: block !important;
+  opacity: 1 !important;
+  top: -7.5px !important;
+  width: 24px !important;
+  height: 9px !important;
+  margin-left: -12px !important;
+  z-index: 12 !important;
+  filter: drop-shadow(0 -2px 4px rgba(10, 14, 10, 0.22)) !important;
+}
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .dt-ov-curved-notch.is-upward svg path:first-child {
+  fill: var(--day-paper, #EFE6D4) !important;
+}
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .dt-ov-curved-notch.is-upward svg path:last-child {
+  stroke: rgba(255, 252, 245, 0.72) !important;
+}
+
+/* Far-Right 38px Black-Glass White × Aligned With Main Screen Sound Slot */
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-dock-end-slot {
+  margin-left: auto !important;
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+}
+.pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-dock-close,
+.pdp-page.is-tab-open #pdpOverlayCloseBtn.pdp-ov-close {
+  width: 36px !important;
+  height: 36px !important;
+  border: 1px solid rgba(255, 252, 244, 0.28) !important;
+}
+.pdp-page.is-tab-open #pdpOverlayCloseBtn.pdp-ov-close svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+@media (max-width: 375px) {
+  .pdp-inline-tabs-pill.is-v122-tabs-track,
+  .pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-overlay-tabs {
+    gap: 2px !important;
+  }
+  .pdp-inline-tabs-pill.is-v122-tabs-track .pdp-ov-tab,
+  .pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-ov-tab {
+    padding: 0 6px !important;
+    font-size: 9.4px !important;
+  }
+  .pdp-page.is-tab-open .pdp-bottom-tab-dock .pdp-ov-tab.is-active {
+    padding: 0 9px !important;
+  }
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
