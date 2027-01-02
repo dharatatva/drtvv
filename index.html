@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" /></noscript>
 
-  <link rel="stylesheet" href="css/step1.css?v=116" />
+  <link rel="stylesheet" href="css/step1.css?v=117" />
 
   <!-- Structured Data (Organization & Store) -->
   <script type="application/ld+json">
@@ -589,7 +589,7 @@
     </nav>
   </div>
 
-  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v116 · TRUE 70/30 HERO · STACKED 2-LINE RATING · NARROW CENTERED IN-FLOW CTA · LEFT-ALIGNED NOMINAL VARIANTS · CLEAN TRANSPARENT TABS) ==================== -->
+  <!-- ==================== 4. ROYAL FARMAAN SCROLL ACCOUNT SANCTUARY (v117 · 75/25 HERO · STICKY-UNTIL-VARIANTS CTA · TRANSPARENT AIRY TABS · MENU-STYLE POLICY BACK/CLOSE · EMERALD DOT · INLINE RED COD · LIST AUTO-NEXT) ==================== -->
   <div id="userMenuScrim" class="overlay-scrim menu-scrim farmaan-scrim" aria-hidden="true"></div>
   <div id="userMenuAnchor" class="user-menu-anchor is-farmaan-anchor">
     <aside id="userMenuPanel" class="user-menu-panel is-farmaan-scroll" role="dialog" aria-modal="true" aria-label="Your Account" aria-hidden="true">
@@ -1138,16 +1138,16 @@
         </button>
       </div>
 
-      <!-- 2. V116 TRUE 70/30 FIXED-HERO SCROLL-OVER PDP (Scrollable Narrow CTA Capsule · Stacked 2-Line Rating · Left-Aligned Nominal Variants · Background-Free Fixed Bottom Tabs) -->
-      <div id="pdpScrollContainer" class="pdp-scroll-container is-v115-7030 is-v116-scroll">
-        <div id="pdpHeroSpacer" class="pdp-hero-spacer is-v115-70 is-v116-spacer" aria-hidden="true"></div>
+      <!-- 2. V117 TRUE 75/25 FIXED-HERO SCROLL-OVER PDP (Zero Blank Gap · Smart Sticky-Until-Variants Narrow CTA · Transparent Airy Bottom Tabs + Far-Right Sound/Close) -->
+      <div id="pdpScrollContainer" class="pdp-scroll-container is-v115-7030 is-v116-scroll is-v117-scroll">
+        <div id="pdpHeroSpacer" class="pdp-hero-spacer is-v115-70 is-v116-spacer is-v117-75" aria-hidden="true"></div>
 
-        <div id="pdpInfoDock" class="pdp-info-dock is-v114-scroll-sheet is-v115-scroll-sheet is-v116-sheet">
-          <!-- Soft Feathered Top Gradient (glides seamlessly over fixed 70% hero photo as you scroll) -->
+        <div id="pdpInfoDock" class="pdp-info-dock is-v114-scroll-sheet is-v115-scroll-sheet is-v116-sheet is-v117-sheet">
+          <!-- Soft Feathered Top Gradient (glides seamlessly over fixed 75% hero photo as you scroll) -->
           <div class="pdp-sheet-fade-cap" aria-hidden="true"></div>
 
-          <!-- Initial 30% Fold Block: Title + 2-Line Stacked Rating Pill + Narrow Centered Price/Qty/Add Capsule -->
-          <div class="pdp-fold30-head">
+          <!-- V117 Smart Sticky Zone: CTA stays pinned above bottom tabs until Variant Cards clear, then floats UP smoothly with content! -->
+          <div class="pdp-sticky-cta-zone">
             <div class="pdp-fold30-top">
               <!-- Micro-Highlight Kicker Pill -->
               <div id="pdpTitleKicker" class="pdp-title-kicker">PURE AYURVEDIC CARE · SMALL-BATCH</div>
@@ -1162,8 +1162,25 @@
               </div>
             </div>
 
-            <!-- Row 2 (30% Fold · Just above Fixed Bottom Tab Bar · NON-FIXED, scrolls up with content!) -->
-            <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar is-v116-narrow-cta">
+            <!-- Clean 2-Line Story Preview + Inline "read more" (Sits directly under Title — ZERO blank gap!) -->
+            <div id="pdpCollapsedStoryRow" class="pdp-collapsed-story-row">
+              <p id="pdpCollapsedStory" class="pdp-collapsed-story"></p>
+              <button type="button" id="pdpReadMoreBtn" class="pdp-read-more-link">read more</button>
+            </div>
+
+            <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2">
+              <!-- Raw Borderless 2x2 Quick Benefits Checklist (Zero border, zero background box!) -->
+              <div id="pdpSheetBenefits" class="pdp-sheet-benefits is-raw-v115" aria-label="Quick product benefits"></div>
+
+              <div class="pdp-var-cards-head">
+                <span class="pdp-var-kicker">SELECT SACRED VOLUME</span>
+                <span id="pdpVarActiveHint" class="pdp-var-active-hint">Fresh Small-Batch</span>
+              </div>
+              <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid is-v116-left-nominal" role="radiogroup" aria-label="Select pack size"></div>
+            </div>
+
+            <!-- Smart Sticky-Until-Variants Narrow Centered CTA Capsule (Pins above bottom tabs -> latches below Variants & scrolls up!) -->
+            <div id="pdpFrozenBar" class="pdp-dock-row3 pdp-frozen-bar is-v116-narrow-cta is-v117-sticky-cta">
               <div class="pdp-price-cluster pdp-frozen-price is-v115-stacked">
                 <span id="pdpPriceVal" class="pdp-price-sale">₹349</span>
                 <div class="pdp-frozen-price-sub">
@@ -1192,39 +1209,22 @@
             </div>
           </div>
 
-          <!-- Scroll-Revealed Content Over Fixed 70% Photo: Story + Raw 2x2 Benefits + Nominal Left-Aligned Variants + Trust -->
-          <div id="pdpCollapsedStoryRow" class="pdp-collapsed-story-row">
-            <p id="pdpCollapsedStory" class="pdp-collapsed-story"></p>
-            <button type="button" id="pdpReadMoreBtn" class="pdp-read-more-link">read more</button>
-          </div>
-
-          <div id="pdpSheetScroll" class="pdp-sheet-scroll pdp-dock-row2">
-            <!-- Raw Borderless 2x2 Quick Benefits Checklist (Zero border, zero background box!) -->
-            <div id="pdpSheetBenefits" class="pdp-sheet-benefits is-raw-v115" aria-label="Quick product benefits"></div>
-
-            <div class="pdp-var-cards-head">
-              <span class="pdp-var-kicker">SELECT SACRED VOLUME</span>
-              <span id="pdpVarActiveHint" class="pdp-var-active-hint">Fresh Small-Batch</span>
+          <!-- Minimalist Emoji-Free 3-Pillar Trust Strip + Vedic Guarantee (Revealed cleanly below docked CTA!) -->
+          <div class="pdp-trust-pillars is-v111-clean" aria-label="Purity guarantees">
+            <div class="pdp-trust-item">
+              <strong>FREE EXPRESS</strong>
+              <small>Pan-India Tracked</small>
             </div>
-            <div id="pdpVariantsRow" class="pdp-variants-row pdp-var-cards-grid is-v116-left-nominal" role="radiogroup" aria-label="Select pack size"></div>
-
-            <!-- Minimalist Emoji-Free 3-Pillar Trust Strip + Vedic Guarantee -->
-            <div class="pdp-trust-pillars is-v111-clean" aria-label="Purity guarantees">
-              <div class="pdp-trust-item">
-                <strong>FREE EXPRESS</strong>
-                <small>Pan-India Tracked</small>
-              </div>
-              <div class="pdp-trust-item">
-                <strong>CASH ON DELIVERY</strong>
-                <small>UPI &amp; COD Ready</small>
-              </div>
-              <div class="pdp-trust-item">
-                <strong>100% HERBAL</strong>
-                <small>0% Preservatives</small>
-              </div>
+            <div class="pdp-trust-item">
+              <strong>CASH ON DELIVERY</strong>
+              <small>UPI &amp; COD Ready</small>
             </div>
-            <div class="pdp-vedic-guarantee">100% AUTHENTIC VEDIC GUARANTEE</div>
+            <div class="pdp-trust-item">
+              <strong>100% HERBAL</strong>
+              <small>0% Preservatives</small>
+            </div>
           </div>
+          <div class="pdp-vedic-guarantee">100% AUTHENTIC VEDIC GUARANTEE</div>
 
           <!-- Subtle Explore Cue (retained hidden for JS parity) -->
           <div class="pdp-explore-cue" aria-hidden="true" hidden>
@@ -1970,7 +1970,11 @@
   <div id="infoScrim" class="overlay-scrim sheet-scrim" aria-hidden="true"></div>
   <aside id="infoSheet" class="parchment-sheet info-page-sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Information">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="sheet-head info-page-head">
+    <div class="sheet-head info-page-head is-v117-policy-head">
+      <button type="button" id="infoBackBtn" class="info-back-btn" aria-label="Back">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span>Back</span>
+      </button>
       <div class="info-head-copy">
         <span id="infoSheetKicker" class="info-page-kicker">DHARATATVA</span>
         <h3 id="infoSheetTitle">About Dharatatva</h3>
@@ -2131,10 +2135,10 @@
 
   <script defer src="js/data.js?v=14"></script>
   <script defer src="js/audio.js?v=33"></script>
-  <script defer src="js/sfx.js?v=116"></script>
-  <script defer src="js/step1.js?v=116"></script>
-  <script defer src="js/customer-auth.js?v=116"></script>
+  <script defer src="js/sfx.js?v=117"></script>
+  <script defer src="js/step1.js?v=117"></script>
+  <script defer src="js/customer-auth.js?v=117"></script>
   <script defer src="js/phase2.js?v=57"></script>
-  <script defer src="js/quill.js?v=116"></script>
+  <script defer src="js/quill.js?v=117"></script>
 </body>
 </html>

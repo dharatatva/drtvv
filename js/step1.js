@@ -2064,9 +2064,11 @@
     clearTimeout(reelState.delayTimer);
     clearTimeout(reelState.sunsetTimer);
     clearTimeout(reelState.videoHideTimer);
+    clearTimeout(reelState.autoNextTimer);
     reelState.delayTimer = null;
     reelState.sunsetTimer = null;
     reelState.videoHideTimer = null;
+    reelState.autoNextTimer = null;
     reelState.riseHoldUntil = 0;
     reelState.status = "idle";
     reelState.progress = 0;
@@ -2090,8 +2092,10 @@
   function prepareListMediaForProduct(prod) {
     clearTimeout(reelState.delayTimer);
     clearTimeout(reelState.sunsetTimer);
+    clearTimeout(reelState.autoNextTimer);
     reelState.delayTimer = null;
     reelState.sunsetTimer = null;
+    reelState.autoNextTimer = null;
     reelState.status = "idle";
     reelState.progress = 0;
     reelState.activeSceneIdx = -1;
@@ -2196,9 +2200,11 @@
     clearTimeout(reelState.delayTimer);
     clearTimeout(reelState.sunsetTimer);
     clearTimeout(reelState.videoHideTimer);
+    clearTimeout(reelState.autoNextTimer);
     reelState.delayTimer = null;
     reelState.sunsetTimer = null;
     reelState.videoHideTimer = null;
+    reelState.autoNextTimer = null;
     reelState.riseHoldUntil = 0;
     listWheelCountdownStart = 0;
     setListWheelArcProgress(0);
@@ -2228,6 +2234,17 @@
     }
     if (dom.listReelLayer) dom.listReelLayer.classList.remove("is-active");
     if (dom.listHeroImg) dom.listHeroImg.style.opacity = "0";
+
+    // V117: After auto-played List View video/reel ends & wheel returns smoothly, advance visibly to NEXT product!
+    if (markEnded && state.view === "list" && !anyOverlayOpen() && totalCount > 1) {
+      var finishedIdx = state.listIndex;
+      reelState.autoNextTimer = setTimeout(function () {
+        reelState.autoNextTimer = null;
+        if (state.view !== "list" || anyOverlayOpen() || listWheelDragging) return;
+        if (reelState.status !== "ended" || state.listIndex !== finishedIdx) return;
+        spinListWheelTo(finishedIdx + 1, true);
+      }, 560);
+    }
   }
 
   function updateReelScene(stObj, imgA, imgB, progress01, forceScene) {
@@ -2512,6 +2529,8 @@
 
   function spinListWheelTo(targetIdx, startCountdownAfter) {
     if (!totalCount) return;
+    clearTimeout(reelState.autoNextTimer);
+    reelState.autoNextTimer = null;
     listWheelRiseActive = false;
     if (reelState.status === "playing") stopListMediaCompletely();
     listWheelTarget = normalizePos(targetIdx);
@@ -4763,9 +4782,9 @@
   function syncPdpNativeScrollState() {
     if (!dom.pdpScrollContainer || !dom.pdpPage) return;
     var st = dom.pdpScrollContainer.scrollTop || 0;
-    var isMoved = st > 10;
-    var isDeep = st > 36;
-    var prog = Math.max(0, Math.min(1, st / 170));
+    var isMoved = st > 16;
+    var isDeep = st > 44;
+    var prog = Math.max(0, Math.min(1, (st - 20) / 160));
     state.pdpSheetExpanded = isDeep;
     dom.pdpPage.style.setProperty("--pdp-scroll-p", prog.toFixed(3));
     dom.pdpPage.classList.toggle("is-pdp-scrolled", isMoved);
@@ -5409,14 +5428,14 @@
     userScrollAssetsLoaded = true;
     if (dom.userScrollTopImg) {
       dom.userScrollTopImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=116";
+      dom.userScrollTopImg.src = "assets/images/scroll-top.webp?v=117";
     }
     if (dom.userScrollBotImg) {
       dom.userScrollBotImg.addEventListener("load", syncFarmaanScrollMetrics, { once: true });
-      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=116";
+      dom.userScrollBotImg.src = "assets/images/scroll-bot.webp?v=117";
     }
     if (dom.userMenuInner) {
-      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=116")');
+      dom.userMenuInner.style.setProperty("--farmaan-mid-url", 'url("../assets/images/scroll-mid.webp?v=117")');
     }
     if (dom.userMenuPanel) dom.userMenuPanel.classList.add("is-scroll-loaded");
   }
@@ -5773,22 +5792,15 @@
       state.paymentMode = "UPI";
       if (upiRadio) upiRadio.checked = true;
       if (codRadio) codRadio.checked = false;
-      if (dom.payCodHint) dom.payCodHint.textContent = "Unavailable on " + pin;
+      if (dom.payCodHint) {
+        var saveShort = STORE_SETTINGS.online_discount > 0
+          ? (" · Save " + fmtPrice(STORE_SETTINGS.online_discount) + " on UPI")
+          : " · Use UPI / Online";
+        dom.payCodHint.textContent = "Not serviceable on " + pin + saveShort;
+      }
       if (dom.payCodNotice) {
-        var pinHash = 0;
-        for (var pi = 0; pi < pin.length; pi++) pinHash += pin.charCodeAt(pi);
-        var codNotices = [
-          "is currently not serviceable for Cash on Delivery. Please continue with instant UPI / Online payment.",
-          "COD service is temporarily unavailable at this pincode due to courier partner limits. Pay via UPI / Online for priority dispatch.",
-          "Cash on Delivery is paused for this pincode right now. Instant UPI / Online delivery is available."
-        ];
-        var chosenMsg = codNotices[pinHash % codNotices.length];
-        var saveExtra = STORE_SETTINGS.online_discount > 0
-          ? (" Save " + fmtPrice(STORE_SETTINGS.online_discount) + " instantly on UPI!")
-          : "";
-        dom.payCodNotice.innerHTML =
-          "<span><strong>Pincode " + esc(pin) + ":</strong> " + esc(chosenMsg + saveExtra) + "</span>";
-        dom.payCodNotice.hidden = false;
+        dom.payCodNotice.hidden = true;
+        dom.payCodNotice.innerHTML = "";
       }
     } else {
       if (dom.payCodHint) {
@@ -6778,8 +6790,12 @@
   }
 
   function openInfoSheet(type, preOrderId, prePhone) {
+    var openedFromMenu = Boolean(state.menuOpen);
+    var openedFromCart = Boolean(state.cartOpen);
     closeAllPopups();
+    state.infoReturnTo = openedFromMenu ? "menu" : (openedFromCart ? "cart" : "");
     state.infoOpen = true;
+    document.body.classList.add("is-info-open");
     pushOverlayHistory("info", "#info-" + type);
     var body = dom.infoSheetBody;
     body.innerHTML = "";
@@ -6931,12 +6947,20 @@
     }, 180);
   }
 
-  function closeInfoSheet() {
+  function closeInfoSheet(returnToOrigin) {
+    var ret = returnToOrigin ? state.infoReturnTo : "";
     state.infoOpen = false;
+    state.infoReturnTo = "";
+    document.body.classList.remove("is-info-open");
     dom.infoScrim.classList.remove("is-open");
     dom.infoSheet.classList.remove("is-open");
     dom.infoSheet.setAttribute("aria-hidden", "true");
     clearOverlayHashIfMatches("#info-");
+    if (ret === "menu") {
+      setTimeout(function () { openMenu(); }, 60);
+    } else if (ret === "cart") {
+      setTimeout(function () { openCartDrawer(); }, 60);
+    }
   }
 
   function applyTranslations() {
@@ -7062,6 +7086,8 @@
       lwLastT = performance.now();
       lwMoved = 0;
       listWheelWasDragged = false;
+      clearTimeout(reelState.autoNextTimer);
+      reelState.autoNextTimer = null;
       lwStartedInVideo = (reelState.status === "playing");
       if (!lwStartedInVideo) {
         if (listWheelRiseActive) {
@@ -7899,7 +7925,7 @@
       "chkSubVal", "chkOnlineDiscRow", "chkOnlineDiscVal", "chkDiscRow", "chkDiscVal", "chkShipLabel", "chkShipVal", "chkTotalVal", "chkErrorMsg", "chkPlaceOrderBtn", "chkPlaceOrderTxt", "chkPlaceTotalVal",
       "cartSuccessBody", "successOrderIdLine", "successSummaryBox", "successWaBtn", "successTrackBtn", "successContinueBtn",
       "cartFooter", "cartBagSummary", "cartChkSummary", "chkFooterBillWrap", "chkBillDrawer", "chkBillToggleBtn", "chkStripTotalVal", "chkStripSaveBadge", "chkStripHint", "cartBagBtns", "cartChkBtns", "cartChkBackBtn", "cartSubtotalVal", "cartCheckoutTotalVal", "cartShipHint", "cartShopMoreBtn", "cartCheckoutBtn",
-      "infoScrim", "infoSheet", "infoSheetKicker", "infoSheetTitle", "infoSheetBody", "infoCloseBtn",
+      "infoScrim", "infoSheet", "infoSheetKicker", "infoSheetTitle", "infoSheetBody", "infoBackBtn", "infoCloseBtn",
       "dtToast",
       "loaderOverlay", "loaderWash", "loaderPortalOuter", "loaderPortalInner", "skipBtn",
       "loaderCenter", "emblemWrap", "loaderSub", "progressFill", "counterText"
@@ -8014,7 +8040,7 @@
     dom.skipBtn.addEventListener("click", finishLoaderImmediately);
 
     // Header Drawers
-    dom.menuToggleBtn.addEventListener("click", function () { if (state.menuOpen) closeMenu(false, false); else openMenu(); });
+    dom.menuToggleBtn.addEventListener("click", function () { if (state.infoOpen) { closeInfoSheet(false); openMenu(); } else if (state.menuOpen) closeMenu(false, false); else openMenu(); });
     if (dom.pdpBatchPassportBtn) dom.pdpBatchPassportBtn.addEventListener("click", function () { if (window.DT_PHASE2 && state.pdpProduct) window.DT_PHASE2.openBatchPassport(state.pdpProduct); });
     dom.menuCloseBtn.addEventListener("click", function () { closeMenu(false, false); });
     if (dom.menuUserBtn) {
@@ -8359,8 +8385,14 @@
     });
     dom.successContinueBtn.addEventListener("click", function () { closeCartDrawer(false, false); });
 
-    dom.infoScrim.addEventListener("click", closeInfoSheet);
-    dom.infoCloseBtn.addEventListener("click", function () { hapticClose(); closeInfoSheet(); });
+    dom.infoScrim.addEventListener("click", function () { closeInfoSheet(false); });
+    dom.infoCloseBtn.addEventListener("click", function () { hapticClose(); closeInfoSheet(false); });
+    if (dom.infoBackBtn) {
+      dom.infoBackBtn.addEventListener("click", function () {
+        try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) {}
+        closeInfoSheet(true);
+      });
+    }
 
     // Resize & Orientation Handler (including open drawers!)
     function onViewportChange() {

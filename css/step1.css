@@ -26121,5 +26121,243 @@ body.is-rev-modal-open .site-header {
   padding-top: 6px !important;
 }
 
+
+/* ==========================================================================
+   V117 75/25 HERO · STICKY-UNTIL-VARIANTS CTA · TRANSPARENT AIRY TABS · MENU-STYLE POLICY BACK/CLOSE · EMERALD DOT · INLINE RED COD
+   ========================================================================== */
+
+/* ---- 1. MENU-STYLE BELOW-HEADER POLICY SHEET (#infoSheet) + LEFT BACK + RIGHT CLOSE ---- */
+#infoScrim.sheet-scrim {
+  z-index: 840 !important;
+}
+#infoSheet.info-page-sheet {
+  top: var(--v82-drawer-top, calc(var(--header-h, 54px) + env(safe-area-inset-top, 0px) + 4px)) !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: var(--shell-max, 100%) !important;
+  max-height: none !important;
+  z-index: 860 !important;
+  border-radius: 32px 32px 0 0 !important;
+  border: none !important;
+  border-top: 1.25px solid rgba(30, 42, 33, 0.34) !important;
+  border-left: 1px solid rgba(30, 42, 33, 0.16) !important;
+  border-right: 1px solid rgba(30, 42, 33, 0.16) !important;
+  box-shadow: none !important;
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+}
+.sheet-head.info-page-head.is-v117-policy-head {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding-bottom: 11px !important;
+}
+.info-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 11px 0 8px;
+  border-radius: 999px;
+  background: rgba(30, 42, 33, 0.08);
+  border: 1px solid rgba(30, 42, 33, 0.16);
+  color: #1A281E;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.16s ease;
+}
+.info-back-btn:active {
+  transform: scale(0.94);
+  background: rgba(30, 42, 33, 0.14);
+}
+.sheet-head.info-page-head.is-v117-policy-head .info-head-copy {
+  text-align: center;
+  align-items: center;
+}
+.sheet-head.info-page-head.is-v117-policy-head .info-head-copy h3 {
+  font-size: 17px !important;
+  line-height: 1.18 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.sheet-head.info-page-head.is-v117-policy-head .sheet-close-btn {
+  width: 32px !important;
+  height: 32px !important;
+  background: rgba(16, 24, 18, 0.84) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 252, 244, 0.22) !important;
+}
+
+/* ---- 2. HOME GRID / LIST ACTIVE DOT -> EMERALD GREEN (#1E9454 MATCHING USER ACTIVE DOT!) ---- */
+.dock-bare-btn.is-active::after {
+  width: 5.5px !important;
+  height: 5.5px !important;
+  bottom: 2px !important;
+  background: #1E9454 !important;
+  box-shadow: 0 0 0 1.5px rgba(255, 252, 244, 0.72), 0 2px 6px rgba(30, 148, 84, 0.45) !important;
+}
+
+/* ---- 3. CHECKOUT INLINE RED COD UNAVAILABLE TEXT + RAZOR-SHARP "Save ₹25" PILL ---- */
+#cartDrawerPanel .chk-pay-card.is-cod-unavail {
+  opacity: 0.82 !important;
+  filter: none !important;
+  background: rgba(42, 22, 20, 0.30) !important;
+  border-color: rgba(255, 138, 128, 0.34) !important;
+}
+#cartDrawerPanel .chk-pay-card.is-cod-unavail strong {
+  color: rgba(255, 252, 244, 0.62) !important;
+}
+#cartDrawerPanel .chk-pay-card.is-cod-unavail small,
+#cartDrawerPanel .chk-pay-card.is-cod-unavail #payCodHint {
+  color: #FF948E !important;
+  font-size: 9.6px !important;
+  line-height: 1.28 !important;
+  font-weight: 700 !important;
+  display: block !important;
+  margin-top: 2px !important;
+}
+#cartDrawerPanel .chk-save-tag,
+#payUpiBadge.chk-save-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  padding: 3.5px 7px !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  min-height: 17px !important;
+}
+
+/* ---- 4. PDP TRUE 75:25 SPLIT (75dvh FIXED HERO PHOTO · 25dvh INITIAL CONTENT) ---- */
+.pdp-stage-shell > .pdp-media-frame {
+  height: 75dvh !important;
+  max-height: none !important;
+  min-height: 380px !important;
+  border-radius: 0 0 34px 34px !important;
+}
+.pdp-hero-spacer.is-v117-75 {
+  height: 75dvh !important;
+  min-height: 380px !important;
+}
+
+/* ---- 5. ZERO BLANK GAP + SMART "STICKY-UNTIL-VARIANTS" NARROW CENTERED CTA CAPSULE ---- */
+.pdp-scroll-container.is-v117-scroll {
+  bottom: calc(44px + env(safe-area-inset-bottom, 0px)) !important;
+  /* Soft transparent bottom dissolve so scrolling text fades gently above transparent bottom tabs (NO solid strip!) */
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 22px), rgba(0, 0, 0, 0) 100%) !important;
+  mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 22px), rgba(0, 0, 0, 0) 100%) !important;
+}
+.pdp-info-dock.is-v117-sheet {
+  overflow: visible !important;
+  padding: 7px 14px 36px 14px !important;
+  gap: 9px !important;
+}
+.pdp-sticky-cta-zone {
+  position: relative;
+  overflow: visible !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pdp-sticky-cta-zone .pdp-fold30-top {
+  gap: 4px;
+}
+.pdp-sticky-cta-zone .pdp-collapsed-story-row {
+  margin-top: 0 !important;
+}
+/* Native 60fps CSS Sticky: pins above bottom tabs while reading Story/Benefits -> docks neatly below Variant Cards & scrolls UP! */
+.pdp-frozen-bar.is-v117-sticky-cta {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  bottom: 10px !important;
+  z-index: 20 !important;
+  margin: 8px auto 4px auto !important;
+  width: min(90%, 336px) !important;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(244, 236, 220, 0.98) 100%) !important;
+  border: 1px solid rgba(56, 42, 26, 0.20) !important;
+  box-shadow: 0 12px 26px -14px rgba(24, 18, 10, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+/* ---- 6. 100% TRANSPARENT BOTTOM TAB BAR + AIRIER WIDER TABS + FAR-RIGHT SOUND/CLOSE MORPH ---- */
+.pdp-page:not(.is-tab-open):not(.is-hero-zoom-closing) .pdp-stage-shell > .pdp-bottom-tab-dock,
+.pdp-page.is-tab-open .pdp-stage-shell > .pdp-bottom-tab-dock {
+  bottom: 0 !important;
+  padding: 5px 12px calc(7px + env(safe-area-inset-bottom, 0px)) 12px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+.pdp-bottom-tab-dock .pdp-overlay-tabs-row {
+  position: relative !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+.pdp-bottom-tab-dock .pdp-overlay-tabs {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 38px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  padding: 0 2px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab {
+  flex: 0 0 auto !important;
+  height: 29px !important;
+  padding: 0 9px !important;
+  font-size: 9.6px !important;
+  letter-spacing: 0.28px !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: none !important;
+  color: rgba(24, 34, 27, 0.84) !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab .pdp-tab-ico {
+  width: 11.5px !important;
+  height: 11.5px !important;
+}
+.pdp-bottom-tab-dock .pdp-ov-tab.is-active {
+  background: #1A2B1F !important;
+  color: #FAF5E8 !important;
+  box-shadow: 0 4px 12px -6px rgba(16, 30, 20, 0.48) !important;
+}
+/* Far-Right Anchored Sound Button (morphs cleanly into Black-Glass White × when Tab Drawer opens!) */
+.pdp-bottom-tab-dock .pdp-dock-end-slot {
+  margin-left: auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  flex: 0 0 32px !important;
+}
+.pdp-bottom-tab-dock .pdp-dock-sound,
+.pdp-bottom-tab-dock .pdp-dock-close {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+@media (max-width: 375px) {
+  .pdp-bottom-tab-dock .pdp-overlay-tabs { gap: 4px !important; }
+  .pdp-bottom-tab-dock .pdp-ov-tab { padding: 0 7px !important; font-size: 9.1px !important; }
+}
+
 /* IRONCLAD [hidden] SAFEGUARD (Always last rule in stylesheet) */
 [hidden] { display: none !important; }
